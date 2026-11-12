@@ -109,3 +109,39 @@
       ansible.builtin.command: pvesh set /cluster/backup/nightly {{ backup_job_opts }}
       when: backup_job.rc == 0
       changed_when: false
+
+    # --- Step 5: admin user phat ---
+    - name: Install sudo
+      ansible.builtin.apt:
+        name: sudo
+
+    - name: Create user phat
+      ansible.builtin.user:
+        name: phat
+        shell: /bin/bash
+        groups: sudo
+        append: true
+        password: "{{ vault_phat_password_hash }}"
+
+    # exclusive: keys not in phat_ssh_keys get removed
+    - name: Deploy phat's SSH keys
+      ansible.posix.authorized_key:
+        user: phat
+        path: /home/phat/.ssh/authorized_keys  # lets --check work before phat exists
+        key: "{{ phat_ssh_keys | join('\n') }}"
+        exclusive: true
+
+    - name: Check for phat@pam in Proxmox
+      ansible.builtin.command: pveum user list --output-format json
+      register: pve_users
+      changed_when: false
+      check_mode: false
+
+    - name: Add phat@pam to Proxmox
+      ansible.builtin.command: pveum user add phat@pam
+      when: "'phat@pam' not in pve_users.stdout"
+
+    # acl modify is idempotent, so it runs every time
+    - name: Give phat@pam Administrator role
+      ansible.builtin.command: pveum acl modify / --users phat@pam --roles Administrator
+      changed_when: false

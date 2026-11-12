@@ -13,3 +13,8 @@ backup_job_opts: >-
   --schedule 03:00 --all 1 --storage backup-hdd
   --compress zstd --mode snapshot
   --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3
+
+# Admin user; one public key per workstation
+phat_ssh_keys:
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJjjLjGpUShflEGIbZp53ic79NHTdUr/3WlGHOn1603h phat@expertbook"
+# phat password hash lives in vault.yml (vault_phat_password_hash)
