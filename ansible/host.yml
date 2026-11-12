@@ -44,5 +44,50 @@
 
     - name: Warn if a reboot is needed (never reboots by itself)
       ansible.builtin.debug:
-        msg: "REBOOT NEEDED: running {{ ansible_kernel }}, installed {{ newest_kernel.stdout }}"
-      when: newest_kernel.stdout != ansible_kernel
+        msg: "REBOOT NEEDED: running {{ ansible_facts['kernel'] }}, installed {{ newest_kernel.stdout }}"
+      when: newest_kernel.stdout != ansible_facts['kernel']
+
+    # --- Step 2: DNS ---
+    - name: Set host DNS
+      ansible.builtin.copy:
+        dest: /etc/resolv.conf
+        mode: "0644"
+        content: |
+          search {{ dns_search }}
+          {% for ns in dns_servers %}
+          nameserver {{ ns }}
+          {% endfor %}
+
+    # --- Step 3: data disk + backup storage ---
+    - name: Read data disk filesystem info
+      ansible.builtin.command: blkid -o export /dev/disk/by-uuid/{{ data_disk_uuid }}
+      register: data_disk
+      changed_when: false
+      check_mode: false
+
+    - name: Require the expected ext4 "data1tb" disk
+      ansible.builtin.assert:
+        that:
+          - "'TYPE=ext4' in data_disk.stdout_lines"
+          - "'LABEL=data1tb' in data_disk.stdout_lines"
+
+    - name: Mount data disk via fstab (mount only)
+      ansible.posix.mount:
+        src: UUID={{ data_disk_uuid }}
+        path: "{{ data_disk_path }}"
+        fstype: ext4
+        opts: defaults,nofail
+        state: mounted
+
+    - name: Check for backup-hdd storage
+      ansible.builtin.command: pvesm status --storage backup-hdd
+      register: backup_storage
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Add backup-hdd storage
+      ansible.builtin.command: >
+        pvesm add dir backup-hdd --path {{ backup_path }}
+        --content backup --is_mountpoint {{ data_disk_path }}
+      when: backup_storage.rc != 0

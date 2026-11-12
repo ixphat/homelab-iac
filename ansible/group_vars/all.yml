@@ -1,0 +1,9 @@
+# Host DNS must not depend on Pi-hole (it runs on this host)
+dns_search: ixphat.xyz
+dns_servers: [1.1.1.1, 1.0.0.1]
+
+# Photos + backups disk: mount only, NEVER format
+data_disk_uuid: 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e
+data_disk_path: /mnt/data1tb
+# Same path as the old install, so old vzdumps show up
+backup_path: /mnt/data1tb/pve-backup
