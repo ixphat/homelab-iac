@@ -1,0 +1,6 @@
+all:
+  hosts:
+    pve:
+      ansible_host: 192.168.1.42
+      # switches to phat after SSH hardening (step 6)
+      ansible_user: root
