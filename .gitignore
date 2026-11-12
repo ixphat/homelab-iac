@@ -1,0 +1,11 @@
+# OpenTofu secrets and state
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+
+# Ansible
+*.retry
+.vault_pass*

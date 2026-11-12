@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(tofu destroy:*)",
+      "Read(./**/*.tfvars)",
+      "Read(./**/*.tfstate*)"
+    ],
+    "ask": ["Bash(tofu apply:*)", "Bash(ansible-playbook:*)"]
+  }
+}
