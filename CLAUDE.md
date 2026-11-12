@@ -1,10 +1,13 @@
 # CLAUDE.md
 
 # homelab-iac
-OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab
-- pve: 192.168.1.42, node "pve", one unprivileged LXC per service
-- Pi-hole 192.168.1.14 (DNS+DHCP), NPM 192.168.1.15, service IPs start at .11
-- Never run apply/destroy yourself; run plan and summarize the result for me to review first
+OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansible runs in WSL
+- pve: 192.168.1.42 (pve.ixphat.xyz), node "pve", one unprivileged LXC per service
+- Planned: Pi-hole 192.168.1.14 (DNS+DHCP), NPM 192.168.1.15, service IPs .11–.49
+- Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
+- /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
+- Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
+- Always run ansible-playbook with --check --diff first; I run the real playbook myself
 - Never hardcode secrets; use tfvars or ansible-vault
 - Keep code comments short and easy to read
 
