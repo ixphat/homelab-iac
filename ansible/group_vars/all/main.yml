@@ -18,3 +18,19 @@ backup_job_opts: >-
 phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJjjLjGpUShflEGIbZp53ic79NHTdUr/3WlGHOn1603h phat@expertbook"
 # phat password hash lives in vault.yml (vault_phat_password_hash)
+
+# OpenTofu: least-privilege role for LXC provisioning only
+tofu_privs:
+  - VM.Allocate
+  - VM.Audit
+  - VM.PowerMgmt
+  - VM.Config.CPU
+  - VM.Config.Memory
+  - VM.Config.Disk
+  - VM.Config.Network
+  - VM.Config.Options
+  - Datastore.AllocateSpace
+  - Datastore.AllocateTemplate
+  - Datastore.Audit
+  - SDN.Use
+  - Sys.Audit
