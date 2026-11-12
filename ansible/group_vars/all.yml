@@ -7,3 +7,9 @@ data_disk_uuid: 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e
 data_disk_path: /mnt/data1tb
 # Same path as the old install, so old vzdumps show up
 backup_path: /mnt/data1tb/pve-backup
+
+# Nightly vzdump of all guests to backup-hdd
+backup_job_opts: >-
+  --schedule 03:00 --all 1 --storage backup-hdd
+  --compress zstd --mode snapshot
+  --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3

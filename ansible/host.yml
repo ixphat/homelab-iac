@@ -91,3 +91,21 @@
         pvesm add dir backup-hdd --path {{ backup_path }}
         --content backup --is_mountpoint {{ data_disk_path }}
       when: backup_storage.rc != 0
+
+    # --- Step 4: nightly backup job ---
+    - name: Check for nightly backup job
+      ansible.builtin.command: pvesh get /cluster/backup/nightly
+      register: backup_job
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Create nightly backup job
+      ansible.builtin.command: pvesh create /cluster/backup --id nightly {{ backup_job_opts }}
+      when: backup_job.rc != 0
+
+    # re-applies settings each run so the job always matches this file
+    - name: Update nightly backup job
+      ansible.builtin.command: pvesh set /cluster/backup/nightly {{ backup_job_opts }}
+      when: backup_job.rc == 0
+      changed_when: false
