@@ -145,3 +145,22 @@
     - name: Give phat@pam Administrator role
       ansible.builtin.command: pveum acl modify / --users phat@pam --roles Administrator
       changed_when: false
+
+    # --- Step 6: SSH hardening (keep last) ---
+    # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
+    - name: SSH key-only, no root login
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-hardening.conf
+        mode: "0644"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+        validate: sshd -t -f %s
+      notify: Reload ssh
+
+  handlers:
+    - name: Reload ssh
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
