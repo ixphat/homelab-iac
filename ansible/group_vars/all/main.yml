@@ -36,6 +36,14 @@ tofu_privs:
   - Sys.Audit
   - Sys.Modify # needed by download-url (templates)
 
+# Extra VM-only privileges, granted only on /vms/<id> for the VMs below
+tofu_vm_privs:
+  - VM.Config.Cloudinit
+  - VM.Config.HWType
+  - VM.Config.CDROM # cloud-init drive; drop if apply works without it
+  - VM.GuestAgent.Audit # read VM IPs via the agent (replaces VM.Monitor on PVE 9)
+tofu_vm_ids: [120]
+
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole DNS
 proxy_domain: ixphat.xyz
 caddy_proxies:

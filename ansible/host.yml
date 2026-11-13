@@ -92,6 +92,18 @@
         --content backup --is_mountpoint {{ data_disk_path }}
       when: backup_storage.rc != 0
 
+    # VM cloud images are downloaded as "import" content (off by default)
+    - name: Read local storage content types
+      ansible.builtin.command: pvesh get /storage/local --output-format json
+      register: local_storage
+      changed_when: false
+      check_mode: false
+
+    - name: Allow import content on local
+      ansible.builtin.command: >
+        pvesm set local --content {{ (local_storage.stdout | from_json).content }},import
+      when: "'import' not in (local_storage.stdout | from_json).content.split(',')"
+
     # --- Step 4: nightly backup job ---
     - name: Check for nightly backup job
       ansible.builtin.command: pvesh get /cluster/backup/nightly
@@ -165,6 +177,18 @@
 
     - name: Give tofu@pve the TofuLXC role
       ansible.builtin.command: pveum acl modify / --users tofu@pve --roles TofuLXC
+      changed_when: false
+
+    - name: Create or update TofuVM role
+      ansible.builtin.command: >
+        pveum role {{ 'modify' if '"TofuVM"' in pve_roles.stdout else 'add' }}
+        TofuVM --privs {{ tofu_vm_privs | join(',') }}
+      changed_when: "'\"TofuVM\"' not in pve_roles.stdout"
+
+    # scoped per VM, not /, so these privs never reach other guests
+    - name: Give tofu@pve the TofuVM role on its VMs
+      ansible.builtin.command: pveum acl modify /vms/{{ item }} --users tofu@pve --roles TofuVM
+      loop: "{{ tofu_vm_ids }}"
       changed_when: false
 
     - name: Check for tofu@pve API token
