@@ -10,6 +10,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
 - Never hardcode secrets; use tfvars or ansible-vault
 - Keep code comments short and easy to read
+- LXC features: only nesting via OpenTofu (token cannot set others); Docker goes in a VM; root-only features (keyctl, fuse...) only via Ansible `pct set` + `ignore_changes`, last resort
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
