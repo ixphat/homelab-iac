@@ -1,5 +1,5 @@
-- name: Container baseline
-  hosts: containers
+- name: Guest baseline
+  hosts: containers:vms
   roles:
     - base
 
@@ -17,3 +17,8 @@
   hosts: caddy
   roles:
     - caddy
+
+- name: Docker VM
+  hosts: docker
+  roles:
+    - docker

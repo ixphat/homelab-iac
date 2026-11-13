@@ -1,0 +1,50 @@
+# Lets Proxmox shut down / snapshot cleanly; started by udev, so no "enabled"
+- name: Install qemu-guest-agent
+  ansible.builtin.apt:
+    name: qemu-guest-agent
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Start qemu-guest-agent
+  ansible.builtin.service:
+    name: qemu-guest-agent
+    state: started
+  ignore_errors: "{{ ansible_check_mode }}" # package isn't really installed in --check
+
+# Recipe: https://docs.docker.com/engine/install/debian/
+- name: Add Docker signing key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+- name: Add Docker repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/docker.sources
+    content: |
+      Types: deb
+      URIs: https://download.docker.com/linux/debian
+      Suites: {{ ansible_facts['distribution_release'] }}
+      Components: stable
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+
+# no buildx: we only pull images
+- name: Install Docker Engine + compose plugin
+  ansible.builtin.apt:
+    name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
+
+# "local" driver rotates logs by default (json-file default never rotates)
+- name: Docker log rotation
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "local"
+      }
+    mode: "0644"
+  notify: Restart docker
+  ignore_errors: "{{ ansible_check_mode }}" # /etc/docker comes with the package

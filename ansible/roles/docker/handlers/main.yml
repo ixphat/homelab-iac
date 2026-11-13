@@ -1,0 +1,6 @@
+# Log driver only applies to containers created after the restart
+- name: Restart docker
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+  ignore_errors: "{{ ansible_check_mode }}" # docker isn't really installed in --check

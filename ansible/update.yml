@@ -1,16 +1,17 @@
-# Per container: snapshot -> apt -> service update -> health -> drop snapshot
+# Per guest (LXC or VM): snapshot -> apt -> service update -> health -> drop snapshot
 # Host name = role name; roles may add tasks/update.yml and tasks/health.yml
-- name: Update containers
-  hosts: containers
+- name: Update guests
+  hosts: containers:vms
   serial: 1
   vars:
     vmid: "{{ 100 + (ansible_host.split('.')[-1] | int) }}" # VMID = 100 + last octet
+    pve_cmd: "{{ 'qm' if 'vms' in group_names else 'pct' }}" # VM or LXC
     snap: preupdate
     role_dir: "{{ playbook_dir }}/roles/{{ inventory_hostname }}/tasks"
   tasks:
     # Fails if an old snapshot is still there: check that one first
     - name: Snapshot before update
-      ansible.builtin.command: pct snapshot {{ vmid }} {{ snap }}
+      ansible.builtin.command: "{{ pve_cmd }} snapshot {{ vmid }} {{ snap }}"
       delegate_to: pve
       become: true
 
@@ -38,10 +39,10 @@
           ansible.builtin.fail:
             msg: >-
               {{ inventory_hostname }} update failed; snapshot '{{ snap }}' kept.
-              Roll back: ssh -t phat@192.168.1.42 'sudo pct rollback {{ vmid }} {{ snap }} --start'
-              To keep the update instead: ssh -t phat@192.168.1.42 'sudo pct delsnapshot {{ vmid }} {{ snap }}'
+              Roll back: ssh -t phat@192.168.1.42 'sudo {{ pve_cmd }} rollback {{ vmid }} {{ snap }} --start'
+              To keep the update instead: ssh -t phat@192.168.1.42 'sudo {{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}'
 
     - name: Healthy, delete snapshot
-      ansible.builtin.command: pct delsnapshot {{ vmid }} {{ snap }}
+      ansible.builtin.command: "{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}"
       delegate_to: pve
       become: true
