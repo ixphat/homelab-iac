@@ -51,3 +51,5 @@ caddy_proxies:
     backend: 192.168.1.14:80
   - name: proxmox # pve.ixphat.xyz:8006 stays direct as fallback
     backend: https://192.168.1.42:8006
+  - name: vault # Vaultwarden on the Docker VM; websockets pass through
+    backend: 192.168.1.20:8081
