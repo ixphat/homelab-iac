@@ -104,6 +104,25 @@
         pvesm set local --content {{ (local_storage.stdout | from_json).content }},import
       when: "'import' not in (local_storage.stdout | from_json).content.split(',')"
 
+    # No owner/mode: only creates missing folders; the VM's immich role sets owners
+    - name: Folders for virtiofs mappings
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+      loop: "{{ pve_dir_mappings.values() | list }}"
+
+    - name: Read directory mappings
+      ansible.builtin.command: pvesh get /cluster/mapping/dir --output-format json
+      register: dir_mappings
+      changed_when: false
+      check_mode: false
+
+    - name: Create directory mappings
+      ansible.builtin.command: >
+        pvesh create /cluster/mapping/dir --id {{ item.key }} --map node=pve,path={{ item.value }}
+      loop: "{{ pve_dir_mappings | dict2items }}"
+      when: item.key not in (dir_mappings.stdout | from_json | map(attribute='id'))
+
     # --- Step 4: nightly backup job ---
     - name: Check for nightly backup job
       ansible.builtin.command: pvesh get /cluster/backup/nightly
@@ -190,6 +209,12 @@
     - name: Give tofu@pve the TofuVM role on its VMs
       ansible.builtin.command: pveum acl modify /vms/{{ item }} --users tofu@pve --roles TofuLXC,TofuVM
       loop: "{{ tofu_vm_ids }}"
+      changed_when: false
+
+    # Attaching virtiofs needs Mapping.Use on the mapping (+ VM.Config.Disk, in TofuLXC)
+    - name: Let tofu@pve use the directory mappings
+      ansible.builtin.command: pveum acl modify /mapping/dir/{{ item }} --users tofu@pve --roles PVEMappingUser
+      loop: "{{ pve_dir_mappings.keys() | list }}"
       changed_when: false
 
     - name: Check for tofu@pve API token

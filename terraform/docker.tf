@@ -1,4 +1,4 @@
-# Docker VM (Vaultwarden, later Immich). VMID = 100 + last IP octet
+# Docker VM (Vaultwarden, Immich family + camellia). VMID = 100 + last IP octet
 resource "proxmox_virtual_environment_vm" "docker" {
   node_name = "pve"
   vm_id     = 120
@@ -15,20 +15,28 @@ resource "proxmox_virtual_environment_vm" "docker" {
   }
 
   cpu {
-    cores = 2
+    cores = 6
     type  = "host" # Immich ML needs x86-64-v2; single node, no migration
   }
 
   memory {
-    dedicated = 2048
+    dedicated = 12288
   }
 
   disk {
     datastore_id = "local-lvm"
     import_from  = proxmox_download_file.debian13_cloud.id
     interface    = "scsi0"
-    size         = 32
+    size         = 64
     discard      = "on" # thin LVM: give freed space back
+  }
+
+  # Folders on /mnt/data1tb; mappings are created by Ansible host.yml (pve_dir_mappings)
+  dynamic "virtiofs" {
+    for_each = keys(yamldecode(file("${path.module}/../ansible/group_vars/all/main.yml")).pve_dir_mappings)
+    content {
+      mapping = virtiofs.value
+    }
   }
 
   network_device {
