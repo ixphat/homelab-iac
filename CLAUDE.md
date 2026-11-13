@@ -11,6 +11,12 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Known risks (accepted)
   - pve.ixphat.xyz:8006 (fallback only) uses Proxmox's self-signed cert: TLS still encrypts, LAN/tailnet only, but clicking through warnings could hide a LAN MITM. Use proxmox.ixphat.xyz (real cert) day to day
   - Caddy → pve uses tls_insecure_skip_verify (self-signed backend): a LAN MITM between .15 and .42 would go unnoticed. Fix if needed: pin pve-root-ca.pem with tls_trust_pool
+  - Vaultwarden's 192.168.1.20:8081 is plain HTTP and reachable from the whole LAN, not just Caddy. Only use vault.ixphat.xyz (never /admin on :8081). Logs show every client as .15 (Caddy)
+- Docker VM 192.168.1.20 (VM 120, `docker`): Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host
+  - Docker from Docker's apt repo, `local` log driver. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml
+  - Vaultwarden: vault.ixphat.xyz → .20:8081, data in /opt/vaultwarden/data, ADMIN_TOKEN argon2 hash in vault, signups off. Image tag pinned in roles/vaultwarden/defaults; bump it deliberately, update.yml then pulls it
+  - Immich (planned): share /mnt/data1tb/immich via virtiofs (directory mapping), Postgres stays on the VM disk. Verify first: disk-only `qm snapshot` works with virtiofs, and whether the token can attach it or it needs Ansible `qm set` + `ignore_changes`
+- OpenTofu token tofu@pve: role TofuLXC on /, role TofuVM (cloud-init, HWType, CDROM, GuestAgent.Audit) only on /vms/<id> from `tofu_vm_ids`. A deeper ACL replaces /, so TofuLXC is repeated there. New VM = add its ID to `tofu_vm_ids` and run host.yml first
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
