@@ -35,3 +35,11 @@ tofu_privs:
   - SDN.Use
   - Sys.Audit
   - Sys.Modify # needed by download-url (templates)
+
+# Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole DNS
+proxy_domain: ixphat.xyz
+caddy_proxies:
+  - name: pihole
+    backend: 192.168.1.14:80
+  - name: pve # Pi-hole keeps pve -> .42 direct; this entry is for later
+    backend: https://192.168.1.42:8006
