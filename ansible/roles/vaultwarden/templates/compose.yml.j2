@@ -1,0 +1,11 @@
+# Managed by Ansible
+services:
+  vaultwarden:
+    image: {{ vaultwarden_image }}
+    container_name: vaultwarden
+    restart: unless-stopped
+    env_file: vaultwarden.env
+    volumes:
+      - ./data:/data
+    ports:
+      - "{{ ansible_host }}:{{ vaultwarden_port }}:80"

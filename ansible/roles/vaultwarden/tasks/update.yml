@@ -1,0 +1,3 @@
+# Same as deploy: pulls only if vaultwarden_image was bumped
+- name: Apply pinned Vaultwarden version
+  ansible.builtin.include_tasks: main.yml

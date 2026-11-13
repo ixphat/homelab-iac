@@ -1,0 +1,16 @@
+- name: Vaultwarden container is running
+  ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Running{{ "}}" }}' vaultwarden
+  register: vw_running
+  changed_when: false
+  failed_when: vw_running.stdout != 'true'
+  check_mode: false # read-only
+
+# Retries: the container may still be starting after an update
+- name: Vaultwarden /alive answers 200
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ vaultwarden_port }}/alive"
+  register: vw_alive
+  until: vw_alive.status == 200
+  retries: 6
+  delay: 5
+  check_mode: false # read-only

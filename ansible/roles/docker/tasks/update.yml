@@ -1,0 +1,6 @@
+# The VM's apps (docker_apps in inventory) bring their own update/health
+- name: App updates
+  ansible.builtin.include_role:
+    name: "{{ item }}"
+    tasks_from: update
+  loop: "{{ docker_apps }}"

@@ -22,3 +22,8 @@
   hosts: docker
   roles:
     - docker
+  tasks:
+    - name: Compose apps
+      ansible.builtin.include_role:
+        name: "{{ item }}"
+      loop: "{{ docker_apps }}"

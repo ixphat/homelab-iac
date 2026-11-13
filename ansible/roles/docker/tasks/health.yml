@@ -2,3 +2,9 @@
   ansible.builtin.command: systemctl is-active docker qemu-guest-agent
   changed_when: false
   check_mode: false # read-only
+
+- name: App health
+  ansible.builtin.include_role:
+    name: "{{ item }}"
+    tasks_from: health
+  loop: "{{ docker_apps }}"
