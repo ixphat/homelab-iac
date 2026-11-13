@@ -1,0 +1,48 @@
+- name: Add Tailscale signing key
+  ansible.builtin.get_url:
+    url: https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg
+    dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    mode: "0644"
+
+- name: Add Tailscale repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/tailscale.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main
+    mode: "0644"
+
+- name: Install Tailscale
+  ansible.builtin.apt:
+    name: tailscale
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
+
+# Unprivileged LXC has no /dev/net/tun
+- name: Use userspace networking
+  ansible.builtin.lineinfile:
+    path: /etc/default/tailscaled
+    regexp: "^FLAGS="
+    line: 'FLAGS="--tun=userspace-networking"'
+  notify: Restart tailscaled
+  ignore_errors: "{{ ansible_check_mode }}" # file comes with the package
+
+- name: Apply tailscaled flags now
+  ansible.builtin.meta: flush_handlers
+
+- name: Read Tailscale state
+  ansible.builtin.command: tailscale status --json
+  register: ts_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Auth key is only needed for the first login
+- name: Join tailnet as subnet router
+  ansible.builtin.command: >-
+    tailscale up
+    --auth-key={{ vault_tailscale_authkey | quote }}
+    --hostname={{ tailscale_hostname }}
+    --advertise-routes={{ tailscale_routes }}
+    --accept-dns=false
+  when: ((ts_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
+  no_log: true
