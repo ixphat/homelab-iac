@@ -5,3 +5,12 @@ all:
       ansible_python_interpreter: /usr/bin/python3
       # root SSH is disabled; run playbooks with -K (phat's sudo password)
       ansible_user: phat
+  children:
+    # LXCs: root login with phat's keys (injected by OpenTofu)
+    containers:
+      vars:
+        ansible_user: root
+        ansible_python_interpreter: /usr/bin/python3
+      hosts:
+        pihole:
+          ansible_host: 192.168.1.14

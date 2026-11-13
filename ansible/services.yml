@@ -1,0 +1,4 @@
+- name: Pi-hole
+  hosts: pihole
+  roles:
+    - pihole

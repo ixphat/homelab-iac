@@ -1,0 +1,59 @@
+- name: Install installer prerequisites
+  ansible.builtin.apt:
+    name: [curl, ca-certificates]
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Check if Pi-hole is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/pihole
+  register: pihole_bin
+
+# --unattended only works when pihole.toml already exists
+- name: Fresh install
+  when: not pihole_bin.stat.exists
+  block:
+    - name: Create /etc/pihole
+      ansible.builtin.file:
+        path: /etc/pihole
+        state: directory
+        mode: "0755"
+
+    - name: Pre-seed minimal pihole.toml
+      ansible.builtin.copy:
+        dest: /etc/pihole/pihole.toml
+        content: |
+          [dns]
+            upstreams = {{ pihole_upstreams | to_json }}
+        force: false
+        mode: "0644"
+
+    - name: Download installer
+      ansible.builtin.get_url:
+        # Same script as install.pi-hole.net, which rejects HEAD (breaks --check)
+        url: "https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh"
+        dest: /root/pihole-install.sh
+        mode: "0700"
+
+    - name: Run installer unattended
+      ansible.builtin.command: bash /root/pihole-install.sh --unattended
+      args:
+        creates: /usr/local/bin/pihole
+
+# As root (per docs); FTL fixes file ownership itself
+- name: Apply settings
+  ansible.builtin.shell: |
+    set -e
+    before=$(pihole-FTL --config {{ item.key }})
+    pihole-FTL --config {{ item.key }} {{ item.value | quote }} >/dev/null
+    [ "$before" = "$(pihole-FTL --config {{ item.key }})" ] || echo changed
+  register: pihole_set
+  changed_when: "'changed' in pihole_set.stdout"
+  loop: "{{ pihole_settings | dict2items }}"
+  notify: Restart pihole-FTL
+
+# Salted hash, so it can't detect changes; re-applied every run
+- name: Set web admin password
+  ansible.builtin.command: pihole setpassword {{ vault_pihole_password | quote }}
+  changed_when: false
+  no_log: true
