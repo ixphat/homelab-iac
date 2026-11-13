@@ -34,3 +34,4 @@ tofu_privs:
   - Datastore.Audit
   - SDN.Use
   - Sys.Audit
+  - Sys.Modify # needed by download-url (templates)
