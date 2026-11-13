@@ -3,7 +3,11 @@
 # homelab-iac
 OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansible runs in WSL
 - pve: 192.168.1.42 (pve.ixphat.xyz), node "pve", one unprivileged LXC per service
-- Pi-hole 192.168.1.14 (CT 114, DNS only), planned NPM 192.168.1.15, service IPs .11–.49, VMID = 100 + last octet
+- Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
+- Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
+  - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
+  - `caddy_proxies` in group_vars/all/main.yml is the single source for Caddyfile and Pi-hole local DNS; `dns: false` keeps a name out of Pi-hole
+  - pve.ixphat.xyz stays direct → .42 in Pi-hole so pve is reachable when Caddy is down
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
