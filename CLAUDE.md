@@ -7,9 +7,10 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
   - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
   - `caddy_proxies` in group_vars/all/main.yml is the single source for Caddyfile and Pi-hole local DNS; `dns: false` keeps a name out of Pi-hole and needs its own Cloudflare A record (DNS only), else the public wildcard sends it to .15 (browsers with secure DNS skip Pi-hole)
-  - pve.ixphat.xyz stays direct → .42 in Pi-hole so pve is reachable when Caddy is down
+  - proxmox.ixphat.xyz → Caddy → pve:8006 (daily use); pve.ixphat.xyz stays direct → .42 (Pi-hole + Cloudflare A record) as fallback when Caddy is down
 - Known risks (accepted)
-  - pve.ixphat.xyz:8006 uses Proxmox's self-signed cert: TLS still encrypts, LAN/tailnet only, but clicking through warnings could hide a LAN MITM. Fix if needed: trust pve-root-ca.pem on devices, or proxy via Caddy under another name
+  - pve.ixphat.xyz:8006 (fallback only) uses Proxmox's self-signed cert: TLS still encrypts, LAN/tailnet only, but clicking through warnings could hide a LAN MITM. Use proxmox.ixphat.xyz (real cert) day to day
+  - Caddy → pve uses tls_insecure_skip_verify (self-signed backend): a LAN MITM between .15 and .42 would go unnoticed. Fix if needed: pin pve-root-ca.pem with tls_trust_pool
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range

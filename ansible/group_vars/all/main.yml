@@ -41,6 +41,5 @@ proxy_domain: ixphat.xyz
 caddy_proxies:
   - name: pihole
     backend: 192.168.1.14:80
-  - name: pve # for later; Pi-hole keeps pve -> .42 direct
+  - name: proxmox # pve.ixphat.xyz:8006 stays direct as fallback
     backend: https://192.168.1.42:8006
-    dns: false
