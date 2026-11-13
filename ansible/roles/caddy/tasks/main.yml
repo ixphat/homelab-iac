@@ -1,0 +1,59 @@
+# Official apt package (unit, user, dirs) + custom binary with the Cloudflare DNS plugin
+# Recipe: https://caddyserver.com/docs/build (custom builds for Debian)
+- name: Add Caddy signing key
+  ansible.builtin.get_url:
+    url: https://dl.cloudsmith.io/public/caddy/stable/gpg.key
+    dest: /usr/share/keyrings/caddy-stable-archive-keyring.asc
+    mode: "0644"
+
+- name: Add Caddy repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/caddy-stable.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main
+    mode: "0644"
+
+- name: Install Caddy
+  ansible.builtin.apt:
+    name: caddy
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
+
+# apt keeps updating caddy.default; it never overwrites our custom binary
+- name: Divert packaged binary
+  ansible.builtin.command: dpkg-divert --divert /usr/bin/caddy.default --rename /usr/bin/caddy
+  args:
+    creates: /usr/bin/caddy.default
+
+- name: Seed custom binary
+  ansible.builtin.copy:
+    src: /usr/bin/caddy.default
+    dest: /usr/bin/caddy.custom
+    remote_src: true
+    force: false
+    mode: "0755"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Register binaries with alternatives
+  community.general.alternatives:
+    name: caddy
+    link: /usr/bin/caddy
+    path: "{{ item.path }}"
+    priority: "{{ item.prio }}"
+  loop:
+    - { path: /usr/bin/caddy.default, prio: 10 }
+    - { path: /usr/bin/caddy.custom, prio: 50 }
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Read installed modules
+  ansible.builtin.command: /usr/bin/caddy.custom list-modules
+  register: caddy_modules
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Experimental command; downloads a new build from caddyserver.com
+- name: Add Cloudflare DNS plugin
+  ansible.builtin.command: /usr/bin/caddy.custom add-package github.com/caddy-dns/cloudflare
+  when: "'dns.providers.cloudflare' not in caddy_modules.stdout"
+  notify: Restart caddy
