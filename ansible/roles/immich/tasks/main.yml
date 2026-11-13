@@ -1,0 +1,17 @@
+# Immich only allows A-Za-z0-9 in DB_PASSWORD
+- name: Immich DB passwords are set
+  ansible.builtin.assert:
+    that: vault_immich_db_passwords[inst.name] | default('') is match('^[A-Za-z0-9]{24,}$')
+    fail_msg: "Set vault_immich_db_passwords.{{ inst.name }} in vault.yml (openssl rand -hex 24)"
+  loop: "{{ immich_instances }}"
+  loop_control:
+    loop_var: inst
+    label: "{{ inst.name }}"
+  no_log: true
+
+- name: Immich instances
+  ansible.builtin.include_tasks: instance.yml
+  loop: "{{ immich_instances }}"
+  loop_control:
+    loop_var: inst
+    label: "{{ inst.name }}"

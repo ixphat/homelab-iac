@@ -1,0 +1,7 @@
+# Pinned, same for all instances. To upgrade: read the release notes, then copy
+# the image lines below from that release's docker-compose.yml. update.yml then pulls them
+immich_version: v3.4.1
+immich_postgres_image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+immich_valkey_image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+immich_tz: Asia/Bangkok
+# DB passwords live in vault.yml: vault_immich_db_passwords: { family: ..., camellia: ... }

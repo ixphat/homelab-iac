@@ -1,0 +1,13 @@
+# Retries: the server may still be starting (migrations) after an update
+- name: Immich answers ping
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ inst.port }}/api/server/ping"
+  register: immich_ping
+  until: immich_ping.status == 200
+  retries: 12
+  delay: 5
+  loop: "{{ immich_instances }}"
+  loop_control:
+    loop_var: inst
+    label: "{{ inst.name }}"
+  check_mode: false # read-only

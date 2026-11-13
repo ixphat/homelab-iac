@@ -1,0 +1,67 @@
+# One Immich instance (inst from immich_instances). Data: /mnt/immich-<name> (virtiofs)
+- name: "{{ inst.name }}: group"
+  ansible.builtin.group:
+    name: immich-{{ inst.name }}
+    gid: "{{ inst.uid }}"
+
+# Runs immich-server; owns the data folder (host sees the same uid)
+- name: "{{ inst.name }}: user"
+  ansible.builtin.user:
+    name: immich-{{ inst.name }}
+    uid: "{{ inst.uid }}"
+    group: immich-{{ inst.name }}
+    shell: /usr/sbin/nologin
+    create_home: false
+  ignore_errors: "{{ ansible_check_mode }}" # group isn't really created in --check
+
+# nofail: VM still boots if the share is missing; Immich then refuses to start (.immich checks)
+- name: "{{ inst.name }}: mount data folder"
+  ansible.posix.mount:
+    src: immich-{{ inst.name }}
+    path: /mnt/immich-{{ inst.name }}
+    fstype: virtiofs
+    opts: defaults,nofail
+    state: mounted
+
+- name: "{{ inst.name }}: mount old folder read-only (import source)"
+  ansible.posix.mount:
+    src: "{{ inst.import_from }}"
+    path: /mnt/{{ inst.import_from }}
+    fstype: virtiofs
+    opts: ro,nofail
+    state: mounted
+  when: inst.import_from is defined
+
+- name: "{{ inst.name }}: data folder owner"
+  ansible.builtin.file:
+    path: /mnt/immich-{{ inst.name }}
+    state: directory
+    owner: "{{ inst.uid }}"
+    group: "{{ inst.uid }}"
+    mode: "0700"
+
+- name: "{{ inst.name }}: compose directory"
+  ansible.builtin.file:
+    path: /opt/immich-{{ inst.name }}
+    state: directory
+    mode: "0700"
+
+- name: "{{ inst.name }}: compose file"
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: /opt/immich-{{ inst.name }}/compose.yml
+    mode: "0644"
+
+- name: "{{ inst.name }}: settings and DB password"
+  ansible.builtin.template:
+    src: env.j2
+    dest: /opt/immich-{{ inst.name }}/.env
+    mode: "0600"
+  diff: false # keep the password out of --diff output
+
+# Recreates containers when the image tags or files change
+- name: "{{ inst.name }}: up"
+  community.docker.docker_compose_v2:
+    project_src: /opt/immich-{{ inst.name }}
+    pull: missing
+  ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
