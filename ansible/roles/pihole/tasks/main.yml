@@ -1,3 +1,14 @@
+# Pi-hole's Caddy record needs at least one name, else dns.hosts gets "192.168.1.15" alone
+- name: caddy_proxies is usable
+  ansible.builtin.assert:
+    that:
+      - caddy_proxies | length > 0
+      - pihole_caddy_names | trim | length > 0 # entries without dns: false
+    fail_msg: >-
+      caddy_proxies (group_vars/all/main.yml) needs at least one entry,
+      and at least one without dns: false
+    quiet: true
+
 - name: Install installer prerequisites
   ansible.builtin.apt:
     name: [curl, ca-certificates, bind9-dnsutils] # dig for health check
