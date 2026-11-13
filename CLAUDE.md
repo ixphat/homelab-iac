@@ -3,7 +3,9 @@
 # homelab-iac
 OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansible runs in WSL
 - pve: 192.168.1.42 (pve.ixphat.xyz), node "pve", one unprivileged LXC per service
-- Planned: Pi-hole 192.168.1.14 (DNS+DHCP), NPM 192.168.1.15, service IPs .11–.49
+- Pi-hole 192.168.1.14 (CT 114, DNS only), planned NPM 192.168.1.15, service IPs .11–.49, VMID = 100 + last octet
+- DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
+- Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
 - Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
