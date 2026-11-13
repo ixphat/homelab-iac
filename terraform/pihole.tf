@@ -39,6 +39,8 @@ resource "proxmox_virtual_environment_container" "pihole" {
   initialization {
     hostname = "pihole"
     dns {
+      # Not ixphat.xyz: PVE puts hostname.domain in /etc/hosts, which Pi-hole serves
+      domain  = "lan"
       servers = ["1.1.1.1"]
     }
     ip_config {
