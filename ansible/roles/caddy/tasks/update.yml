@@ -1,0 +1,20 @@
+# apt only updates caddy.default (diverted); this updates our plugin build
+- name: Current Caddy version
+  ansible.builtin.command: caddy version
+  register: caddy_before
+  changed_when: false
+
+# Experimental command; restores the old binary if the download fails
+- name: Caddy upgrade (keeps plugins)
+  ansible.builtin.command: caddy upgrade
+  changed_when: false
+
+- name: New Caddy version
+  ansible.builtin.command: caddy version
+  register: caddy_after
+  changed_when: caddy_after.stdout != caddy_before.stdout
+  notify: Restart caddy
+
+# Run the new binary before the health check
+- name: Apply Caddy upgrade
+  ansible.builtin.meta: flush_handlers

@@ -1,0 +1,10 @@
+- name: Caddy is running
+  ansible.builtin.command: systemctl is-active caddy
+  changed_when: false
+
+# Full path through Caddy: wildcard cert must be valid, Pi-hole must answer
+- name: HTTPS via Caddy works
+  ansible.builtin.uri:
+    url: https://pihole.{{ proxy_domain }}/admin/
+    follow_redirects: none
+    status_code: [200, 302]
