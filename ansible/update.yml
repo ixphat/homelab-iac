@@ -1,0 +1,47 @@
+# Per container: snapshot -> apt -> service update -> health -> drop snapshot
+# Host name = role name; roles may add tasks/update.yml and tasks/health.yml
+- name: Update containers
+  hosts: containers
+  serial: 1
+  vars:
+    vmid: "{{ 100 + (ansible_host.split('.')[-1] | int) }}" # VMID = 100 + last octet
+    snap: preupdate
+    role_dir: "{{ playbook_dir }}/roles/{{ inventory_hostname }}/tasks"
+  tasks:
+    # Fails if an old snapshot is still there: check that one first
+    - name: Snapshot before update
+      ansible.builtin.command: pct snapshot {{ vmid }} {{ snap }}
+      delegate_to: pve
+      become: true
+
+    - name: Update and check
+      block:
+        - name: apt full-upgrade
+          ansible.builtin.apt:
+            update_cache: true
+            upgrade: full
+            autoremove: true
+
+        - name: Service update
+          ansible.builtin.include_role:
+            name: "{{ inventory_hostname }}"
+            tasks_from: update
+          when: (role_dir + '/update.yml') is file
+
+        - name: Health check
+          ansible.builtin.include_role:
+            name: "{{ inventory_hostname }}"
+            tasks_from: health
+          when: (role_dir + '/health.yml') is file
+      rescue:
+        - name: Unhealthy, keep snapshot
+          ansible.builtin.fail:
+            msg: >-
+              {{ inventory_hostname }} update failed; snapshot '{{ snap }}' kept.
+              Roll back: ssh -t phat@192.168.1.42 'sudo pct rollback {{ vmid }} {{ snap }} --start'
+              To keep the update instead: ssh -t phat@192.168.1.42 'sudo pct delsnapshot {{ vmid }} {{ snap }}'
+
+    - name: Healthy, delete snapshot
+      ansible.builtin.command: pct delsnapshot {{ vmid }} {{ snap }}
+      delegate_to: pve
+      become: true

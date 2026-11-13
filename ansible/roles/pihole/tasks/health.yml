@@ -1,0 +1,9 @@
+- name: FTL is running
+  ansible.builtin.command: systemctl is-active pihole-FTL
+  changed_when: false
+
+- name: Local DNS answers
+  ansible.builtin.command: dig +short @127.0.0.1 pve.ixphat.xyz
+  register: pihole_dig
+  changed_when: false
+  failed_when: pihole_dig.stdout != "192.168.1.42"
