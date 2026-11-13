@@ -3,6 +3,12 @@ resource "proxmox_virtual_environment_container" "pihole" {
   node_name    = "pve"
   vm_id        = 114
   unprivileged = true
+  protection   = true # blocks delete until unset
+
+  # DNS first, others after
+  startup {
+    order = 1
+  }
 
   features {
     nesting = true
