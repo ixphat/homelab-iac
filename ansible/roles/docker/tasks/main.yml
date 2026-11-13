@@ -48,3 +48,19 @@
     mode: "0644"
   notify: Restart docker
   ignore_errors: "{{ ansible_check_mode }}" # /etc/docker comes with the package
+
+# Re-applied by systemd on every Docker (re)start
+- name: DOCKER-USER firewall unit
+  ansible.builtin.template:
+    src: docker-user-firewall.service.j2
+    dest: /etc/systemd/system/docker-user-firewall.service
+    mode: "0644"
+  notify: Restart docker-user-firewall
+
+- name: Enable DOCKER-USER firewall
+  ansible.builtin.systemd_service:
+    name: docker-user-firewall
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
