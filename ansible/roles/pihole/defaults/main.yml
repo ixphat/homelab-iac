@@ -1,14 +1,13 @@
 pihole_upstreams: [1.1.1.1, 1.0.0.1]
 
-# Names served by NPM; add new services here
-pihole_npm_ip: 192.168.1.15
-pihole_npm_names:
-  - pihole.ixphat.xyz
-  - npm.ixphat.xyz
+# Proxied names -> Caddy, from caddy_proxies (group_vars); dns: false skips one
+pihole_caddy_ip: 192.168.1.15
+pihole_caddy_names: >-
+  {% for p in caddy_proxies if p.dns | default(true) %}{{ p.name }}.{{ proxy_domain }} {% endfor %}
 
 pihole_local_hosts:
-  - "{{ pihole_npm_ip }} {{ pihole_npm_names | join(' ') }}"
-  - "192.168.1.42 pve.ixphat.xyz"
+  - "{{ pihole_caddy_ip }} {{ pihole_caddy_names | trim }}"
+  - "192.168.1.42 pve.{{ proxy_domain }}" # direct, works when Caddy is down
 
 # Applied with pihole-FTL --config (TOML values)
 pihole_settings:
