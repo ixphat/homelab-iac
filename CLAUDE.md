@@ -16,7 +16,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
   - Docker from Docker's apt repo, `local` log driver. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml
   - Vaultwarden: vault.ixphat.xyz → .20:8081, data in /opt/vaultwarden/data, ADMIN_TOKEN argon2 hash in vault, signups off. Image tag pinned in roles/vaultwarden/defaults; bump it deliberately, update.yml then pulls it
   - Immich (planned): share /mnt/data1tb/immich via virtiofs (directory mapping), Postgres stays on the VM disk. Verify first: disk-only `qm snapshot` works with virtiofs, and whether the token can attach it or it needs Ansible `qm set` + `ignore_changes`
-- OpenTofu token tofu@pve: role TofuLXC on /, role TofuVM (cloud-init, HWType, CDROM, GuestAgent.Audit) only on /vms/<id> from `tofu_vm_ids`. A deeper ACL replaces /, so TofuLXC is repeated there. New VM = add its ID to `tofu_vm_ids` and run host.yml first
+- OpenTofu token tofu@pve: role TofuLXC on /, role TofuVM (Cloudinit, HWType; CDROM and GuestAgent.Audit tested unneeded) only on /vms/<id> from `tofu_vm_ids`. A deeper ACL replaces /, so TofuLXC is repeated there. New VM = add its ID to `tofu_vm_ids` and run host.yml first
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
