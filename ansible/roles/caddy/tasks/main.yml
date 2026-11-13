@@ -40,9 +40,10 @@
     link: /usr/bin/caddy
     path: "{{ item.path }}"
     priority: "{{ item.prio }}"
+    state: "{{ item.state }}" # auto mode picks the highest priority: custom
   loop:
-    - { path: /usr/bin/caddy.default, prio: 10 }
-    - { path: /usr/bin/caddy.custom, prio: 50 }
+    - { path: /usr/bin/caddy.default, prio: 10, state: present }
+    - { path: /usr/bin/caddy.custom, prio: 50, state: auto }
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Read installed modules
