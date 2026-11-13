@@ -15,7 +15,7 @@
 
 - name: Install Caddy
   ansible.builtin.apt:
-    name: caddy
+    name: [caddy, curl] # curl: local health check
     update_cache: true
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
