@@ -1,0 +1,63 @@
+# Docker VM (Vaultwarden, later Immich). VMID = 100 + last IP octet
+resource "proxmox_virtual_environment_vm" "docker" {
+  node_name = "pve"
+  vm_id     = 120
+  name      = "docker"
+  # holds the Vaultwarden vault
+  protection = true # blocks delete until unset
+
+  # Agent is installed by the Ansible docker role; static IP, so don't wait for it
+  agent {
+    enabled = true
+    wait_for_ip {
+      disabled = true
+    }
+  }
+
+  cpu {
+    cores = 2
+    type  = "host" # Immich ML needs x86-64-v2; single node, no migration
+  }
+
+  memory {
+    dedicated = 2048
+  }
+
+  disk {
+    datastore_id = "local-lvm"
+    import_from  = proxmox_download_file.debian13_cloud.id
+    interface    = "scsi0"
+    size         = 32
+    discard      = "on" # thin LVM: give freed space back
+  }
+
+  network_device {
+    bridge = "vmbr0"
+  }
+
+  operating_system {
+    type = "l26"
+  }
+
+  initialization {
+    dns {
+      domain  = "lan"
+      servers = ["1.1.1.1"]
+    }
+    ip_config {
+      ipv4 {
+        address = "192.168.1.20/24"
+        gateway = "192.168.1.1"
+      }
+    }
+    user_account {
+      username = "phat"
+      keys     = yamldecode(file("${path.module}/../ansible/group_vars/all/main.yml")).phat_ssh_keys
+    }
+  }
+
+  # Image only seeds the first boot; a newer image must never replace this VM
+  lifecycle {
+    ignore_changes = [disk[0].import_from]
+  }
+}
