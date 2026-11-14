@@ -272,3 +272,25 @@
     name: nftables
     state: started
     enabled: true
+
+# Dashboards as code: Grafana re-reads the folder itself; UI edits cannot be saved, change the JSON here
+- name: Dashboard provider
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/dashboards/homelab.yml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      providers:
+        - name: homelab
+          folder: Homelab
+          type: file
+          allowUiUpdates: false
+          options:
+            path: /etc/grafana/dashboards
+  notify: Restart grafana-server
+
+- name: Dashboards
+  ansible.builtin.copy:
+    src: dashboards/
+    dest: /etc/grafana/dashboards/
+    mode: "0644"
