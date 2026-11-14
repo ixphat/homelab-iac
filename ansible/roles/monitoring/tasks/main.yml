@@ -92,3 +92,69 @@
     state: started
     enabled: true
     daemon_reload: true
+
+# Uptime checks + alerts (availability only; disk/backup/sync stay with homelab-check and syncthing-check)
+- name: Install blackbox_exporter and Alertmanager
+  ansible.builtin.apt:
+    name: [prometheus-blackbox-exporter, prometheus-alertmanager]
+    install_recommends: false
+
+# Localhost only; empty cluster address turns off Alertmanager's gossip port (9094 on all interfaces)
+- name: blackbox and Alertmanager flags
+  ansible.builtin.copy:
+    dest: /etc/default/{{ item.name }}
+    mode: "0644"
+    content: |
+      # Managed by Ansible
+      ARGS="{{ item.args }}"
+  loop:
+    - { name: prometheus-blackbox-exporter, args: "--config.file /etc/prometheus/blackbox.yml --web.listen-address=127.0.0.1:9115" }
+    - { name: prometheus-alertmanager, args: "--web.listen-address=127.0.0.1:9093 --cluster.listen-address=" }
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Restart {{ item.name }}
+
+- name: blackbox config
+  ansible.builtin.copy:
+    src: blackbox.yml
+    dest: /etc/prometheus/blackbox.yml
+    mode: "0644"
+  notify: Restart prometheus-blackbox-exporter
+
+- name: Discord webhook for Alertmanager
+  ansible.builtin.copy:
+    dest: /etc/prometheus/discord-webhook
+    content: "{{ vault_discord_webhook_url }}"
+    owner: root
+    group: prometheus
+    mode: "0640"
+  diff: false
+
+- name: Alertmanager config
+  ansible.builtin.copy:
+    src: alertmanager.yml
+    dest: /etc/prometheus/alertmanager.yml
+    mode: "0644"
+    validate: amtool check-config %s
+  notify: Restart prometheus-alertmanager
+
+- name: Alert rules folder
+  ansible.builtin.file:
+    path: /etc/prometheus/rules
+    state: directory
+    mode: "0755"
+
+- name: Alert rules
+  ansible.builtin.copy:
+    src: rules.yml
+    dest: /etc/prometheus/rules/homelab.yml
+    mode: "0644"
+    validate: promtool check rules %s
+  notify: Reload prometheus
+
+- name: Enable blackbox and Alertmanager
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: [prometheus-blackbox-exporter, prometheus-alertmanager]

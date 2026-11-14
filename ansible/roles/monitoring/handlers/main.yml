@@ -13,3 +13,13 @@
     name: pve-exporter
     state: restarted
     daemon_reload: true
+
+- name: Restart prometheus-blackbox-exporter
+  ansible.builtin.service:
+    name: prometheus-blackbox-exporter
+    state: restarted
+
+- name: Restart prometheus-alertmanager
+  ansible.builtin.service:
+    name: prometheus-alertmanager
+    state: restarted
