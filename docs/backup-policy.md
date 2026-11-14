@@ -28,15 +28,15 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | Ransomware/compromise in the VM | read-only mount; PC keeps old versions, server can't reach them |
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
-| Stolen/lost PC | **Accepted risk**: no disk encryption; vault items stay encrypted with the master password |
-| Fire/theft at home | **Not covered** (see accepted risks) |
+| Stolen/lost PC | **Accepted risk** [R-017](risk-register.md#r-017): no disk encryption; vault items stay encrypted with the master password |
+| Fire/theft at home | **Not covered**, accepted as [R-009](risk-register.md#r-009) |
 
 ## App backup design (Vaultwarden, ezBookkeeping)
 
 - `roles/docker` installs one script, `/usr/local/sbin/app-backup <app> <data dir> <db> [extra globs]`; each app role adds a `<app>-backup` timer (`tasks_from: timer`, shared with `syncthing-check`). Runs on the VM (images have no sqlite3). A failed step fails the unit, which `syncthing-check` alerts on
 - Written to `<date>.tmp`, renamed only when complete; `/opt/backups` is root:1102 `0750`, so Syncthing (uid 1102) can read but not write
 - Syncthing folder `backups` (marker `vaultwarden/`), send-only, mounted read-only; same hardening and PC settings as camellia. PC path: `C:\Users\Phat\Phat\Backups\homelab-backups`
-- Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not (see accepted risks)
+- Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not ([R-017](risk-register.md#r-017))
 
 **Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
@@ -56,15 +56,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 
 ## Accepted risks
 
-- No offsite copy: fire/theft could destroy server and PCs together. Mitigation: refresh the offline hard copy and keep it elsewhere
-- RPO depends on a PC being switched on; a PC off for >3 days is alerted, not prevented
-- **Concentration in VM 120**: Vaultwarden, Immich, Syncthing and ezBookkeeping share one VM, so a VM failure or compromise hits all of them. Limited by: one uid and data folder per app, published ports Caddy-only (DOCKER-USER), backups mounted read-only, recovery copies outside the VM (vzdump, PCs). Full isolation (one VM per app) not worth the RAM/upkeep; Vaultwarden is the first candidate if tightened
-- **Separation of duties: not applicable** (single operator does every role). Compensating: changes go through git + `--check --diff` before apply, alerts to Discord
-- Old ezBookkeeping LXC archive `vzdump-lxc-120-2026_11_12-03_09_26.tar.zst` (verified source of the migration) kept on backup-hdd as a fallback; never auto-pruned (`ct/120` group). Delete by hand after a few weeks of stable running; the 4 older ones were deleted 2026-11-14 with owner OK
-- **Monitoring history only in vzdump**: Prometheus data (90 days) and Grafana's own DB are only in the nightly vzdump of CT 116 (crash-consistent). Dashboards, datasource, alert rules and all config are in this repo, so losing CT 116 loses graph history, not setup
-- **Monitoring runs on the same host it watches**: if pve is down, no alert comes from Prometheus either; homelab-check only covers the monitoring CT once a day. A pve outage shows as missing Discord messages, not as an alert
-- Old DB dumps accumulate on the PCs (ignoreDelete); prune by hand when space matters
-- **No encryption at rest on the PCs** (owner decision 2026-11-14: no BitLocker on any PC; `manage-bde -status C:` on the ExpertBook showed Fully Decrypted, Protection Off). A stolen PC exposes camellia photos and the Vaultwarden backup's `rsa_key.pem` (it is the live server's key: a thief could forge login tokens for vault.ixphat.xyz and fetch or delete encrypted items, not read them; only from the LAN or tailnet, the server is not internet-facing). Vault items stay encrypted with the master password. Mitigation: physical security; **if a PC is lost, rotate the key**: stop vaultwarden, delete `/opt/vaultwarden/data/rsa_key*`, start it (new key, all sessions log out)
+All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), old ezBookkeeping archive (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), no PC disk encryption incl. the `rsa_key.pem` rotation steps (R-017).
 
 ## Control mapping
 

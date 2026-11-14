@@ -1,0 +1,240 @@
+# Risk register
+
+Single source of truth for risks in this homelab. Other docs link here instead of repeating them.
+Owner of every risk: Phat. Last review: 2026-11-15. Next review: **2027-02-15** (quarterly, with the restore test in [backup-policy.md](backup-policy.md)).
+
+## Method
+
+ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
+
+1. **Identify**: asset, threat, and the weakness that lets the threat hit the asset
+2. **Analyse**: likelihood (L) and impact (I), each 1–5; score = L × I (1–25)
+   - L: 1 rare (not expected in 5 years) · 2 unlikely · 3 possible (once in 1–2 years) · 4 likely · 5 expected (several times a year)
+   - I: 1 negligible · 2 minor (annoyance, quick fix) · 3 moderate (a service down for a day, or limited data exposure) · 4 major (loss or exposure of personal data, or LAN-wide outage) · 5 severe (passwords, finances or all photos lost or exposed; full infrastructure takeover)
+3. **Evaluate**: **inherent** = score with no controls; **residual** = score with the existing controls listed
+   - Residual 1–8: may be accepted
+   - Residual 9–14: accept only with a reason and a planned fix
+   - Residual ≥ 15: must be treated before acceptance
+4. **Treat**: accept (retain), mitigate (modify), transfer (share) or avoid
+5. **Monitor**: review every quarter, and whenever a change touches the asset
+
+## Summary
+
+| ID | Risk | Inherent | Residual | Treatment |
+|---|---|---|---|---|
+| [R-001](#r-001) | pve fallback URL uses a self-signed cert | 10 | 5 | Accept |
+| [R-002](#r-002) | Caddy → pve skips TLS verification | 10 | 5 | Accept |
+| [R-003](#r-003) | OpenTofu → pve skips TLS verification | 10 | 5 | Accept |
+| [R-004](#r-004) | Caddy plugin build unsigned, no checksum | 10 | 10 | Accept (planned fix) |
+| [R-005](#r-005) | Pi-hole install/update unpinned, as root | 8 | 8 | Accept |
+| [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
+| [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
+| [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
+| [R-009](#r-009) | No offsite copy | 5 | 5 | Accept |
+| [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
+| [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
+| [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
+| [R-013](#r-013) | Old ezBookkeeping archive kept on backup-hdd | 2 | 2 | Accept (delete later) |
+| [R-014](#r-014) | Monitoring history only in vzdump | 4 | 4 | Accept |
+| [R-015](#r-015) | Monitoring runs on the host it watches | 12 | 4 | Mitigate |
+| [R-016](#r-016) | Old DB dumps pile up on the PCs | 3 | 3 | Accept |
+| [R-017](#r-017) | No disk encryption on the PCs | 8 | 8 | Accept |
+| [R-018](#r-018) | ntfy topic is secret-by-obscurity | 4 | 4 | Accept |
+| [R-019](#r-019) | Dead man's switch depends on one SaaS | 6 | 4 | Accept |
+| [R-020](#r-020) | Health probes use plain HTTP | 1 | 1 | Accept |
+| [R-021](#r-021) | CI scanners installed by version, not hash | 4 | 2 | Mitigate + accept |
+| [R-022](#r-022) | IaC scanner has no Proxmox rules | 6 | 6 | Accept |
+
+No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
+
+## Risks
+
+### R-001
+**pve fallback URL uses Proxmox's self-signed cert**
+- **Asset**: Proxmox web UI and API (pve.ixphat.xyz:8006)
+- **Threat**: a LAN MITM goes unnoticed because users click through certificate warnings
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Treatment**: accept. It is only the fallback for when Caddy is down; daily use goes through proxmox.ixphat.xyz, which has a valid cert
+- **Controls**: reachable from the LAN and tailnet only; Caddy proxy (`ansible/group_vars/all/main.yml` `caddy_proxies`, d93de0e)
+- **Fix if needed**: replace pve's cert with an ACME cert
+
+### R-002
+**Caddy → pve uses `tls_insecure_skip_verify`**
+- **Asset**: Proxmox session cookies and credentials passing through Caddy
+- **Threat**: a MITM between .15 and .42 reads or changes the traffic
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Treatment**: accept
+- **Controls**: Caddy (CT 115) and pve share one bridge on one physical host, so the traffic normally never leaves the host; ARP spoofing from the LAN could still redirect it; `ansible/roles/caddy/templates/Caddyfile.j2`
+- **Fix if needed**: pin `pve-root-ca.pem` with `tls_trust_pool` (pve-exporter already does this: 67aff75)
+
+### R-003
+**OpenTofu → pve uses `insecure = true`**
+- **Asset**: the `tofu@pve` API token
+- **Threat**: a LAN MITM captures the token and then creates or changes guests
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Treatment**: accept
+- **Controls**: the token has only the TofuLXC role, plus TofuVM per VM (`ansible/host.yml`, Step 7), not Administrator; it is used from the LAN only; it comes from an environment variable and is never stored in the repo; `terraform/providers.tf`
+- **Fix if needed**: point the provider at `pve-root-ca.pem`
+
+### R-004
+**Caddy plugin build comes from caddyserver.com with no checksum or signature**
+- **Asset**: the Caddy binary, which sees all TLS traffic (Vaultwarden included)
+- **Threat**: a compromised build service swaps in a malicious proxy
+- **Score**: inherent L2 × I5 = 10, residual L2 × I5 = 10
+- **Treatment**: accept, with a planned fix. Owner's reason: the build service is run by the Caddy project and is downloaded over HTTPS
+- **Controls**: HTTPS download; snapshot before every update (`ansible/update.yml`); c89e8c3
+- **Planned fix**: build with xcaddy in CI and pin the binary's hash (backlog, next quarter)
+
+### R-005
+**Pi-hole installs from `basic-install.sh` on GitHub master and updates with `pihole -up`, both unpinned and as root**
+- **Asset**: CT 114, which provides DNS for the whole LAN
+- **Threat**: a compromised pi-hole repo gets root in CT 114 and can redirect DNS
+- **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
+- **Treatment**: accept
+- **Controls**: an unprivileged LXC (no root on the host); snapshot before every update (`ansible/update.yml`); the router hands out 1.1.1.1 as fallback DNS; f5ccd2e
+- **Fix if needed**: pin a release tag and check the script's hash
+
+### R-006
+**Tailnet clients show up as 192.168.1.13 in app logs**
+- **Asset**: app logs used for accountability (Vaultwarden, Immich, ezBookkeeping)
+- **Threat**: an action by a tailnet client can't be traced to its device
+- **Score**: inherent L3 × I2 = 6, residual L3 × I2 = 6
+- **Treatment**: accept. Tailscale userspace mode in an unprivileged LXC masquerades the traffic, and fixing it would need a privileged LXC
+- **Controls**: the Tailscale admin console still logs which device connected; LAN clients show their real IP (23d6d6d)
+
+### R-007
+**A PC running Tailscale routes 192.168.1.0/24 through CT 113, even at home**
+- **Asset**: the PC's LAN access (availability)
+- **Threat**: when CT 113 stops, the PC loses the LAN (seen 2026-11-14)
+- **Score**: inherent L3 × I2 = 6, residual L2 × I2 = 4
+- **Treatment**: accept
+- **Controls**: written procedure: disconnect Tailscale, or turn off "use subnet routes", at home; GuestDown alert for CT 113 (`ansible/roles/monitoring/files/rules.yml`)
+
+### R-008
+**virtiofsd runs as root with no uid mapping and no read-only option**
+- **Asset**: the files on pve's data disk that are shared into VM 120
+- **Threat**: root in VM 120 can write to the shared host folders under any uid
+- **Score**: inherent L2 × I4 = 8, residual L2 × I3 = 6
+- **Treatment**: mitigate, then accept
+- **Controls**: only the two Immich folders are mapped, never all of /mnt/data1tb (pve-backup stays unreachable); `pve_dir_mappings` is the single source and `ansible/host.yml` asserts each mapping's path; Syncthing mounts camellia `:ro`; ecd1eab
+
+### R-009
+**No offsite copy**
+- **Asset**: all data (photos, passwords, finances)
+- **Threat**: fire or theft at home destroys the server and the PCs together
+- **Score**: inherent L1 × I5 = 5, residual L1 × I5 = 5
+- **Treatment**: accept
+- **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients
+- **Fix if needed**: keep the offline hard copy outside the home and refresh it; or add an encrypted cloud copy
+
+### R-010
+**Backup RPO depends on a PC being switched on**
+- **Asset**: camellia photos and app backups (one day RPO)
+- **Threat**: a PC stays off, the server copy is lost, and days of data go with it
+- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6
+- **Treatment**: mitigate, then accept
+- **Controls**: `syncthing-check` alerts when a PC hasn't connected for more than 3 days or isn't fully synced (`ansible/roles/syncthing/templates/syncthing-check.py.j2`, 49bc06b); 14 days of app backups also stay on the VM
+
+### R-011
+**Vaultwarden, Immich, Syncthing and ezBookkeeping share VM 120**
+- **Asset**: all four apps and their data
+- **Threat**: one VM failure or compromise hits them all
+- **Score**: inherent L2 × I5 = 10, residual L2 × I4 = 8
+- **Treatment**: mitigate, then accept. One VM per app isn't worth the RAM and upkeep; Vaultwarden is the first to split out if this is tightened
+- **Controls**: one uid and data folder per app; published ports reachable only from Caddy (DOCKER-USER, `ansible/roles/docker/templates/docker-user-firewall.service.j2`); backups mounted read-only; recovery copies outside the VM (vzdump, PCs)
+
+### R-012
+**No separation of duties: one operator does every role**
+- **Asset**: integrity of every change
+- **Threat**: a mistaken or malicious change goes unreviewed
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
+- **Treatment**: mitigate, then accept (no separation is possible with one person)
+- **Controls**: every change goes through git; `--check --diff` and `tofu plan` before apply; CI security scans on every push (`.github/workflows/security.yml`, 6125bcc); Discord alerts
+
+### R-013
+**Old ezBookkeeping LXC archive `vzdump-lxc-120-2026_11_12-03_09_26.tar.zst` kept on backup-hdd**
+- **Asset**: financial data in a stale copy
+- **Threat**: retained longer than needed; it is never pruned automatically
+- **Score**: inherent L1 × I2 = 2, residual L1 × I2 = 2
+- **Treatment**: accept until the migration has run stably for a few weeks, then delete it by hand. The 4 older archives were deleted 2026-11-14
+- **Controls**: it sits on the root-only backup disk; SHA-256 recorded in [backup-policy.md](backup-policy.md)
+
+### R-014
+**Monitoring history exists only in vzdump**
+- **Asset**: 90 days of Prometheus metrics and Grafana's DB in CT 116
+- **Threat**: losing CT 116 loses the graph history
+- **Score**: inherent L2 × I2 = 4, residual L2 × I2 = 4
+- **Treatment**: accept
+- **Controls**: nightly vzdump; dashboards, datasource, rules and all config are in this repo (`ansible/roles/monitoring`)
+
+### R-015
+**Monitoring runs on the host it watches**
+- **Asset**: alerting
+- **Threat**: pve goes down, so Prometheus and Alertmanager go down with it and no alert is sent
+- **Score**: inherent L3 × I4 = 12, residual L1 × I4 = 4
+- **Treatment**: mitigate
+- **Controls**: Alertmanager's always-firing Watchdog pings healthchecks.io every 5 minutes, so silence (pve or CT 116 down) alerts by email and ntfy (`ansible/roles/monitoring/files/alertmanager.yml`, bebedfc); `homelab-check` also checks CT 116 daily
+- **Note**: the old text in backup-policy.md ("a pve outage shows as missing Discord messages") predates the dead man's switch and is replaced by this entry
+
+### R-016
+**Old DB dumps accumulate on the PCs (ignoreDelete)**
+- **Asset**: PC disk space
+- **Threat**: the disk fills up
+- **Score**: inherent L3 × I1 = 3, residual L3 × I1 = 3
+- **Treatment**: accept; prune by hand when space matters
+
+### R-017
+**No disk encryption on the PCs**
+- **Asset**: camellia photos and the Vaultwarden backup on the PCs, including `rsa_key.pem`
+- **Threat**: a stolen PC exposes the photos; with the live server's `rsa_key.pem` a thief could forge login tokens for vault.ixphat.xyz and fetch or delete encrypted items (not read them), from the LAN or tailnet only
+- **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
+- **Treatment**: accept (owner decision 2026-11-14: no BitLocker; `manage-bde -status C:` on the ExpertBook showed Fully Decrypted, Protection Off)
+- **Controls**: physical security; vault items stay encrypted with the master password; Vaultwarden is not internet-facing; 420a8e4
+- **If a PC is lost**: rotate the key: stop vaultwarden, delete `/opt/vaultwarden/data/rsa_key*`, start it (this creates a new key and logs out all sessions)
+
+### R-018
+**ntfy topic is secret-by-obscurity**
+- **Asset**: the dead man's switch alert channel (healthchecks.io → ntfy)
+- **Threat**: anyone who knows or guesses the topic name can read the alerts (which reveal job names and outage times) or post fake ones
+- **Score**: inherent L2 × I2 = 4, residual L2 × I2 = 4
+- **Treatment**: accept
+- **Controls**: alerts carry no secrets; email is a second, independent channel. **Not verified**: the owner should confirm the topic is a long random string
+- **Fix if needed**: self-host ntfy with access control, or use a reserved topic
+
+### R-019
+**The dead man's switch depends on a single SaaS (healthchecks.io)**
+- **Asset**: the alerts sent when everything is down or a job never ran
+- **Threat**: while healthchecks.io is down, neither its ntfy nor its email alerts arrive
+- **Score**: inherent L2 × I3 = 6, residual L2 × I2 = 4
+- **Treatment**: accept
+- **Controls**: Discord alerts (homelab-check, syncthing-check, Alertmanager, PVE notifications) don't go through healthchecks.io, so only the "everything is silent" case depends on it; pings use `-` and `--retry 3`, so a healthchecks.io outage never fails a job
+
+### R-020
+**Health probes use plain HTTP**
+- **Asset**: Vaultwarden, Immich and ezBookkeeping health responses
+- **Threat**: interception (Checkov `CKV2_ANSIBLE_1`)
+- **Score**: inherent L1 × I1 = 1, residual L1 × I1 = 1
+- **Treatment**: accept. The probes go to the VM's own IP, so the packets never leave the VM; skipped inline in the `health.yml` files with this reason (8c04bf6)
+
+### R-021
+**CI scanners are pinned by version but not by hash, and there is no Dependabot**
+- **Asset**: the CI results
+- **Threat**: a compromised PyPI release of Checkov or ansible-lint tampers with the results
+- **Score**: inherent L2 × I2 = 4, residual L1 × I2 = 2
+- **Treatment**: mitigate, then accept
+- **Controls**: `permissions: contents: read`, no secrets in CI, `persist-credentials: false`, actions pinned by full commit SHA, the gitleaks binary checked by sha256 (6125bcc)
+- **Fix if needed**: `pip install --require-hashes`; add Dependabot for the actions
+
+### R-022
+**The IaC scanner has no rules for bpg/proxmox**
+- **Asset**: assurance about `terraform/`
+- **Threat**: a clean Checkov result is taken as "secure" when Checkov ran 0 checks on Terraform
+- **Score**: inherent L3 × I2 = 6, residual L3 × I2 = 6
+- **Treatment**: accept (no scanner covers this provider: Trivy doesn't either)
+- **Controls**: `tofu validate` and tflint in CI; every `tofu plan` is reviewed by the owner before apply; the gap is stated in the workflow
+
+## Risk acceptance
+
+I, Phat, owner of this homelab and of every risk above, have reviewed this register on 2026-11-15. I accept the residual risks as listed, given the controls and planned fixes stated. I will review the register by 2027-02-15, and earlier when a change touches an affected asset.
+
+Signed: Phat (owner), 2026-11-15
