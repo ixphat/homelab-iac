@@ -158,3 +158,117 @@
     state: started
     enabled: true
   loop: [prometheus-blackbox-exporter, prometheus-alertmanager]
+
+# Grafana from its own apt repo (no Debian package)
+- name: Grafana signing key
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg-full.key
+    dest: /etc/apt/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Grafana repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grafana.sources
+    content: |
+      Types: deb
+      URIs: https://apt.grafana.com
+      Suites: stable
+      Components: main
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Pin Grafana {{ grafana_version }}
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/grafana
+    content: |
+      Package: grafana
+      Pin: version {{ grafana_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
+- name: Install Grafana
+  ansible.builtin.apt:
+    name: grafana={{ grafana_version }}
+    update_cache: true
+
+# GF_* env vars override grafana.ini, so the packaged ini stays untouched (no upgrade prompts)
+- name: Grafana settings (admin password)
+  ansible.builtin.copy:
+    dest: /etc/grafana/homelab.env
+    owner: root
+    group: root
+    mode: "0600" # systemd reads it as root
+    content: |
+      GF_SERVER_HTTP_ADDR={{ ansible_host }}
+      GF_SERVER_ROOT_URL=https://grafana.{{ proxy_domain }}
+      GF_SECURITY_ADMIN_USER=admin
+      GF_SECURITY_ADMIN_PASSWORD={{ vault_grafana_admin_password }}
+      GF_USERS_ALLOW_SIGN_UP=false
+      GF_AUTH_ANONYMOUS_ENABLED=false
+      GF_ANALYTICS_REPORTING_ENABLED=false
+      GF_ANALYTICS_CHECK_FOR_UPDATES=false
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
+      GF_NEWS_NEWS_FEED_ENABLED=false
+  diff: false # keep the password out of --diff output
+  notify: Restart grafana-server
+
+- name: Grafana drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/grafana-server.service.d
+    state: directory
+    mode: "0755"
+
+# Settings come from the env file; who may connect is set in nftables.conf (systemd IPAddressAllow is a no-op in an unprivileged LXC)
+- name: Grafana drop-in (settings)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/grafana-server.service.d/homelab.conf
+    mode: "0644"
+    content: |
+      [Service]
+      EnvironmentFile=/etc/grafana/homelab.env
+  notify: Restart grafana-server
+
+# Provisioned from the repo: edits in the UI are not saved back, change the files here
+- name: Grafana datasource
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/datasources/homelab.yml
+    owner: root
+    group: grafana
+    mode: "0640"
+    content: |
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          uid: prometheus
+          type: prometheus
+          url: http://127.0.0.1:9090
+          isDefault: true
+          editable: false
+  notify: Restart grafana-server
+
+- name: Enable Grafana
+  ansible.builtin.systemd_service:
+    name: grafana-server
+    state: started
+    enabled: true
+    daemon_reload: true
+
+# Grafana listens on the LAN for Caddy; nftables lets only Caddy (and this LXC) reach it
+- name: Install nftables
+  ansible.builtin.apt:
+    name: nftables
+
+- name: Firewall rules
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0755"
+    validate: nft -c -f %s
+  notify: Restart nftables
+
+- name: Enable nftables
+  ansible.builtin.service:
+    name: nftables
+    state: started
+    enabled: true

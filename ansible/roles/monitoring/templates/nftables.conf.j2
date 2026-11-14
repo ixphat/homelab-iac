@@ -1,0 +1,12 @@
+#!/usr/sbin/nft -f
+# Managed by Ansible (roles/monitoring). Only Grafana's port is restricted; everything else is open
+flush ruleset
+
+table inet homelab {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iifname "lo" accept
+    tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept
+    tcp dport 3000 drop
+  }
+}

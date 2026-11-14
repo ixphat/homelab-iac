@@ -1,3 +1,7 @@
 # Pinned; bump deliberately (pypi.org/project/prometheus-pve-exporter), services.yml then upgrades the venv
 pve_exporter_version: 3.11.0
 # API token secret lives in vault.yml (vault_pve_exporter_token); user/token created by host.yml
+
+# Pinned via /etc/apt/preferences.d/grafana (update.yml's full-upgrade keeps it); bump deliberately
+grafana_version: 13.3.1
+# Admin password in vault.yml (vault_grafana_admin_password); only used when Grafana first creates its DB
