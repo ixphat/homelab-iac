@@ -1,11 +1,11 @@
 # One Immich instance (inst from immich_instances). Data: /mnt/immich-<name> (virtiofs)
-- name: "{{ inst.name }}: group"
+- name: Group for instance {{ inst.name }}
   ansible.builtin.group:
     name: immich-{{ inst.name }}
     gid: "{{ inst.uid }}"
 
 # Runs immich-server; owns the data folder (host sees the same uid)
-- name: "{{ inst.name }}: user"
+- name: User for instance {{ inst.name }}
   ansible.builtin.user:
     name: immich-{{ inst.name }}
     uid: "{{ inst.uid }}"
@@ -15,7 +15,7 @@
   ignore_errors: "{{ ansible_check_mode }}" # group isn't really created in --check
 
 # nofail: VM still boots if the share is missing; Immich then refuses to start (.immich checks)
-- name: "{{ inst.name }}: mount data folder"
+- name: Mount data folder of instance {{ inst.name }}
   ansible.posix.mount:
     src: immich-{{ inst.name }}
     path: /mnt/immich-{{ inst.name }}
@@ -23,7 +23,7 @@
     opts: defaults,nofail
     state: mounted
 
-- name: "{{ inst.name }}: data folder owner"
+- name: Data folder owner of instance {{ inst.name }}
   ansible.builtin.file:
     path: /mnt/immich-{{ inst.name }}
     state: directory
@@ -31,19 +31,19 @@
     group: "{{ inst.uid }}"
     mode: "0700"
 
-- name: "{{ inst.name }}: compose directory"
+- name: Compose directory of instance {{ inst.name }}
   ansible.builtin.file:
     path: /opt/immich-{{ inst.name }}
     state: directory
     mode: "0700"
 
-- name: "{{ inst.name }}: compose file"
+- name: Compose file of instance {{ inst.name }}
   ansible.builtin.template:
     src: compose.yml.j2
     dest: /opt/immich-{{ inst.name }}/compose.yml
     mode: "0644"
 
-- name: "{{ inst.name }}: settings and DB password"
+- name: Settings and DB password of instance {{ inst.name }}
   ansible.builtin.template:
     src: env.j2
     dest: /opt/immich-{{ inst.name }}/.env
@@ -51,7 +51,7 @@
   diff: false # keep the password out of --diff output
 
 # Recreates containers when the image tags or files change
-- name: "{{ inst.name }}: up"
+- name: Start instance {{ inst.name }}
   community.docker.docker_compose_v2:
     project_src: /opt/immich-{{ inst.name }}
     pull: missing

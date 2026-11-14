@@ -11,7 +11,7 @@
     loop_var: img # role is included from a loop that already uses item
     label: "{{ img.name }}"
 
-- name: Pinned digests match {{ immich_version }} in the registry
+- name: Pinned digests match the registry for {{ immich_version }}
   ansible.builtin.uri:
     url: "https://ghcr.io/v2/immich-app/{{ img.img.name }}/manifests/{{ immich_version }}"
     method: HEAD

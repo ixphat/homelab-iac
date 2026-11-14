@@ -37,7 +37,7 @@
     name: docker
     tasks_from: timer
   vars:
-    timer_name: vaultwarden-backup
-    timer_description: vaultwarden nightly backup
-    timer_exec: /usr/local/sbin/app-backup vaultwarden {{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'
-    timer_schedule: "*-*-* 02:30"
+    docker_timer_name: vaultwarden-backup
+    docker_timer_description: vaultwarden nightly backup
+    docker_timer_exec: /usr/local/sbin/app-backup vaultwarden {{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'
+    docker_timer_schedule: "*-*-* 02:30"

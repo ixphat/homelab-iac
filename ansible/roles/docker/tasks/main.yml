@@ -66,12 +66,12 @@
   ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
 # --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer ---
-- name: sqlite3 for online backups, curl for healthchecks.io pings
+- name: Install sqlite3 for online backups, curl for healthchecks.io pings
   ansible.builtin.apt:
     name: [sqlite3, curl]
 
 # Ping base URL for timer.yml jobs (root only: anyone with it could fake a ping)
-- name: healthchecks.io ping URL
+- name: Healthchecks.io ping URL
   ansible.builtin.copy:
     dest: /etc/healthchecks.env
     content: "HC_PING=https://hc-ping.com/{{ vault_healthchecks_ping_key }}\n"
@@ -85,7 +85,7 @@
     group: "{{ backup_gid }}"
     mode: "0750"
 
-- name: app-backup script
+- name: Install app-backup script
   ansible.builtin.template:
     src: app-backup.sh.j2
     dest: /usr/local/sbin/app-backup

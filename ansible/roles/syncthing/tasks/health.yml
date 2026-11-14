@@ -1,8 +1,8 @@
 # Uses the compose healthcheck; retries while it starts (interval 1m)
 - name: Syncthing container is healthy
   ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Health.Status{{ "}}" }}' syncthing
-  register: st_health
-  until: st_health.stdout == 'healthy'
+  register: syncthing_health
+  until: syncthing_health.stdout == 'healthy'
   retries: 12
   delay: 10
   changed_when: false

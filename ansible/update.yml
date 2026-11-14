@@ -14,10 +14,11 @@
       ansible.builtin.command: "{{ pve_cmd }} snapshot {{ vmid }} {{ snap }}"
       delegate_to: pve
       become: true
+      changed_when: true
 
     - name: Update and check
       block:
-        - name: apt full-upgrade
+        - name: Apt full-upgrade
           ansible.builtin.apt:
             update_cache: true
             upgrade: full
@@ -47,6 +48,7 @@
       ansible.builtin.command: "{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}"
       delegate_to: pve
       become: true
+      changed_when: true
 
     # Debian's unattended-upgrades kernel hook creates it; LXCs share pve's kernel, so mostly VMs
     - name: Check if a reboot is needed

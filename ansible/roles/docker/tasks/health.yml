@@ -1,6 +1,9 @@
 - name: Docker, guest agent and firewall are running
-  ansible.builtin.command: systemctl is-active docker qemu-guest-agent docker-user-firewall
-  changed_when: false
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: docker_units
+  failed_when: docker_units.status.ActiveState != 'active'
+  loop: [docker, qemu-guest-agent, docker-user-firewall]
   check_mode: false # read-only
 
 - name: App health

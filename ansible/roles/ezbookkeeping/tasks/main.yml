@@ -5,12 +5,12 @@
     fail_msg: Set vault_ezbookkeeping_secret_key in vault.yml (secret_key from the old ezbookkeeping.ini)
   no_log: true
 
-- name: ezbookkeeping group
+- name: Group ezbookkeeping
   ansible.builtin.group:
     name: ezbookkeeping
     gid: "{{ ezbookkeeping_uid }}"
 
-- name: ezbookkeeping user (runs the container, owns its data)
+- name: User ezbookkeeping (runs the container, owns its data)
   ansible.builtin.user:
     name: ezbookkeeping
     uid: "{{ ezbookkeeping_uid }}"
@@ -19,7 +19,7 @@
     create_home: false
   ignore_errors: "{{ ansible_check_mode }}" # group isn't really created in --check
 
-- name: ezBookkeeping directory
+- name: Directory for ezBookkeeping
   ansible.builtin.file:
     path: "{{ ezbookkeeping_dir }}"
     state: directory
@@ -50,7 +50,7 @@
   diff: false # keep the secret out of --diff output
 
 # Recreates the container when the image tag or files change
-- name: ezBookkeeping up
+- name: Start ezBookkeeping
   community.docker.docker_compose_v2:
     project_src: "{{ ezbookkeeping_dir }}"
     pull: missing
@@ -62,8 +62,8 @@
     name: docker
     tasks_from: timer
   vars:
-    timer_name: ezbookkeeping-backup
-    timer_description: ezbookkeeping nightly backup
+    docker_timer_name: ezbookkeeping-backup
+    docker_timer_description: ezbookkeeping nightly backup
     # ../storage: transaction pictures and avatars (outside the data dir)
-    timer_exec: /usr/local/sbin/app-backup ezbookkeeping {{ ezbookkeeping_dir }}/data ezbookkeeping.db ../storage
-    timer_schedule: "*-*-* 02:35"
+    docker_timer_exec: /usr/local/sbin/app-backup ezbookkeeping {{ ezbookkeeping_dir }}/data ezbookkeeping.db ../storage
+    docker_timer_schedule: "*-*-* 02:35"

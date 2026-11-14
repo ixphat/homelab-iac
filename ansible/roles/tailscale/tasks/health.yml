@@ -1,5 +1,5 @@
 - name: Tailscale is connected
   ansible.builtin.command: tailscale status --json
-  register: ts_health
+  register: tailscale_health
   changed_when: false
-  failed_when: (ts_health.stdout | from_json).BackendState != 'Running'
+  failed_when: (tailscale_health.stdout | from_json).BackendState != 'Running'

@@ -1,36 +1,36 @@
-# Daily systemd job: <timer_name>.service + .timer
-# Vars: timer_name, timer_description, timer_exec (ExecStart), timer_schedule (OnCalendar)
-- name: "{{ timer_name }} service and timer"
+# Daily systemd job: <docker_timer_name>.service + .timer
+# Vars: docker_timer_name, docker_timer_description, docker_timer_exec (ExecStart), docker_timer_schedule (OnCalendar)
+- name: Service and timer for {{ docker_timer_name }}
   ansible.builtin.copy:
-    dest: /etc/systemd/system/{{ timer_name }}.{{ unit.ext }}
+    dest: /etc/systemd/system/{{ docker_timer_name }}.{{ unit.ext }}
     content: "{{ unit.content }}"
     mode: "0644"
   loop:
     - ext: service
       content: |
         [Unit]
-        Description={{ timer_description }}
+        Description={{ docker_timer_description }}
         [Service]
         Type=oneshot
-        ExecStart={{ timer_exec }}
+        ExecStart={{ docker_timer_exec }}
         # Dead man's switch: ping only after success; "-" so a healthchecks.io outage doesn't fail the job
         EnvironmentFile=/etc/healthchecks.env
-        ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/{{ timer_name }}
+        ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/{{ docker_timer_name }}
     - ext: timer
       content: |
         [Unit]
-        Description={{ timer_description }}
+        Description={{ docker_timer_description }}
         [Timer]
-        OnCalendar={{ timer_schedule }}
+        OnCalendar={{ docker_timer_schedule }}
         Persistent=true
         [Install]
         WantedBy=timers.target
   loop_control:
     loop_var: unit # item is taken: the docker role loops over docker_apps
 
-- name: "{{ timer_name }} timer enabled"
+- name: Enable timer {{ docker_timer_name }}
   ansible.builtin.systemd_service:
-    name: "{{ timer_name }}.timer"
+    name: "{{ docker_timer_name }}.timer"
     enabled: true
     state: started
     daemon_reload: true

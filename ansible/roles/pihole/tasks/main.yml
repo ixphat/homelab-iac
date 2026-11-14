@@ -1,5 +1,5 @@
 # Pi-hole's Caddy record needs at least one name, else dns.hosts gets "192.168.1.15" alone
-- name: caddy_proxies is usable
+- name: Check caddy_proxies is usable
   ansible.builtin.assert:
     that:
       - caddy_proxies | length > 0
@@ -50,6 +50,11 @@
       ansible.builtin.command: bash /root/pihole-install.sh --unattended
       args:
         creates: /usr/local/bin/pihole
+  # Stop with a hint: a half-finished install is not retried (creates: above)
+  rescue:
+    - name: Pi-hole install failed
+      ansible.builtin.fail:
+        msg: Pi-hole install failed. Check CT 114, remove /usr/local/bin/pihole if it exists, then rerun.
 
 # As root (per docs); FTL fixes file ownership itself
 - name: Apply settings

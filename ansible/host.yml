@@ -32,14 +32,16 @@
           Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
 
     # Config-only run: --skip-tags upgrade
-    - name: apt full-upgrade
+    - name: Apt full-upgrade
       ansible.builtin.apt:
         update_cache: true
         upgrade: dist
       tags: upgrade
 
     - name: Find newest installed kernel
-      ansible.builtin.shell: ls -v /lib/modules | tail -1
+      ansible.builtin.shell: set -o pipefail; ls -v /lib/modules | tail -1
+      args:
+        executable: /bin/bash
       register: newest_kernel
       changed_when: false
       check_mode: false
@@ -93,6 +95,7 @@
         pvesm add dir backup-hdd --path {{ backup_path }}
         --content backup --is_mountpoint {{ data_disk_path }}
       when: backup_storage.rc != 0
+      changed_when: true
 
     # VM cloud images are downloaded as "import" content (off by default)
     - name: Read local storage content types
@@ -105,9 +108,10 @@
       ansible.builtin.command: >
         pvesm set local --content {{ (local_storage.stdout | from_json).content }},import
       when: "'import' not in (local_storage.stdout | from_json).content.split(',')"
+      changed_when: true
 
     # No owner/mode: only creates missing folders; the VM's immich role sets owners
-    - name: Folders for virtiofs mappings
+    - name: Folders for virtiofs mappings  # noqa: risky-file-permissions
       ansible.builtin.file:
         path: "{{ item }}"
         state: directory
@@ -124,6 +128,7 @@
         pvesh create /cluster/mapping/dir --id {{ item.key }} --map node=pve,path={{ item.value }}
       loop: "{{ pve_dir_mappings | dict2items }}"
       when: item.key not in (dir_mappings.stdout | from_json | map(attribute='id'))
+      changed_when: true
 
     # Existing mappings are never changed above; a wrong path must stop the run, not pass silently
     - name: Existing directory mappings point to the right path
@@ -146,6 +151,7 @@
     - name: Create nightly backup job
       ansible.builtin.command: pvesh create /cluster/backup --id nightly {{ backup_job_opts }}
       when: backup_job.rc != 0
+      changed_when: true
 
     # re-applies settings each run so the job always matches this file
     - name: Update nightly backup job
@@ -168,14 +174,14 @@
       no_log: true
 
     # Ping base URL (root only: anyone with it could fake a ping)
-    - name: healthchecks.io ping URL
+    - name: Healthchecks.io ping URL
       ansible.builtin.copy:
         dest: /etc/healthchecks.env
         content: "HC_PING=https://hc-ping.com/{{ vault_healthchecks_ping_key }}\n"
         mode: "0600"
       no_log: true
 
-    - name: homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive)
+    - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
         mode: "0755"
@@ -197,7 +203,8 @@
             msgs+=("homelab-check could not read the thin pool pve/data")
           fi
           for id in $( { pct list; qm list; } | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
-            recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true) # missing folder (disk unmounted) = alert, not silent exit
+            # missing folder (disk unmounted) = alert, not silent exit
+            recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true)
             [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")
           done
           # Immich DB dumps (Immich's own job, 02:00) land on the data disk, visible here
@@ -216,7 +223,7 @@
           payload=$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$text")
           curl -fsS -H 'Content-Type: application/json' -d "$payload" "$(cat /etc/homelab-discord-webhook)"
 
-    - name: homelab-check service and daily timer
+    - name: Homelab-check service and daily timer
       ansible.builtin.copy:
         dest: /etc/systemd/system/{{ item.name }}
         mode: "0644"
@@ -260,7 +267,8 @@
       check_mode: false
 
     # shortcut: create-only; to change url/body later, delete the endpoint in the GUI and rerun
-    - name: PVE webhook target "discord" (body/header/secret values are base64 per pvesh usage)
+    # lint: !unsafe vars hold Proxmox Handlebars, never rendered as Jinja
+    - name: PVE webhook target "discord" (body/header/secret values are base64 per pvesh usage)  # noqa: jinja[invalid]
       ansible.builtin.command:
         argv:
           - pvesh
@@ -277,6 +285,7 @@
         pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}"
         pve_discord_body: !unsafe '{"content": "[{{ severity }}] {{ escape title }} (details: pve Tasks / backup log)"}'
       when: "'discord' not in (pve_notif.results[0].stdout | from_json | map(attribute='name'))"
+      changed_when: true
       no_log: true
 
     # Backup failures are type=vzdump, severity error
@@ -285,6 +294,7 @@
         pvesh create /cluster/notifications/matchers --name discord-alerts
         --match-severity warning --match-severity error --target discord
       when: "'discord-alerts' not in (pve_notif.results[1].stdout | from_json | map(attribute='name'))"
+      changed_when: true
 
     # --- Step 5: admin user phat ---
     - name: Install sudo
@@ -316,6 +326,7 @@
     - name: Add phat@pam to Proxmox
       ansible.builtin.command: pveum user add phat@pam
       when: "'phat@pam' not in pve_users.stdout"
+      changed_when: true
 
     # acl modify is idempotent, so it runs every time
     - name: Give phat@pam Administrator role
@@ -338,6 +349,7 @@
     - name: Add tofu@pve user (no password, token only)
       ansible.builtin.command: pveum user add tofu@pve --comment "OpenTofu LXC provisioning"
       when: "'tofu@pve' not in pve_users.stdout"
+      changed_when: true
 
     - name: Give tofu@pve the TofuLXC role
       ansible.builtin.command: pveum acl modify / --users tofu@pve --roles TofuLXC
@@ -374,8 +386,10 @@
       ansible.builtin.command: pveum user token add tofu@pve opentofu --privsep 0 --output-format json
       register: tofu_token
       when: "'opentofu' not in tofu_tokens.stdout"
+      changed_when: true
 
-    - name: Show token secret (SAVE IT NOW, shown only once)
+    # lint: a handler is skipped if a later task fails, and this secret is shown only once
+    - name: Show token secret (SAVE IT NOW, shown only once)  # noqa: no-handler
       ansible.builtin.debug:
         msg: "PROXMOX_VE_API_TOKEN=tofu@pve!opentofu={{ (tofu_token.stdout | from_json).value }}"
       when: tofu_token is changed
@@ -384,6 +398,7 @@
     - name: Add prometheus@pve user (no password, token only)
       ansible.builtin.command: pveum user add prometheus@pve --comment "pve-exporter, read-only"
       when: "'prometheus@pve' not in pve_users.stdout"
+      changed_when: true
 
     - name: Check for prometheus@pve API token
       ansible.builtin.command: pveum user token list prometheus@pve --output-format json
@@ -396,6 +411,7 @@
       ansible.builtin.command: pveum user token add prometheus@pve exporter --privsep 1 --output-format json
       register: prom_token
       when: "'exporter' not in prom_tokens.stdout"
+      changed_when: true
 
     # privsep token: its rights are the overlap of user and token ACLs, so both get PVEAuditor
     - name: Give prometheus@pve and its token PVEAuditor
@@ -403,7 +419,8 @@
       loop: [users prometheus@pve, tokens prometheus@pve!exporter]
       changed_when: false
 
-    - name: Show exporter token secret (SAVE IT NOW in vault as vault_pve_exporter_token, shown only once)
+    # lint: same as above, the secret must print right away
+    - name: Show exporter token secret (SAVE IT NOW in vault as vault_pve_exporter_token, shown only once)  # noqa: no-handler
       ansible.builtin.debug:
         msg: "{{ (prom_token.stdout | from_json).value }}"
       when: prom_token is changed

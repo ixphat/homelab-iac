@@ -5,13 +5,18 @@
     install_recommends: false # skip the extra collector timers (smartmon etc.)
 
 # Debian's build hides /mnt and /media by default; same list without mnt, so /mnt/data1tb is reported
-- name: node_exporter flags
+- name: Flags for node_exporter
   ansible.builtin.copy:
     dest: /etc/default/prometheus-node-exporter
     mode: "0644"
     content: |
       # Managed by Ansible (roles/node_exporter)
-      ARGS="--collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|media|var/lib/docker/.+|var/lib/containers/storage/.+)($|/) --collector.systemd --collector.systemd.unit-include=.+-(check|backup)\.service"
+      ARGS="{{ node_exporter_args | join(' ') }}"
+  vars:
+    node_exporter_args: # same file as before, split for line length
+      - --collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|media|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)
+      - --collector.systemd
+      - --collector.systemd.unit-include=.+-(check|backup)\.service
   notify: Restart node_exporter
 
 - name: Drop-in folder

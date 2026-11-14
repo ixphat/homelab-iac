@@ -1,5 +1,5 @@
 # Retries: the server may still be starting (migrations) after an update
-- name: Immich answers ping
+- name: Immich answers ping  # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM
   ansible.builtin.uri:
     url: "http://{{ ansible_host }}:{{ inst.port }}/api/server/ping"
   register: immich_ping

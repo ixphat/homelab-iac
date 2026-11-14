@@ -27,7 +27,7 @@
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
 # --- Hardening: config.xml exists once the container has started ---
-- name: lxml for the xml module
+- name: Install lxml for the xml module
   ansible.builtin.apt:
     name: python3-lxml
 
@@ -45,7 +45,7 @@
   loop: "{{ syncthing_options | dict2items }}"
   loop_control:
     loop_var: opt # item is taken: the docker role loops over docker_apps
-  register: st_options
+  register: syncthing_options
   ignore_errors: "{{ ansible_check_mode }}" # lxml/config.xml may not exist yet in --check
 
 - name: GUI login
@@ -58,7 +58,7 @@
     - { key: password, value: "{{ vault_syncthing_gui_password_hash }}" }
   loop_control:
     loop_var: opt
-  register: st_gui
+  register: syncthing_gui
   no_log: true
   ignore_errors: "{{ ansible_check_mode }}"
 
@@ -69,7 +69,7 @@
     xpath: /configuration/defaults/folder
     attribute: type
     value: sendonly
-  register: st_folder
+  register: syncthing_folder
   ignore_errors: "{{ ansible_check_mode }}"
 
 # Folders are created once in the GUI; from then on they can't drift
@@ -81,7 +81,7 @@
   loop: "{{ syncthing_folders | dict2items }}"
   loop_control:
     loop_var: opt
-  register: st_exists
+  register: syncthing_exists
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Shared folders stay send-only
@@ -90,11 +90,11 @@
     xpath: /configuration/folder[@id='{{ res.opt.key }}']
     attribute: type
     value: sendonly
-  loop: "{{ st_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
+  loop: "{{ syncthing_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
   loop_control:
     loop_var: res
     label: "{{ res.opt.key }}"
-  register: st_folder_type
+  register: syncthing_folder_type
 
 # Read-only mounts: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
 # The marker dir always exists while the share is mounted; if it's missing, Syncthing stops
@@ -103,17 +103,18 @@
     path: "{{ syncthing_dir }}/data/config/config.xml"
     xpath: /configuration/folder[@id='{{ res.opt.key }}']/markerName
     value: "{{ res.opt.value }}"
-  loop: "{{ st_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
+  loop: "{{ syncthing_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
   loop_control:
     loop_var: res
     label: "{{ res.opt.key }}"
-  register: st_folder_marker
+  register: syncthing_folder_marker
 
 - name: Restart Syncthing to load config changes
   ansible.builtin.command: docker restart syncthing
   when: >-
-    st_options is changed or st_gui is changed or st_folder is changed
-    or st_folder_type is changed or st_folder_marker is changed
+    syncthing_options is changed or syncthing_gui is changed or syncthing_folder is changed
+    or syncthing_folder_type is changed or syncthing_folder_marker is changed
+  changed_when: true
 
 # --- Daily check: PC last seen, folder errors, failed units. The API is only on 127.0.0.1, so it runs here ---
 - name: Discord webhook URL for syncthing-check (root only)
@@ -123,18 +124,18 @@
     mode: "0600"
   no_log: true
 
-- name: syncthing-check script
+- name: Install syncthing-check script
   ansible.builtin.template:
     src: syncthing-check.py.j2
     dest: /usr/local/sbin/syncthing-check
     mode: "0700"
 
-- name: syncthing-check daily at 08:00
+- name: Run syncthing-check daily at 08:00
   ansible.builtin.include_role:
     name: docker
     tasks_from: timer
   vars:
-    timer_name: syncthing-check
-    timer_description: Syncthing, disk and failed-unit check
-    timer_exec: /usr/local/sbin/syncthing-check
-    timer_schedule: "*-*-* 08:00"
+    docker_timer_name: syncthing-check
+    docker_timer_description: Syncthing, disk and failed-unit check
+    docker_timer_exec: /usr/local/sbin/syncthing-check
+    docker_timer_schedule: "*-*-* 08:00"

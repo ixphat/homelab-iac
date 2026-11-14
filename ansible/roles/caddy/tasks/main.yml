@@ -57,6 +57,7 @@
 - name: Add Cloudflare DNS plugin
   ansible.builtin.command: /usr/bin/caddy.custom add-package github.com/caddy-dns/cloudflare
   when: "'dns.providers.cloudflare' not in caddy_modules.stdout"
+  changed_when: true
   notify: Restart caddy
 
 # Read by systemd and by caddy validate
@@ -69,7 +70,7 @@
   no_log: true
   notify: Restart caddy
 
-- name: caddy.service drop-in dir
+- name: Drop-in dir for caddy.service
   ansible.builtin.file:
     path: /etc/systemd/system/caddy.service.d
     state: directory

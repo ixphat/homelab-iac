@@ -32,28 +32,28 @@
   ansible.builtin.apt:
     name: [python3-venv, python3-packaging] # packaging: needed by Ansible's pip module
 
-- name: pve-exporter system user
+- name: System user pve-exporter
   ansible.builtin.user:
     name: pve-exporter
     system: true
     shell: /usr/sbin/nologin
     create_home: false
 
-- name: pve-exporter {{ pve_exporter_version }} in a venv
+- name: Install pve-exporter in a venv, version {{ monitoring_pve_exporter_version }}
   ansible.builtin.pip:
-    name: prometheus-pve-exporter=={{ pve_exporter_version }}
+    name: prometheus-pve-exporter=={{ monitoring_pve_exporter_version }}
     virtualenv: /opt/pve-exporter
     virtualenv_command: python3 -m venv
   notify: Restart pve-exporter
 
 # pve's self-signed CA (public, from /etc/pve/pve-root-ca.pem): real TLS check, no verify_ssl: false
-- name: pve root CA
+- name: Root CA of pve
   ansible.builtin.copy:
     src: pve-root-ca.pem
     dest: /etc/prometheus/pve-root-ca.pem
     mode: "0644"
 
-- name: pve-exporter config (API token)
+- name: Config for pve-exporter (API token)
   ansible.builtin.template:
     src: pve.yml.j2
     dest: /etc/prometheus/pve.yml
@@ -63,7 +63,7 @@
   diff: false # keep the token out of --diff output
   notify: Restart pve-exporter
 
-- name: pve-exporter service
+- name: Service unit for pve-exporter
   ansible.builtin.copy:
     dest: /etc/systemd/system/pve-exporter.service
     mode: "0644"
@@ -100,7 +100,7 @@
     install_recommends: false
 
 # Localhost only; empty cluster address turns off Alertmanager's gossip port (9094 on all interfaces)
-- name: blackbox and Alertmanager flags
+- name: Flags for blackbox and Alertmanager
   ansible.builtin.copy:
     dest: /etc/default/{{ item.name }}
     mode: "0644"
@@ -114,7 +114,7 @@
     label: "{{ item.name }}"
   notify: Restart {{ item.name }}
 
-- name: blackbox config
+- name: Config for blackbox
   ansible.builtin.copy:
     src: blackbox.yml
     dest: /etc/prometheus/blackbox.yml
@@ -130,7 +130,7 @@
     mode: "0640"
   diff: false
 
-- name: healthchecks.io ping URL for the Watchdog alert
+- name: Healthchecks.io ping URL for the Watchdog alert
   ansible.builtin.copy:
     dest: /etc/prometheus/healthchecks-watchdog
     content: "https://hc-ping.com/{{ vault_healthchecks_ping_key }}/watchdog"
@@ -187,18 +187,18 @@
       Signed-By: /etc/apt/keyrings/grafana.asc
     mode: "0644"
 
-- name: Pin Grafana {{ grafana_version }}
+- name: Pin Grafana {{ monitoring_grafana_version }}
   ansible.builtin.copy:
     dest: /etc/apt/preferences.d/grafana
     content: |
       Package: grafana
-      Pin: version {{ grafana_version }}
+      Pin: version {{ monitoring_grafana_version }}
       Pin-Priority: 1001
     mode: "0644"
 
 - name: Install Grafana
   ansible.builtin.apt:
-    name: grafana={{ grafana_version }}
+    name: grafana={{ monitoring_grafana_version }}
     update_cache: true
 
 # GF_* env vars override grafana.ini, so the packaged ini stays untouched (no upgrade prompts)

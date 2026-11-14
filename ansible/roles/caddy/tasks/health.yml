@@ -1,10 +1,13 @@
 - name: Caddy is running
-  ansible.builtin.command: systemctl is-active caddy
-  changed_when: false
+  ansible.builtin.systemd_service:
+    name: caddy
+  register: caddy_unit
+  failed_when: caddy_unit.status.ActiveState != 'active'
   check_mode: false # read-only
 
 # Local check (no public DNS): cert must be valid, Pi-hole must answer
-- name: HTTPS via Caddy works
+# curl, not uri: uri has no --resolve to pin the name to 127.0.0.1
+- name: HTTPS via Caddy works  # noqa: command-instead-of-module
   ansible.builtin.command: >-
     curl -sS -o /dev/null -w '%{http_code}'
     --resolve pihole.{{ proxy_domain }}:443:127.0.0.1

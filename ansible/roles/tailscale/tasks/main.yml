@@ -31,7 +31,7 @@
 
 - name: Read Tailscale state
   ansible.builtin.command: tailscale status --json
-  register: ts_status
+  register: tailscale_status
   changed_when: false
   failed_when: false
   check_mode: false
@@ -44,7 +44,8 @@
     --hostname={{ tailscale_hostname }}
     --advertise-routes={{ tailscale_routes }}
     --accept-dns=false
-  when: ((ts_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
+  when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
+  changed_when: true
   no_log: true
 
 # set only changes the flags given (docs: kb/1080/cli), so later edits to routes/hostname apply
@@ -54,5 +55,5 @@
     tailscale set
     --hostname={{ tailscale_hostname }}
     --advertise-routes={{ tailscale_routes }}
-  when: ((ts_status.stdout or '{}') | from_json).BackendState | default('') == 'Running'
+  when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') == 'Running'
   changed_when: false
