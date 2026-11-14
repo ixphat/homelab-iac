@@ -46,3 +46,14 @@
       ansible.builtin.command: "{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}"
       delegate_to: pve
       become: true
+
+    # Debian's unattended-upgrades kernel hook creates it; LXCs share pve's kernel, so mostly VMs
+    - name: Check if a reboot is needed
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    - name: Warn if a reboot is needed (never reboots by itself)
+      ansible.builtin.debug:
+        msg: "REBOOT NEEDED: {{ inventory_hostname }} ({{ pve_cmd }} reboot {{ vmid }} on pve)"
+      when: reboot_required.stat.exists
