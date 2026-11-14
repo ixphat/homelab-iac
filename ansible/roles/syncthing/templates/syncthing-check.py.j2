@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# Managed by Ansible. Alerts Discord when a PC hasn't synced for {{ syncthing_alert_days }} days,
+# Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but not fully synced,
 # a folder has errors, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
 import json, re, subprocess, sys, urllib.request
 import xml.etree.ElementTree as ET
@@ -26,14 +26,26 @@ try:
     conns = get("/rest/system/connections")["connections"]
     stats = get("/rest/stats/device")
     now = datetime.now(timezone.utc)
+    folders = get("/rest/config/folders")
     for dev in get("/rest/config/devices"):
         id_ = dev["deviceID"]
-        if id_ == me or conns.get(id_, {}).get("connected"):
+        if id_ == me:
             continue
-        seen = last_seen(stats.get(id_, {}).get("lastSeen", "1970-01-01T00:00:00Z"))
-        if now - seen > timedelta(days={{ syncthing_alert_days }}):
-            msgs.append(f"Syncthing: {dev['name']} not seen since {seen:%Y-%m-%d} (PC off or broken?)")
-    for f in get("/rest/config/folders"):
+        if not conns.get(id_, {}).get("connected"):
+            seen = last_seen(stats.get(id_, {}).get("lastSeen", "1970-01-01T00:00:00Z"))
+            if now - seen > timedelta(days={{ syncthing_alert_days }}):
+                msgs.append(f"Syncthing: {dev['name']} not seen since {seen:%Y-%m-%d} (PC off or broken?)")
+            continue
+        # Connected but not up to date: PC disk full, folder paused, errors on the PC side.
+        # Backups end at 02:35 and this runs at 08:00, so a connected PC should be at 100%
+        for f in folders:
+            if id_ not in [d["deviceID"] for d in f["devices"]]:
+                continue
+            c = get(f"/rest/db/completion?device={id_}&folder={f['id']}")
+            if c["completion"] < 100 or c["remoteState"] != "valid":
+                msgs.append(f"Syncthing: {dev['name']} folder {f['id']} is {c['completion']:.1f}% synced, "
+                            f"remote state {c['remoteState']}, {c['needItems']} items behind")
+    for f in folders:
         state = get(f"/rest/db/status?folder={f['id']}")["state"]
         errors = get(f"/rest/folder/errors?folder={f['id']}").get("errors") or []
         if state == "error" or errors:

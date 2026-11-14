@@ -50,7 +50,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 ## Monitoring
 
 - Discord alerts: PVE errors incl. backup job failures; daily check for disk >85% and any guest without a vzdump < 2 days
-- `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days, a shared folder is in error or has file errors, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
+- `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days or is connected but a shared folder is below 100% / paused on the PC (`/rest/db/completion`), a shared folder is in error or has file errors, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
 
 ## Accepted risks
 
@@ -81,3 +81,4 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | 2026-11-14 | ezBookkeeping migration: DB extracted read-only from `vzdump-lxc-120-2026_11_12` (archive SHA-256 `ddcd55cb…` recorded), copied pve → VM (SHA-256 match), `integrity_check` ok, schema auto-updated to 2.1.1 | Login + 2FA OK, balances and transactions match |
 | 2026-11-14 | ezBookkeeping: backup `2026-11-14` restored into a throwaway container (method above); Vaultwarden backup re-run with the shared `app-backup` | 352 transactions / 1 account = live; HTTP 200; Vaultwarden folder complete |
 | 2026-11-14 | Cleanup after ezBookkeeping migration: archive `vzdump-lxc-120-2026_11_12` re-hashed, then temp extract on pve deleted; PC copies of both app backups checked | SHA-256 unchanged (`sha256sum -c` OK); sizes on PC = server |
+| 2026-11-14 | Alert test: `syncthing-check` with PC connected and up to date, then `backups` paused on the PC | Silent when in sync; "remote state paused" alert received when paused |
