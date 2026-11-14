@@ -1,0 +1,21 @@
+#!/bin/bash
+# Managed by Ansible. Nightly Vaultwarden backup (wiki: Backing up your vault)
+set -euo pipefail
+src={{ vaultwarden_dir }}/data
+root={{ backup_dir }}/vaultwarden
+dest=$root/$(date +%F)
+umask 027 # group 1102 (Syncthing) may read, nobody else
+
+rm -rf "$dest.tmp" && mkdir -p "$dest.tmp"
+# Online backup API: consistent while Vaultwarden runs (WAL mode); a file copy is not
+sqlite3 "$src/db.sqlite3" ".backup '$dest.tmp/db.sqlite3'"
+[ "$(sqlite3 "$dest.tmp/db.sqlite3" 'PRAGMA integrity_check')" = ok ]
+for f in "$src"/attachments "$src"/sends "$src"/config.json "$src"/rsa_key*; do
+  if [ -e "$f" ]; then cp -a "$f" "$dest.tmp/"; fi
+done
+chgrp -R {{ backup_gid }} "$dest.tmp" && chmod -R g+rX "$dest.tmp"
+rm -rf "$dest" && mv "$dest.tmp" "$dest" # only complete backups get a dated name
+
+# Keep the newest {{ vaultwarden_backup_keep }} days on the VM
+ls -1d "$root"/20??-??-?? | head -n -{{ vaultwarden_backup_keep }} | xargs -r rm -rf
+echo "backup ok: $dest"

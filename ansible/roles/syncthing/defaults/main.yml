@@ -14,3 +14,7 @@ syncthing_options:
   crashReportingEnabled: "false"
   autoUpgradeIntervalH: "0" # version is pinned above
   startBrowser: "false"
+# Shared folders (id: marker dir that always exists); created once in the GUI, then kept send-only
+syncthing_folders:
+  camellia: upload
+  backups: vaultwarden

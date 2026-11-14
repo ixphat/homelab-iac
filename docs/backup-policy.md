@@ -7,6 +7,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | Data | Primary location | Backup | Notes |
 |---|---|---|---|
 | Immich **camellia** (phone photos, grows) | /mnt/data1tb/immich-camellia (sdb) | Syncthing to home PC(s), one-way | Originals (`library/`, `upload/`, `profile/`) + daily DB dumps (`backups/`). `thumbs/`, `encoded-video/` excluded (regenerated) |
+| **Vaultwarden** (passwords) | /opt/vaultwarden/data (VM disk) | Nightly 02:30 to /opt/backups/vaultwarden, 14 days on the VM; Syncthing to home PC(s), one-way | SQLite `.backup` (online, consistent) + `PRAGMA integrity_check`, `rsa_key*`, attachments/sends/config.json if present. Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper |
@@ -25,11 +26,22 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | Accidental delete in Immich | ignoreDelete + versioning on the PC |
 | Ransomware/compromise in the VM | read-only mount; PC keeps old versions, server can't reach them |
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
+| Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
+| Stolen/lost PC | BitLocker (see Encryption at rest); vault items stay encrypted with the master password |
 | Fire/theft at home | **Not covered** (see accepted risks) |
+
+## Vaultwarden backup design
+
+- `roles/vaultwarden`: systemd timer runs `/usr/local/sbin/vaultwarden-backup` (the image has no sqlite3, so it runs on the VM). A failed step fails the unit
+- Written to `<date>.tmp`, renamed only when complete; `/opt/backups` is root:1102 `0750`, so Syncthing (uid 1102) can read but not write
+- Syncthing folder `backups` (marker `vaultwarden/`), send-only, mounted read-only; same hardening and PC settings as camellia. PC path: `C:\Users\Phat\Phat\Backups\homelab-backups`
+- Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not, so the PC copy relies on BitLocker
+
+**Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
 ## Targets
 
-- **RPO** (max data loss): camellia about 1 day while a PC is on; family 0 (static)
+- **RPO** (max data loss): camellia and Vaultwarden about 1 day while a PC is on; family 0 (static)
 - **RTO** (time to restore): same day. Copy originals back, restore the DB dump per Immich's backup/restore docs
 
 ## Monitoring
@@ -58,3 +70,4 @@ Owner: Phat. Review: quarterly, together with a restore test.
 |---|---|---|
 | 2026-11-14 | Camellia: file count server vs PC (originals, profile, DB dumps) | 254 = 254 |
 | 2026-11-14 | Copied newest DB dump (`immich-db-backup-20261114T020000…sql.gz`, 19.8 MB) and one photo out of the PC backup; SHA-256 vs server originals | Both match. Dump passes `gzip -t`, 85 `CREATE TABLE` |
+| 2026-11-14 | Vaultwarden: backup `2026-11-14` restored into a throwaway container (method above), logged in with my account | Login OK, items present. Test containers and copy removed |

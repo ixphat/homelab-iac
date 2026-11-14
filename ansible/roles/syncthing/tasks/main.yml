@@ -72,36 +72,45 @@
   register: st_folder
   ignore_errors: "{{ ansible_check_mode }}"
 
-# The camellia folder is created once in the GUI; from then on it can't drift
-- name: Does the camellia folder exist
+# Folders are created once in the GUI; from then on they can't drift
+- name: Which shared folders exist
   community.general.xml:
     path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='camellia']
+    xpath: /configuration/folder[@id='{{ opt.key }}']
     count: true
-  register: st_camellia
+  loop: "{{ syncthing_folders | dict2items }}"
+  loop_control:
+    loop_var: opt
+  register: st_exists
   ignore_errors: "{{ ansible_check_mode }}"
 
-- name: camellia stays send-only
+- name: Shared folders stay send-only
   community.general.xml:
     path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='camellia']
+    xpath: /configuration/folder[@id='{{ res.opt.key }}']
     attribute: type
     value: sendonly
-  register: st_camellia_type
-  when: st_camellia.count | default(0) > 0
+  loop: "{{ st_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
+  loop_control:
+    loop_var: res
+    label: "{{ res.opt.key }}"
+  register: st_folder_type
 
-# Read-only mount: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
-# upload/ always exists while the share is mounted; if it's missing, Syncthing stops
-- name: camellia marker is upload/
+# Read-only mounts: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
+# The marker dir always exists while the share is mounted; if it's missing, Syncthing stops
+- name: Shared folder markers
   community.general.xml:
     path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='camellia']/markerName
-    value: upload
-  register: st_camellia_marker
-  when: st_camellia.count | default(0) > 0
+    xpath: /configuration/folder[@id='{{ res.opt.key }}']/markerName
+    value: "{{ res.opt.value }}"
+  loop: "{{ st_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
+  loop_control:
+    loop_var: res
+    label: "{{ res.opt.key }}"
+  register: st_folder_marker
 
 - name: Restart Syncthing to load config changes
   ansible.builtin.command: docker restart syncthing
   when: >-
     st_options is changed or st_gui is changed or st_folder is changed
-    or st_camellia_type is changed or st_camellia_marker is changed
+    or st_folder_type is changed or st_folder_marker is changed

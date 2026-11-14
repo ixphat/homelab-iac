@@ -6,3 +6,5 @@ vaultwarden_domain: "https://vault.{{ proxy_domain }}"
 # true only to create a new account, then back to false
 vaultwarden_signups_allowed: false
 # argon2 hash lives in vault.yml (vault_vaultwarden_admin_token)
+# Nightly backup at 02:30 (after Immich dumps 02:00, before vzdump 03:00) into backup_dir/vaultwarden
+vaultwarden_backup_keep: 14 # days kept on the VM; the PCs keep all (ignoreDelete)
