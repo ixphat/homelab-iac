@@ -4,7 +4,7 @@ name: immich-{{ inst.name }}
 
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:{{ immich_version }}
+    image: ghcr.io/immich-app/immich-server:{{ immich_version }}@{{ immich_server_digest }}
     user: "{{ inst.uid }}:{{ inst.uid }}" # owns the data folder
     volumes:
       - /mnt/immich-{{ inst.name }}:/data
@@ -20,7 +20,7 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:{{ immich_version }}
+    image: ghcr.io/immich-app/immich-machine-learning:{{ immich_version }}@{{ immich_ml_digest }}
     volumes:
       - model-cache:/cache
     env_file: .env
