@@ -26,6 +26,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
   - ezBookkeeping: ezb.ixphat.xyz → .20:8082, uid 1103, SQLite in /opt/ezbookkeeping/data, registration off, trusted proxy = Caddy only, secret_key in vault (reused from the old install, signs logins). Image tag+digest pinned in roles/ezbookkeeping/defaults; DB schema updates itself on start
 - OpenTofu token tofu@pve: role TofuLXC on /, role TofuVM (Cloudinit, HWType; CDROM and GuestAgent.Audit tested unneeded) only on /vms/<id> from `tofu_vm_ids`. A deeper ACL replaces /, so TofuLXC is repeated there. New VM = add its ID to `tofu_vm_ids` and run host.yml first
 - Alerts → Discord (webhook URL in vault): PVE target `discord` + matcher `discord-alerts` (warning/error, incl. backup failures; create-only, delete in GUI to change), and `homelab-check` timer on pve 08:00 (data disk or local-lvm thin pool data/metadata >85%, any guest without a vzdump <2 days; `--test` sends one message)
+- Time zone Asia/Bangkok everywhere (pve; guests via roles/base, `homelab_timezone`): timers are local time: Immich dumps 02:00, app backups 02:30/02:35, vzdump 03:00, checks 08:00
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range

@@ -16,6 +16,11 @@
     dest: /etc/apt/apt.conf.d/20auto-upgrades
     mode: "0644"
 
+# Timers (backups, checks) run in local time, same as pve
+- name: Time zone
+  community.general.timezone:
+    name: "{{ homelab_timezone }}"
+
 # OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
 - name: Deploy SSH keys for the login user
   ansible.posix.authorized_key:

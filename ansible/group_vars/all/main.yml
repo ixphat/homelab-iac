@@ -1,3 +1,6 @@
+# Same as pve (vzdump 03:00); guest timers and Immich use local time
+homelab_timezone: Asia/Bangkok
+
 # Host DNS must not depend on Pi-hole (it runs on this host)
 dns_search: ixphat.xyz
 dns_servers: [1.1.1.1, 1.0.0.1]
