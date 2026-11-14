@@ -1,0 +1,6 @@
+# Managed by Ansible (roles/monitoring). Read-only token, see host.yml
+default:
+  user: prometheus@pve
+  token_name: exporter
+  token_value: "{{ vault_pve_exporter_token }}"
+  verify_ssl: /etc/prometheus/pve-root-ca.pem # passed to requests: a CA path verifies against it

@@ -26,3 +26,69 @@
     name: prometheus
     state: started
     enabled: true
+
+# pve-exporter: pip in a venv (no Debian package), localhost only; Prometheus is its only client
+- name: Install venv support
+  ansible.builtin.apt:
+    name: [python3-venv, python3-packaging] # packaging: needed by Ansible's pip module
+
+- name: pve-exporter system user
+  ansible.builtin.user:
+    name: pve-exporter
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: pve-exporter {{ pve_exporter_version }} in a venv
+  ansible.builtin.pip:
+    name: prometheus-pve-exporter=={{ pve_exporter_version }}
+    virtualenv: /opt/pve-exporter
+    virtualenv_command: python3 -m venv
+  notify: Restart pve-exporter
+
+# pve's self-signed CA (public, from /etc/pve/pve-root-ca.pem): real TLS check, no verify_ssl: false
+- name: pve root CA
+  ansible.builtin.copy:
+    src: pve-root-ca.pem
+    dest: /etc/prometheus/pve-root-ca.pem
+    mode: "0644"
+
+- name: pve-exporter config (API token)
+  ansible.builtin.template:
+    src: pve.yml.j2
+    dest: /etc/prometheus/pve.yml
+    owner: root
+    group: pve-exporter
+    mode: "0640"
+  diff: false # keep the token out of --diff output
+  notify: Restart pve-exporter
+
+- name: pve-exporter service
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/pve-exporter.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Prometheus PVE exporter
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      User=pve-exporter
+      ExecStart=/opt/pve-exporter/bin/pve_exporter --config.file /etc/prometheus/pve.yml --web.listen-address 127.0.0.1:9221
+      Restart=on-failure
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      PrivateTmp=true
+
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart pve-exporter
+
+- name: Enable pve-exporter
+  ansible.builtin.systemd_service:
+    name: pve-exporter
+    state: started
+    enabled: true
+    daemon_reload: true

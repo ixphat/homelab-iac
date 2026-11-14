@@ -1,0 +1,3 @@
+# Pinned; bump deliberately (pypi.org/project/prometheus-pve-exporter), services.yml then upgrades the venv
+pve_exporter_version: 3.11.0
+# API token secret lives in vault.yml (vault_pve_exporter_token); user/token created by host.yml
