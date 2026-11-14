@@ -7,7 +7,7 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 - **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, VM 120 Docker apps); my two Windows PCs; the home router (192.168.1.1); the tailnet
 - **Out of scope**: phones and other family devices (no admin access, they only use Immich), and third-party SaaS internals (listed under 15.1)
 - **Source**: the 56 IG1 safeguards of [CIS Controls v8.1](https://www.cisecurity.org/controls/implementation-groups/ig1). The titles below are shortened; see CIS for the full wording
-- **Source check**: IDs and titles were first taken from a third-party list (myctrl.tools, 56 items). **Not yet verified against the official CIS document**; see [Source verification](#source-verification)
+- **Source check**: IDs and titles were first taken from a third-party list (myctrl.tools, 56 items). verified against the official CIS v8.1.2 spreadsheet on 2026-11-15: 56/56 match; see [Source verification](#source-verification)
 
 ## Rating rules
 
@@ -210,4 +210,4 @@ Each check of the safeguard IDs and titles against the official CIS document. No
 
 | Date | Document (file name, version) | SHA-256 of the file | Result | Differences fixed |
 |---|---|---|---|---|
-| — | pending | — | — | — |
+| 2026-11-15 | `CIS_Controls_Version_8.1.2___March_2025.xlsx` (v8.1.2, March 2025, from cisecurity.org) | `56ee1b73be5d80fa933332f9c5810da35b9d279e7e5ea1c8d67c9faed8a7ef5d` | IG1 rows filtered by script: 56 safeguards; IDs and titles identical to this assessment, none missing or extra | None needed |
