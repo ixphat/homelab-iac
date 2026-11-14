@@ -167,19 +167,26 @@
         mode: "0600"
       no_log: true
 
-    - name: homelab-check script (disk usage + backup age)
+    - name: homelab-check script (disk + thin pool usage, backup age)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
         mode: "0755"
         content: |
           #!/bin/bash
-          # Alerts Discord when the data disk is >85% full or a guest has no backup <2 days old.
+          # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, or a guest has no backup <2 days old.
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
           [[ ${1:-} == --test ]] && msgs+=("Test message from homelab-check on $(hostname)")
           use=$(df --output=pcent {{ data_disk_path }} | tail -1 | tr -dc 0-9)
           (( use > 85 )) && msgs+=("{{ data_disk_path }} is ${use}% full")
+          # local-lvm thin pool: full data or metadata = I/O errors in every guest
+          if pool=$(lvs --noheadings -o data_percent,metadata_percent pve/data); then
+            pool_msg=$(awk '$1 > 85 || $2 > 85 {print "local-lvm thin pool (pve/data): data " $1 "%, metadata " $2 "%"}' <<<"$pool")
+            [[ -n $pool_msg ]] && msgs+=("$pool_msg")
+          else
+            msgs+=("homelab-check could not read the thin pool pve/data")
+          fi
           for id in $( { pct list; qm list; } | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
             recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 | head -1)
             [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")

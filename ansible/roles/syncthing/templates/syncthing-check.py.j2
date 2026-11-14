@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but not fully synced,
-# a folder has errors, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
-import json, re, subprocess, sys, urllib.request
+# a folder has errors, / is >{{ syncthing_disk_limit }}% full, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
+import json, re, shutil, subprocess, sys, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
@@ -52,6 +52,12 @@ try:
             msgs.append(f"Syncthing folder {f['id']}: state {state}, {len(errors)} file errors")
 except Exception as e:  # a broken check must not stay silent
     msgs.append(f"syncthing-check could not read the Syncthing API: {e}")
+
+# Same math as df: used / (used + available)
+d = shutil.disk_usage("/")
+pct = 100 * d.used / (d.used + d.free)
+if pct > {{ syncthing_disk_limit }}:
+    msgs.append(f"Disk on docker: / is {pct:.0f}% full (images, Immich Postgres, /opt/backups)")
 
 out = subprocess.run(["systemctl", "--failed", "--plain", "--no-legend"], capture_output=True, text=True).stdout
 failed = [line.split()[0] for line in out.splitlines() if line.strip()]
