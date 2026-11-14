@@ -1,4 +1,4 @@
-# Pi-hole: DNS + DHCP. VMID = 100 + last IP octet
+# Pi-hole: DNS only (DHCP stays on the router). VMID = 100 + last IP octet
 resource "proxmox_virtual_environment_container" "pihole" {
   node_name    = "pve"
   vm_id        = 114

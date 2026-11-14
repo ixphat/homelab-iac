@@ -1,4 +1,4 @@
-# Docker VM (Vaultwarden, Immich family + camellia). VMID = 100 + last IP octet
+# Docker VM: Vaultwarden, Immich (family + camellia), Syncthing, ezBookkeeping (source: docker_apps in ansible/inventory.yml). VMID = 100 + last IP octet
 resource "proxmox_virtual_environment_vm" "docker" {
   node_name = "pve"
   vm_id     = 120
