@@ -1,0 +1,10 @@
+# No documented health endpoint; the login page answering 200 means the server is up.
+# Retries: it may still be updating the DB schema after an update
+- name: ezBookkeeping answers
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ ezbookkeeping_port }}/"
+  register: ezb_up
+  until: ezb_up.status == 200
+  retries: 12
+  delay: 5
+  check_mode: false # read-only

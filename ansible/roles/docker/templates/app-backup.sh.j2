@@ -1,0 +1,26 @@
+#!/bin/bash
+# Managed by Ansible. Nightly SQLite app backup into {{ backup_dir }}/<app>/YYYY-MM-DD
+# Usage: app-backup <app> <data dir> <db file> [extra files/globs in the data dir...]
+set -euo pipefail
+app=$1 src=$2 db=$3
+shift 3
+root={{ backup_dir }}/$app
+dest=$root/$(date +%F)
+umask 027 # group {{ backup_gid }} (Syncthing) may read, nobody else
+
+install -d -m 0750 -g {{ backup_gid }} "$root"
+rm -rf "$dest.tmp" && mkdir -p "$dest.tmp"
+# Online backup API: consistent while the app runs (WAL mode); a file copy is not
+sqlite3 "$src/$db" ".backup '$dest.tmp/$db'"
+[ "$(sqlite3 "$dest.tmp/$db" 'PRAGMA integrity_check')" = ok ]
+for pattern in "$@"; do
+  for f in "$src"/$pattern; do # unquoted: expands globs like rsa_key*
+    if [ -e "$f" ]; then cp -a "$f" "$dest.tmp/"; fi
+  done
+done
+chgrp -R {{ backup_gid }} "$dest.tmp" && chmod -R g+rX "$dest.tmp"
+rm -rf "$dest" && mv "$dest.tmp" "$dest" # only complete backups get a dated name
+
+# Keep the newest {{ backup_keep }} days on the VM
+ls -1d "$root"/20??-??-?? | head -n -{{ backup_keep }} | xargs -r rm -rf
+echo "backup ok: $dest"

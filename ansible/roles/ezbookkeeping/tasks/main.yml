@@ -1,0 +1,67 @@
+# Same key as the old install: it signs login tokens (a new key logs everyone out)
+- name: Secret key is set
+  ansible.builtin.assert:
+    that: vault_ezbookkeeping_secret_key is defined and vault_ezbookkeeping_secret_key | length >= 16
+    fail_msg: Set vault_ezbookkeeping_secret_key in vault.yml (secret_key from the old ezbookkeeping.ini)
+  no_log: true
+
+- name: ezbookkeeping group
+  ansible.builtin.group:
+    name: ezbookkeeping
+    gid: "{{ ezbookkeeping_uid }}"
+
+- name: ezbookkeeping user (runs the container, owns its data)
+  ansible.builtin.user:
+    name: ezbookkeeping
+    uid: "{{ ezbookkeeping_uid }}"
+    group: ezbookkeeping
+    shell: /usr/sbin/nologin
+    create_home: false
+  ignore_errors: "{{ ansible_check_mode }}" # group isn't really created in --check
+
+- name: ezBookkeeping directory
+  ansible.builtin.file:
+    path: "{{ ezbookkeeping_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: Data and storage directories
+  ansible.builtin.file:
+    path: "{{ ezbookkeeping_dir }}/{{ dir }}"
+    state: directory
+    owner: "{{ ezbookkeeping_uid }}"
+    group: "{{ ezbookkeeping_uid }}"
+    mode: "0700"
+  loop: [data, storage]
+  loop_control:
+    loop_var: dir # item is taken: the docker role loops over docker_apps
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ ezbookkeeping_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Settings and secret key
+  ansible.builtin.template:
+    src: ezbookkeeping.env.j2
+    dest: "{{ ezbookkeeping_dir }}/ezbookkeeping.env"
+    mode: "0600"
+  diff: false # keep the secret out of --diff output
+
+# Recreates the container when the image tag or files change
+- name: ezBookkeeping up
+  community.docker.docker_compose_v2:
+    project_src: "{{ ezbookkeeping_dir }}"
+    pull: missing
+  ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
+
+# 02:35, after Vaultwarden (02:30), before vzdump (03:00)
+- name: Nightly backup
+  ansible.builtin.include_role:
+    name: docker
+    tasks_from: backup_timer
+  vars:
+    backup_app: ezbookkeeping
+    backup_args: "{{ ezbookkeeping_dir }}/data ezbookkeeping.db"
+    backup_time: "02:35"

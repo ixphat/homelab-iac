@@ -1,0 +1,7 @@
+# Pinned (tag + digest from Docker Hub); bump deliberately, update.yml then pulls it. Releases: github.com/mayswind/ezbookkeeping/releases
+ezbookkeeping_image: docker.io/mayswind/ezbookkeeping:2.1.1@sha256:584e4d7f6fc1642773e840b56296f8782912e3bb17abfe3c49097508b198cdb7
+ezbookkeeping_dir: /opt/ezbookkeeping # SQLite DB in ./data, pictures/avatars in ./storage
+ezbookkeeping_port: 8082 # on the VM's LAN IP; Caddy proxies to it
+ezbookkeeping_uid: 1103 # own uid, not the image's 1000 (phat on the VM)
+ezbookkeeping_domain: "ezb.{{ proxy_domain }}"
+# secret_key lives in vault.yml (vault_ezbookkeeping_secret_key), reused from the old install

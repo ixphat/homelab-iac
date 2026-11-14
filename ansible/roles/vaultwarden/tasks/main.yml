@@ -31,56 +31,17 @@
     pull: missing
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
-# --- Nightly backup (wiki: Backing up your vault). The image has no sqlite3, so it runs on the VM ---
-- name: sqlite3 for online backups
-  ansible.builtin.apt:
-    name: sqlite3
+# --- Nightly backup at 02:30 (after Immich dumps 02:00, before vzdump 03:00). Wiki: Backing up your vault ---
+- name: Nightly backup
+  ansible.builtin.include_role:
+    name: docker
+    tasks_from: backup_timer
+  vars:
+    backup_app: vaultwarden
+    backup_args: "{{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'"
+    backup_time: "02:30"
 
-- name: Backup directories (Syncthing reads them via its group)
+- name: Old per-app backup script is gone (now app-backup)
   ansible.builtin.file:
-    path: "{{ dir }}"
-    state: directory
-    group: "{{ backup_gid }}"
-    mode: "0750"
-  loop: ["{{ backup_dir }}", "{{ backup_dir }}/vaultwarden"]
-  loop_control:
-    loop_var: dir # item is taken: the docker role loops over docker_apps
-
-- name: Backup script
-  ansible.builtin.template:
-    src: vaultwarden-backup.sh.j2
-    dest: /usr/local/sbin/vaultwarden-backup
-    mode: "0700"
-
-- name: Backup service and timer
-  ansible.builtin.copy:
-    dest: /etc/systemd/system/vaultwarden-backup.{{ unit.ext }}
-    content: "{{ unit.content }}"
-    mode: "0644"
-  loop:
-    - ext: service
-      content: |
-        [Unit]
-        Description=Vaultwarden nightly backup
-        [Service]
-        Type=oneshot
-        ExecStart=/usr/local/sbin/vaultwarden-backup
-    - ext: timer
-      content: |
-        [Unit]
-        Description=Vaultwarden nightly backup
-        [Timer]
-        OnCalendar=*-*-* 02:30
-        Persistent=true
-        [Install]
-        WantedBy=timers.target
-  loop_control:
-    loop_var: unit
-
-- name: Backup timer enabled
-  ansible.builtin.systemd_service:
-    name: vaultwarden-backup.timer
-    enabled: true
-    state: started
-    daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
+    path: /usr/local/sbin/vaultwarden-backup
+    state: absent

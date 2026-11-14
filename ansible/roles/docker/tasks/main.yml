@@ -64,3 +64,21 @@
     state: started
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
+
+# --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: backup_timer ---
+- name: sqlite3 for online backups
+  ansible.builtin.apt:
+    name: sqlite3
+
+- name: Backup root (Syncthing reads it via its group)
+  ansible.builtin.file:
+    path: "{{ backup_dir }}"
+    state: directory
+    group: "{{ backup_gid }}"
+    mode: "0750"
+
+- name: app-backup script
+  ansible.builtin.template:
+    src: app-backup.sh.j2
+    dest: /usr/local/sbin/app-backup
+    mode: "0700"

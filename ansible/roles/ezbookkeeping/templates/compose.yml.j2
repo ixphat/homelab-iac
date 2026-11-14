@@ -1,0 +1,13 @@
+# Managed by Ansible
+services:
+  ezbookkeeping:
+    image: {{ ezbookkeeping_image }}
+    container_name: ezbookkeeping
+    restart: unless-stopped
+    user: "{{ ezbookkeeping_uid }}:{{ ezbookkeeping_uid }}"
+    env_file: ezbookkeeping.env
+    volumes:
+      - ./data:/ezbookkeeping/data
+      - ./storage:/ezbookkeeping/storage
+    ports:
+      - "{{ ansible_host }}:{{ ezbookkeeping_port }}:8080"

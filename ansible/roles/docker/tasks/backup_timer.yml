@@ -1,0 +1,33 @@
+# Nightly <app>-backup timer. Vars: backup_app, backup_args (data dir, db file, extra globs), backup_time
+- name: "{{ backup_app }}-backup service and timer"
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/{{ backup_app }}-backup.{{ unit.ext }}
+    content: "{{ unit.content }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      content: |
+        [Unit]
+        Description={{ backup_app }} nightly backup
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/sbin/app-backup {{ backup_app }} {{ backup_args }}
+    - ext: timer
+      content: |
+        [Unit]
+        Description={{ backup_app }} nightly backup
+        [Timer]
+        OnCalendar=*-*-* {{ backup_time }}
+        Persistent=true
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    loop_var: unit # item is taken: the docker role loops over docker_apps
+
+- name: "{{ backup_app }}-backup timer enabled"
+  ansible.builtin.systemd_service:
+    name: "{{ backup_app }}-backup.timer"
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
