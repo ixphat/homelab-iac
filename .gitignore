@@ -8,3 +8,9 @@ crash.log
 # Ansible
 *.retry
 .vault_pass*
+
+# graphify output (local knowledge graph)
+graphify-out/
+
+# Per-machine Claude Code settings
+.claude/settings.local.json
