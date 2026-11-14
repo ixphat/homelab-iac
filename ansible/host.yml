@@ -31,10 +31,12 @@
           Components: pve-no-subscription
           Signed-By: /usr/share/keyrings/proxmox-archive-keyring.gpg
 
+    # Config-only run: --skip-tags upgrade
     - name: apt full-upgrade
       ansible.builtin.apt:
         update_cache: true
         upgrade: dist
+      tags: upgrade
 
     - name: Find newest installed kernel
       ansible.builtin.shell: ls -v /lib/modules | tail -1
@@ -122,6 +124,16 @@
         pvesh create /cluster/mapping/dir --id {{ item.key }} --map node=pve,path={{ item.value }}
       loop: "{{ pve_dir_mappings | dict2items }}"
       when: item.key not in (dir_mappings.stdout | from_json | map(attribute='id'))
+
+    # Existing mappings are never changed above; a wrong path must stop the run, not pass silently
+    - name: Existing directory mappings point to the right path
+      ansible.builtin.assert:
+        that: ('node=pve,path=' ~ pve_dir_mappings[item.id]) in item.map
+        fail_msg: "Mapping {{ item.id }} is {{ item.map }}, expected path {{ pve_dir_mappings[item.id] }}. Fix it in the GUI (Datacenter > Directory Mappings)"
+        quiet: true
+      loop: "{{ dir_mappings.stdout | from_json | selectattr('id', 'in', pve_dir_mappings) }}"
+      loop_control:
+        label: "{{ item.id }}"
 
     # --- Step 4: nightly backup job ---
     - name: Check for nightly backup job

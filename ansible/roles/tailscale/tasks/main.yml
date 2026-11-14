@@ -46,3 +46,13 @@
     --accept-dns=false
   when: ((ts_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
   no_log: true
+
+# set only changes the flags given (docs: kb/1080/cli), so later edits to routes/hostname apply
+# shortcut: always runs and reports ok; `tailscale get` could detect real changes if that matters
+- name: Keep hostname and routes in sync
+  ansible.builtin.command: >-
+    tailscale set
+    --hostname={{ tailscale_hostname }}
+    --advertise-routes={{ tailscale_routes }}
+  when: ((ts_status.stdout or '{}') | from_json).BackendState | default('') == 'Running'
+  changed_when: false

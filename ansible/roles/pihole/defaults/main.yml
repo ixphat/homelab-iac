@@ -1,7 +1,7 @@
 pihole_upstreams: [1.1.1.1, 1.0.0.1]
 
 # Proxied names -> Caddy, from caddy_proxies (group_vars); dns: false skips one
-pihole_caddy_ip: 192.168.1.15
+pihole_caddy_ip: "{{ hostvars['caddy']['ansible_host'] }}"
 pihole_caddy_names: >-
   {% for p in caddy_proxies if p.dns | default(true) %}{{ p.name }}.{{ proxy_domain }} {% endfor %}
 

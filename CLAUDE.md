@@ -11,6 +11,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Known risks (accepted)
   - pve.ixphat.xyz:8006 (fallback only) uses Proxmox's self-signed cert: TLS still encrypts, LAN/tailnet only, but clicking through warnings could hide a LAN MITM. Use proxmox.ixphat.xyz (real cert) day to day
   - Caddy → pve uses tls_insecure_skip_verify (self-signed backend): a LAN MITM between .15 and .42 would go unnoticed. Fix if needed: pin pve-root-ca.pem with tls_trust_pool
+  - OpenTofu → pve uses `insecure = true` (self-signed cert): a LAN MITM could capture the tofu@pve token. Fix if needed: point the provider at pve-root-ca.pem instead
   - Tailnet clients show up as .13 in app logs (Tailscale userspace mode masquerades); LAN clients show their real IP
 - Docker VM 192.168.1.20 (VM 120, `docker`): Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk
   - Docker from Docker's apt repo, `local` log driver. DOCKER-USER (systemd unit `docker-user-firewall`) lets only Caddy reach published ports, except `docker_lan_ports` (whole LAN); phat is not in the docker group, use sudo. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml
