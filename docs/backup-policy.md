@@ -50,6 +50,8 @@ Owner: Phat. Review: quarterly, together with a restore test.
 ## Monitoring
 
 - Discord alerts: PVE errors incl. backup job failures; daily check (`homelab-check` on pve) for data disk >85%, local-lvm thin pool data or metadata >85% and any guest without a vzdump < 2 days
+- Monitoring LXC (CT 116, `roles/monitoring`): Prometheus keeps 90 days of metrics (host and every guest via pve-exporter, pve + Docker VM via node_exporter); Grafana dashboards at grafana.ixphat.xyz. Alertmanager sends availability alerts to Discord: site behind Caddy down, guest stopped, scrape target down (each >5 min), certificate <14 days. Disk, backup and sync alerts stay with the two daily checks, so nothing is reported twice
+- `homelab-check` also alerts when the monitoring CT's Prometheus or Alertmanager is not healthy (otherwise a dead monitoring LXC would go unnoticed)
 - `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days or is connected but a shared folder is below 100% / paused on the PC (`/rest/db/completion`), a shared folder is in error or has file errors, the VM's / is >85% full, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
 
 ## Accepted risks
@@ -59,6 +61,8 @@ Owner: Phat. Review: quarterly, together with a restore test.
 - **Concentration in VM 120**: Vaultwarden, Immich, Syncthing and ezBookkeeping share one VM, so a VM failure or compromise hits all of them. Limited by: one uid and data folder per app, published ports Caddy-only (DOCKER-USER), backups mounted read-only, recovery copies outside the VM (vzdump, PCs). Full isolation (one VM per app) not worth the RAM/upkeep; Vaultwarden is the first candidate if tightened
 - **Separation of duties: not applicable** (single operator does every role). Compensating: changes go through git + `--check --diff` before apply, alerts to Discord
 - Old ezBookkeeping LXC archive `vzdump-lxc-120-2026_11_12-03_09_26.tar.zst` (verified source of the migration) kept on backup-hdd as a fallback; never auto-pruned (`ct/120` group). Delete by hand after a few weeks of stable running; the 4 older ones were deleted 2026-11-14 with owner OK
+- **Monitoring history only in vzdump**: Prometheus data (90 days) and Grafana's own DB are only in the nightly vzdump of CT 116 (crash-consistent). Dashboards, datasource, alert rules and all config are in this repo, so losing CT 116 loses graph history, not setup
+- **Monitoring runs on the same host it watches**: if pve is down, no alert comes from Prometheus either; homelab-check only covers the monitoring CT once a day. A pve outage shows as missing Discord messages, not as an alert
 - Old DB dumps accumulate on the PCs (ignoreDelete); prune by hand when space matters
 - **No encryption at rest on the PCs** (owner decision 2026-11-14: no BitLocker on any PC; `manage-bde -status C:` on the ExpertBook showed Fully Decrypted, Protection Off). A stolen PC exposes camellia photos and the Vaultwarden backup's `rsa_key.pem` (it is the live server's key: a thief could forge login tokens for vault.ixphat.xyz and fetch or delete encrypted items, not read them; only from the LAN or tailnet, the server is not internet-facing). Vault items stay encrypted with the master password. Mitigation: physical security; **if a PC is lost, rotate the key**: stop vaultwarden, delete `/opt/vaultwarden/data/rsa_key*`, start it (new key, all sessions log out)
 
