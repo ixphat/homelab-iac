@@ -25,6 +25,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
 - Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
+- tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); commit terraform.tfstate after every apply. Token comes from env PROXMOX_VE_API_TOKEN
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
 - Never hardcode secrets; use tfvars or ansible-vault
 - Keep code comments short and easy to read

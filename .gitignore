@@ -1,7 +1,6 @@
-# OpenTofu secrets and state
+# OpenTofu secrets; state is committed (encrypted, enforced in versions.tf), backups are not
 *.tfvars
 !*.tfvars.example
-*.tfstate
 *.tfstate.*
 .terraform/
 crash.log
