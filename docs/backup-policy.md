@@ -87,3 +87,5 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | 2026-11-14 | Cleanup after ezBookkeeping migration: archive `vzdump-lxc-120-2026_11_12` re-hashed, then temp extract on pve deleted; PC copies of both app backups checked | SHA-256 unchanged (`sha256sum -c` OK); sizes on PC = server |
 | 2026-11-14 | Alert test: `syncthing-check` with PC connected and up to date, then `backups` paused on the PC | Silent when in sync; "remote state paused" alert received when paused |
 | 2026-11-14 | Alert test: disk checks with the limit set to 0 (installed copies only, reset by Ansible) | Discord: "local-lvm thin pool (pve/data): data 14.22%, metadata 1.68%" (130 GB pool, 76 GB allocated, no overcommit) and "Disk on docker: / is 20% full" (= df) |
+| 2026-11-14 | Monitoring: `pct stop 113` for ~6 min, then start | Dashboard showed tailscale DOWN; Discord GuestDown (lxc/113), then RESOLVED after start |
+| 2026-11-14 | Monitoring self-check: Alertmanager stopped in CT 116, `homelab-check` run by hand | Discord: "Monitoring CT 116: nothing healthy on 127.0.0.1:9093"; Alertmanager started again |
