@@ -43,12 +43,9 @@ tofu_vm_privs:
 tofu_vm_ids: [120]
 
 # virtiofs directory mappings (id: host path), all attached to VM 120 by OpenTofu
-# old-* are read-only import sources; remove them once the import is verified
 pve_dir_mappings:
   immich-family: /mnt/data1tb/immich-family
   immich-camellia: /mnt/data1tb/immich-camellia
-  old-immich: /mnt/data1tb/immich
-  old-camellia: /mnt/data1tb/camellia
 
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole DNS
 proxy_domain: ixphat.xyz

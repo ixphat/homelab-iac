@@ -23,15 +23,6 @@
     opts: defaults,nofail
     state: mounted
 
-- name: "{{ inst.name }}: mount old folder read-only (import source)"
-  ansible.posix.mount:
-    src: "{{ inst.import_from }}"
-    path: /mnt/{{ inst.import_from }}
-    fstype: virtiofs
-    opts: ro,nofail
-    state: mounted
-  when: inst.import_from is defined
-
 - name: "{{ inst.name }}: data folder owner"
   ansible.builtin.file:
     path: /mnt/immich-{{ inst.name }}

@@ -29,7 +29,6 @@ all:
           ansible_host: 192.168.1.20
           docker_apps: [vaultwarden, immich] # one role per compose app
           # Separate Immich instances; data on virtiofs mapping immich-<name>
-          # import_from: old folder's mapping, mounted read-only for the import
           immich_instances:
-            - { name: family, port: 2283, uid: 1101, import_from: old-immich }
-            - { name: camellia, port: 2284, uid: 1102, import_from: old-camellia }
+            - { name: family, port: 2283, uid: 1101 }
+            - { name: camellia, port: 2284, uid: 1102 }
