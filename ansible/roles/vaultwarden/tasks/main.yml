@@ -35,11 +35,12 @@
 - name: Nightly backup
   ansible.builtin.include_role:
     name: docker
-    tasks_from: backup_timer
+    tasks_from: timer
   vars:
-    backup_app: vaultwarden
-    backup_args: "{{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'"
-    backup_time: "02:30"
+    timer_name: vaultwarden-backup
+    timer_description: vaultwarden nightly backup
+    timer_exec: /usr/local/sbin/app-backup vaultwarden {{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'
+    timer_schedule: "*-*-* 02:30"
 
 - name: Old per-app backup script is gone (now app-backup)
   ansible.builtin.file:

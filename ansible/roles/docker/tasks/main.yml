@@ -65,7 +65,7 @@
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
-# --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: backup_timer ---
+# --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer ---
 - name: sqlite3 for online backups
   ansible.builtin.apt:
     name: sqlite3

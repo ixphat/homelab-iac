@@ -60,9 +60,10 @@
 - name: Nightly backup
   ansible.builtin.include_role:
     name: docker
-    tasks_from: backup_timer
+    tasks_from: timer
   vars:
-    backup_app: ezbookkeeping
+    timer_name: ezbookkeeping-backup
+    timer_description: ezbookkeeping nightly backup
     # ../storage: transaction pictures and avatars (outside the data dir)
-    backup_args: "{{ ezbookkeeping_dir }}/data ezbookkeeping.db ../storage"
-    backup_time: "02:35"
+    timer_exec: /usr/local/sbin/app-backup ezbookkeeping {{ ezbookkeeping_dir }}/data ezbookkeeping.db ../storage
+    timer_schedule: "*-*-* 02:35"

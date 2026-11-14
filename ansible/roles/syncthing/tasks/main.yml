@@ -129,35 +129,12 @@
     dest: /usr/local/sbin/syncthing-check
     mode: "0700"
 
-- name: syncthing-check service and timer
-  ansible.builtin.copy:
-    dest: /etc/systemd/system/syncthing-check.{{ unit.ext }}
-    content: "{{ unit.content }}"
-    mode: "0644"
-  loop:
-    - ext: service
-      content: |
-        [Unit]
-        Description=Syncthing and failed-unit check
-        [Service]
-        Type=oneshot
-        ExecStart=/usr/local/sbin/syncthing-check
-    - ext: timer
-      content: |
-        [Unit]
-        Description=Daily Syncthing check
-        [Timer]
-        OnCalendar=*-*-* 08:00
-        Persistent=true
-        [Install]
-        WantedBy=timers.target
-  loop_control:
-    loop_var: unit
-
-- name: syncthing-check timer enabled
-  ansible.builtin.systemd_service:
-    name: syncthing-check.timer
-    enabled: true
-    state: started
-    daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
+- name: syncthing-check daily at 08:00
+  ansible.builtin.include_role:
+    name: docker
+    tasks_from: timer
+  vars:
+    timer_name: syncthing-check
+    timer_description: Syncthing, disk and failed-unit check
+    timer_exec: /usr/local/sbin/syncthing-check
+    timer_schedule: "*-*-* 08:00"

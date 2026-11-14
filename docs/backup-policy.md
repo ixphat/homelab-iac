@@ -33,7 +33,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 
 ## App backup design (Vaultwarden, ezBookkeeping)
 
-- `roles/docker` installs one script, `/usr/local/sbin/app-backup <app> <data dir> <db> [extra globs]`; each app role adds a `<app>-backup` timer (`tasks_from: backup_timer`). Runs on the VM (images have no sqlite3). A failed step fails the unit, which `syncthing-check` alerts on
+- `roles/docker` installs one script, `/usr/local/sbin/app-backup <app> <data dir> <db> [extra globs]`; each app role adds a `<app>-backup` timer (`tasks_from: timer`, shared with `syncthing-check`). Runs on the VM (images have no sqlite3). A failed step fails the unit, which `syncthing-check` alerts on
 - Written to `<date>.tmp`, renamed only when complete; `/opt/backups` is root:1102 `0750`, so Syncthing (uid 1102) can read but not write
 - Syncthing folder `backups` (marker `vaultwarden/`), send-only, mounted read-only; same hardening and PC settings as camellia. PC path: `C:\Users\Phat\Phat\Backups\homelab-backups`
 - Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not (see accepted risks)
