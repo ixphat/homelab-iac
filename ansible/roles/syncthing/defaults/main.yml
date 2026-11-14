@@ -2,7 +2,7 @@
 syncthing_image: docker.io/syncthing/syncthing:2.1.7
 syncthing_dir: /opt/syncthing # config + database in ./data (VM disk)
 # Runs as camellia's owner so it can read the photos; the share itself is mounted read-only
-syncthing_uid: "{{ (immich_instances | selectattr('name', 'equalto', 'camellia') | first).uid }}"
+syncthing_uid: "{{ backup_gid }}" # camellia's uid (inventory), also the group that reads /opt/backups
 syncthing_gui_user: phat # password: bcrypt hash in vault.yml (vault_syncthing_gui_password_hash)
 # Hardening, written into config.xml (names from docs.syncthing.net/users/config.html)
 syncthing_options:
