@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+# Managed by Ansible. Alerts Discord when a PC hasn't synced for {{ syncthing_alert_days }} days,
+# a folder has errors, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
+import json, re, subprocess, sys, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+API = "http://127.0.0.1:8384"
+key = ET.parse("{{ syncthing_dir }}/data/config/config.xml").findtext("gui/apikey")
+
+
+def get(path):
+    req = urllib.request.Request(API + path, headers={"X-API-Key": key})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def last_seen(ts):
+    # Syncthing uses 7+ fraction digits; Python wants at most 6
+    return datetime.fromisoformat(re.sub(r"\.\d+", "", ts))
+
+
+msgs = ["Test message from syncthing-check on docker"] if "--test" in sys.argv else []
+try:
+    me = get("/rest/system/status")["myID"]
+    conns = get("/rest/system/connections")["connections"]
+    stats = get("/rest/stats/device")
+    now = datetime.now(timezone.utc)
+    for dev in get("/rest/config/devices"):
+        id_ = dev["deviceID"]
+        if id_ == me or conns.get(id_, {}).get("connected"):
+            continue
+        seen = last_seen(stats.get(id_, {}).get("lastSeen", "1970-01-01T00:00:00Z"))
+        if now - seen > timedelta(days={{ syncthing_alert_days }}):
+            msgs.append(f"Syncthing: {dev['name']} not seen since {seen:%Y-%m-%d} (PC off or broken?)")
+    for f in get("/rest/config/folders"):
+        state = get(f"/rest/db/status?folder={f['id']}")["state"]
+        errors = get(f"/rest/folder/errors?folder={f['id']}").get("errors") or []
+        if state == "error" or errors:
+            msgs.append(f"Syncthing folder {f['id']}: state {state}, {len(errors)} file errors")
+except Exception as e:  # a broken check must not stay silent
+    msgs.append(f"syncthing-check could not read the Syncthing API: {e}")
+
+out = subprocess.run(["systemctl", "--failed", "--plain", "--no-legend"], capture_output=True, text=True).stdout
+failed = [line.split()[0] for line in out.splitlines() if line.strip()]
+msgs += [f"Failed unit on docker: {u} (journalctl -u {u})" for u in failed]
+
+if msgs:
+    url = open("/etc/homelab-discord-webhook").read().strip()
+    body = json.dumps({"content": "\n".join(msgs)[:1900]}).encode()
+    # Discord rejects Python's default User-Agent
+    req = urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "homelab-check"})
+    urllib.request.urlopen(req, timeout=30)

@@ -18,3 +18,4 @@ syncthing_options:
 syncthing_folders:
   camellia: upload
   backups: vaultwarden
+syncthing_alert_days: 3 # Discord alert when a PC hasn't been seen this long (syncthing-check, daily 08:00)

@@ -47,12 +47,12 @@ Owner: Phat. Review: quarterly, together with a restore test.
 ## Monitoring
 
 - Discord alerts: PVE errors incl. backup job failures; daily check for disk >85% and any guest without a vzdump < 2 days
-- Syncthing sync state: checked manually in the GUI (no automated "PC last seen" alert yet)
+- `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days, a shared folder is in error or has file errors, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
 
 ## Accepted risks
 
 - No offsite copy: fire/theft could destroy server and PCs together. Mitigation: refresh the offline hard copy and keep it elsewhere
-- RPO depends on a PC being switched on; a PC off for weeks widens the gap and isn't alerted yet
+- RPO depends on a PC being switched on; a PC off for >3 days is alerted, not prevented
 - Old DB dumps accumulate on the PCs (ignoreDelete); prune by hand when space matters
 - No encryption at rest on the PC copy; relies on the PC's own disk encryption (BitLocker) if enabled
 
