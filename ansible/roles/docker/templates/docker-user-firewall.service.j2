@@ -1,5 +1,5 @@
 # Managed by Ansible
-# Published container ports: only Caddy may connect from the LAN
+# Published container ports: only Caddy may connect from the LAN, except docker_lan_ports (whole LAN subnet)
 # Docker skips INPUT/ufw for them; DOCKER-USER runs first (docs.docker.com/engine/network/firewall-iptables)
 [Unit]
 Description=DOCKER-USER rules: only Caddy reaches published ports
@@ -11,6 +11,11 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/sbin/iptables -F DOCKER-USER
 ExecStart=/usr/sbin/iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+{% for port in docker_lan_ports | default([]) %}
+{% for proto in ['tcp', 'udp'] %}
+ExecStart=/usr/sbin/iptables -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} -s {{ ansible_facts['default_ipv4']['network'] }}/{{ ansible_facts['default_ipv4']['prefix'] }} -p {{ proto }} -m conntrack --ctorigdstport {{ port }} -j ACCEPT
+{% endfor %}
+{% endfor %}
 ExecStart=/usr/sbin/iptables -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} ! -s {{ hostvars['caddy']['ansible_host'] }} -j REJECT
 
 [Install]

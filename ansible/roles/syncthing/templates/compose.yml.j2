@@ -1,0 +1,23 @@
+# Managed by Ansible. One-way backup of Immich camellia to the home PCs (send-only)
+services:
+  syncthing:
+    image: {{ syncthing_image }}
+    container_name: syncthing
+    hostname: syncthing
+    restart: unless-stopped
+    environment:
+      PUID: "{{ syncthing_uid }}"
+      PGID: "{{ syncthing_uid }}"
+    volumes:
+      - ./data:/var/syncthing
+      - /mnt/immich-camellia:/var/syncthing/camellia:ro # never writes to the photos
+    ports:
+      - "127.0.0.1:8384:8384" # GUI: SSH tunnel only
+      - "{{ ansible_host }}:22000:22000/tcp" # sync (TCP)
+      - "{{ ansible_host }}:22000:22000/udp" # sync (QUIC)
+    # From the image's README
+    healthcheck:
+      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+      interval: 1m
+      timeout: 10s
+      retries: 3

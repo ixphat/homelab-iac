@@ -1,0 +1,16 @@
+# Pinned; bump deliberately, update.yml then pulls it. Releases: github.com/syncthing/syncthing/releases
+syncthing_image: docker.io/syncthing/syncthing:2.1.7
+syncthing_dir: /opt/syncthing # config + database in ./data (VM disk)
+# Runs as camellia's owner so it can read the photos; the share itself is mounted read-only
+syncthing_uid: "{{ (immich_instances | selectattr('name', 'equalto', 'camellia') | first).uid }}"
+syncthing_gui_user: phat # password: bcrypt hash in vault.yml (vault_syncthing_gui_password_hash)
+# Hardening, written into config.xml (names from docs.syncthing.net/users/config.html)
+syncthing_options:
+  globalAnnounceEnabled: "false" # no public discovery servers
+  localAnnounceEnabled: "false" # PCs use the static address tcp://<VM>:22000
+  relaysEnabled: "false" # no public relays
+  natEnabled: "false" # no UPnP/NAT-PMP port opening
+  urAccepted: "-1" # usage reporting: no
+  crashReportingEnabled: "false"
+  autoUpgradeIntervalH: "0" # version is pinned above
+  startBrowser: "false"

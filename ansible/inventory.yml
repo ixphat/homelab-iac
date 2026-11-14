@@ -27,7 +27,8 @@ all:
       hosts:
         docker:
           ansible_host: 192.168.1.20
-          docker_apps: [vaultwarden, immich] # one role per compose app
+          docker_apps: [vaultwarden, immich, syncthing] # one role per compose app
+          docker_lan_ports: [22000] # Syncthing sync (tcp+udp); all other published ports are Caddy-only
           # Separate Immich instances; data on virtiofs mapping immich-<name>
           immich_instances:
             - { name: family, port: 2283, uid: 1101 }

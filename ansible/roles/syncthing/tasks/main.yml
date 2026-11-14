@@ -1,0 +1,107 @@
+- name: Syncthing directory
+  ansible.builtin.file:
+    path: "{{ syncthing_dir }}"
+    state: directory
+    mode: "0700"
+
+# Written by the container user (camellia's uid)
+- name: Syncthing data directory
+  ansible.builtin.file:
+    path: "{{ syncthing_dir }}/data"
+    state: directory
+    owner: "{{ syncthing_uid }}"
+    group: "{{ syncthing_uid }}"
+    mode: "0700"
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ syncthing_dir }}/compose.yml"
+    mode: "0644"
+
+# Recreates the container when the image tag or file changes
+- name: Syncthing up
+  community.docker.docker_compose_v2:
+    project_src: "{{ syncthing_dir }}"
+    pull: missing
+  ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
+
+# --- Hardening: config.xml exists once the container has started ---
+- name: lxml for the xml module
+  ansible.builtin.apt:
+    name: python3-lxml
+
+- name: GUI password is a bcrypt hash
+  ansible.builtin.assert:
+    that: vault_syncthing_gui_password_hash is defined and vault_syncthing_gui_password_hash is match('[$]2[aby][$]')
+    fail_msg: Set vault_syncthing_gui_password_hash in vault.yml (bcrypt, see CLAUDE.md)
+  no_log: true
+
+- name: Options (discovery, relays, NAT, reporting, upgrades off)
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/options/{{ opt.key }}
+    value: "{{ opt.value }}"
+  loop: "{{ syncthing_options | dict2items }}"
+  loop_control:
+    loop_var: opt # item is taken: the docker role loops over docker_apps
+  register: st_options
+  ignore_errors: "{{ ansible_check_mode }}" # lxml/config.xml may not exist yet in --check
+
+- name: GUI login
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/gui/{{ opt.key }}
+    value: "{{ opt.value }}"
+  loop:
+    - { key: user, value: "{{ syncthing_gui_user }}" }
+    - { key: password, value: "{{ vault_syncthing_gui_password_hash }}" }
+  loop_control:
+    loop_var: opt
+  register: st_gui
+  no_log: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# New folders created in the GUI start as send-only
+- name: Default folder type is send-only
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/defaults/folder
+    attribute: type
+    value: sendonly
+  register: st_folder
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# The camellia folder is created once in the GUI; from then on it can't drift
+- name: Does the camellia folder exist
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/folder[@id='camellia']
+    count: true
+  register: st_camellia
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: camellia stays send-only
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/folder[@id='camellia']
+    attribute: type
+    value: sendonly
+  register: st_camellia_type
+  when: st_camellia.count | default(0) > 0
+
+# Read-only mount: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
+# upload/ always exists while the share is mounted; if it's missing, Syncthing stops
+- name: camellia marker is upload/
+  community.general.xml:
+    path: "{{ syncthing_dir }}/data/config/config.xml"
+    xpath: /configuration/folder[@id='camellia']/markerName
+    value: upload
+  register: st_camellia_marker
+  when: st_camellia.count | default(0) > 0
+
+- name: Restart Syncthing to load config changes
+  ansible.builtin.command: docker restart syncthing
+  when: >-
+    st_options is changed or st_gui is changed or st_folder is changed
+    or st_camellia_type is changed or st_camellia_marker is changed
