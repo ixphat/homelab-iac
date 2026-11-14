@@ -198,7 +198,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Threat**: anyone who knows or guesses the topic name can read the alerts (which reveal job names and outage times) or post fake ones
 - **Score**: inherent L2 × I2 = 4, residual L2 × I2 = 4
 - **Treatment**: accept
-- **Controls**: alerts carry no secrets; email is a second, independent channel. **Not verified**: the owner should confirm the topic is a long random string
+- **Controls**: alerts carry no secrets; email is a second, independent channel; the topic name ends in a long random part (owner confirmed 2026-11-15; the name is kept out of this repo)
 - **Fix if needed**: self-host ntfy with access control, or use a reserved topic
 
 ### R-019

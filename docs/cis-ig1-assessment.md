@@ -1,0 +1,194 @@
+# CIS Controls v8.1, IG1 self-assessment
+
+Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together with the [risk register](risk-register.md).
+
+## Scope
+
+- **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, VM 120 Docker apps); my two Windows PCs; the home router (192.168.1.1); the tailnet
+- **Out of scope**: phones and other family devices (no admin access, they only use Immich), and third-party SaaS internals (listed under 15.1)
+- **Source**: the 56 IG1 safeguards of [CIS Controls v8.1](https://www.cisecurity.org/controls/implementation-groups/ig1). The titles below are shortened; see CIS for the full wording
+
+## Rating rules
+
+- **Implemented**: in place across the whole scope, **with evidence** (a repo path, a commit, a CI run, or a dated test-log entry)
+- **Partial**: evidence for part of the scope, or the control exists but is not complete
+- **Not implemented**: no control, **or no evidence**. A setting I believe is on (e.g. on a PC or the router) counts as not implemented until its evidence is recorded
+- **Not applicable**: does not apply, with the reason given
+
+Evidence shorthand: `CI` = the security workflow's [first green run](https://github.com/ixphat/homelab-iac/actions/runs/43622776278) (6125bcc); `BP` = [backup-policy.md](backup-policy.md) and its restore test log; `R-xxx` = [risk register](risk-register.md); `B-xx` = backlog item below.
+
+## Scorecard
+
+| Control | Impl. | Partial | Not impl. | N/A | Total |
+|---|---|---|---|---|---|
+| 1 Asset inventory | 0 | 1 | 1 | 0 | 2 |
+| 2 Software inventory | 0 | 2 | 1 | 0 | 3 |
+| 3 Data protection | 1 | 3 | 2 | 0 | 6 |
+| 4 Secure configuration | 2 | 3 | 2 | 0 | 7 |
+| 5 Account management | 0 | 3 | 1 | 0 | 4 |
+| 6 Access control | 0 | 1 | 3 | 1 | 5 |
+| 7 Vulnerability management | 0 | 4 | 0 | 0 | 4 |
+| 8 Audit logs | 0 | 2 | 1 | 0 | 3 |
+| 9 Browser and email | 0 | 1 | 1 | 0 | 2 |
+| 10 Malware defenses | 0 | 0 | 3 | 0 | 3 |
+| 11 Data recovery | 2 | 2 | 0 | 0 | 4 |
+| 12 Network infrastructure | 0 | 1 | 0 | 0 | 1 |
+| 14 Security awareness | 0 | 0 | 0 | 8 | 8 |
+| 15 Service providers | 1 | 0 | 0 | 0 | 1 |
+| 17 Incident response | 0 | 2 | 1 | 0 | 3 |
+| **Total** | **6** | **25** | **16** | **9** | **56** |
+
+Of the 47 applicable safeguards: **6 implemented (13%)**, 25 partial, 16 not implemented. Controls 13 and 16 have no IG1 safeguards.
+
+The strength is in what the repo can prove: configuration as code, backups, recovery. The weak spots are mostly outside the repo (PCs, router, MFA). Many of them are probably on but unproven, so collecting evidence (B-02, B-03) is the cheapest way to raise the score.
+
+## Prioritized backlog
+
+| ID | Gap | Safeguards | Why first |
+|---|---|---|---|
+| B-01 | MFA on admin and remote access: TOTP for pve (`phat@pam`) and Vaultwarden; confirm MFA on the Tailscale identity provider | 6.4, 6.5 | Highest impact: protects passwords and full infra control |
+| B-02 | PC baseline evidence: Defender + signatures, Windows Firewall, screen lock, Windows Update, autoplay off, browser version. Record the output of `Get-MpComputerStatus`, `Get-NetFirewallProfile`, etc. per PC in a dated log | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Probably already on; evidence turns several N into Implemented in an hour |
+| B-03 | Router evidence and hardening: firmware version/date, admin password changed, remote admin off, UPnP off, no port forwards | 4.2, 4.7, 6.3, 12.1 | The router is the only internet-facing device |
+| B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
+| B-05 | Automatic security updates on pve (unattended-upgrades, Debian security only, no reboot) like the guests | 7.3 | pve is patched only when host.yml runs |
+| B-06 | Incident response one-pager: who, contacts (Cloudflare, Tailscale, GitHub, bank for ezBookkeeping data), first steps (rotate keys per R-017, snapshot, isolate) | 17.1–17.3 | Short doc, closes a whole control |
+| B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
+| B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
+
+## Assessment
+
+Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not applicable
+
+### 1 Inventory and control of enterprise assets
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 1.1 | Detailed asset inventory | 🟡 | `ansible/inventory.yml`, `terraform/*.tf`, CLAUDE.md (IPs, VMIDs) | PCs, router and tailnet devices not listed → B-04 |
+| 1.2 | Address unauthorized assets | ❌ | — | No check of DHCP leases or tailnet devices → B-04 |
+
+### 2 Inventory and control of software assets
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl` | apt packages and PC software not inventoried → B-04 |
+| 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate | No EOL tracking; PCs unproven → B-02 |
+| 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
+
+### 3 Data protection
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 3.1 | Data management process | 🟡 | BP (scope, owner, retention, quarterly review) | No sensitivity classes or handling rules |
+| 3.2 | Data inventory | 🟡 | BP scope table (photos, passwords, finances, config) | Data on the PCs beyond the backups not listed |
+| 3.3 | Data access control lists | 🟡 | One uid and 0700 folder per app (`roles/immich`, `roles/ezbookkeeping`, `roles/syncthing`); secrets files 0600 root; `:ro` mounts; signups off | PCs not evidenced; virtiofs has no uid mapping (R-008) |
+| 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016) |
+| 3.5 | Securely dispose of data | ❌ | — | Deletions are ad hoc (e.g. archives 2026-11-14, R-013) → B-08 |
+| 3.6 | Encrypt data on end-user devices | ❌ | `manage-bde -status C:`: Protection Off (R-017) | Accepted risk R-017 → B-08 |
+
+### 4 Secure configuration of enterprise assets and software
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
+| 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router config not managed or evidenced → B-03 |
+| 4.3 | Automatic session locking | ❌ | — | PC screen lock unproven; no SSH idle timeout → B-02 |
+| 4.4 | Firewall on servers | 🟡 | DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); node_exporter `IPAddressAllow` | No firewall on pve or CTs 113–115 |
+| 4.5 | Firewall on end-user devices | ❌ | — | Windows Firewall unproven → B-02 |
+| 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
+| 4.7 | Manage default accounts | 🟡 | pve root SSH off; Grafana/Pi-hole/Syncthing admin passwords from vault | Router admin account unproven → B-03 |
+
+### 5 Account management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 5.1 | Inventory of accounts | 🟡 | pve accounts defined in `ansible/host.yml` (phat@pam, tofu@pve, prometheus@pve) | App, PC and router accounts not listed → B-04 |
+| 5.2 | Unique passwords | 🟡 | Vaultwarden in use; every service secret is separate in ansible-vault | No audit of reuse across accounts |
+| 5.3 | Disable dormant accounts | ❌ | — | No review → B-04 |
+| 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens | PCs: daily account may be admin, unproven → B-02 |
+
+### 6 Access control management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 6.1 | Access granting process | 🟡 | Self-signup off (Vaultwarden `SIGNUPS_ALLOWED`, ezBookkeeping registration off), so only the admin creates accounts | Not written down → B-04 |
+| 6.2 | Access revoking process | ❌ | — | Not written down → B-04 |
+| 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: services listen on private IPs; remote use goes through Tailscale | Router "no port forwards" not yet evidenced → B-03 |
+| 6.4 | MFA for remote network access | ❌ | — | Tailscale login MFA depends on the identity provider; unproven → B-01 |
+| 6.5 | MFA for administrative access | ❌ | — | pve GUI and Vaultwarden admin: no TOTP evidenced → B-01 |
+
+### 7 Continuous vulnerability management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 7.1 | Vulnerability management process | 🟡 | Security auto-updates on guests (`roles/base`); `update.yml` with snapshot and rollback; CI scans; risk register review | Not written as one process; no host vulnerability scan |
+| 7.2 | Remediation process | 🟡 | Risk register: treatment, owner, review date | No time limits by severity |
+| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`) | pve manual (B-05); PCs unproven (B-02) |
+| 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
+
+### 8 Audit log management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 8.1 | Audit log management process | ❌ | — | → B-07 |
+| 8.2 | Collect audit logs | 🟡 | Default journald on all hosts; PVE task log; app logs with real client IP (23d6d6d) | Not centralized; tailnet clients all show as .13 (R-006) |
+| 8.3 | Adequate log storage | 🟡 | Docker `local` log driver with rotation (`roles/docker`) | No sizing or retention set per source → B-07 |
+
+### 9 Email and web browser protections
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 9.1 | Supported browsers and email clients | ❌ | — | PCs unproven → B-02 |
+| 9.2 | DNS filtering | 🟡 | Pi-hole as the router's DHCP DNS (`roles/pihole`, CLAUDE.md) | Fallback 1.1.1.1 and browser secure DNS bypass the filter |
+
+### 10 Malware defenses
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 10.1 | Anti-malware software | ❌ | — | Defender on PCs unproven → B-02 |
+| 10.2 | Automatic signature updates | ❌ | — | → B-02 |
+| 10.3 | Autorun/autoplay off | ❌ | — | → B-02 |
+
+### 11 Data recovery
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
+| 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
+| 11.3 | Protect recovery data | 🟡 | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`) | PC copies unencrypted (R-017) → B-08 |
+| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy (R-009); PCs are online |
+
+### 12 Network infrastructure management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml` | Router firmware unproven → B-03 |
+
+### 14 Security awareness and skills training
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 14.1–14.8 | Awareness program; social engineering; authentication; data handling; unintentional exposure; reporting incidents; missing updates; insecure networks | ➖ | Single-operator homelab: no workforce. Family members are end users without admin access | Revisit if anyone else gets admin access |
+
+### 15 Service provider management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 15.1 | Inventory of service providers | ✅ | Table below; reviewed with the risk register | — |
+
+| Provider | Used for | Data it sees | Risk |
+|---|---|---|---|
+| GitHub | Repo, CI | Config (secrets encrypted) | R-021 |
+| Cloudflare | DNS, DNS-01 cert challenges | DNS records, scoped API token | — |
+| Tailscale | Remote access | Device list, connection metadata | R-006, R-007 |
+| healthchecks.io (+ ntfy, email) | Dead man's switch | Job names, ping times | R-018, R-019 |
+| Discord | Alerts | Alert text | — |
+| caddyserver.com build service | Caddy with plugin | — (supplies the binary) | R-004 |
+| Docker Hub / ghcr.io, Debian, Proxmox, Grafana, Pi-hole (GitHub) | Software sources | — | R-004, R-005 |
+
+### 17 Incident response management
+
+| ID | Safeguard | Status | Evidence | Gap / link |
+|---|---|---|---|---|
+| 17.1 | Personnel for incident handling | 🟡 | Owner named in the risk register; alerts go to the owner (Discord, email, ntfy) | No written role or backup person → B-06 |
+| 17.2 | Contacts for reporting incidents | 🟡 | Alert channels set up (`ansible/host.yml`, `roles/monitoring`) | No external contact list → B-06 |
+| 17.3 | Process for reporting incidents | ❌ | — | → B-06 |
