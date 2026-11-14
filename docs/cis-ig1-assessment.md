@@ -7,6 +7,7 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 - **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, VM 120 Docker apps); my two Windows PCs; the home router (192.168.1.1); the tailnet
 - **Out of scope**: phones and other family devices (no admin access, they only use Immich), and third-party SaaS internals (listed under 15.1)
 - **Source**: the 56 IG1 safeguards of [CIS Controls v8.1](https://www.cisecurity.org/controls/implementation-groups/ig1). The titles below are shortened; see CIS for the full wording
+- **Source check**: IDs and titles were first taken from a third-party list (myctrl.tools, 56 items). **Not yet verified against the official CIS document**; see [Source verification](#source-verification)
 
 ## Rating rules
 
@@ -18,6 +19,16 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 Evidence shorthand: `CI` = the security workflow's [first green run](https://github.com/ixphat/homelab-iac/actions/runs/43622776278) (6125bcc); `BP` = [backup-policy.md](backup-policy.md) and its restore test log; `R-xxx` = [risk register](risk-register.md); `B-xx` = backlog item below.
 
 ## Scorecard
+
+### Progress
+
+One row per update; the baseline is never changed. Percent = implemented / applicable.
+
+| Date | Change | Impl. | Partial | Not impl. | N/A | Implemented % |
+|---|---|---|---|---|---|---|
+| 2026-11-15 | Baseline | 6 | 25 | 16 | 9 | 13% |
+
+### Baseline 2026-11-15 (per control)
 
 | Control | Impl. | Partial | Not impl. | N/A | Total |
 |---|---|---|---|---|---|
@@ -192,3 +203,11 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 17.1 | Personnel for incident handling | 🟡 | Owner named in the risk register; alerts go to the owner (Discord, email, ntfy) | No written role or backup person → B-06 |
 | 17.2 | Contacts for reporting incidents | 🟡 | Alert channels set up (`ansible/host.yml`, `roles/monitoring`) | No external contact list → B-06 |
 | 17.3 | Process for reporting incidents | ❌ | — | → B-06 |
+
+## Source verification
+
+Each check of the safeguard IDs and titles against the official CIS document. No CIS text is copied here; only the result.
+
+| Date | Document (file name, version) | SHA-256 of the file | Result | Differences fixed |
+|---|---|---|---|---|
+| — | pending | — | — | — |
