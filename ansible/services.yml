@@ -22,6 +22,7 @@
   hosts: docker
   roles:
     - docker
+    - node_exporter
   tasks:
     - name: Compose apps
       ansible.builtin.include_role:

@@ -385,6 +385,10 @@
         msg: "{{ (prom_token.stdout | from_json).value }}"
       when: prom_token is changed
 
+    - name: Host metrics for Prometheus
+      ansible.builtin.include_role:
+        name: node_exporter
+
     # --- Step 6: SSH hardening (keep last) ---
     # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
     - name: SSH key-only, no root login

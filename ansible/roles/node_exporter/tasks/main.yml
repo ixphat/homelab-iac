@@ -1,0 +1,28 @@
+# Host metrics on :9100 for Prometheus. Debian package: updates come with apt
+- name: Install node_exporter
+  ansible.builtin.apt:
+    name: prometheus-node-exporter
+    install_recommends: false # skip the extra collector timers (smartmon etc.)
+
+- name: Drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus-node-exporter.service.d
+    state: directory
+    mode: "0755"
+
+# systemd filters the service's traffic itself: only the monitoring LXC (and localhost) can scrape
+- name: Allow only the monitoring LXC
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/prometheus-node-exporter.service.d/allow-monitoring.conf
+    mode: "0644"
+    content: |
+      [Service]
+      IPAddressAllow=localhost {{ hostvars['monitoring']['ansible_host'] }}
+      IPAddressDeny=any
+  notify: Restart node_exporter
+
+- name: Enable node_exporter
+  ansible.builtin.service:
+    name: prometheus-node-exporter
+    state: started
+    enabled: true
