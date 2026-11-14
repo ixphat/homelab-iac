@@ -3,7 +3,7 @@
   changed_when: false
 
 - name: Local DNS answers
-  ansible.builtin.command: dig +short @127.0.0.1 pve.ixphat.xyz
+  ansible.builtin.command: dig +short @127.0.0.1 pve.{{ proxy_domain }}
   register: pihole_dig
   changed_when: false
-  failed_when: pihole_dig.stdout != "192.168.1.42"
+  failed_when: pihole_dig.stdout != hostvars['pve']['ansible_host']

@@ -40,8 +40,8 @@
             msg: >-
               {% if ansible_check_mode %}{{ inventory_hostname }} check failed (--check: no snapshot taken, nothing changed).
               {% else %}{{ inventory_hostname }} update failed; snapshot '{{ snap }}' kept.
-              Roll back: ssh -t phat@192.168.1.42 'sudo {{ pve_cmd }} rollback {{ vmid }} {{ snap }} --start'
-              To keep the update instead: ssh -t phat@192.168.1.42 'sudo {{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}'{% endif %}
+              Roll back: ssh -t phat@{{ hostvars['pve']['ansible_host'] }} 'sudo {{ pve_cmd }} rollback {{ vmid }} {{ snap }} --start'
+              To keep the update instead: ssh -t phat@{{ hostvars['pve']['ansible_host'] }} 'sudo {{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}'{% endif %}
 
     - name: Healthy, delete snapshot
       ansible.builtin.command: "{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}"
