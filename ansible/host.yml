@@ -357,6 +357,34 @@
         msg: "PROXMOX_VE_API_TOKEN=tofu@pve!opentofu={{ (tofu_token.stdout | from_json).value }}"
       when: tofu_token is changed
 
+    # --- Read-only API access for prometheus-pve-exporter (monitoring LXC) ---
+    - name: Add prometheus@pve user (no password, token only)
+      ansible.builtin.command: pveum user add prometheus@pve --comment "pve-exporter, read-only"
+      when: "'prometheus@pve' not in pve_users.stdout"
+
+    - name: Check for prometheus@pve API token
+      ansible.builtin.command: pveum user token list prometheus@pve --output-format json
+      register: prom_tokens
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Create prometheus@pve!exporter token
+      ansible.builtin.command: pveum user token add prometheus@pve exporter --privsep 1 --output-format json
+      register: prom_token
+      when: "'exporter' not in prom_tokens.stdout"
+
+    # privsep token: its rights are the overlap of user and token ACLs, so both get PVEAuditor
+    - name: Give prometheus@pve and its token PVEAuditor
+      ansible.builtin.command: pveum acl modify / --{{ item }} --roles PVEAuditor
+      loop: [users prometheus@pve, tokens prometheus@pve!exporter]
+      changed_when: false
+
+    - name: Show exporter token secret (SAVE IT NOW in vault as vault_pve_exporter_token, shown only once)
+      ansible.builtin.debug:
+        msg: "{{ (prom_token.stdout | from_json).value }}"
+      when: prom_token is changed
+
     # --- Step 6: SSH hardening (keep last) ---
     # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
     - name: SSH key-only, no root login
