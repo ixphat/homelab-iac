@@ -1,0 +1,8 @@
+# Collections this repo uses beyond ansible.builtin; minimums = versions it was tested with
+collections:
+  - name: ansible.posix # mount, authorized_key
+    version: ">=2.2.2"
+  - name: community.docker # docker_compose_v2
+    version: ">=5.4.0"
+  - name: community.general # alternatives
+    version: ">=13.5.0"
