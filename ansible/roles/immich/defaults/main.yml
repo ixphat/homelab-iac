@@ -1,7 +1,5 @@
-# Pinned, same for all instances. To upgrade: read the release notes, set immich_version and
-# both digests below (update.yml fails if they don't match the tag; it prints the right ones),
-# copy postgres/valkey from that release's docker-compose.yml. update.yml then pulls them
-immich_version: v3.4.1
+# Pinned, same for all instances. Read the release notes before bumping; update.yml fails on digest mismatch
+immich_version: v3.4.1  # bump, run update.yml --check, paste printed digests below; postgres/valkey from release compose
 immich_server_digest: sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b
 immich_ml_digest: sha256:8adebf414256f6e4f837bfbb66fa94f14f4da7260e3a1d65cbba49e4e35d8764
 immich_postgres_image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
