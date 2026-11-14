@@ -49,7 +49,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 
 ## Monitoring
 
-- Discord alerts: PVE errors incl. backup job failures; daily check (`homelab-check` on pve) for data disk >85%, local-lvm thin pool data or metadata >85% and any guest without a vzdump < 2 days
+- Discord alerts: PVE errors incl. backup job failures; daily check (`homelab-check` on pve) for data disk >85%, local-lvm thin pool data or metadata >85%, any guest without a vzdump < 2 days and any Immich instance without a DB dump < 2 days
 - Monitoring LXC (CT 116, `roles/monitoring`): Prometheus keeps 90 days of metrics (host and every guest via pve-exporter, pve + Docker VM via node_exporter); Grafana dashboards at grafana.ixphat.xyz. Alertmanager sends availability alerts to Discord: site behind Caddy down, guest stopped, scrape target down (each >5 min), certificate <14 days. Disk, backup and sync alerts stay with the two daily checks, so nothing is reported twice
 - `homelab-check` also alerts when the monitoring CT's Prometheus or Alertmanager is not healthy (otherwise a dead monitoring LXC would go unnoticed)
 - `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days or is connected but a shared folder is below 100% / paused on the PC (`/rest/db/completion`), a shared folder is in error or has file errors, the VM's / is >85% full, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
