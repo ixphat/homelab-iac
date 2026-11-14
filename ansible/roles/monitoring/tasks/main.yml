@@ -130,6 +130,15 @@
     mode: "0640"
   diff: false
 
+- name: healthchecks.io ping URL for the Watchdog alert
+  ansible.builtin.copy:
+    dest: /etc/prometheus/healthchecks-watchdog
+    content: "https://hc-ping.com/{{ vault_healthchecks_ping_key }}/watchdog"
+    owner: root
+    group: prometheus
+    mode: "0640"
+  diff: false
+
 - name: Alertmanager config
   ansible.builtin.copy:
     src: alertmanager.yml

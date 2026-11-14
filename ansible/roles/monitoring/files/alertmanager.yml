@@ -5,8 +5,19 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 12h
+  routes:
+    # Always-firing Watchdog pings healthchecks.io every 5 min; silence there = pve or monitoring is down
+    - matchers: [alertname="Watchdog"]
+      receiver: healthchecks
+      group_wait: 0s
+      group_interval: 1m
+      repeat_interval: 5m
 
 receivers:
   - name: discord
     discord_configs:
       - webhook_url_file: /etc/prometheus/discord-webhook
+  - name: healthchecks
+    webhook_configs:
+      - url_file: /etc/prometheus/healthchecks-watchdog
+        send_resolved: false

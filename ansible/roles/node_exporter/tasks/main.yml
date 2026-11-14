@@ -11,7 +11,7 @@
     mode: "0644"
     content: |
       # Managed by Ansible (roles/node_exporter)
-      ARGS="--collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|media|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)"
+      ARGS="--collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|media|var/lib/docker/.+|var/lib/containers/storage/.+)($|/) --collector.systemd --collector.systemd.unit-include=.+-(check|backup)\.service"
   notify: Restart node_exporter
 
 - name: Drop-in folder

@@ -167,6 +167,14 @@
         mode: "0600"
       no_log: true
 
+    # Ping base URL (root only: anyone with it could fake a ping)
+    - name: healthchecks.io ping URL
+      ansible.builtin.copy:
+        dest: /etc/healthchecks.env
+        content: "HC_PING=https://hc-ping.com/{{ vault_healthchecks_ping_key }}\n"
+        mode: "0600"
+      no_log: true
+
     - name: homelab-check script (disk + thin pool usage, backup age, monitoring alive)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
@@ -216,6 +224,9 @@
             [Service]
             Type=oneshot
             ExecStart=/usr/local/sbin/homelab-check
+            # Dead man's switch: ping only after success; "-" so a healthchecks.io outage doesn't fail the job
+            EnvironmentFile=/etc/healthchecks.env
+            ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/homelab-check
         - name: homelab-check.timer
           content: |
             [Unit]
