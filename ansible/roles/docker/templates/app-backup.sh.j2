@@ -8,6 +8,8 @@ root={{ backup_dir }}/$app
 dest=$root/$(date +%F)
 umask 027 # group {{ backup_gid }} (Syncthing) may read, nobody else
 
+# sqlite3 would silently create an empty DB if the path is wrong
+[ -s "$src/$db" ] || { echo "source DB missing or empty: $src/$db" >&2; exit 1; }
 install -d -m 0750 -g {{ backup_gid }} "$root"
 rm -rf "$dest.tmp" && mkdir -p "$dest.tmp"
 # Online backup API: consistent while the app runs (WAL mode); a file copy is not
