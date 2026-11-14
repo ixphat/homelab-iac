@@ -15,3 +15,10 @@
     src: 20auto-upgrades
     dest: /etc/apt/apt.conf.d/20auto-upgrades
     mode: "0644"
+
+# OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
+- name: Deploy SSH keys for the login user
+  ansible.posix.authorized_key:
+    user: "{{ ansible_user }}"
+    key: "{{ phat_ssh_keys | join('\n') }}"
+    exclusive: true

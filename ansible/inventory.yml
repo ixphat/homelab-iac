@@ -6,7 +6,7 @@ all:
       # root SSH is disabled; run playbooks with -K (phat's sudo password)
       ansible_user: phat
   children:
-    # LXCs: root login with phat's keys (injected by OpenTofu)
+    # LXCs: root login with phat's keys (seeded by OpenTofu, kept in sync by roles/base)
     containers:
       vars:
         ansible_user: root
@@ -18,7 +18,7 @@ all:
           ansible_host: 192.168.1.13
         caddy:
           ansible_host: 192.168.1.15
-    # VMs: phat with passwordless sudo (cloud-init, keys from OpenTofu)
+    # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
         ansible_user: phat

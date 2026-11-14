@@ -64,8 +64,8 @@ resource "proxmox_virtual_environment_vm" "docker" {
     }
   }
 
-  # Image only seeds the first boot; a newer image must never replace this VM
+  # Image and cloud-init user only seed the first boot (keys: Ansible roles/base)
   lifecycle {
-    ignore_changes = [disk[0].import_from]
+    ignore_changes = [disk[0].import_from, initialization[0].user_account]
   }
 }

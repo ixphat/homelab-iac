@@ -29,6 +29,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Never hardcode secrets; use tfvars or ansible-vault
 - Keep code comments short and easy to read
 - LXC features: only nesting via OpenTofu (token cannot set others); Docker goes in a VM; root-only features (keyctl, fuse...) only via Ansible `pct set` + `ignore_changes`, last resort
+- Guests ignore_changes their template and user_account (create-only, would force replacement); SSH keys come from `phat_ssh_keys` via roles/base (exclusive)
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
 
