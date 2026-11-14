@@ -141,6 +141,109 @@
       when: backup_job.rc == 0
       changed_when: false
 
+    # --- Step 4b: alerts to Discord ---
+    - name: Discord webhook URL looks right
+      ansible.builtin.assert:
+        that: vault_discord_webhook_url is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
+        quiet: true
+      no_log: true
+
+    - name: Discord webhook URL for homelab-check (root only)
+      ansible.builtin.copy:
+        dest: /etc/homelab-discord-webhook
+        content: "{{ vault_discord_webhook_url }}\n"
+        mode: "0600"
+      no_log: true
+
+    - name: homelab-check script (disk usage + backup age)
+      ansible.builtin.copy:
+        dest: /usr/local/sbin/homelab-check
+        mode: "0755"
+        content: |
+          #!/bin/bash
+          # Alerts Discord when the data disk is >85% full or a guest has no backup <2 days old.
+          # --test sends one message regardless. Silent when all is fine.
+          set -euo pipefail
+          msgs=()
+          [[ ${1:-} == --test ]] && msgs+=("Test message from homelab-check on $(hostname)")
+          use=$(df --output=pcent {{ data_disk_path }} | tail -1 | tr -dc 0-9)
+          (( use > 85 )) && msgs+=("{{ data_disk_path }} is ${use}% full")
+          for id in $( { pct list; qm list; } | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
+            recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 | head -1)
+            [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")
+          done
+          [[ -z ${msgs[*]:-} ]] && exit 0
+          text=$(printf '%s\n' "${msgs[@]}")
+          payload=$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$text")
+          curl -fsS -H 'Content-Type: application/json' -d "$payload" "$(cat /etc/homelab-discord-webhook)"
+
+    - name: homelab-check service and daily timer
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/{{ item.name }}
+        mode: "0644"
+        content: "{{ item.content }}"
+      loop:
+        - name: homelab-check.service
+          content: |
+            [Unit]
+            Description=Homelab disk and backup-age check
+            [Service]
+            Type=oneshot
+            ExecStart=/usr/local/sbin/homelab-check
+        - name: homelab-check.timer
+          content: |
+            [Unit]
+            Description=Daily homelab check (after the 03:00 backup)
+            [Timer]
+            OnCalendar=*-*-* 08:00
+            Persistent=true
+            [Install]
+            WantedBy=timers.target
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Enable homelab-check timer
+      ansible.builtin.systemd_service:
+        name: homelab-check.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+      ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
+
+    - name: Read notification endpoints and matchers
+      ansible.builtin.command: pvesh get /cluster/notifications/{{ item }} --output-format json
+      loop: [endpoints/webhook, matchers]
+      register: pve_notif
+      changed_when: false
+      check_mode: false
+
+    # shortcut: create-only; to change url/body later, delete the endpoint in the GUI and rerun
+    - name: PVE webhook target "discord" (body/header/secret values are base64 per pvesh usage)
+      ansible.builtin.command:
+        argv:
+          - pvesh
+          - create
+          - /cluster/notifications/endpoints/webhook
+          - --name=discord
+          - --method=post
+          - "--url={{ pve_discord_url }}"
+          - "--header=name=Content-Type,value={{ 'application/json' | b64encode }}"
+          - "--body={{ pve_discord_body | b64encode }}"
+          - "--secret=name=token,value={{ vault_discord_webhook_url | regex_replace('^https://discord\\.com/api/webhooks/', '') | b64encode }}"
+      vars:
+        # Proxmox Handlebars, not Jinja; short so it stays under Discord's 2000-char limit
+        pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}"
+        pve_discord_body: !unsafe '{"content": "[{{ severity }}] {{ escape title }} (details: pve Tasks / backup log)"}'
+      when: "'discord' not in (pve_notif.results[0].stdout | from_json | map(attribute='name'))"
+      no_log: true
+
+    # Backup failures are type=vzdump, severity error
+    - name: PVE matcher "discord-alerts" (warnings and errors)
+      ansible.builtin.command: >
+        pvesh create /cluster/notifications/matchers --name discord-alerts
+        --match-severity warning --match-severity error --target discord
+      when: "'discord-alerts' not in (pve_notif.results[1].stdout | from_json | map(attribute='name'))"
+
     # --- Step 5: admin user phat ---
     - name: Install sudo
       ansible.builtin.apt:
