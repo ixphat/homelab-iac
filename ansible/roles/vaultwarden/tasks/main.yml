@@ -41,8 +41,3 @@
     timer_description: vaultwarden nightly backup
     timer_exec: /usr/local/sbin/app-backup vaultwarden {{ vaultwarden_dir }}/data db.sqlite3 attachments sends config.json 'rsa_key*'
     timer_schedule: "*-*-* 02:30"
-
-- name: Old per-app backup script is gone (now app-backup)
-  ansible.builtin.file:
-    path: /usr/local/sbin/vaultwarden-backup
-    state: absent
