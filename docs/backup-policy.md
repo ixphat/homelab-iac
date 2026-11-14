@@ -8,7 +8,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 |---|---|---|---|
 | Immich **camellia** (phone photos, grows) | /mnt/data1tb/immich-camellia (sdb) | Syncthing to home PC(s), one-way | Originals (`library/`, `upload/`, `profile/`) + daily DB dumps (`backups/`). `thumbs/`, `encoded-video/` excluded (regenerated) |
 | **Vaultwarden** (passwords) | /opt/vaultwarden/data (VM disk) | Nightly 02:30 to /opt/backups/vaultwarden, 14 days on the VM; Syncthing to home PC(s), one-way | SQLite `.backup` (online, consistent) + `PRAGMA integrity_check`, `rsa_key*`, attachments/sends/config.json if present. Also in vzdump |
-| **ezBookkeeping** (finances) | /opt/ezbookkeeping/data (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`). `storage/` empty (no pictures); add it to the backup if pictures are used. Also in vzdump |
+| **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper |
@@ -40,7 +40,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 
 **Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
-**ezBookkeeping restore test method**: copy the newest `ezbookkeeping.db` into a temp `data/` (+ empty `storage/`, owner 1103), run the pinned image as 1103 with `EBK_LOG_MODE=console` on an `--internal` Docker network, check the schema update and an HTTP 200 from a curl container on that network, compare `transaction`/`account` row counts with live, then remove container, network and folder.
+**ezBookkeeping restore test method**: copy the newest `ezbookkeeping.db` into a temp `data/` and its `storage/` next to it (owner 1103), run the pinned image as 1103 with `EBK_LOG_MODE=console` on an `--internal` Docker network, check the schema update and an HTTP 200 from a curl container on that network, compare `transaction`/`account` row counts with live, then remove container, network and folder.
 
 ## Targets
 

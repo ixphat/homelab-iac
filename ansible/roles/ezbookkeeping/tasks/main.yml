@@ -63,5 +63,6 @@
     tasks_from: backup_timer
   vars:
     backup_app: ezbookkeeping
-    backup_args: "{{ ezbookkeeping_dir }}/data ezbookkeeping.db"
+    # ../storage: transaction pictures and avatars (outside the data dir)
+    backup_args: "{{ ezbookkeeping_dir }}/data ezbookkeeping.db ../storage"
     backup_time: "02:35"
