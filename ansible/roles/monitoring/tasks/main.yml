@@ -1,0 +1,28 @@
+# Prometheus from Debian (updates with apt); UI only via SSH tunnel: ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16
+- name: Install Prometheus
+  ansible.builtin.apt:
+    name: [prometheus, curl]
+    install_recommends: false # no node_exporter inside the LXC
+
+- name: Prometheus flags (localhost only, 90 days of history)
+  ansible.builtin.copy:
+    dest: /etc/default/prometheus
+    mode: "0644"
+    content: |
+      # Managed by Ansible
+      ARGS="--web.listen-address=127.0.0.1:9090 --storage.tsdb.retention.time=90d"
+  notify: Restart prometheus
+
+- name: Prometheus config
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    mode: "0644"
+    validate: promtool check config %s
+  notify: Reload prometheus
+
+- name: Enable Prometheus
+  ansible.builtin.service:
+    name: prometheus
+    state: started
+    enabled: true

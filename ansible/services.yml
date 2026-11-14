@@ -18,6 +18,11 @@
   roles:
     - caddy
 
+- name: Monitoring (Prometheus, Grafana, exporters)
+  hosts: monitoring
+  roles:
+    - monitoring
+
 - name: Docker VM
   hosts: docker
   roles:
