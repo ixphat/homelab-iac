@@ -188,7 +188,7 @@
             msgs+=("homelab-check could not read the thin pool pve/data")
           fi
           for id in $( { pct list; qm list; } | awk '$1 ~ /^[0-9]+$/ {print $1}'); do
-            recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 | head -1)
+            recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true) # missing folder (disk unmounted) = alert, not silent exit
             [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")
           done
           [[ -z ${msgs[*]:-} ]] && exit 0
