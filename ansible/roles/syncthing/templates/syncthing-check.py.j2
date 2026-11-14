@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but not fully synced,
+# Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but still not fully synced after a 10 min re-check,
 # a folder has errors, / is >{{ syncthing_disk_limit }}% full, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
-import json, re, shutil, subprocess, sys, urllib.request
+import json, re, shutil, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
@@ -20,6 +20,11 @@ def last_seen(ts):
     return datetime.fromisoformat(re.sub(r"\.\d+", "", ts))
 
 
+def completion_msg(dev, f, c):
+    return (f"Syncthing: {dev['name']} folder {f['id']} is {c['completion']:.1f}% synced, "
+            f"remote state {c['remoteState']}, {c['needItems']} items behind")
+
+
 msgs = ["Test message from syncthing-check on docker"] if "--test" in sys.argv else []
 try:
     me = get("/rest/system/status")["myID"]
@@ -27,6 +32,7 @@ try:
     stats = get("/rest/stats/device")
     now = datetime.now(timezone.utc)
     folders = get("/rest/config/folders")
+    behind = []  # (device, folder) still syncing: re-checked after a wait
     for dev in get("/rest/config/devices"):
         id_ = dev["deviceID"]
         if id_ == me:
@@ -42,9 +48,16 @@ try:
             if id_ not in [d["deviceID"] for d in f["devices"]]:
                 continue
             c = get(f"/rest/db/completion?device={id_}&folder={f['id']}")
+            if c["remoteState"] != "valid":  # paused / notSharing: alert now
+                msgs.append(completion_msg(dev, f, c))
+            elif c["completion"] < 100:
+                behind.append((dev, f))
+    if behind:  # may just be catching up: give it 10 minutes
+        time.sleep(600)
+        for dev, f in behind:
+            c = get(f"/rest/db/completion?device={dev['deviceID']}&folder={f['id']}")
             if c["completion"] < 100 or c["remoteState"] != "valid":
-                msgs.append(f"Syncthing: {dev['name']} folder {f['id']} is {c['completion']:.1f}% synced, "
-                            f"remote state {c['remoteState']}, {c['needItems']} items behind")
+                msgs.append(completion_msg(dev, f, c))
     for f in folders:
         state = get(f"/rest/db/status?folder={f['id']}")["state"]
         errors = get(f"/rest/folder/errors?folder={f['id']}").get("errors") or []
