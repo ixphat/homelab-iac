@@ -13,6 +13,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
   - Caddy → pve uses tls_insecure_skip_verify (self-signed backend): a LAN MITM between .15 and .42 would go unnoticed. Fix if needed: pin pve-root-ca.pem with tls_trust_pool
   - OpenTofu → pve uses `insecure = true` (self-signed cert): a LAN MITM could capture the tofu@pve token. Fix if needed: point the provider at pve-root-ca.pem instead
   - Caddy's plugin build comes from caddyserver.com's build service (`caddy add-package` / `caddy upgrade`): HTTPS download, but no checksum or signature on the binary. A compromised build service could swap the proxy that sees all TLS traffic (Vaultwarden included). Fix if needed: build with xcaddy and pin the hash
+  - Pi-hole installs from basic-install.sh on GitHub master (roles/pihole) and update.yml runs `pihole -up`, both as root, unpinned and unchecksummed: a compromised pi-hole repo gets root on CT 114 (DNS for the whole LAN). Fix if needed: pin a release tag and check the script's hash
   - Tailnet clients show up as .13 in app logs (Tailscale userspace mode masquerades); LAN clients show their real IP
   - A PC with Tailscale on routes 192.168.1.0/24 through CT 113 even at home: stopping 113 cuts it off the LAN (seen 2026-11-14). Disconnect Tailscale on the PC first, or turn off "use subnet routes" while at home
 - Docker VM 192.168.1.20 (VM 120, `docker`): Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk
