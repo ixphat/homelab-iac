@@ -2,6 +2,8 @@
   ansible.builtin.get_url:
     url: https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg
     dest: /usr/share/keyrings/tailscale-archive-keyring.gpg
+    # Pinned (key 2596A99EAAB33821893C0A79458CA832957F5868); also keeps --check from reporting changed
+    checksum: sha256:3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
     mode: "0644"
 
 - name: Add Tailscale repo
