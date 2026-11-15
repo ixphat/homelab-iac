@@ -38,6 +38,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | Asset discovery (E-017): 1.1 ✅→🟡 (LAN devices were from memory; 3 of 4 DHCP hosts unidentified, router lease table blocked by E-011) | 14 | 29 | 4 | 9 | 30% |
 | 2026-11-15 | B-07 log management (E-018): 8.1 ❌→✅ (8.2, 8.3 still 🟡) | 15 | 29 | 3 | 9 | 32% |
 | 2026-11-15 | B-10 pve firewall, Tailscale-only admin (E-020–E-022); no status change (4.4 still 🟡: CTs 113–115) | 15 | 29 | 3 | 9 | 32% |
+| 2026-11-15 | Round 4: CT 113–115 firewalls (E-025), .16 → pve:22 drop proven (E-024), Funnel guard (E-023), Tailscale auto-updates (R-029): 4.4 🟡→✅ (4.5 still 🟡, Fedora PC pending) | 16 | 28 | 3 | 9 | 34% |
 
 ### Baseline 2026-11-15 (per control)
 

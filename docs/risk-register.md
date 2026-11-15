@@ -331,4 +331,4 @@ Signed: Phat (owner), 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
 
-Signed: ______________ (owner), date: __________
+Signed: Phat (owner), 2026-11-15
