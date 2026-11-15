@@ -1,0 +1,4 @@
+# Home LAN; tailnet clients arrive from CT 113 (.13), so this covers them too
+firewall_lan: 192.168.1.0/24
+# Extra nft input rules for this host (inventory)
+firewall_rules: []

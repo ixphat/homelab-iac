@@ -281,13 +281,14 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 **IP camera and air conditioner share the flat LAN with pve, the guests and the router admin page**
 - **Asset**: pve (8006, 22), guest services, router settings; the LAN as a whole
 - **Threat**: a cheap IoT device is taken over (cloud/P2P service, old firmware, default login; the owner can't patch or audit them) and is used from inside the LAN: it logs in to the router with the default password (R-026), sniffs or ARP-spoofs the router's HTTP admin page, or attacks pve's SSH and web UI
-- **Weakness**: one flat /24, no VLANs or client isolation; router default password over HTTP; pve has no firewall, so 8006 and 22 answer every LAN device
+- **Weakness**: one flat /24, no VLANs or client isolation; router default password over HTTP
 - **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
 - **Likelihood**: IoT compromise in general is common (botnets scan for default logins), so the device itself being taken over is "possible". Using it to pivot into this homelab needs a targeted or LAN-aware bot; the most likely harm is a router DNS/DHCP change, not a pve takeover. So L3 without controls, L2 with them
 - **Impact**: I4: router takeover redirects every client's DNS (phishing, LAN-wide outage); pve takeover is not counted at I5 because it also needs a TOTP or an SSH key
 - **Treatment**: mitigate, then accept the rest
 - **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
 - **Done (B-10)**: pve firewall drops 22/8006 from every LAN device and from CT 113; only the tailnet and monitoring (.16) get in (E-022); Tailscale policy lets only the owner's PCs reach pve (E-021). Score unchanged: the remaining likely path is the router (R-026)
+- **Done (round 4)**: CTs 113–115 drop all inbound except what each service needs; Pi-hole's web UI only from Caddy, Caddy's admin port and Pi-hole's 443 no longer reachable from the LAN (E-025). SSH on the CTs stays open to the LAN (key-only). Score unchanged (router path)
 - **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 

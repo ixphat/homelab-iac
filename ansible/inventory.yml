@@ -15,10 +15,18 @@ all:
       hosts:
         pihole:
           ansible_host: 192.168.1.14
+          firewall_rules: # roles/firewall; SSH from the LAN is in the template
+            - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
+            - tcp dport 80 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy
         tailscale:
           ansible_host: 192.168.1.13
+          firewall_rules:
+            - udp dport 41641 accept # direct WireGuard; tailnet SSH arrives on lo (userspace mode)
         caddy:
           ansible_host: 192.168.1.15
+          firewall_rules:
+            - tcp dport { 80, 443 } ip saddr {{ firewall_lan }} accept
+            - udp dport 443 ip saddr {{ firewall_lan }} accept # HTTP/3
         monitoring:
           ansible_host: 192.168.1.16
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)

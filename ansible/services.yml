@@ -7,16 +7,19 @@
   hosts: pihole
   roles:
     - pihole
+    - firewall
 
 - name: Tailscale subnet router
   hosts: tailscale
   roles:
     - tailscale
+    - firewall
 
 - name: Caddy reverse proxy
   hosts: caddy
   roles:
     - caddy
+    - firewall
 
 - name: Monitoring (Prometheus, Grafana, exporters)
   hosts: monitoring
