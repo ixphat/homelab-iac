@@ -30,7 +30,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
-| [R-009](#r-009) | No offsite copy | 5 | 5 | Accept |
+| [R-009](#r-009) | No offsite copy | 5 | 5 | Accept (fix planned) |
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
 | [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
@@ -45,6 +45,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-021](#r-021) | CI scanners installed by version, not hash | 4 | 2 | Mitigate + accept |
 | [R-022](#r-022) | IaC scanner has no Proxmox rules | 6 | 6 | Accept |
 | [R-023](#r-023) | Some admin web UIs have no MFA | 10 | 5 | Accept |
+| [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -126,7 +127,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Score**: inherent L1 × I5 = 5, residual L1 × I5 = 5
 - **Treatment**: accept
 - **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients
-- **Fix if needed**: keep the offline hard copy outside the home and refresh it; or add an encrypted cloud copy
+- **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
 
 ### R-010
 **Backup RPO depends on a PC being switched on**
@@ -242,6 +243,15 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Treatment**: accept. Vaultwarden's admin page has no MFA option, only the token
 - **Controls**: Vaultwarden admin token stored as an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault
 - **Fix if needed**: a Caddy rule that allows Vaultwarden `/admin` only from the PCs' IPs; or leave `ADMIN_TOKEN` unset (admin page off) except when needed
+
+### R-024
+**ExpertBook daily account is a local administrator**
+- **Asset**: the ExpertBook, which holds Syncthing copies of camellia and the app backups (incl. `rsa_key.pem`)
+- **Threat**: malware run by the user gets admin rights with one UAC prompt (or a UAC bypass), then disables protections or reads the backups
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
+- **Treatment**: accept (owner decision 2026-11-15: convenience of a single account)
+- **Controls**: Defender with real-time and tamper protection, signatures current; automatic Windows updates; firewall on; AutoPlay off (E-009)
+- **Fix if needed**: a separate local admin account, daily account as standard user
 
 ## Risk acceptance
 

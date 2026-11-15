@@ -1,0 +1,48 @@
+Source: scripts/pc-evidence.ps1 (read-only), run by the owner on the ExpertBook (Windows), normal user shell.
+Second run, after turning AutoPlay off and setting sleep on AC to 15 min. Output unchanged except one
+line removed later from the script ("Sign-in required on wake": always n/a, hidden power setting).
+BitLocker is off by owner decision (R-017), so the admin-only BitLocker line was not run.
+
+== PC baseline evidence, 2026-11-15 12:36 +07:00 ==
+
+-- OS and updates (2.2, 7.3) --
+OS                                 Microsoft Windows 11 Pro 26H2 (build 26300.9974)
+Windows Update service             Manual
+Last successful update search      11/15/2026 05:20:46
+Last successful update install     11/14/2026 16:11:57
+Newest hotfix                      KB5132061 on 2026-11-12
+Reboot pending                     False
+
+-- Defender (10.1, 10.2) --
+Antivirus enabled                  True
+Real-time protection               True
+Tamper protection                  True
+Engine / product version           1.1.26100.4 / 4.18.26100.4
+Signatures updated                 11/15/2026 04:43:51
+Signature age (days)               0
+
+-- Firewall (4.5) --
+Profile Domain                     Enabled=True Inbound=NotConfigured
+Profile Private                    Enabled=True Inbound=NotConfigured
+Profile Public                     Enabled=True Inbound=NotConfigured
+
+-- Screen lock (4.3) --
+Display off after (s)              AC 300 / DC 180
+Sleep after (s)                    AC 900 / DC 180
+Sign-in after away (s)             0
+Modern Standby (S0)                True
+Machine inactivity limit (s)       n/a
+Screen saver on / secure / (s)     1 /  /
+
+-- Autoplay (10.3) --
+AutoPlay off (user setting)        1
+NoDriveTypeAutoRun (machine)       n/a
+NoDriveTypeAutoRun (user)          n/a
+
+-- Browsers (9.1) --
+Brave                              157.1.99.57
+Edge                               157.0.4341.60
+
+-- Accounts and encryption (5.4, 3.6) --
+Daily account is local admin       True
+BitLocker on system drive          n/a (run as admin)

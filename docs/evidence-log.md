@@ -14,3 +14,4 @@ Rules: no secrets, QR codes, recovery codes, account names or e-mail addresses. 
 | E-006 | 2026-11-15 | 6.4 | Tailscale identity provider | Owner-observed | Logs in with GitHub (see E-007) |
 | E-007 | 2026-11-15 | 6.4, 6.5 | GitHub 2FA (repo, CI, Tailscale login) | Owner-observed (Settings → Password and authentication) | On: passkey + TOTP |
 | E-008 | 2026-11-15 | 6.5 | Cloudflare 2FA (DNS, cert challenges) | Owner-observed (My Profile → Authentication) | On: TOTP + passkey |
+| E-009 | 2026-11-15 | 2.2, 4.3, 4.5, 5.4, 7.3, 9.1, 10.1–10.3 | ExpertBook (Windows) baseline | `scripts/pc-evidence.ps1`, output in [evidence/pc-expertbook-2026-11-15.txt](evidence/pc-expertbook-2026-11-15.txt). Owner turned AutoPlay off and set sleep on AC to 15 min before the second run | Defender, firewall, updates, browsers current; locks after 5 min; AutoPlay off; daily account is local admin (R-024); BitLocker off (R-017) |

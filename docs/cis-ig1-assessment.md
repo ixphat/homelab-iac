@@ -28,6 +28,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 |---|---|---|---|---|---|---|
 | 2026-11-15 | Baseline | 6 | 25 | 16 | 9 | 13% |
 | 2026-11-15 | B-01 MFA: 6.4 ❌→✅, 6.5 ❌→🟡 | 7 | 26 | 14 | 9 | 15% |
+| 2026-11-15 | B-02 ExpertBook evidence: 4.3, 4.5, 9.1, 10.1–10.3 ❌→🟡 (Fedora PC pending) | 7 | 32 | 8 | 9 | 15% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -59,12 +60,13 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ID | Gap | Safeguards | Why first |
 |---|---|---|---|
 | ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); optional Caddy rule limiting Vaultwarden `/admin` to the PCs | 6.4, 6.5 | — |
-| B-02 | PC baseline evidence: Defender + signatures, Windows Firewall, screen lock, Windows Update, autoplay off, browser version. Record the output of `Get-MpComputerStatus`, `Get-NetFirewallProfile`, etc. per PC in a dated log | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Probably already on; evidence turns several N into Implemented in an hour |
+| B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
 | B-03 | Router evidence and hardening: firmware version/date, admin password changed, remote admin off, UPnP off, no port forwards | 4.2, 4.7, 6.3, 12.1 | The router is the only internet-facing device |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
 | B-05 | Automatic security updates on pve (unattended-upgrades, Debian security only, no reboot) like the guests | 7.3 | pve is patched only when host.yml runs |
 | B-06 | Incident response one-pager: who, contacts (Cloudflare, Tailscale, GitHub, bank for ezBookkeeping data), first steps (rotate keys per R-017, snapshot, isolate) | 17.1–17.3 | Short doc, closes a whole control |
 | B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
+| B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
 
 ## Assessment
@@ -83,7 +85,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl` | apt packages and PC software not inventoried → B-04 |
-| 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate | No EOL tracking; PCs unproven → B-02 |
+| 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate; ExpertBook Windows 11 26H2 (E-009) | No EOL tracking; Fedora PC pending → B-02 |
 | 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
 
 ### 3 Data protection
@@ -103,9 +105,9 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
 | 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router config not managed or evidenced → B-03 |
-| 4.3 | Automatic session locking | ❌ | — | PC screen lock unproven; no SSH idle timeout → B-02 |
+| 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
 | 4.4 | Firewall on servers | 🟡 | DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); node_exporter `IPAddressAllow` | No firewall on pve or CTs 113–115 |
-| 4.5 | Firewall on end-user devices | ❌ | — | Windows Firewall unproven → B-02 |
+| 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
 | 4.7 | Manage default accounts | 🟡 | pve root SSH off; Grafana/Pi-hole/Syncthing admin passwords from vault | Router admin account unproven → B-03 |
 
@@ -116,7 +118,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 5.1 | Inventory of accounts | 🟡 | pve accounts defined in `ansible/host.yml` (phat@pam, tofu@pve, prometheus@pve) | App, PC and router accounts not listed → B-04 |
 | 5.2 | Unique passwords | 🟡 | Vaultwarden in use; every service secret is separate in ansible-vault | No audit of reuse across accounts |
 | 5.3 | Disable dormant accounts | ❌ | — | No review → B-04 |
-| 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens | PCs: daily account may be admin, unproven → B-02 |
+| 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
 
 ### 6 Access control management
 
@@ -134,7 +136,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 7.1 | Vulnerability management process | 🟡 | Security auto-updates on guests (`roles/base`); `update.yml` with snapshot and rollback; CI scans; risk register review | Not written as one process; no host vulnerability scan |
 | 7.2 | Remediation process | 🟡 | Risk register: treatment, owner, review date | No time limits by severity |
-| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`) | pve manual (B-05); PCs unproven (B-02) |
+| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); ExpertBook: Windows Update searched today, installed yesterday (E-009) | pve manual (B-05); Fedora PC pending (B-02) |
 | 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
 
 ### 8 Audit log management
@@ -149,16 +151,16 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 9.1 | Supported browsers and email clients | ❌ | — | PCs unproven → B-02 |
+| 9.1 | Supported browsers and email clients | 🟡 | ExpertBook: Brave 157, Edge 157 (E-009) | Fedora PC pending → B-02 |
 | 9.2 | DNS filtering | 🟡 | Pi-hole as the router's DHCP DNS (`roles/pihole`, CLAUDE.md) | Fallback 1.1.1.1 and browser secure DNS bypass the filter |
 
 ### 10 Malware defenses
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 10.1 | Anti-malware software | ❌ | — | Defender on PCs unproven → B-02 |
-| 10.2 | Automatic signature updates | ❌ | — | → B-02 |
-| 10.3 | Autorun/autoplay off | ❌ | — | → B-02 |
+| 10.1 | Anti-malware software | 🟡 | ExpertBook: Defender on, real-time + tamper protection on (E-009) | Fedora PC pending → B-02 |
+| 10.2 | Automatic signature updates | 🟡 | ExpertBook: signatures 0 days old (E-009) | Fedora PC pending → B-02 |
+| 10.3 | Autorun/autoplay off | 🟡 | ExpertBook: AutoPlay turned off 2026-11-15 (E-009) | Fedora PC pending → B-02 |
 
 ### 11 Data recovery
 
@@ -167,7 +169,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
 | 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
 | 11.3 | Protect recovery data | 🟡 | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`) | PC copies unencrypted (R-017) → B-08 |
-| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy (R-009); PCs are online |
+| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy yet (R-009, planned B-09); PCs are online |
 
 ### 12 Network infrastructure management
 
