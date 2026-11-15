@@ -302,12 +302,13 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Treatment**: mitigate; accept the rest
 - **Controls**:
   - Human in the loop: the agent only edits files, lints, runs `tofu plan` and `ansible-playbook --check --diff`; the owner reviews the diff and runs every real `tofu apply` and playbook (CLAUDE.md)
-  - `.claude/settings.json`: deny `ssh`, `scp`, `sftp`, reading `~/.ssh`, `tofu apply`, `tofu destroy`, reading tfvars/tfstate; ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
+  - `.claude/settings.json`: deny `ssh`, `scp`, `sftp`, reading `~/.ssh` (WSL and Windows), `tofu apply`, `tofu destroy`, reading tfvars/tfstate, reading the gh token (`~/.config/gh`, `gh auth token`); ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
+  - The agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`: `[interop] enabled=false`, `appendWindowsPath=false`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` (other distros) to get around the deny rules (E-026)
   - CI on every push: gitleaks, `tofu validate`, tflint, checkov, ansible-lint ([security.yml](../.github/workflows/security.yml))
   - Conventional Commits, one item per commit, and the owner approves every commit message; no AI co-author line
   - SSH keys on Windows and in WSL have a passphrase; the Windows ssh-agent service is disabled, so no command can use a key unattended (E-019)
   - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
-- **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. via `wsl`, or ansible ad-hoc); approval fatigue
+- **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. ansible ad-hoc); approval fatigue
 - **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs
 
 ## Risk acceptance
