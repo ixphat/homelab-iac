@@ -23,6 +23,8 @@
 		{"src": ["expertbook", "fedora"], "dst": ["tag:pve"], "ip": ["tcp:22", "tcp:443", "tcp:8006"]},
 	],
 
+	// No "nodeAttrs": the default policy's "funnel" attribute is left out on purpose, so no device can use Funnel
+
 	// Kept from the default policy; unused (no device runs Tailscale SSH, pve uses OpenSSH)
 	"ssh": [
 		{

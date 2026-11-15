@@ -77,3 +77,15 @@
     - tailscale_serve | length > 0
     - not ansible_check_mode
   changed_when: false
+
+# Funnel would publish serve to the internet; serve status lists it under AllowFunnel
+- name: Read serve/funnel config
+  ansible.builtin.command: tailscale serve status --json
+  register: tailscale_serve_status
+  changed_when: false
+  check_mode: false
+
+- name: Funnel is off
+  ansible.builtin.assert:
+    that: not ((tailscale_serve_status.stdout | trim or '{}') | from_json).get('AllowFunnel')
+    fail_msg: "Funnel is on; turn it off with: tailscale funnel --https=443 off"
