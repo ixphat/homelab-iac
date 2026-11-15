@@ -28,6 +28,12 @@ No personal data here; account details are in Vaultwarden.
 4. **Recover**: restore data per the [backup policy](backup-policy.md) and run `update.yml` health checks.
 5. **Learn**: add or change the risk in the [risk register](risk-register.md); add an evidence entry if a control changed.
 
+## Incidents
+
+| ID | Date | Title |
+|---|---|---|
+| [INC-001](incidents/INC-001-vault-password-loss.md) | 2026-11-15 | Ansible vault password lost (first real use of this process) |
+
 ## Playbooks
 
 ### Vaultwarden compromise (suspected login, token or data misuse)
