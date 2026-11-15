@@ -1,0 +1,42 @@
+// Tailscale policy (B-10 step 3). Applied by hand in the admin console JSON editor;
+// this copy is the reviewed source. Keep both in sync.
+{
+	"tagOwners": {
+		"tag:pve": ["autogroup:admin"],
+	},
+
+	// Tailnet IPs stay fixed per device (re-check after re-adding a device)
+	"hosts": {
+		"expertbook": "100.90.26.108",
+		"fedora":     "100.106.181.19",
+		"iphone":     "100.66.70.104",
+	},
+
+	"grants": [
+		// Own devices reach each other (Syncthing, SSH between PCs)
+		{"src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"]},
+		// Own devices reach the home LAN via CT 113; pve's own firewall drops 22/8006 from .13 (B-10 step 5)
+		{"src": ["autogroup:member"], "dst": ["192.168.1.0/24"], "ip": ["*"]},
+		// LAN back to the PCs, e.g. Syncthing from VM 120 when a PC is away
+		{"src": ["192.168.1.0/24"], "dst": ["expertbook", "fedora"], "ip": ["*"]},
+		// Only the two PCs reach pve: SSH, serve (GUI), GUI fallback
+		{"src": ["expertbook", "fedora"], "dst": ["tag:pve"], "ip": ["tcp:22", "tcp:443", "tcp:8006"]},
+	],
+
+	// Kept from the default policy; unused (no device runs Tailscale SSH, pve uses OpenSSH)
+	"ssh": [
+		{
+			"action": "check",
+			"src":    ["autogroup:member"],
+			"dst":    ["autogroup:self"],
+			"users":  ["autogroup:nonroot", "root"],
+		},
+	],
+
+	// Checked on save; a failing test blocks the change
+	"tests": [
+		{"src": "expertbook", "accept": ["tag:pve:22", "tag:pve:443", "tag:pve:8006", "192.168.1.20:443"]},
+		{"src": "fedora", "accept": ["tag:pve:443"]},
+		{"src": "iphone", "accept": ["192.168.1.15:443"], "deny": ["tag:pve:443", "tag:pve:22", "tag:pve:8006"]},
+	],
+}
