@@ -286,7 +286,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Impact**: I4: router takeover redirects every client's DNS (phishing, LAN-wide outage); pve takeover is not counted at I5 because it also needs a TOTP or an SSH key
 - **Treatment**: mitigate, then accept the rest
 - **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
-- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, the tailnet path and the guests that need it (B-10, after the router reset)
+- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, only via the tailnet and from monitoring (B-10, [pve-firewall-plan.md](pve-firewall-plan.md))
 - **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 
@@ -313,3 +313,9 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 I, Phat, owner of this homelab and of every risk above, have reviewed this register on 2026-11-15. I accept the residual risks as listed, given the controls and planned fixes stated. I will review the register by 2027-02-15, and earlier when a change touches an affected asset.
 
 Signed: Phat (owner), 2026-11-15
+
+### Addendum 2026-11-15
+
+R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. R-027's planned control (B-10) is not built yet.
+
+Signed: ______________ (owner), date: __________
