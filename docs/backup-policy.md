@@ -104,3 +104,4 @@ All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depen
 
 | Date | Secrets checked | Result |
 |---|---|---|
+| 2026-11-16 | Ansible vault password (baseline, ahead of the first quarterly run) | Vaultwarden copy OK, paper copy OK (each typed separately); a deliberately wrong password was rejected (`Decryption failed`) |
