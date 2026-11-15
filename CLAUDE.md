@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 # homelab-iac
-OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansible runs in WSL
+OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible all live in Fedora WSL (~/homelab-iac); Windows interop is off there (R-028)
 - pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service
 - Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
