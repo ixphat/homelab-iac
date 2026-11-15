@@ -215,10 +215,10 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 
 ### R-020
 **Health probes use plain HTTP**
-- **Asset**: Vaultwarden, Immich and ezBookkeeping health responses
+- **Asset**: Vaultwarden, Immich, ezBookkeeping and monitoring (CT 116) health responses
 - **Threat**: interception (Checkov `CKV2_ANSIBLE_1`)
 - **Score**: inherent L1 × I1 = 1, residual L1 × I1 = 1
-- **Treatment**: accept. The probes go to the VM's own IP, so the packets never leave the VM; skipped inline in the `health.yml` files with this reason (8c04bf6)
+- **Treatment**: accept. The probes go to the guest's own IP or 127.0.0.1, so the packets never leave the guest; skipped inline in the `health.yml` files with this reason (8c04bf6)
 
 ### R-021
 **CI scanners are pinned by version but not by hash, and there is no Dependabot**

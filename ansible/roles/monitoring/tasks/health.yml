@@ -1,0 +1,20 @@
+- name: Monitoring services are running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: monitoring_units
+  failed_when: monitoring_units.status.ActiveState != 'active'
+  loop: [prometheus, prometheus-alertmanager, prometheus-blackbox-exporter, pve-exporter, grafana-server]
+
+# Retries: services may still be starting after an apt upgrade restarted them
+- name: Prometheus, Alertmanager and Grafana are ready  # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own ports, never leaves it
+  ansible.builtin.uri:
+    url: "{{ item }}"
+  register: monitoring_ready
+  until: monitoring_ready.status == 200
+  retries: 6
+  delay: 5
+  loop:
+    - http://127.0.0.1:9090/-/ready
+    - http://127.0.0.1:9093/-/ready
+    - http://{{ ansible_host }}:3000/api/health
+  check_mode: false # read-only
