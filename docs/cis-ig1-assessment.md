@@ -32,6 +32,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-03 router evidence; no status change (6.3 N/A now evidenced; router default password accepted as R-026) | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | Health checks: monitoring CT 116 added, Tailscale now tested in `--check` (E-012); no status change | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | R-023: Vaultwarden `/admin` off by default (E-014); no status change (6.5 still 🟡) | 7 | 32 | 8 | 9 | 15% |
+| 2026-11-15 | B-06 incident response (E-015): 17.1, 17.2 🟡→✅, 17.3 ❌→✅ | 10 | 30 | 7 | 9 | 21% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -67,7 +68,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
 | B-05 | Automatic security updates on pve (unattended-upgrades, Debian security only, no reboot) like the guests | 7.3 | pve is patched only when host.yml runs |
-| B-06 | Incident response one-pager: who, contacts (Cloudflare, Tailscale, GitHub, bank for ezBookkeeping data), first steps (rotate keys per R-017, snapshot, isolate) | 17.1–17.3 | Short doc, closes a whole control |
+| ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
@@ -206,9 +207,9 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 17.1 | Personnel for incident handling | 🟡 | Owner named in the risk register; alerts go to the owner (Discord, email, ntfy) | No written role or backup person → B-06 |
-| 17.2 | Contacts for reporting incidents | 🟡 | Alert channels set up (`ansible/host.yml`, `roles/monitoring`) | No external contact list → B-06 |
-| 17.3 | Process for reporting incidents | ❌ | — | → B-06 |
+| 17.1 | Personnel for incident handling | ✅ | Owner as handler, written in [incident-response.md](incident-response.md) (E-015) | No backup person (R-012) |
+| 17.2 | Contacts for reporting incidents | ✅ | Alert channels (`ansible/host.yml`, `roles/monitoring`); provider contact list in [incident-response.md](incident-response.md) (E-015) | — |
+| 17.3 | Process for reporting incidents | ✅ | Process and three playbooks in [incident-response.md](incident-response.md) (E-015) | Not yet exercised |
 
 ## Source verification
 

@@ -1,0 +1,55 @@
+# Incident response (homelab)
+
+Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register](risk-register.md); backup scope and restore methods in the [backup policy](backup-policy.md). Reviewed with the risk register (next 2027-02-15).
+
+## 17.1 Who handles incidents
+
+- **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
+- **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running; the family uses Immich only and has no admin access.
+
+## 17.2 Contacts
+
+No personal data here; account details are in Vaultwarden.
+
+| Who | When | How |
+|---|---|---|
+| Alerts to me | Any alert | Discord (PVE, Alertmanager, daily checks), email + ntfy (healthchecks.io dead man's switch) |
+| Cloudflare | DNS or API token misuse | dash.cloudflare.com → support; revoke the token there |
+| Tailscale | Unknown device or login on the tailnet | login.tailscale.com admin console; support form |
+| GitHub | Repo, CI or login misuse | github.com/settings/security-log; support form |
+| ISP | Router or line compromise (R-025, R-026) | Support hotline from the contract |
+| Bank | ezBookkeeping data leaked or account misuse | Hotline on the card |
+
+## 17.3 Process
+
+1. **Detect**: an alert, a log entry or something odd. Write the time and what I saw.
+2. **Contain**: stop the affected guest or service, or remove its `caddy_proxies` entry. Before changing anything, take a snapshot (`qm snapshot` / `pct snapshot`) so the evidence stays.
+3. **Eradicate**: rotate what may be exposed (ansible-vault values, tokens, SSH keys in `phat_ssh_keys`), then rebuild from code (OpenTofu + Ansible).
+4. **Recover**: restore data per the [backup policy](backup-policy.md) and run `update.yml` health checks.
+5. **Learn**: add or change the risk in the [risk register](risk-register.md); add an evidence entry if a control changed.
+
+## Playbooks
+
+### Vaultwarden compromise (suspected login, token or data misuse)
+
+1. Contain: stop the container (`sudo docker stop vaultwarden` on VM 120) after a disk-only `qm snapshot 120`.
+2. Rotate the server key: delete `/opt/vaultwarden/data/rsa_key*` (logs everyone out, R-017).
+3. Change the `/admin` token (new argon2 hash in vault) and the master password; rotate the account encryption key in the web vault.
+4. Change the passwords of every important login stored in the vault, starting with email, bank, GitHub, Cloudflare.
+5. If items were deleted: restore the newest good `/opt/backups/vaultwarden/<date>` ([backup policy](backup-policy.md), restore test method).
+
+### Lost or stolen ExpertBook
+
+1. Tailscale admin console: remove the device.
+2. Remove its key from `phat_ssh_keys`, run `services.yml` and `host.yml` so `roles/base` drops it everywhere.
+3. Rotate the Vaultwarden server key (R-017 steps) and sign out other sessions in GitHub, Cloudflare and Vaultwarden.
+4. The PC held the ansible-vault and tfstate passphrases and app backups: rekey the vault with a new random passphrase, change `TF_VAR_state_passphrase`, rotate the vault secrets (tokens, webhook, admin hashes).
+5. Remove the PC from Syncthing's devices on VM 120 (GUI via SSH tunnel; devices are not managed by Ansible).
+
+### Compromised or corrupted guest → restore
+
+1. Contain: stop the guest; keep a snapshot or the disk as evidence if compromise is suspected.
+2. Pick the newest vzdump from **before** the incident (`backup-hdd`, keep 7/4/3).
+3. Restore: `pct restore <id> <file> --force` or `qmrestore <file> <id> --force` (VM 120: turn `protection` off first; virtiofs data is not in the dump and stays as is).
+4. If compromise is suspected, rebuild from code instead and restore only app data ([backup policy](backup-policy.md)).
+5. Run `update.yml` with `--limit <guest>` and check its health check passes.
