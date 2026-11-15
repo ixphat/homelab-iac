@@ -13,7 +13,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 | CT 116 monitoring | 192.168.1.16 | Prometheus, Grafana, Alertmanager | `terraform/monitoring.tf`, `roles/monitoring` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP fiber ONT) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), reviewed E-010 |
-| ExpertBook (Windows 11) | DHCP | Admin PC, backup copy | Manual, E-009 |
+| ExpertBook (Windows 11) | DHCP (seen at .50, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
 
 Static addresses: .11–.49, VMID = 100 + last octet.
@@ -24,7 +24,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 ## 1.2 Unauthorized devices (quarterly)
 
-1. Router → DHCP client list: every lease must be a device above or a known family device.
+1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, purge). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
 3. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
 
@@ -62,3 +62,4 @@ Check every row of 5.1 and each app's user list: an account unused for 45 days o
 | Date | 1.2 devices | 5.3 accounts | Result |
 |---|---|---|---|
 | 2026-11-15 | Tailnet: 5 devices, all owner's; iPad last seen 87 days ago, kept (still in use). LAN: owner listed devices from memory, router lease table not checked yet | Every app has only the owner's account; pve users and tokens match `host.yml` | No unknown device or account (E-016) |
+| 2026-11-15 | Ping sweep from pve: 11 hosts; all servers and .50 (ExpertBook) match; .51, .54, .56 unidentified (.56 randomized MAC, likely a phone). Router lease table blocked (E-011) | — | Open: identify .51, .54, .56 once the router password is reset (E-017) |

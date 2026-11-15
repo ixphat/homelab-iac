@@ -35,6 +35,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-06 incident response (E-015): 17.1, 17.2 🟡→✅, 17.3 ❌→✅ | 10 | 30 | 7 | 9 | 21% |
 | 2026-11-15 | B-05 pve security auto-updates (E-013); no status change (7.3 still 🟡, Fedora PC pending) | 10 | 30 | 7 | 9 | 21% |
 | 2026-11-15 | B-04 inventory (E-016): 1.1, 5.1, 6.1 🟡→✅; 5.3, 6.2 ❌→✅; 1.2 ❌→🟡 | 15 | 28 | 4 | 9 | 32% |
+| 2026-11-15 | Asset discovery (E-017): 1.1 ✅→🟡 (LAN devices were from memory; 3 of 4 DHCP hosts unidentified, router lease table blocked by E-011) | 14 | 29 | 4 | 9 | 30% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -83,8 +84,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 1.1 | Detailed asset inventory | ✅ | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet, other LAN devices), E-016 | — |
-| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016) | Router DHCP lease table not yet checked |
+| 1.1 | Detailed asset inventory | 🟡 | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet), E-016; LAN ping sweep E-017 | Other LAN devices only from memory; .51, .54, .56 unidentified until the router lease table can be read (E-011) |
+| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016); LAN ping sweep from pve (E-017) | Router DHCP lease table not yet checked (locked out, E-011) |
 
 ### 2 Inventory and control of software assets
 
