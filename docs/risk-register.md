@@ -51,6 +51,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
+| [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -309,7 +310,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
   - SSH keys on Windows and in WSL have a passphrase; the Windows ssh-agent service is disabled, so no command can use a key unattended (E-019)
   - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
 - **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. ansible ad-hoc); approval fatigue
-- **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs
+- **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs. The playbook pattern in CLAUDE.md (`ssh-agent bash -c '… ssh-add -t 30m …'`) limits this to one command and at most 30 min, but the agent socket in /tmp is reachable by any process of the owner's user meanwhile: don't run it while the AI agent is working
 
 ## Risk acceptance
 
@@ -328,8 +329,27 @@ Signed: Phat (owner), 2026-11-15
 - **Fix if needed**: Tailnet Lock (a new device needs a signature from a trusted one)
 - **Done 2026-11-15**: unattended-upgrades on pve and CT 113 also take the Tailscale repo (`origin=Tailscale,site=pkgs.tailscale.com`, roles/tailscale), Automatic-Reboot stays false. Verified in CT 113: Release file has `Origin: Tailscale`, `unattended-upgrade --dry-run --debug` lists the pattern in Allowed origins
 
+### R-030
+**A critical secret has only one working copy, or an untested one**
+- **Asset**: Ansible vault password, OpenTofu state passphrase, SSH key passphrases, Vaultwarden master password and 2FA recovery code, Proxmox TOTP recovery keys, Ente, GitHub and Cloudflare recovery codes
+- **Threat**: the only working copy is lost (distro removed, PC lost, Vaultwarden down) or the backup copy is wrong; the secret can't be recovered and what it protects must be rebuilt or is lost
+- **Weakness**: a copy that was written down but never tested looks like a control without being one; secrets typed into a shell can differ from what was noted (`$`, `!` expansion)
+- **Score**: inherent L4 × I5 = 20 (it happened: [INC-001](incidents/INC-001-vault-password-loss.md)), residual L1 × I5 = 5
+- **Treatment**: mitigate; accept the rest
+- **Controls**:
+  - Every critical secret in Vaultwarden and on paper; Vaultwarden master password and 2FA recovery code on paper only (they can't be read from inside Vaultwarden when locked out)
+  - Quarterly [secrets recovery test](backup-policy.md#secrets-recovery-test): both copies found, tested where safe, result logged; baseline for the vault password 2026-11-16 (both copies OK)
+  - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password typed with `--ask-vault-pass`, no password file
+- **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and Vaultwarden (VM 120 and its backups on the PCs) are all at home, so fire or theft can take every copy ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
 
 Signed: Phat (owner), 2026-11-15
+
+### Addendum 2026-11-16
+
+R-030 (critical secret with one working copy, residual 5) was added after [INC-001](incidents/INC-001-vault-password-loss.md). I have reviewed it with its controls and gaps and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-16
