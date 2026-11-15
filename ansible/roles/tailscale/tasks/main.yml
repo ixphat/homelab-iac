@@ -11,6 +11,14 @@
       deb [signed-by=/usr/share/keyrings/tailscale-archive-keyring.gpg] https://pkgs.tailscale.com/stable/debian trixie main
     mode: "0644"
 
+# Only admin path to pve (R-029): auto-update it; 53 sorts after 52's #clear, so this appends
+- name: Unattended-upgrades also take Tailscale
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/53unattended-upgrades-tailscale
+    content: |
+      Unattended-Upgrade::Origins-Pattern { "origin=Tailscale,site=pkgs.tailscale.com"; };
+    mode: "0644"
+
 - name: Install Tailscale
   ansible.builtin.apt:
     name: tailscale

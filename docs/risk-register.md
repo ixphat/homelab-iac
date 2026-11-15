@@ -322,8 +322,9 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Treatment**: mitigate, accept the rest
 - **Controls**: reaching pve still needs the TOTP (GUI) or the SSH key with passphrase (E-019); Tailscale login is GitHub with 2FA (E-006, E-007); policy with built-in tests, reviewed copy in [tailscale-policy.hujson](tailscale-policy.hujson); pve is a tagged node, not tied to a user; monitoring and backups don't depend on Tailscale (LAN, .16); physical console: `pve-firewall stop`
-- **Gaps**: pve's unattended-upgrades only take Debian-Security, so the Tailscale package on pve is updated only by `host.yml` with the `upgrade` tag; the policy in the console can drift from the repo copy
-- **Fix if needed**: Tailnet Lock (a new device needs a signature from a trusted one); add the Tailscale repo to pve's unattended-upgrades origins
+- **Gaps**: the policy in the console can drift from the repo copy; a bad Tailscale release now arrives automatically (no reboot, console recovery still works)
+- **Fix if needed**: Tailnet Lock (a new device needs a signature from a trusted one)
+- **Done 2026-11-15**: unattended-upgrades on pve and CT 113 also take the Tailscale repo (`origin=Tailscale,site=pkgs.tailscale.com`, roles/tailscale), Automatic-Reboot stays false. Verified in CT 113: Release file has `Origin: Tailscale`, `unattended-upgrade --dry-run --debug` lists the pattern in Allowed origins
 
 ### Addendum 2026-11-15
 
