@@ -489,6 +489,18 @@
       ansible.builtin.include_role:
         name: node_exporter
 
+    # --- Step 8: Tailscale, the only admin path once the firewall is on (B-10) ---
+    - name: Tailscale on pve
+      ansible.builtin.include_role:
+        name: tailscale
+      vars:
+        tailscale_userspace: false
+        tailscale_hostname: pve
+        tailscale_routes: ""
+        tailscale_tags: tag:pve
+        tailscale_authkey: "{{ vault_tailscale_pve_authkey }}"
+        tailscale_serve: https+insecure://localhost:8006 # pve's self-signed cert, local hop only
+
     # --- Step 6: SSH hardening (keep last) ---
     # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
     - name: SSH key-only, no root login

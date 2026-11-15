@@ -1,2 +1,8 @@
 tailscale_hostname: tailscale-router
 tailscale_routes: 192.168.1.0/24
+# Unprivileged LXC has no /dev/net/tun; pve runs kernel mode
+tailscale_userspace: true
+tailscale_authkey: "{{ vault_tailscale_authkey }}"
+tailscale_tags: ""
+# Local URL to publish on https://<name>.<tailnet>.ts.net (tailnet only); empty = off
+tailscale_serve: ""

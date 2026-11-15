@@ -17,13 +17,13 @@
     update_cache: true
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
-# Unprivileged LXC has no /dev/net/tun
 - name: Use userspace networking
   ansible.builtin.lineinfile:
     path: /etc/default/tailscaled
     regexp: "^FLAGS="
     line: 'FLAGS="--tun=userspace-networking"'
   notify: Restart tailscaled
+  when: tailscale_userspace
   ignore_errors: "{{ ansible_check_mode }}" # file comes with the package
 
 - name: Apply tailscaled flags now
@@ -37,12 +37,14 @@
   check_mode: false
 
 # Auth key is only needed for the first login
-- name: Join tailnet as subnet router
+- name: Join tailnet
   ansible.builtin.command: >-
     tailscale up
-    --auth-key={{ vault_tailscale_authkey | quote }}
+    --auth-key={{ tailscale_authkey | quote }}
     --hostname={{ tailscale_hostname }}
     --advertise-routes={{ tailscale_routes }}
+    --advertise-tags={{ tailscale_tags }}
+    --accept-routes=false
     --accept-dns=false
   when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
   changed_when: true
@@ -55,5 +57,15 @@
     tailscale set
     --hostname={{ tailscale_hostname }}
     --advertise-routes={{ tailscale_routes }}
+    --accept-routes=false
   when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') == 'Running'
+  changed_when: false
+
+# Needs MagicDNS + HTTPS certificates on in the tailnet, else serve waits forever (hence timeout)
+# shortcut: always runs and reports ok; compare `tailscale serve status --json` if that matters
+- name: Publish local URL on the tailnet
+  ansible.builtin.command: timeout 60 tailscale serve --bg {{ tailscale_serve }}
+  when:
+    - tailscale_serve | length > 0
+    - not ansible_check_mode
   changed_when: false
