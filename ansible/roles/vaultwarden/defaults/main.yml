@@ -5,4 +5,6 @@ vaultwarden_port: 8081 # on the VM's LAN IP; Caddy proxies to it
 vaultwarden_domain: "https://vault.{{ proxy_domain }}"
 # true only to create a new account, then back to false
 vaultwarden_signups_allowed: false
+# /admin off unless needed (R-023): -e vaultwarden_admin_enabled=true, then run again without it
+vaultwarden_admin_enabled: false
 # argon2 hash lives in vault.yml (vault_vaultwarden_admin_token)

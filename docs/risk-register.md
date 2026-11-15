@@ -238,13 +238,13 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Controls**: `tofu validate` and tflint in CI; every `tofu plan` is reviewed by the owner before apply; the gap is stated in the workflow
 
 ### R-023
-**Some admin web UIs have no MFA: Vaultwarden `/admin`, Grafana, Pi-hole, Syncthing GUI**
+**Some admin web UIs have no MFA: Grafana, Pi-hole, Syncthing GUI, and Vaultwarden `/admin` while turned on**
 - **Asset**: Vaultwarden user management (the admin page can delete users or remove their 2FA, but cannot read vault items), dashboards, DNS settings, sync settings
 - **Threat**: a stolen or guessed admin password or token gives admin access without a second factor
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Treatment**: accept. Vaultwarden's admin page has no MFA option, only the token
-- **Controls**: Vaultwarden admin token stored as an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault
-- **Fix if needed**: a Caddy rule that allows Vaultwarden `/admin` only from the PCs' IPs; or leave `ADMIN_TOKEN` unset (admin page off) except when needed
+- **Controls**: Vaultwarden `/admin` off by default, turned on only for maintenance with `-e vaultwarden_admin_enabled=true` (E-014); its token is an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault
+- **Rejected**: a Caddy rule allowing `/admin` only from the PCs' IPs. Logs show the ExpertBook as a DHCP-pool address on the LAN and as 192.168.1.13 via Tailscale, shared by every tailnet device (R-006), so no IP identifies it (E-014)
 
 ### R-024
 **ExpertBook daily account is a local administrator**

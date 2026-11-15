@@ -31,6 +31,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-02 ExpertBook evidence: 4.3, 4.5, 9.1, 10.1–10.3 ❌→🟡 (Fedora PC pending) | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | B-03 router evidence; no status change (6.3 N/A now evidenced; router default password accepted as R-026) | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | Health checks: monitoring CT 116 added, Tailscale now tested in `--check` (E-012); no status change | 7 | 32 | 8 | 9 | 15% |
+| 2026-11-15 | R-023: Vaultwarden `/admin` off by default (E-014); no status change (6.5 still 🟡) | 7 | 32 | 8 | 9 | 15% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -61,7 +62,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 
 | ID | Gap | Safeguards | Why first |
 |---|---|---|---|
-| ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); optional Caddy rule limiting Vaultwarden `/admin` to the PCs | 6.4, 6.5 | — |
+| ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); Vaultwarden `/admin` now off by default (E-014) | 6.4, 6.5 | — |
 | B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
 | ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
