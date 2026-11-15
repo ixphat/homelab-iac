@@ -49,8 +49,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | 8 | Accept |
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
+| [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 10 | Mitigate + accept (planned fix) |
 
-No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
+No residual score is 15 or higher. R-004 and R-028 (10 each) are in the 9–14 band; their planned fixes are in their entries.
 
 ## Risks
 
@@ -288,6 +289,23 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, the tailnet path and the guests that need it (round 3, item 3)
 - **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
+
+### R-028
+**An AI coding agent (Claude Code) proposes or runs a harmful change**
+- **Asset**: every host and guest, the repo, the secrets in the vault; `/mnt/data1tb`
+- **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself
+- **Weakness**: the agent runs as the owner on the ExpertBook, with the owner's files and network. The owner's SSH key is on disk, so access to hosts is limited by permission rules, not by isolation. `--check` and `tofu plan` need host and API access too
+- **Score**: inherent L3 × I5 = 15, residual L2 × I5 = 10
+- **Likelihood**: agents make confident mistakes, and approving prompts can become routine; L2 because every real change also needs the owner to run it
+- **Treatment**: mitigate; accept the rest with a planned fix
+- **Controls**:
+  - Human in the loop: the agent only edits files, lints, runs `tofu plan` and `ansible-playbook --check --diff`; the owner reviews the diff and runs every real `tofu apply` and playbook (CLAUDE.md)
+  - `.claude/settings.json`: deny `ssh`, `scp`, `sftp`, reading `~/.ssh`, `tofu apply`, `tofu destroy`, reading tfvars/tfstate; ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
+  - CI on every push: gitleaks, `tofu validate`, tflint, checkov, ansible-lint ([security.yml](../.github/workflows/security.yml))
+  - Conventional Commits, one item per commit, and the owner approves every commit message; no AI co-author line
+  - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
+- **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. via `wsl`, or ansible ad-hoc); approval fatigue
+- **Planned fix**: add a passphrase to the ExpertBook's SSH key, so no command can use it without the owner typing it (by 2027-02-15)
 
 ## Risk acceptance
 

@@ -2,9 +2,16 @@
   "permissions": {
     "deny": [
       "Bash(tofu destroy:*)",
+      "Bash(tofu apply:*)",
+      "Bash(ssh:*)",
+      "Bash(scp:*)",
+      "Bash(sftp:*)",
+      "Read(~/.ssh/**)",
       "Read(./**/*.tfvars)",
       "Read(./**/*.tfstate*)"
     ],
-    "ask": ["Bash(tofu apply:*)", "Bash(ansible-playbook:*)"]
+    "ask": [
+      "Bash(ansible-playbook:*)"
+    ]
   }
 }
