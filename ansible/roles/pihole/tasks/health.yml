@@ -9,4 +9,4 @@
   register: pihole_dig
   changed_when: false
   check_mode: false # read-only, so --check tests it too
-  failed_when: pihole_dig.stdout != hostvars['pve']['ansible_host']
+  failed_when: pihole_dig.stdout != pve_lan_ip

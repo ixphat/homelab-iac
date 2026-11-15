@@ -1,6 +1,9 @@
 # Same as pve (vzdump 03:00); guest timers and Immich use local time
 homelab_timezone: Asia/Bangkok
 
+# pve's LAN address; ansible_host may become its tailnet name (B-10)
+pve_lan_ip: 192.168.1.42
+
 # Host DNS must not depend on Pi-hole (it runs on this host)
 dns_search: ixphat.xyz
 dns_servers: [1.1.1.1, 1.0.0.1]
@@ -57,7 +60,7 @@ caddy_proxies:
     backend: 192.168.1.14:80
     probe: /admin/ # uptime check path (monitoring); / is a 404 on Pi-hole
   - name: proxmox # pve.ixphat.xyz:8006 stays direct as fallback
-    backend: "https://{{ hostvars['pve']['ansible_host'] }}:8006"
+    backend: "https://{{ pve_lan_ip }}:8006"
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
     backend: 192.168.1.20:8081
   # Immich: Caddy has no upload size limit or proxy timeout by default; websockets pass through
