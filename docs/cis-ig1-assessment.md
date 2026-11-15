@@ -75,6 +75,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | ~~B-07~~ | **Done 2026-11-15** ([log-management.md](log-management.md)). Caddy access log on. Left: pveproxy access log 7 days, no central log store | 8.1–8.3 | — |
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
+| B-10 | pve firewall (management plane): after the ISP router reset (E-011), DHCP reservations ExpertBook → .101, Fedora → .102; then Proxmox firewall via Ansible allowing 8006/22 only from them, .13 (Tailscale), .15 (Caddy), .16 (monitoring), with console recovery. Same router session: DHCP client list for .51/.54/.56 (E-017), guest Wi-Fi isolation (R-027) | 1.1, 1.2, 4.4, 4.5, 12.x, R-026, R-027 | Closes the oldest gap (no pve firewall) |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
 
 ## Assessment

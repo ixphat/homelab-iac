@@ -49,9 +49,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | 8 | Accept |
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
-| [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 10 | Mitigate + accept (planned fix) |
+| [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
 
-No residual score is 15 or higher. R-004 and R-028 (10 each) are in the 9–14 band; their planned fixes are in their entries.
+No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
 ## Risks
 
@@ -286,7 +286,7 @@ No residual score is 15 or higher. R-004 and R-028 (10 each) are in the 9–14 b
 - **Impact**: I4: router takeover redirects every client's DNS (phishing, LAN-wide outage); pve takeover is not counted at I5 because it also needs a TOTP or an SSH key
 - **Treatment**: mitigate, then accept the rest
 - **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
-- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, the tailnet path and the guests that need it (round 3, item 3)
+- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, the tailnet path and the guests that need it (B-10, after the router reset)
 - **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 
@@ -295,17 +295,18 @@ No residual score is 15 or higher. R-004 and R-028 (10 each) are in the 9–14 b
 - **Asset**: every host and guest, the repo, the secrets in the vault; `/mnt/data1tb`
 - **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself
 - **Weakness**: the agent runs as the owner on the ExpertBook, with the owner's files and network. The owner's SSH key is on disk, so access to hosts is limited by permission rules, not by isolation. `--check` and `tofu plan` need host and API access too
-- **Score**: inherent L3 × I5 = 15, residual L2 × I5 = 10
-- **Likelihood**: agents make confident mistakes, and approving prompts can become routine; L2 because every real change also needs the owner to run it
-- **Treatment**: mitigate; accept the rest with a planned fix
+- **Score**: inherent L3 × I5 = 15, residual L1 × I5 = 5
+- **Likelihood**: agents make confident mistakes, and approving prompts can become routine; L1 because every real change needs the owner to run it and the agent can't use the SSH keys (E-019)
+- **Treatment**: mitigate; accept the rest
 - **Controls**:
   - Human in the loop: the agent only edits files, lints, runs `tofu plan` and `ansible-playbook --check --diff`; the owner reviews the diff and runs every real `tofu apply` and playbook (CLAUDE.md)
   - `.claude/settings.json`: deny `ssh`, `scp`, `sftp`, reading `~/.ssh`, `tofu apply`, `tofu destroy`, reading tfvars/tfstate; ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
   - CI on every push: gitleaks, `tofu validate`, tflint, checkov, ansible-lint ([security.yml](../.github/workflows/security.yml))
   - Conventional Commits, one item per commit, and the owner approves every commit message; no AI co-author line
+  - SSH keys on Windows and in WSL have a passphrase; the Windows ssh-agent service is disabled, so no command can use a key unattended (E-019)
   - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
 - **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. via `wsl`, or ansible ad-hoc); approval fatigue
-- **Planned fix**: add a passphrase to the ExpertBook's SSH key, so no command can use it without the owner typing it (by 2027-02-15)
+- **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs
 
 ## Risk acceptance
 
