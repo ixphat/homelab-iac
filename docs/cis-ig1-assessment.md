@@ -36,6 +36,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-05 pve security auto-updates (E-013); no status change (7.3 still 🟡, Fedora PC pending) | 10 | 30 | 7 | 9 | 21% |
 | 2026-11-15 | B-04 inventory (E-016): 1.1, 5.1, 6.1 🟡→✅; 5.3, 6.2 ❌→✅; 1.2 ❌→🟡 | 15 | 28 | 4 | 9 | 32% |
 | 2026-11-15 | Asset discovery (E-017): 1.1 ✅→🟡 (LAN devices were from memory; 3 of 4 DHCP hosts unidentified, router lease table blocked by E-011) | 14 | 29 | 4 | 9 | 30% |
+| 2026-11-15 | B-07 log management (E-018): 8.1 ❌→✅ (8.2, 8.3 still 🟡) | 15 | 29 | 3 | 9 | 32% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -72,7 +73,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-04~~ | **Done 2026-11-15** ([inventory.md](inventory.md), E-016). Left: check the router's DHCP lease table (1.2) | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | — |
 | ~~B-05~~ | **Done 2026-11-15** (E-013). PVE packages stay manual (`host.yml`, tag `upgrade`) | 7.3 | — |
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
-| B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
+| ~~B-07~~ | **Done 2026-11-15** ([log-management.md](log-management.md)). Caddy access log on. Left: pveproxy access log 7 days, no central log store | 8.1–8.3 | — |
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
 
@@ -150,9 +151,9 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 8.1 | Audit log management process | ❌ | — | → B-07 |
-| 8.2 | Collect audit logs | 🟡 | Default journald on all hosts; PVE task log; app logs with real client IP (23d6d6d) | Not centralized; tailnet clients all show as .13 (R-006) |
-| 8.3 | Adequate log storage | 🟡 | Docker `local` log driver with rotation (`roles/docker`) | No sizing or retention set per source → B-07 |
+| 8.1 | Audit log management process | ✅ | [log-management.md](log-management.md), E-018: sources, retention, quarterly review, incident step | — |
+| 8.2 | Collect audit logs | 🟡 | Persistent journald on all hosts; PVE task and access logs; Caddy access log (`roles/caddy`); Pi-hole query DB; app logs with real client IP (23d6d6d) | Not centralized; tailnet clients all show as .13 (R-006); PCs not reviewed |
+| 8.3 | Adequate log storage | 🟡 | Retention per source measured (E-018) and documented in [log-management.md](log-management.md); journald size-capped, Docker `local` rotation, Pi-hole 91 days | pveproxy access log only 7 days |
 
 ### 9 Email and web browser protections
 
