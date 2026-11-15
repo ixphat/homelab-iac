@@ -61,8 +61,6 @@ caddy_proxies:
   - name: pihole
     backend: 192.168.1.14:80
     probe: /admin/ # uptime check path (monitoring); / is a 404 on Pi-hole
-  - name: proxmox # pve.ixphat.xyz:8006 stays direct as fallback
-    backend: "https://{{ pve_lan_ip }}:8006"
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
     backend: 192.168.1.20:8081
   # Immich: Caddy has no upload size limit or proxy timeout by default; websockets pass through

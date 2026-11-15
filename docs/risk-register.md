@@ -22,9 +22,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 
 | ID | Risk | Inherent | Residual | Treatment |
 |---|---|---|---|---|
-| [R-001](#r-001) | pve fallback URL uses a self-signed cert | 10 | 5 | Accept |
-| [R-002](#r-002) | Caddy → pve skips TLS verification | 10 | 5 | Accept |
-| [R-003](#r-003) | OpenTofu → pve skips TLS verification | 10 | 5 | Accept |
+| [R-001](#r-001) | pve fallback URL uses a self-signed cert | 10 | 3 | Accept |
+| [R-002](#r-002) | Caddy → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
+| [R-003](#r-003) | OpenTofu → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
 | [R-004](#r-004) | Caddy plugin build unsigned, no checksum | 10 | 10 | Accept (planned fix) |
 | [R-005](#r-005) | Pi-hole install/update unpinned, as root | 8 | 8 | Accept |
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
@@ -50,6 +50,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
+| [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -57,11 +58,11 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 
 ### R-001
 **pve fallback URL uses Proxmox's self-signed cert**
-- **Asset**: Proxmox web UI and API (pve.ixphat.xyz:8006)
-- **Threat**: a LAN MITM goes unnoticed because users click through certificate warnings
-- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
-- **Treatment**: accept. It is only the fallback for when Caddy is down; daily use goes through proxmox.ixphat.xyz, which has a valid cert
-- **Controls**: reachable from the LAN and tailnet only; Caddy proxy (`ansible/group_vars/all/main.yml` `caddy_proxies`, d93de0e)
+- **Asset**: Proxmox web UI and API on `https://<pve tailnet IP>:8006`
+- **Threat**: a MITM goes unnoticed because users click through certificate warnings
+- **Score**: inherent L2 × I5 = 10, residual L1 × I3 = 3
+- **Treatment**: accept. Since B-10 daily use is `https://pve.<tailnet>.ts.net` (tailscale serve, valid cert); the self-signed :8006 is only a fallback when serve is broken, and only over the tailnet (WireGuard, so no LAN MITM). `pve.ixphat.xyz` and `proxmox.ixphat.xyz` are gone
+- **Controls**: pve firewall drops 8006 from the LAN (E-022); Tailscale policy limits pve to the owner's PCs (E-021)
 - **Fix if needed**: replace pve's cert with an ACME cert
 
 ### R-002
@@ -69,8 +70,8 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Asset**: Proxmox session cookies and credentials passing through Caddy
 - **Threat**: a MITM between .15 and .42 reads or changes the traffic
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
-- **Treatment**: accept
-- **Controls**: Caddy (CT 115) and pve share one bridge on one physical host, so the traffic normally never leaves the host; ARP spoofing from the LAN could still redirect it; `ansible/roles/caddy/templates/Caddyfile.j2`
+- **Treatment**: closed 2026-11-15: the Caddy `proxmox` site is removed and pve's firewall no longer accepts Caddy (B-10). History below
+- **Controls (until closed)**: Caddy (CT 115) and pve share one bridge on one physical host, so the traffic normally never leaves the host; ARP spoofing from the LAN could still redirect it; `ansible/roles/caddy/templates/Caddyfile.j2`
 - **Fix if needed**: pin `pve-root-ca.pem` with `tls_trust_pool` (pve-exporter already does this: 67aff75)
 
 ### R-003
@@ -78,8 +79,8 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Asset**: the `tofu@pve` API token
 - **Threat**: a LAN MITM captures the token and then creates or changes guests
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
-- **Treatment**: accept
-- **Controls**: the token has only the TofuLXC role, plus TofuVM per VM (`ansible/host.yml`, Step 7), not Administrator; it is used from the LAN only; it comes from an environment variable and is never stored in the repo; `terraform/providers.tf`
+- **Treatment**: closed 2026-11-15: the provider uses `https://pve.<tailnet>.ts.net/` (valid cert, TLS verified); `tofu plan` showed no changes through it (B-10). History below
+- **Controls (until closed)**: the token has only the TofuLXC role, plus TofuVM per VM (`ansible/host.yml`, Step 7), not Administrator; it is used from the LAN only; it comes from an environment variable and is never stored in the repo; `terraform/providers.tf`
 - **Fix if needed**: point the provider at `pve-root-ca.pem`
 
 ### R-004
@@ -114,7 +115,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Threat**: when CT 113 stops, the PC loses the LAN (seen 2026-11-14)
 - **Score**: inherent L3 × I2 = 6, residual L2 × I2 = 4
 - **Treatment**: accept
-- **Controls**: written procedure: disconnect Tailscale, or turn off "use subnet routes", at home; GuestDown alert for CT 113 (`ansible/roles/monitoring/files/rules.yml`)
+- **Controls**: written procedure: disconnect Tailscale, or turn off "use subnet routes", at home; GuestDown alert for CT 113 (`ansible/roles/monitoring/files/rules.yml`). Since B-10 pve admin doesn't use this route: the PCs reach pve directly over the tailnet
 
 ### R-008
 **virtiofsd runs as root with no uid mapping and no read-only option**
@@ -286,7 +287,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Impact**: I4: router takeover redirects every client's DNS (phishing, LAN-wide outage); pve takeover is not counted at I5 because it also needs a TOTP or an SSH key
 - **Treatment**: mitigate, then accept the rest
 - **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
-- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, only via the tailnet and from monitoring (B-10, [pve-firewall-plan.md](pve-firewall-plan.md))
+- **Done (B-10)**: pve firewall drops 22/8006 from every LAN device and from CT 113; only the tailnet and monitoring (.16) get in (E-022); Tailscale policy lets only the owner's PCs reach pve (E-021). Score unchanged: the remaining likely path is the router (R-026)
 - **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 
@@ -314,8 +315,18 @@ I, Phat, owner of this homelab and of every risk above, have reviewed this regis
 
 Signed: Phat (owner), 2026-11-15
 
+### R-029
+**Tailscale on pve is the only remote admin path**
+- **Asset**: pve GUI, API and SSH; the ability to administer the homelab
+- **Threat**: (a) the Tailscale account or control plane is compromised and adds a device or changes the policy, reaching pve 22/443/8006; (b) a tailscaled bug on the hypervisor; (c) Tailscale is down or broken on pve, so pve can't be administered remotely
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Treatment**: mitigate, accept the rest
+- **Controls**: reaching pve still needs the TOTP (GUI) or the SSH key with passphrase (E-019); Tailscale login is GitHub with 2FA (E-006, E-007); policy with built-in tests, reviewed copy in [tailscale-policy.hujson](tailscale-policy.hujson); pve is a tagged node, not tied to a user; monitoring and backups don't depend on Tailscale (LAN, .16); physical console: `pve-firewall stop`
+- **Gaps**: pve's unattended-upgrades only take Debian-Security, so the Tailscale package on pve is updated only by `host.yml` with the `upgrade` tag; the policy in the console can drift from the repo copy
+- **Fix if needed**: Tailnet Lock (a new device needs a signature from a trusted one); add the Tailscale repo to pve's unattended-upgrades origins
+
 ### Addendum 2026-11-15
 
-R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. R-027's planned control (B-10) is not built yet.
+R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
 
 Signed: ______________ (owner), date: __________

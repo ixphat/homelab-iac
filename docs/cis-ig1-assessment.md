@@ -37,6 +37,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-04 inventory (E-016): 1.1, 5.1, 6.1 🟡→✅; 5.3, 6.2 ❌→✅; 1.2 ❌→🟡 | 15 | 28 | 4 | 9 | 32% |
 | 2026-11-15 | Asset discovery (E-017): 1.1 ✅→🟡 (LAN devices were from memory; 3 of 4 DHCP hosts unidentified, router lease table blocked by E-011) | 14 | 29 | 4 | 9 | 30% |
 | 2026-11-15 | B-07 log management (E-018): 8.1 ❌→✅ (8.2, 8.3 still 🟡) | 15 | 29 | 3 | 9 | 32% |
+| 2026-11-15 | B-10 pve firewall, Tailscale-only admin (E-020–E-022); no status change (4.4 still 🟡: CTs 113–115) | 15 | 29 | 3 | 9 | 32% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -75,7 +76,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | ~~B-07~~ | **Done 2026-11-15** ([log-management.md](log-management.md)). Caddy access log on. Left: pveproxy access log 7 days, no central log store | 8.1–8.3 | — |
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
-| B-10 | pve management-plane firewall. Design in [pve-firewall-plan.md](pve-firewall-plan.md): recommended B (Tailscale on pve, 8006/22 only via `tailscale0` + .16 for monitoring, Caddy `proxmox` site removed, Tailscale ACLs); A (LAN IP allowlist, needs the router) rejected as weak against a LAN attacker (R-027). B approved 2026-11-15, not built | 4.4, 4.5, 12.x, R-001, R-002, R-007, R-027 | Closes the oldest gap (no pve firewall) |
+| ~~B-10~~ | pve management-plane firewall. Design in [pve-firewall-plan.md](pve-firewall-plan.md): recommended B (Tailscale on pve, 8006/22 only via `tailscale0` + .16 for monitoring, Caddy `proxmox` site removed, Tailscale ACLs); A (LAN IP allowlist, needs the router) rejected as weak against a LAN attacker (R-027). B approved and **done 2026-11-15** (E-020–E-022). Left: CTs 113–115 have no firewall; Tailscale on pve not auto-updated (R-029) | 4.4, R-001–R-003, R-007, R-027, R-029 | — |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
 
 ## Assessment
@@ -115,7 +116,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
 | 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP ONT): reviewed 2026-11-15 (E-010) but not managed as code; WPS and Wi-Fi mode not visible to the user account (R-025) |
 | 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
-| 4.4 | Firewall on servers | 🟡 | DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); node_exporter `IPAddressAllow` | No firewall on pve or CTs 113–115 |
+| 4.4 | Firewall on servers | 🟡 | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); node_exporter `IPAddressAllow` | No firewall in CTs 113–115 |
 | 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
 | 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); PC built-in accounts not evidenced |

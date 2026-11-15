@@ -7,7 +7,6 @@ pihole_caddy_names: >-
 
 pihole_local_hosts:
   - "{{ pihole_caddy_ip }} {{ pihole_caddy_names | trim }}"
-  - "{{ pve_lan_ip }} pve.{{ proxy_domain }}" # direct, works when Caddy is down
 
 # Applied with pihole-FTL --config (TOML values)
 pihole_settings:

@@ -539,8 +539,6 @@
             IN ACCEPT -p udp -dport 41641
             # Monitoring: pve-exporter (API), node_exporter
             IN ACCEPT -source {{ hostvars['monitoring']['ansible_host'] }} -p tcp -dport 8006,9100
-            # Caddy proxmox site, removed in B-10 step 7
-            IN ACCEPT -source {{ hostvars['caddy']['ansible_host'] }} -p tcp -dport 8006
             IN ACCEPT -p icmp
       loop_control:
         label: "{{ item.name }}"

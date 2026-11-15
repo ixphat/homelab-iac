@@ -1,6 +1,6 @@
 # B-10: pve management-plane firewall (design, not built)
 
-Goal: only the owner's devices reach the Proxmox GUI/API (8006) and SSH (22); a compromised LAN device (R-027) can't even reach the login page. Status: design B approved by the owner 2026-11-15; nothing below is applied yet.
+Goal: only the owner's devices reach the Proxmox GUI/API (8006) and SSH (22); a compromised LAN device (R-027) can't even reach the login page. Status: design B built and enabled 2026-11-15 (E-020 Tailscale on pve, E-021 policy, E-022 firewall). The Caddy `proxmox` site and the `pve.ixphat.xyz` record are removed; the GUI is `https://pve.<tailnet>.ts.net`.
 
 ## What must keep working
 

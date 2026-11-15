@@ -2,12 +2,11 @@
 
 # homelab-iac
 OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansible runs in WSL
-- pve: 192.168.1.42 (pve.ixphat.xyz), node "pve", one unprivileged LXC per service
+- pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service
 - Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
   - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
   - `caddy_proxies` in group_vars/all/main.yml is the single source for Caddyfile and Pi-hole local DNS; `dns: false` keeps a name out of Pi-hole and needs its own Cloudflare A record (DNS only), else the public wildcard sends it to .15 (browsers with secure DNS skip Pi-hole)
-  - proxmox.ixphat.xyz → Caddy → pve:8006 (daily use); pve.ixphat.xyz stays direct → .42 (Pi-hole + Cloudflare A record) as fallback when Caddy is down
 - Risks: docs/risk-register.md is the single source (R-001…); add or change risks there, never here. Day-to-day note from R-007: disconnect Tailscale on a PC at home before stopping CT 113
 - Docker VM 192.168.1.20 (VM 120, `docker`): Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk
   - Docker from Docker's apt repo, `local` log driver. DOCKER-USER (systemd unit `docker-user-firewall`) lets only Caddy reach published ports, except `docker_lan_ports` (whole LAN); phat is not in the docker group, use sudo. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml
@@ -36,6 +35,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. I work on Windows; Ansib
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
 - AI coding agent (R-028): runs as the owner on the ExpertBook, so it is not isolated from hosts; `.claude/settings.json` denies ssh/scp/sftp, ~/.ssh, tofu apply/destroy, and asks before ansible-playbook. It only edits, lints, runs plan and --check; every real change is run by the owner
+- pve admin only via the tailnet (B-10, docs/pve-firewall-plan.md): Tailscale on pve (`tag:pve`, policy in docs/tailscale-policy.hujson, applied by hand), GUI https://pve.<tailnet>.ts.net (tailscale serve); Ansible and OpenTofu use that name. pve firewall (`pve_firewall_enabled`) drops 22/8006 from the LAN except .16 (monitoring); console recovery: `pve-firewall stop`. /etc/pve refuses Ansible's copy, so host.yml stages files in /root/pve-firewall and `cat`s them in
 - Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
 - tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); commit terraform.tfstate after every apply. Token comes from env PROXMOX_VE_API_TOKEN
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
