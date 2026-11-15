@@ -4,7 +4,7 @@ homelab_timezone: Asia/Bangkok
 # pve's LAN address; ansible_host may become its tailnet name (B-10)
 pve_lan_ip: 192.168.1.42
 # pve firewall (B-10): true only after the auto-revert test passed
-pve_firewall_enabled: false
+pve_firewall_enabled: true
 
 # Host DNS must not depend on Pi-hole (it runs on this host)
 dns_search: ixphat.xyz
