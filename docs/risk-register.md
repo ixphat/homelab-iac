@@ -48,6 +48,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | 8 | Accept |
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
+| [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -273,6 +274,20 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Treatment**: accept (owner decision 2026-11-15). A changed password was lost to a truncated save and needed an ISP reset (E-011); the owner keeps the default afterwards
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
+
+### R-027
+**IP camera and air conditioner share the flat LAN with pve, the guests and the router admin page**
+- **Asset**: pve (8006, 22), guest services, router settings; the LAN as a whole
+- **Threat**: a cheap IoT device is taken over (cloud/P2P service, old firmware, default login; the owner can't patch or audit them) and is used from inside the LAN: it logs in to the router with the default password (R-026), sniffs or ARP-spoofs the router's HTTP admin page, or attacks pve's SSH and web UI
+- **Weakness**: one flat /24, no VLANs or client isolation; router default password over HTTP; pve has no firewall, so 8006 and 22 answer every LAN device
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
+- **Likelihood**: IoT compromise in general is common (botnets scan for default logins), so the device itself being taken over is "possible". Using it to pivot into this homelab needs a targeted or LAN-aware bot; the most likely harm is a router DNS/DHCP change, not a pve takeover. So L3 without controls, L2 with them
+- **Impact**: I4: router takeover redirects every client's DNS (phishing, LAN-wide outage); pve takeover is not counted at I5 because it also needs a TOTP or an SSH key
+- **Treatment**: mitigate, then accept the rest
+- **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
+- **Planned**: pve firewall allowing 8006/22 only from the owner's PCs, the tailnet path and the guests that need it (round 3, item 3)
+- **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017)
+- **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 
 ## Risk acceptance
 
