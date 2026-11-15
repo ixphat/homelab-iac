@@ -44,6 +44,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-020](#r-020) | Health probes use plain HTTP | 1 | 1 | Accept |
 | [R-021](#r-021) | CI scanners installed by version, not hash | 4 | 2 | Mitigate + accept |
 | [R-022](#r-022) | IaC scanner has no Proxmox rules | 6 | 6 | Accept |
+| [R-023](#r-023) | Some admin web UIs have no MFA | 10 | 5 | Accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -232,6 +233,15 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Score**: inherent L3 × I2 = 6, residual L3 × I2 = 6
 - **Treatment**: accept (no scanner covers this provider: Trivy doesn't either)
 - **Controls**: `tofu validate` and tflint in CI; every `tofu plan` is reviewed by the owner before apply; the gap is stated in the workflow
+
+### R-023
+**Some admin web UIs have no MFA: Vaultwarden `/admin`, Grafana, Pi-hole, Syncthing GUI**
+- **Asset**: Vaultwarden user management (the admin page can delete users or remove their 2FA, but cannot read vault items), dashboards, DNS settings, sync settings
+- **Threat**: a stolen or guessed admin password or token gives admin access without a second factor
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Treatment**: accept. Vaultwarden's admin page has no MFA option, only the token
+- **Controls**: Vaultwarden admin token stored as an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault
+- **Fix if needed**: a Caddy rule that allows Vaultwarden `/admin` only from the PCs' IPs; or leave `ADMIN_TOKEN` unset (admin page off) except when needed
 
 ## Risk acceptance
 

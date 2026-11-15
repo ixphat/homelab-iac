@@ -16,7 +16,7 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 - **Not implemented**: no control, **or no evidence**. A setting I believe is on (e.g. on a PC or the router) counts as not implemented until its evidence is recorded
 - **Not applicable**: does not apply, with the reason given
 
-Evidence shorthand: `CI` = the security workflow's [first green run](https://github.com/ixphat/homelab-iac/actions/runs/43622776278) (6125bcc); `BP` = [backup-policy.md](backup-policy.md) and its restore test log; `R-xxx` = [risk register](risk-register.md); `B-xx` = backlog item below.
+Evidence shorthand: `E-xxx` = [evidence log](evidence-log.md); `CI` = the security workflow's [first green run](https://github.com/ixphat/homelab-iac/actions/runs/43622776278) (6125bcc); `BP` = [backup-policy.md](backup-policy.md) and its restore test log; `R-xxx` = [risk register](risk-register.md); `B-xx` = backlog item below.
 
 ## Scorecard
 
@@ -27,6 +27,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | Date | Change | Impl. | Partial | Not impl. | N/A | Implemented % |
 |---|---|---|---|---|---|---|
 | 2026-11-15 | Baseline | 6 | 25 | 16 | 9 | 13% |
+| 2026-11-15 | B-01 MFA: 6.4 ❌→✅, 6.5 ❌→🟡 | 7 | 26 | 14 | 9 | 15% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -57,7 +58,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 
 | ID | Gap | Safeguards | Why first |
 |---|---|---|---|
-| B-01 | MFA on admin and remote access: TOTP for pve (`phat@pam`) and Vaultwarden; confirm MFA on the Tailscale identity provider | 6.4, 6.5 | Highest impact: protects passwords and full infra control |
+| ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); optional Caddy rule limiting Vaultwarden `/admin` to the PCs | 6.4, 6.5 | — |
 | B-02 | PC baseline evidence: Defender + signatures, Windows Firewall, screen lock, Windows Update, autoplay off, browser version. Record the output of `Get-MpComputerStatus`, `Get-NetFirewallProfile`, etc. per PC in a dated log | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Probably already on; evidence turns several N into Implemented in an hour |
 | B-03 | Router evidence and hardening: firmware version/date, admin password changed, remote admin off, UPnP off, no port forwards | 4.2, 4.7, 6.3, 12.1 | The router is the only internet-facing device |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
@@ -124,8 +125,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 6.1 | Access granting process | 🟡 | Self-signup off (Vaultwarden `SIGNUPS_ALLOWED`, ezBookkeeping registration off), so only the admin creates accounts | Not written down → B-04 |
 | 6.2 | Access revoking process | ❌ | — | Not written down → B-04 |
 | 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: services listen on private IPs; remote use goes through Tailscale | Router "no port forwards" not yet evidenced → B-03 |
-| 6.4 | MFA for remote network access | ❌ | — | Tailscale login MFA depends on the identity provider; unproven → B-01 |
-| 6.5 | MFA for administrative access | ❌ | — | pve GUI and Vaultwarden admin: no TOTP evidenced → B-01 |
+| 6.4 | MFA for remote network access | ✅ | Tailscale is the only remote path; it logs in via GitHub with passkey + TOTP (E-006, E-007) | Router "no port forwards" still to evidence → B-03 |
+| 6.5 | MFA for administrative access | 🟡 | pve GUI: TOTP + recovery keys for admin user and root (E-001–E-003); Vaultwarden account TOTP (E-004); GitHub and Cloudflare MFA (E-007, E-008); SSH key-only | No MFA on Vaultwarden `/admin`, Grafana, Pi-hole and Syncthing admin logins (R-023); router unproven (B-03) |
 
 ### 7 Continuous vulnerability management
 
