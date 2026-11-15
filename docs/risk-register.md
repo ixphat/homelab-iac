@@ -46,6 +46,8 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-022](#r-022) | IaC scanner has no Proxmox rules | 6 | 6 | Accept |
 | [R-023](#r-023) | Some admin web UIs have no MFA | 10 | 5 | Accept |
 | [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
+| [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | 8 | Accept |
+| [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -252,6 +254,25 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Treatment**: accept (owner decision 2026-11-15: convenience of a single account)
 - **Controls**: Defender with real-time and tamper protection, signatures current; automatic Windows updates; firewall on; AutoPlay off (E-009)
 - **Fix if needed**: a separate local admin account, daily account as standard user
+
+### R-025
+**The router is an ISP-managed fiber ONT (Skyworth GN542VF) with firmware from 2022**
+- **Asset**: the only internet-facing device; it hands out DHCP and DNS settings for the whole LAN
+- **Threat**: an unpatched router vulnerability, or compromise of the ISP's remote management (TR-069), gives an attacker a foothold on the LAN
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
+- **Treatment**: accept. Firmware updates and TR-069 are under the ISP's control, not the owner's
+- **Controls**: remote web access off, UPnP off, no port forwards, DMZ off (E-010); services are not internet-facing and admin UIs need MFA or SSH keys
+- **Gaps**: admin UI is HTTP only; WPS and Wi-Fi security mode not visible to the user account; login page shows the device serial
+- **Fix if needed**: ONT in bridge mode with an own router that the owner patches
+
+### R-026
+**Router admin login uses the ISP default password**
+- **Asset**: router settings (DHCP, DNS handed to clients, port forwards, Wi-Fi)
+- **Threat**: anyone on the LAN or Wi-Fi logs in with the default, then points clients' DNS elsewhere or opens ports
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
+- **Treatment**: accept (owner decision 2026-11-15). A changed password was lost to a truncated save and needed an ISP reset (E-011); the owner keeps the default afterwards
+- **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
+- **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
 
 ## Risk acceptance
 

@@ -29,6 +29,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | Baseline | 6 | 25 | 16 | 9 | 13% |
 | 2026-11-15 | B-01 MFA: 6.4 ❌→✅, 6.5 ❌→🟡 | 7 | 26 | 14 | 9 | 15% |
 | 2026-11-15 | B-02 ExpertBook evidence: 4.3, 4.5, 9.1, 10.1–10.3 ❌→🟡 (Fedora PC pending) | 7 | 32 | 8 | 9 | 15% |
+| 2026-11-15 | B-03 router evidence; no status change (6.3 N/A now evidenced; router default password accepted as R-026) | 7 | 32 | 8 | 9 | 15% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -61,7 +62,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 |---|---|---|---|
 | ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); optional Caddy rule limiting Vaultwarden `/admin` to the PCs | 6.4, 6.5 | — |
 | B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
-| B-03 | Router evidence and hardening: firmware version/date, admin password changed, remote admin off, UPnP off, no port forwards | 4.2, 4.7, 6.3, 12.1 | The router is the only internet-facing device |
+| ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
 | B-05 | Automatic security updates on pve (unattended-upgrades, Debian security only, no reboot) like the guests | 7.3 | pve is patched only when host.yml runs |
 | B-06 | Incident response one-pager: who, contacts (Cloudflare, Tailscale, GitHub, bank for ezBookkeeping data), first steps (rotate keys per R-017, snapshot, isolate) | 17.1–17.3 | Short doc, closes a whole control |
@@ -104,12 +105,12 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
-| 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router config not managed or evidenced → B-03 |
+| 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP ONT): reviewed 2026-11-15 (E-010) but not managed as code; WPS and Wi-Fi mode not visible to the user account (R-025) |
 | 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
 | 4.4 | Firewall on servers | 🟡 | DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); node_exporter `IPAddressAllow` | No firewall on pve or CTs 113–115 |
 | 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
-| 4.7 | Manage default accounts | 🟡 | pve root SSH off; Grafana/Pi-hole/Syncthing admin passwords from vault | Router admin account unproven → B-03 |
+| 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); PC built-in accounts not evidenced |
 
 ### 5 Account management
 
@@ -126,8 +127,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 6.1 | Access granting process | 🟡 | Self-signup off (Vaultwarden `SIGNUPS_ALLOWED`, ezBookkeeping registration off), so only the admin creates accounts | Not written down → B-04 |
 | 6.2 | Access revoking process | ❌ | — | Not written down → B-04 |
-| 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: services listen on private IPs; remote use goes through Tailscale | Router "no port forwards" not yet evidenced → B-03 |
-| 6.4 | MFA for remote network access | ✅ | Tailscale is the only remote path; it logs in via GitHub with passkey + TOTP (E-006, E-007) | Router "no port forwards" still to evidence → B-03 |
+| 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: router has no port forwards, DMZ off, UPnP off, remote admin off (E-010); remote use goes through Tailscale | — |
+| 6.4 | MFA for remote network access | ✅ | Tailscale is the only remote path; it logs in via GitHub with passkey + TOTP (E-006, E-007) | — |
 | 6.5 | MFA for administrative access | 🟡 | pve GUI: TOTP + recovery keys for admin user and root (E-001–E-003); Vaultwarden account TOTP (E-004); GitHub and Cloudflare MFA (E-007, E-008); SSH key-only | No MFA on Vaultwarden `/admin`, Grafana, Pi-hole and Syncthing admin logins (R-023); router unproven (B-03) |
 
 ### 7 Continuous vulnerability management
@@ -175,7 +176,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml` | Router firmware unproven → B-03 |
+| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml`; router firmware recorded (E-010) | Router firmware dates from 2022-03 and is ISP-managed, no user update path (R-025) |
 
 ### 14 Security awareness and skills training
 
