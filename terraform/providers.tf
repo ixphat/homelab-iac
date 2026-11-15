@@ -1,5 +1,5 @@
 # Token comes from env PROXMOX_VE_API_TOKEN
+# Tailnet only (B-10): tailscale serve on pve, valid cert, so TLS is verified
 provider "proxmox" {
-  endpoint = "https://192.168.1.42:8006/"
-  insecure = true # self-signed cert for now
+  endpoint = "https://pve.tail35e118.ts.net/"
 }

@@ -501,6 +501,63 @@
         tailscale_authkey: "{{ vault_tailscale_pve_authkey }}"
         tailscale_serve: https+insecure://localhost:8006 # pve's self-signed cert, local hop only
 
+    # --- Step 9: firewall (B-10, docs/pve-firewall-plan.md) ---
+    # pmxcfs (/etc/pve) refuses chmod/chown, so copy can't write there: render to /root, then cat
+    - name: Firewall config staging folder
+      ansible.builtin.file:
+        path: /root/pve-firewall
+        state: directory
+        mode: "0700"
+
+    - name: Firewall config (staged)
+      ansible.builtin.copy:
+        dest: /root/pve-firewall/{{ item.name }}
+        mode: "0600"
+        content: "{{ item.content }}"
+      loop:
+        - name: cluster.fw # enabled first by hand with auto-revert, then pve_firewall_enabled
+          dest: /etc/pve/firewall/cluster.fw
+          content: |
+            [OPTIONS]
+            enable: {{ pve_firewall_enabled | ternary(1, 0) }}
+            policy_in: DROP
+            policy_out: ACCEPT
+
+            [ALIASES]
+            # Default is the whole LAN, which would open 8006/22 to every device (R-027)
+            local_network {{ pve_lan_ip }}
+        - name: host.fw
+          dest: /etc/pve/nodes/pve/host.fw
+          content: |
+            [OPTIONS]
+            enable: 1
+
+            [RULES]
+            # Owner's PCs via the tailnet (Tailscale policy limits who), GUI via serve on 443
+            IN ACCEPT -i tailscale0 -p tcp -dport 22,443,8006
+            # Tailscale direct connections (else it falls back to relays)
+            IN ACCEPT -p udp -dport 41641
+            # Monitoring: pve-exporter (API), node_exporter
+            IN ACCEPT -source {{ hostvars['monitoring']['ansible_host'] }} -p tcp -dport 8006,9100
+            # Caddy proxmox site, removed in B-10 step 7
+            IN ACCEPT -source {{ hostvars['caddy']['ansible_host'] }} -p tcp -dport 8006
+            IN ACCEPT -p icmp
+      loop_control:
+        label: "{{ item.name }}"
+      register: pve_fw_staged
+
+    - name: Firewall config (install into /etc/pve when it differs)
+      # cmp fails when the target is missing or different; cat is a plain write, which pmxcfs allows
+      ansible.builtin.shell: >-
+        cmp -s /root/pve-firewall/{{ item.item.name }} {{ item.item.dest }} ||
+        { cat /root/pve-firewall/{{ item.item.name }} > {{ item.item.dest }} && echo installed; }
+      loop: "{{ pve_fw_staged.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      register: pve_fw_install
+      changed_when: "'installed' in pve_fw_install.stdout"
+      when: not ansible_check_mode
+
     # --- Step 6: SSH hardening (keep last) ---
     # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
     - name: SSH key-only, no root login
