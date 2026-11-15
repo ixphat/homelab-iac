@@ -34,6 +34,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | R-023: Vaultwarden `/admin` off by default (E-014); no status change (6.5 still 🟡) | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | B-06 incident response (E-015): 17.1, 17.2 🟡→✅, 17.3 ❌→✅ | 10 | 30 | 7 | 9 | 21% |
 | 2026-11-15 | B-05 pve security auto-updates (E-013); no status change (7.3 still 🟡, Fedora PC pending) | 10 | 30 | 7 | 9 | 21% |
+| 2026-11-15 | B-04 inventory (E-016): 1.1, 5.1, 6.1 🟡→✅; 5.3, 6.2 ❌→✅; 1.2 ❌→🟡 | 15 | 28 | 4 | 9 | 32% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -67,7 +68,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); Vaultwarden `/admin` now off by default (E-014) | 6.4, 6.5 | — |
 | B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
 | ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
-| B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
+| ~~B-04~~ | **Done 2026-11-15** ([inventory.md](inventory.md), E-016). Left: check the router's DHCP lease table (1.2) | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | — |
 | ~~B-05~~ | **Done 2026-11-15** (E-013). PVE packages stay manual (`host.yml`, tag `upgrade`) | 7.3 | — |
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
@@ -82,8 +83,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 1.1 | Detailed asset inventory | 🟡 | `ansible/inventory.yml`, `terraform/*.tf`, CLAUDE.md (IPs, VMIDs) | PCs, router and tailnet devices not listed → B-04 |
-| 1.2 | Address unauthorized assets | ❌ | — | No check of DHCP leases or tailnet devices → B-04 |
+| 1.1 | Detailed asset inventory | ✅ | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet, other LAN devices), E-016 | — |
+| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016) | Router DHCP lease table not yet checked |
 
 ### 2 Inventory and control of software assets
 
@@ -120,17 +121,17 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 5.1 | Inventory of accounts | 🟡 | pve accounts defined in `ansible/host.yml` (phat@pam, tofu@pve, prometheus@pve) | App, PC and router accounts not listed → B-04 |
+| 5.1 | Inventory of accounts | ✅ | [inventory.md](inventory.md) (pve, guests, apps, router, SaaS), E-016 | — |
 | 5.2 | Unique passwords | 🟡 | Vaultwarden in use; every service secret is separate in ansible-vault | No audit of reuse across accounts |
-| 5.3 | Disable dormant accounts | ❌ | — | No review → B-04 |
+| 5.3 | Disable dormant accounts | ✅ | Quarterly review in [inventory.md](inventory.md), first done 2026-11-15 (E-016) | — |
 | 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
 
 ### 6 Access control management
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 6.1 | Access granting process | 🟡 | Self-signup off (Vaultwarden `SIGNUPS_ALLOWED`, ezBookkeeping registration off), so only the admin creates accounts | Not written down → B-04 |
-| 6.2 | Access revoking process | ❌ | — | Not written down → B-04 |
+| 6.1 | Access granting process | ✅ | Self-signup off (Vaultwarden `SIGNUPS_ALLOWED`, ezBookkeeping registration off), so only the admin creates accounts; written in [inventory.md](inventory.md) (E-016) | — |
+| 6.2 | Access revoking process | ✅ | [inventory.md](inventory.md) (E-016) | — |
 | 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: router has no port forwards, DMZ off, UPnP off, remote admin off (E-010); remote use goes through Tailscale | — |
 | 6.4 | MFA for remote network access | ✅ | Tailscale is the only remote path; it logs in via GitHub with passkey + TOTP (E-006, E-007) | — |
 | 6.5 | MFA for administrative access | 🟡 | pve GUI: TOTP + recovery keys for admin user and root (E-001–E-003); Vaultwarden account TOTP (E-004); GitHub and Cloudflare MFA (E-007, E-008); SSH key-only | No MFA on Vaultwarden `/admin`, Grafana, Pi-hole and Syncthing admin logins (R-023); router unproven (B-03) |
