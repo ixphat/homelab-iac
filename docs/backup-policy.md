@@ -10,7 +10,7 @@ Owner: Phat. Review: quarterly, together with a restore test and the [secrets re
 | **Vaultwarden** (passwords) | /opt/vaultwarden/data (VM disk) | Nightly 02:30 to /opt/backups/vaultwarden, 14 days on the VM; Syncthing to home PC(s), one-way | SQLite `.backup` (online, consistent) + `PRAGMA integrity_check`, `rsa_key*`, attachments/sends/config.json if present. Also in vzdump |
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
-| Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded) |
+| Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
 
 ## Camellia backup design

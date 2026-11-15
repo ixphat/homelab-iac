@@ -21,6 +21,7 @@ backup_job_opts: >-
   --schedule 03:00 --all 1 --storage backup-hdd
   --compress zstd --mode snapshot
   --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3
+  --script /usr/local/sbin/vzdump-hook
 
 # Admin user; one public key per workstation
 phat_ssh_keys:

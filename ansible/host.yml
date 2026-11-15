@@ -199,6 +199,25 @@
         label: "{{ item.id }}"
 
     # --- Step 4: nightly backup job ---
+    # Runs before the job is set, so --script never points at a missing file
+    - name: Vzdump hook (pings healthchecks.io "vzdump" only when every guest succeeded)
+      ansible.builtin.copy:
+        dest: /usr/local/sbin/vzdump-hook
+        mode: "0755"
+        content: |
+          #!/bin/bash
+          # Called by vzdump with the phase as $1. job-end also runs when single guests failed, hence the flag.
+          # Always exit 0: a failing hook would abort the backup.
+          flag=/run/vzdump-hook.failed
+          hc() { . /etc/healthchecks.env; curl -fsS -m 10 --retry 3 -o /dev/null "${HC_PING}/vzdump$1" || true; }
+          case ${1:-} in
+            job-start) rm -f "$flag"; hc /start ;;
+            backup-abort) touch "$flag" ;;
+            job-abort) hc /fail ;;
+            job-end) if [[ -e $flag ]]; then hc /fail; else hc ""; fi ;;
+          esac
+          exit 0
+
     - name: Check for nightly backup job
       ansible.builtin.command: pvesh get /cluster/backup/nightly
       register: backup_job
