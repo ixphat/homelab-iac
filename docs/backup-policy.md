@@ -1,6 +1,6 @@
 # Backup policy (homelab)
 
-Owner: Phat. Review: quarterly, together with a restore test.
+Owner: Phat. Review: quarterly, together with a restore test and the [secrets recovery test](#secrets-recovery-test).
 
 ## Scope
 
@@ -11,7 +11,7 @@ Owner: Phat. Review: quarterly, together with a restore test.
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded) |
-| Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper |
+| Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
 
 ## Camellia backup design
 
@@ -41,6 +41,24 @@ Owner: Phat. Review: quarterly, together with a restore test.
 **Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
 **ezBookkeeping restore test method**: copy the newest `ezbookkeeping.db` into a temp `data/` and its `storage/` next to it (owner 1103), run the pinned image as 1103 with `EBK_LOG_MODE=console` on an `--internal` Docker network, check the schema update and an HTTP 200 from a curl container on that network, compare `transaction`/`account` row counts with live, then remove container, network and folder.
+
+## Secrets recovery test
+
+Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-password-loss.md): a copy that was never tested turned out wrong). For each secret: open the **Vaultwarden** item and find the **paper** copy; both must exist and match. Then test it where a safe test exists, typing the value by hand (no password files, nothing in shell history). Log only date, secret name and result, never the value.
+
+| Secret | Copies | Safe test (owner, Fedora WSL in `~/homelab-iac` unless noted) |
+|---|---|---|
+| Vaultwarden master password | Paper only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
+| Ansible vault password | Vaultwarden + paper | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
+| OpenTofu state passphrase | Vaultwarden + paper | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
+| SSH key passphrases (WSL, Windows) | Vaultwarden + paper | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
+| Proxmox TOTP recovery keys | Vaultwarden + paper | None (single use): check count matches what was issued |
+| Vaultwarden 2FA recovery code | Paper (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
+| Ente account password + recovery key | Vaultwarden + paper | Password: log in on the web in a private window. Recovery key: none, check present |
+| GitHub recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
+| Cloudflare recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
+
+A missing or failing copy is fixed the same day: re-save it from the working copy, or rotate the secret if no copy works.
 
 ## Targets
 
@@ -81,3 +99,8 @@ All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depen
 | 2026-11-14 | Alert test: disk checks with the limit set to 0 (installed copies only, reset by Ansible) | Discord: "local-lvm thin pool (pve/data): data 14.22%, metadata 1.68%" (130 GB pool, 76 GB allocated, no overcommit) and "Disk on docker: / is 20% full" (= df) |
 | 2026-11-14 | Monitoring: `pct stop 113` for ~6 min, then start | Dashboard showed tailscale DOWN; Discord GuestDown (lxc/113), then RESOLVED after start |
 | 2026-11-14 | Monitoring self-check: Alertmanager stopped in CT 116, `homelab-check` run by hand | Discord: "Monitoring CT 116: nothing healthy on 127.0.0.1:9093"; Alertmanager started again |
+
+## Secrets recovery test log
+
+| Date | Secrets checked | Result |
+|---|---|---|

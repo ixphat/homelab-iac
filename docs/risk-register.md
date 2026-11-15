@@ -1,7 +1,7 @@
 # Risk register
 
 Single source of truth for risks in this homelab. Other docs link here instead of repeating them.
-Owner of every risk: Phat. Last review: 2026-11-15. Next review: **2027-02-15** (quarterly, with the restore test in [backup-policy.md](backup-policy.md)).
+Owner of every risk: Phat. Last review: 2026-11-15. Next review: **2027-02-15** (quarterly, with the restore test and secrets recovery test in [backup-policy.md](backup-policy.md)).
 
 ## Method
 
