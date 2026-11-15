@@ -33,6 +33,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | Health checks: monitoring CT 116 added, Tailscale now tested in `--check` (E-012); no status change | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | R-023: Vaultwarden `/admin` off by default (E-014); no status change (6.5 still 🟡) | 7 | 32 | 8 | 9 | 15% |
 | 2026-11-15 | B-06 incident response (E-015): 17.1, 17.2 🟡→✅, 17.3 ❌→✅ | 10 | 30 | 7 | 9 | 21% |
+| 2026-11-15 | B-05 pve security auto-updates (E-013); no status change (7.3 still 🟡, Fedora PC pending) | 10 | 30 | 7 | 9 | 21% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -67,7 +68,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
 | ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
 | B-04 | One inventory page: devices (incl. PCs, router, tailnet devices), accounts, unauthorized-device check (DHCP leases + tailnet list), reviewed quarterly | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | Cheap; also covers dormant-account and access revoke reviews |
-| B-05 | Automatic security updates on pve (unattended-upgrades, Debian security only, no reboot) like the guests | 7.3 | pve is patched only when host.yml runs |
+| ~~B-05~~ | **Done 2026-11-15** (E-013). PVE packages stay manual (`host.yml`, tag `upgrade`) | 7.3 | — |
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | B-07 | Log management: retention per source (journald, Docker `local` driver, PVE task log) and where logs go | 8.1–8.3 | Basis for any later investigation |
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
@@ -140,7 +141,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 7.1 | Vulnerability management process | 🟡 | Security auto-updates on guests (`roles/base`); `update.yml` with snapshot, health check per guest (all guests incl. CT 116, E-012) and rollback; CI scans; risk register review | Not written as one process; no host vulnerability scan |
 | 7.2 | Remediation process | 🟡 | Risk register: treatment, owner, review date | No time limits by severity |
-| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); ExpertBook: Windows Update searched today, installed yesterday (E-009) | pve manual (B-05); Fedora PC pending (B-02) |
+| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); pve: same, no PVE repo, no reboot (`ansible/host.yml`, E-013); ExpertBook: Windows Update searched today, installed yesterday (E-009) | Fedora PC pending (B-02) |
 | 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
 
 ### 8 Audit log management

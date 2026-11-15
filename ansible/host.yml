@@ -51,6 +51,64 @@
         msg: "REBOOT NEEDED: running {{ ansible_facts['kernel'] }}, installed {{ newest_kernel.stdout }}"
       when: newest_kernel.stdout != ansible_facts['kernel']
 
+    # Security updates only: no Debian point releases, no PVE repo, never reboots
+    - name: Install unattended-upgrades
+      ansible.builtin.apt:
+        name: unattended-upgrades
+
+    - name: Unattended-upgrades config (Debian-Security only)
+      ansible.builtin.copy:
+        dest: "/etc/apt/apt.conf.d/{{ item.name }}"
+        mode: "0644"
+        content: "{{ item.content }}"
+      loop:
+        - name: 20auto-upgrades
+          content: |
+            APT::Periodic::Update-Package-Lists "1";
+            APT::Periodic::Unattended-Upgrade "1";
+        # #clear drops the Debian default origins from 50unattended-upgrades
+        - name: 52unattended-upgrades-local
+          content: |
+            #clear Unattended-Upgrade::Origins-Pattern;
+            Unattended-Upgrade::Origins-Pattern { "origin=Debian,codename=${distro_codename}-security,label=Debian-Security"; };
+            Unattended-Upgrade::Automatic-Reboot "false";
+      loop_control:
+        label: "{{ item.name }}"
+
+    # shortcut: pings when apt-daily-upgrade ran, not per-package errors; read /var/log/unattended-upgrades if it goes quiet
+    - name: Drop-in folder for apt-daily-upgrade
+      ansible.builtin.file:
+        path: /etc/systemd/system/apt-daily-upgrade.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Ping healthchecks.io (ntfy) after the daily upgrade run
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/apt-daily-upgrade.service.d/healthchecks.conf
+        mode: "0644"
+        content: |
+          [Service]
+          EnvironmentFile=/etc/healthchecks.env
+          ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/apt-daily-upgrade
+
+    - name: Enable apt-daily-upgrade timer
+      ansible.builtin.systemd_service:
+        name: apt-daily-upgrade.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Read apt-daily-upgrade timer state
+      ansible.builtin.systemd_service:
+        name: apt-daily-upgrade.timer
+      register: apt_upgrade_timer
+      check_mode: false
+
+    - name: Apt-daily-upgrade timer is active
+      ansible.builtin.assert:
+        that: apt_upgrade_timer.status.ActiveState == 'active'
+        fail_msg: apt-daily-upgrade.timer is not active, security updates are not installed
+
     # --- Step 2: DNS ---
     - name: Set host DNS
       ansible.builtin.copy:
@@ -218,6 +276,7 @@
             pct exec $mon -- curl -sf -m 10 http://127.0.0.1:$port/-/healthy >/dev/null 2>&1 \
               || msgs+=("Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)")
           done
+          systemctl is-active --quiet apt-daily-upgrade.timer || msgs+=("apt-daily-upgrade.timer is not active (no security updates)")
           [[ -z ${msgs[*]:-} ]] && exit 0
           text=$(printf '%s\n' "${msgs[@]}")
           payload=$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$text")
@@ -308,6 +367,7 @@
         groups: sudo
         append: true
         password: "{{ vault_phat_password_hash }}"
+        update_password: on_create # later changes via passwd on pve are kept
 
     # exclusive: keys not in phat_ssh_keys get removed
     - name: Deploy phat's SSH keys
