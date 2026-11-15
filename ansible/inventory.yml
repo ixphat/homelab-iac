@@ -1,7 +1,8 @@
 all:
   hosts:
     pve:
-      ansible_host: 192.168.1.42
+      # Tailnet only: pve's firewall drops SSH from the LAN (B-10); LAN IP is pve_lan_ip
+      ansible_host: pve.tail35e118.ts.net
       ansible_python_interpreter: /usr/bin/python3
       # root SSH is disabled; run playbooks with -K (phat's sudo password)
       ansible_user: phat
