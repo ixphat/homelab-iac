@@ -115,10 +115,11 @@
   notify: Restart {{ item.name }}
 
 - name: Config for blackbox
-  ansible.builtin.copy:
-    src: blackbox.yml
+  ansible.builtin.template:
+    src: blackbox.yml.j2
     dest: /etc/prometheus/blackbox.yml
     mode: "0644"
+    validate: prometheus-blackbox-exporter --config.check --config.file %s
   notify: Restart prometheus-blackbox-exporter
 
 - name: Discord webhook for Alertmanager

@@ -1,0 +1,22 @@
+# Managed by Ansible (roles/monitoring)
+modules:
+  # HTTPS through Caddy: needs a 2xx (after redirects) and a valid certificate
+  https_2xx:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
+  # Pi-hole: a local record must resolve to Caddy (same check as roles/pihole health)
+  dns_local:
+    prober: dns
+    timeout: 5s
+    dns:
+      preferred_ip_protocol: ip4
+      query_name: {{ caddy_proxies[0].name }}.{{ proxy_domain }}
+      query_type: A
+      valid_rcodes: [NOERROR]
+      validate_answer_rrs:
+        # every answer must be Caddy's IP, and there must be one (an empty answer passes the first check)
+        fail_if_not_matches_regexp: ['\sA\s{{ hostvars['caddy']['ansible_host'] | regex_escape }}$']
+        fail_if_none_matches_regexp: ['\sA\s{{ hostvars['caddy']['ansible_host'] | regex_escape }}$']

@@ -264,7 +264,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "label_replace(100 * avg_over_time(probe_success[$__range]) and on(instance) probe_success, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
+          "expr": "label_replace(100 * avg_over_time(probe_success{job=\"blackbox\"}[$__range]) and on(instance) probe_success{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
           "legendFormat": "{{site}}",
           "instant": true
         }

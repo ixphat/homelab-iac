@@ -1,4 +1,4 @@
-# Availability + failed *-check/*-backup units; disk, backups and sync are alerted by homelab-check / syncthing-check
+# Availability (sites, DNS, guests) + failed *-check/*-backup units; disk, backups and sync are alerted by homelab-check / syncthing-check
 groups:
   - name: homelab
     rules:
@@ -6,10 +6,16 @@ groups:
         expr: vector(1)
 
       - alert: SiteDown
-        expr: probe_success == 0
+        expr: probe_success{job="blackbox"} == 0
         for: 5m
         annotations:
           summary: "{{ $labels.instance }} is not answering through Caddy"
+
+      - alert: DnsDown
+        expr: probe_success{job="blackbox-dns"} == 0
+        for: 5m
+        annotations:
+          summary: "Pi-hole does not answer local DNS records correctly"
 
       - alert: CertExpiringSoon # Caddy renews at 30 days left, so this means renewal is broken
         expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400

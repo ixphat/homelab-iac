@@ -53,3 +53,17 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: 127.0.0.1:9115
+
+  # Pi-hole answers DNS with the local records (closes "DNS not probed")
+  - job_name: blackbox-dns
+    metrics_path: /probe
+    params: { module: [dns_local] }
+    static_configs:
+      - targets: ["{{ hostvars['pihole']['ansible_host'] }}:53"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: instance
+        replacement: pihole-dns
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
