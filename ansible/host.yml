@@ -51,29 +51,24 @@
         msg: "REBOOT NEEDED: running {{ ansible_facts['kernel'] }}, installed {{ newest_kernel.stdout }}"
       when: newest_kernel.stdout != ansible_facts['kernel']
 
-    # Security updates only: no Debian point releases, no PVE repo, never reboots
-    - name: Install unattended-upgrades
-      ansible.builtin.apt:
-        name: unattended-upgrades
+    # Security updates only: no Debian point releases, no PVE repo, never reboots.
+    # Same files as the guests (roles/base); never the whole role: its keys task is for guests
+    - name: Unattended-upgrades (Debian-Security only)
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: updates
 
-    - name: Unattended-upgrades config (Debian-Security only)
-      ansible.builtin.copy:
-        dest: "/etc/apt/apt.conf.d/{{ item.name }}"
-        mode: "0644"
-        content: "{{ item.content }}"
-      loop:
-        - name: 20auto-upgrades
-          content: |
-            APT::Periodic::Update-Package-Lists "1";
-            APT::Periodic::Unattended-Upgrade "1";
-        # #clear drops the Debian default origins from 50unattended-upgrades
-        - name: 52unattended-upgrades-local
-          content: |
-            #clear Unattended-Upgrade::Origins-Pattern;
-            Unattended-Upgrade::Origins-Pattern { "origin=Debian,codename=${distro_codename}-security,label=Debian-Security"; };
-            Unattended-Upgrade::Automatic-Reboot "false";
-      loop_control:
-        label: "{{ item.name }}"
+    # Replaced by roles/base's 52homelab-security (same content)
+    - name: Remove the old inline policy file
+      ansible.builtin.file:
+        path: /etc/apt/apt.conf.d/52unattended-upgrades-local
+        state: absent
+
+    # vzdump 03:00 and homelab-check 08:00 are local time
+    - name: Time zone
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: timezone
 
     # shortcut: pings when apt-daily-upgrade ran, not per-package errors; read /var/log/unattended-upgrades if it goes quiet
     - name: Drop-in folder for apt-daily-upgrade

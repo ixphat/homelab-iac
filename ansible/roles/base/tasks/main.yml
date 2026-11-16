@@ -1,25 +1,9 @@
-- name: Install unattended-upgrades
-  ansible.builtin.apt:
-    name: unattended-upgrades
-    update_cache: true
-    cache_valid_time: 3600
+# Split so host.yml can use the update policy and time zone without the keys task (tasks_from)
+- name: Security updates
+  ansible.builtin.import_tasks: updates.yml
 
-- name: Security updates only, never reboot
-  ansible.builtin.copy:
-    src: 52homelab-security
-    dest: /etc/apt/apt.conf.d/52homelab-security
-    mode: "0644"
-
-- name: Run it daily
-  ansible.builtin.copy:
-    src: 20auto-upgrades
-    dest: /etc/apt/apt.conf.d/20auto-upgrades
-    mode: "0644"
-
-# Timers (backups, checks) run in local time, same as pve
 - name: Time zone
-  community.general.timezone:
-    name: "{{ homelab_timezone }}"
+  ansible.builtin.import_tasks: timezone.yml
 
 # OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
 - name: Deploy SSH keys for the login user

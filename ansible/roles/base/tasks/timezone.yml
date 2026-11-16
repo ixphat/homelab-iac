@@ -1,0 +1,4 @@
+# Timers (backups, checks) run in local time, on pve and every guest
+- name: Time zone
+  community.general.timezone:
+    name: "{{ homelab_timezone }}"
