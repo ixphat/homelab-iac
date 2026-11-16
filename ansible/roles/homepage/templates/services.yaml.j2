@@ -1,0 +1,51 @@
+# Managed by Ansible (roles/homepage). Sites come from caddy_proxies; details from homepage_cards
+{% set groups = {'Apps': [], 'Infrastructure': []} %}
+{% for p in caddy_proxies %}
+{%   set c = homepage_cards[p.name] | default({}) %}
+{%   if not c.skip | default(false) %}
+{%     set _ = groups[c.group | default('Apps')].append((p, c)) %}
+{%   endif %}
+{% endfor %}
+{% for group, cards in groups.items() %}
+- {{ group }}:
+{%   for p, c in cards %}
+    - {{ c.title | default(p.name) }}:
+        href: https://{{ p.name }}.{{ proxy_domain }}/
+{%     if c.icon is defined %}
+        icon: {{ c.icon }}
+{%     endif %}
+{%     if c.description is defined %}
+        description: {{ c.description }}
+{%     endif %}
+{%     if c.immich_key is defined %}
+        widget:
+          type: immich
+          version: 2
+          url: https://{{ p.name }}.{{ proxy_domain }}
+          key: "{{ '{{' }}HOMEPAGE_VAR_{{ c.immich_key }}{{ '}}' }}"
+{%     elif c.gatus | default(false) %}
+        widget:
+          type: gatus
+          url: https://{{ p.name }}.{{ proxy_domain }}
+{%     endif %}
+{%   endfor %}
+{%   if group == 'Infrastructure' %}
+    - Proxmox:
+        href: https://{{ hostvars['pve']['ansible_host'] }}/
+        icon: proxmox.png
+        description: pve GUI (tailnet only)
+{%   endif %}
+{% endfor %}
+- Admin (SSH tunnel):
+    - Prometheus:
+        href: http://localhost:9090/
+        icon: prometheus.png
+        description: ssh -N -L 9090:127.0.0.1:9090 root@{{ hostvars['monitoring']['ansible_host'] }}
+    - Alertmanager:
+        href: http://localhost:9093/
+        icon: alertmanager.png
+        description: ssh -N -L 9093:127.0.0.1:9093 root@{{ hostvars['monitoring']['ansible_host'] }}
+    - Syncthing:
+        href: http://localhost:8384/
+        icon: syncthing.png
+        description: ssh -N -L 8384:127.0.0.1:8384 phat@{{ hostvars['docker']['ansible_host'] }}

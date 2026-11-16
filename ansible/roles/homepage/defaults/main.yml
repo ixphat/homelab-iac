@@ -1,0 +1,18 @@
+# Pinned (tag + digest from ghcr.io); bump deliberately, update.yml then pulls it. Releases: github.com/gethomepage/homepage/releases
+homepage_image: ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18
+homepage_dir: /opt/homepage # config only (YAML from Ansible), no state: nothing to back up
+homepage_port: 8083 # on the VM's LAN IP; Caddy proxies to it
+homepage_uid: 1104 # own uid; the container starts as root only to drop to it (PUID)
+homepage_domain: "home.{{ proxy_domain }}"
+# Card details per caddy_proxies name; a name not listed here still shows up, under Apps
+homepage_cards:
+  vault: { title: Vaultwarden, icon: vaultwarden.png, description: Passwords }
+  immich: { title: Immich (family), icon: immich.png, description: Family photos, immich_key: IMMICH_FAMILY_KEY }
+  camellia: { title: Immich (camellia), icon: immich.png, description: Phone photos, immich_key: IMMICH_CAMELLIA_KEY }
+  ezb: { title: ezBookkeeping, icon: mdi-cash-multiple, description: Finances }
+  pihole: { title: Pi-hole, icon: pi-hole.png, description: DNS admin, group: Infrastructure }
+  grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure }
+  status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, gatus: true }
+  home: { skip: true } # this page
+# Secrets in vault.yml: vault_homepage_auth_secret (>= 32 chars), vault_homepage_password,
+# vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics)

@@ -145,12 +145,12 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Controls**: `syncthing-check` alerts when a PC hasn't connected for more than 3 days or isn't fully synced (`ansible/roles/syncthing/templates/syncthing-check.py.j2`, 49bc06b); 14 days of app backups also stay on the VM
 
 ### R-011
-**Vaultwarden, Immich, Syncthing and ezBookkeeping share VM 120**
+**Vaultwarden, Immich, Syncthing and ezBookkeeping share VM 120** (plus the Homepage dashboard, which holds no data)
 - **Asset**: all four apps and their data
 - **Threat**: one VM failure or compromise hits them all
 - **Score**: inherent L2 × I5 = 10, residual L2 × I4 = 8
 - **Treatment**: mitigate, then accept. One VM per app isn't worth the RAM and upkeep; Vaultwarden is the first to split out if this is tightened
-- **Controls**: one uid and data folder per app; published ports reachable only from Caddy (DOCKER-USER, `ansible/roles/docker/templates/docker-user-firewall.service.j2`); backups mounted read-only; recovery copies outside the VM (vzdump, PCs)
+- **Controls**: one uid and data folder per app (Homepage: uid 1104, config read-only, no docker.sock, read-only API keys); published ports reachable only from Caddy (DOCKER-USER, `ansible/roles/docker/templates/docker-user-firewall.service.j2`); backups mounted read-only; recovery copies outside the VM (vzdump, PCs)
 
 ### R-012
 **No separation of duties: one operator does every role**
@@ -243,12 +243,12 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Controls**: `tofu validate` and tflint in CI; every `tofu plan` is reviewed by the owner before apply; the gap is stated in the workflow
 
 ### R-023
-**Some admin web UIs have no MFA: Grafana, Pi-hole, Syncthing GUI, and Vaultwarden `/admin` while turned on**
+**Some admin web UIs have no MFA: Grafana, Pi-hole, Syncthing GUI, Homepage, and Vaultwarden `/admin` while turned on**
 - **Asset**: Vaultwarden user management (the admin page can delete users or remove their 2FA, but cannot read vault items), dashboards, DNS settings, sync settings
 - **Threat**: a stolen or guessed admin password or token gives admin access without a second factor
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Treatment**: accept. Vaultwarden's admin page has no MFA option, only the token
-- **Controls**: Vaultwarden `/admin` off by default, turned on only for maintenance with `-e vaultwarden_admin_enabled=true` (E-014); its token is an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault
+- **Controls**: Vaultwarden `/admin` off by default, turned on only for maintenance with `-e vaultwarden_admin_enabled=true` (E-014); its token is an argon2 hash (`roles/vaultwarden` asserts it, E-005); all UIs reachable only from the LAN or tailnet, and the tailnet needs GitHub passkey + TOTP (E-007); Syncthing, Prometheus and Alertmanager GUIs only via SSH tunnel (key-only SSH); every password is unique and in ansible-vault. Homepage (home.ixphat.xyz): password gate on every page and API route (`HOMEPAGE_AUTH_ENABLED`), no rate limiting; it can only read (Immich keys limited to `server.statistics`, no Pi-hole or Proxmox widget because those only offer admin-level credentials or would need the pve API opened to VM 120)
 - **Rejected**: a Caddy rule allowing `/admin` only from the PCs' IPs. Logs show the ExpertBook as a DHCP-pool address on the LAN and as 192.168.1.13 via Tailscale, shared by every tailnet device (R-006), so no IP identifies it (E-014)
 
 ### R-024

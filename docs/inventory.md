@@ -12,7 +12,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 | CT 115 caddy | 192.168.1.15 | Reverse proxy, TLS | `terraform/caddy.tf`, `roles/caddy` |
 | CT 116 monitoring | 192.168.1.16 | Prometheus, Grafana, Alertmanager | `terraform/monitoring.tf`, `roles/monitoring` |
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
-| VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping | `terraform/docker.tf`, `docker_apps` |
+| VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP fiber ONT) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), reviewed E-010 |
 | ExpertBook (Windows 11) | DHCP (seen at .50, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
@@ -43,6 +43,8 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Immich family, camellia | owner (admin) | Admin | Password |
 | ezBookkeeping | owner | Admin | Password |
 | Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
+| Homepage | (single shared password) | Viewer (read-only dashboard) | Password from vault (R-023) |
+| Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key in vault |
 | Router | ISP user account | Admin | Default password (R-026) |
 | SaaS: GitHub, Cloudflare, Tailscale (via GitHub), healthchecks.io, Discord | owner | Admin | MFA where evidenced (E-007, E-008) |
 

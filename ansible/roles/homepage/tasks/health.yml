@@ -1,0 +1,11 @@
+# /api/healthcheck is open without login; Host must be an allowed host
+- name: Homepage answers  # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ homepage_port }}/api/healthcheck"
+    headers:
+      Host: "{{ homepage_domain }}"
+  register: homepage_up
+  until: homepage_up.status == 200
+  retries: 12
+  delay: 5
+  check_mode: false # read-only

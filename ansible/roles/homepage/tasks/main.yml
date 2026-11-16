@@ -1,0 +1,64 @@
+- name: Homepage secrets are set
+  ansible.builtin.assert:
+    that:
+      - vault_homepage_auth_secret | default('') | length >= 32
+      - vault_homepage_password | default('') | length >= 16
+      - vault_homepage_immich_family_key | default('') | length > 0
+      - vault_homepage_immich_camellia_key | default('') | length > 0
+    fail_msg: Set the vault_homepage_* secrets in vault.yml (see roles/homepage/defaults)
+  no_log: true
+
+- name: Group homepage
+  ansible.builtin.group:
+    name: homepage
+    gid: "{{ homepage_uid }}"
+
+- name: User homepage (runs the container)
+  ansible.builtin.user:
+    name: homepage
+    uid: "{{ homepage_uid }}"
+    group: homepage
+    shell: /usr/sbin/nologin
+    create_home: false
+  ignore_errors: "{{ ansible_check_mode }}" # group isn't really created in --check
+
+- name: Directories for Homepage
+  ansible.builtin.file:
+    path: "{{ homepage_dir }}/{{ dir }}"
+    state: directory
+    mode: "0755"
+  loop: ["", config]
+  loop_control:
+    loop_var: dir # item is taken: the docker role loops over docker_apps
+
+# All of Homepage's config files, so it never writes to the read-only mount
+- name: Homepage config (YAML)
+  ansible.builtin.template:
+    src: "{{ file }}.j2"
+    dest: "{{ homepage_dir }}/config/{{ file }}"
+    mode: "0644"
+  loop: [settings.yaml, services.yaml, widgets.yaml, bookmarks.yaml, docker.yaml, kubernetes.yaml, proxmox.yaml, custom.css, custom.js]
+  loop_control:
+    loop_var: file
+  register: homepage_files
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ homepage_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Settings and secrets
+  ansible.builtin.template:
+    src: homepage.env.j2
+    dest: "{{ homepage_dir }}/homepage.env"
+    mode: "0600"
+  diff: false # keep the secrets out of --diff output
+
+# Recreates the container when the image or files change
+- name: Start Homepage
+  community.docker.docker_compose_v2:
+    project_src: "{{ homepage_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if homepage_files is changed else 'auto' }}" # config is only read at start
+  ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check

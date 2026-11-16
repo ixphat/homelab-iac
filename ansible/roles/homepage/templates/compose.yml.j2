@@ -1,0 +1,13 @@
+# Managed by Ansible
+services:
+  homepage:
+    image: {{ homepage_image }}
+    container_name: homepage
+    restart: unless-stopped
+    env_file: homepage.env
+    volumes:
+      - ./config:/app/config:ro # no docker.sock: no Docker integration
+    ports:
+      - "{{ ansible_host }}:{{ homepage_port }}:3000"
+    security_opt:
+      - no-new-privileges:true
