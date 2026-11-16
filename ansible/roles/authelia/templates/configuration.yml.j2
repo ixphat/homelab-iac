@@ -29,10 +29,18 @@ authentication_backend:
     path: /etc/authelia/users.yml
 
 # One admin group, two factors everywhere; anything not matched is denied.
-# Per-site probe bypasses are added before the catch-all when sites move behind Authelia.
+# Uptime probes (CT 116 blackbox, CT 117 Gatus) may read only the exact probe path of auth sites.
+# Caddy sets X-Forwarded-For from the real client (no trusted_proxies), so the source IP can't be spoofed.
 access_control:
   default_policy: deny
   rules:
+{% for p in caddy_proxies if p.auth | default(false) and p.probe is defined %}
+    - domain: '{{ p.name }}.{{ proxy_domain }}'
+      resources: ['^{{ p.probe | regex_escape }}$']
+      methods: [GET, HEAD]
+      networks: ['{{ hostvars['monitoring']['ansible_host'] }}/32', '{{ hostvars['gatus']['ansible_host'] }}/32']
+      policy: bypass
+{% endfor %}
     - domain: '*.{{ proxy_domain }}'
       subject: 'group:admins'
       policy: two_factor

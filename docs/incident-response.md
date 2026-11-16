@@ -45,6 +45,15 @@ No personal data here; account details are in Vaultwarden.
 4. Change the passwords of every important login stored in the vault, starting with email, bank, GitHub, Cloudflare.
 5. If items were deleted: restore the newest good `/opt/backups/vaultwarden/<date>` ([backup policy](backup-policy.md), restore test method).
 
+### Authelia down or locked out (break-glass)
+
+Every site with `auth: true` in `caddy_proxies` answers only after an Authelia login, so if Authelia (CT 118) is down, broken or bans you, those sites are locked. pve (tailnet GUI and SSH), Gatus and Vaultwarden's vault are not behind Authelia and keep working.
+
+1. Check first: status.ixphat.xyz (`auth` and `authelia` rows); on CT 118 `systemctl status authelia` and `journalctl -u authelia -n 50`. A ban lifts by itself after 1 h, or now with `authelia storage bans` on CT 118.
+2. Unlock: in Fedora WSL, from `ansible/`, run `services.yml --limit caddy` with `-e authelia_forward_auth=false` (`--check --diff` first; the diff must only remove the `import authelia` lines). The apps then answer with only their own logins. Tested 2026-11-16 (E-038): Homepage answered with its own sign-in page, and the normal run restored the Authelia check.
+3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
+4. Log it here as an incident if it wasn't a test.
+
 ### Lost or stolen ExpertBook
 
 1. Tailscale admin console: remove the device.

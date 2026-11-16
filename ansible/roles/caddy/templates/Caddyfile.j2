@@ -3,21 +3,41 @@
 	acme_dns cloudflare {env.CF_API_TOKEN}
 }
 
+{% set authelia = caddy_proxies | selectattr('name', 'equalto', 'auth') | first %}
+# Login check by Authelia for sites with auth: true (off when authelia_forward_auth is false: break-glass)
+(authelia) {
+	forward_auth {{ authelia.backend }} {
+		uri /api/authz/forward-auth
+		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+		transport http {
+			tls_trust_pool file /etc/caddy/backend-certs/{{ authelia.name }}.pem
+			keepalive 5s # close idle connections before Authelia's 6 s read timeout does (log noise, rare 502)
+		}
+	}
+}
+
 {{ proxy_domain }}, *.{{ proxy_domain }} {
 	# Access log to journald (docs/log-management.md)
 	log
 {% for p in caddy_proxies %}
 	@{{ p.name }} host {{ p.name }}.{{ proxy_domain }}
 	handle @{{ p.name }} {
+{% if p.auth | default(false) and authelia_forward_auth | bool %}
+		import authelia
+{% endif %}
 {% if p.backend.startswith('https://') %}
 		# Self-signed backend: trust only its own cert (backend_cert)
 		reverse_proxy {{ p.backend }} {
 			transport http {
 				tls_trust_pool file /etc/caddy/backend-certs/{{ p.name }}.pem
+				keepalive 5s # see the authelia snippet
 			}
 		}
 {% else %}
-		reverse_proxy {{ p.backend }}
+		reverse_proxy {{ p.backend }} {
+			# Authelia's session cookie (domain-wide) stays between the browser and Authelia
+			header_up Cookie "authelia_session=[^;]*;? ?" ""
+		}
 {% endif %}
 	}
 

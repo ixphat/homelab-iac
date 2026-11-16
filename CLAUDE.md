@@ -37,6 +37,8 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
   - Own config /etc/authelia/homelab.yml via a unit drop-in (package's sandbox kept, ProtectSystem=strict added); /etc/authelia root:authelia read-only (package tmpfiles masked); secrets in /etc/authelia/secrets (0440, `*_FILE` env), all from vault
   - File backend, single user phat (group admins, argon2id hash in vault), password reset off, notifier filesystem (`cat /var/lib/authelia/notification.txt` for 2FA registration codes); regulation per user only (tailnet = .13, R-006)
   - Caddy → Authelia is TLS: self-signed cert made on CT 118, Caddy trusts only that cert (`backend_cert` in `caddy_proxies`, no skip-verify), so services.yml runs Authelia before Caddy
+  - Sites with `auth: true` in `caddy_proxies` get Caddy forward_auth (two_factor, group admins); their `probe:` path is bypassed only for CT 116/117 (GET/HEAD, exact path). Caddy strips the `authelia_session` cookie from every upstream and closes idle connections to Authelia after 5 s (Authelia's read timeout is 6 s, else 408 noise)
+  - Break-glass: `-e authelia_forward_auth=false` on services.yml --limit caddy removes every forward_auth (template uses `| bool`: -e passes a string); docs/incident-response.md, tested E-038
   - 9091 only from Caddy, metrics 9959 only from CT 116 (alerts AuthFailures, AuthBanned); DB backup = vzdump only (lost DB = re-enrol 2FA; restore needs `storage_key`)
 - Single user: the owner is the only user of every app; the household only uses Pi-hole DNS
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off

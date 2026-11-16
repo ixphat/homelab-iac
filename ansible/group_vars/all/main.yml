@@ -56,7 +56,11 @@ pve_dir_mappings:
   immich-family: /mnt/data1tb/immich-family
   immich-camellia: /mnt/data1tb/immich-camellia
 
+# Break-glass: false removes every Authelia check from Caddy (docs/incident-response.md)
+authelia_forward_auth: true
+
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole DNS
+# auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 proxy_domain: ixphat.xyz
 caddy_proxies:
   - name: pihole
@@ -80,6 +84,7 @@ caddy_proxies:
   - name: home # Homepage dashboard on the Docker VM (login required), LAN/tailnet only
     backend: 192.168.1.20:8083
     probe: /api/healthcheck # open without login
+    auth: true
   - name: auth # Authelia SSO portal (CT 118), LAN/tailnet only
     backend: https://192.168.1.18:9091
     backend_cert: { host: authelia, path: /etc/authelia/tls.crt } # Caddy trusts only this self-signed cert
