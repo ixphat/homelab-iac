@@ -1,12 +1,12 @@
 # Managed by Ansible (roles/homepage). Sites come from caddy_proxies; details from homepage_cards
-{% set groups = {'Apps': [], 'Infrastructure': []} %}
+{% set sections = {'Apps': [], 'Infrastructure': []} %}{# not "groups": that name is Ansible's inventory groups #}
 {% for p in caddy_proxies %}
 {%   set c = homepage_cards[p.name] | default({}) %}
 {%   if not c.skip | default(false) %}
-{%     set _ = groups[c.group | default('Apps')].append((p, c, c.order | default(5))) %}
+{%     set _ = sections[c.group | default('Apps')].append((p, c, c.order | default(5))) %}
 {%   endif %}
 {% endfor %}
-{% for group, cards in groups.items() %}
+{% for group, cards in sections.items() %}
 - {{ group }}:
 {%   if group == 'Infrastructure' %}
     - Proxmox:
