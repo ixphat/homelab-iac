@@ -221,7 +221,7 @@
       "gridPos": {
         "x": 0,
         "y": 8,
-        "w": 24,
+        "w": 12,
         "h": 8
       },
       "datasource": {
@@ -269,6 +269,68 @@
           "instant": true
         }
       ]
+    },
+    {
+      "type": "bargauge",
+      "title": "Site uptime (last 90 days)",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 99
+              },
+              {
+                "color": "green",
+                "value": 99.9
+              }
+            ]
+          },
+          "min": 95,
+          "max": 100
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(100 * avg_over_time(probe_success{job=\"blackbox\"}[90d]) and on(instance) probe_success{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
+          "legendFormat": "{{site}}",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "100 * avg_over_time(probe_success{job=\"blackbox-dns\"}[90d])",
+          "legendFormat": "DNS (Pi-hole)",
+          "instant": true
+        }
+      ],
+      "description": "Fixed 90-day window (Prometheus retention), not the time picker. History starts when monitoring was set up."
     },
     {
       "type": "timeseries",
