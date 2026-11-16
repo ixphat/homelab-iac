@@ -92,7 +92,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Score**: inherent L2 × I5 = 10, residual L2 × I5 = 10
 - **Treatment**: accept, with a planned fix. Owner's reason: the build service is run by the Caddy project and is downloaded over HTTPS
 - **Controls**: HTTPS download; snapshot before every update (`ansible/update.yml`); c89e8c3
-- **Planned fix**: build with xcaddy in CI and pin the binary's hash (backlog, next quarter)
+- **Planned fix**: build with xcaddy in CI and pin the binary's hash (backlog B-12, next quarter)
 
 ### R-005
 **Pi-hole installs from `basic-install.sh` on GitHub master and updates with `pihole -up`, both unpinned and as root**
@@ -358,7 +358,7 @@ Signed: Phat (owner), 2026-11-15
   - The owner, not the agent, runs the build (R-028); `build/` is gitignored, only the hash is in git
   - Runtime: own unprivileged CT, `gatus` system user, systemd sandbox (no capabilities, read-only system, `NoNewPrivileges`), ping allowed for its group only, nftables lets only Caddy reach port 8080
 - **Gaps**: both builds run on the same PC with the same module cache, so a poisoned cache or toolchain would give matching hashes
-- **Planned fix**: CI job that rebuilds from the same pins on a clean GitHub runner and fails if the SHA-256 differs from `gatus_sha256` (same idea as [R-004](#r-004))
+- **Planned fix**: CI job that rebuilds from the same pins on a clean GitHub runner and fails if the SHA-256 differs from `gatus_sha256` (same idea as [R-004](#r-004)); backlog B-12
 
 ### Addendum 2026-11-15
 

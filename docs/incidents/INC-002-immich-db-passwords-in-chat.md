@@ -36,7 +36,7 @@ Exact times were not written down; order is from the chat.
 |---|---|---|---|
 | 1 | Rotate both Immich DB passwords | Owner | Done 2026-11-16 (E-033) |
 | 2 | To ask about vault entries, show key names only: `ansible-vault view … \| python3 -c 'import json,sys; print(sorted(json.load(sys.stdin)))'` | Owner | Done 2026-11-16 (rule below) |
-| 3 | Delete the old passwords from Vaultwarden once both instances work | Owner | Open |
+| 3 | Delete the old passwords from Vaultwarden once both instances work | Owner | Done 2026-11-16 |
 
 ## What went well
 

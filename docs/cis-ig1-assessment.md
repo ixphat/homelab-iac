@@ -80,6 +80,8 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-10~~ | pve management-plane firewall. Design in [pve-firewall-plan.md](pve-firewall-plan.md): recommended B (Tailscale on pve, 8006/22 only via `tailscale0` + .16 for monitoring, Caddy `proxmox` site removed, Tailscale ACLs); A (LAN IP allowlist, needs the router) rejected as weak against a LAN attacker (R-027). B approved and **done 2026-11-15** (E-020–E-022). CTs 113–115 firewalled and Tailscale auto-updated in round 4 (E-025, R-029) | 4.4, R-001–R-003, R-007, R-027, R-029 | — |
 | B-11 | Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so a compromised Tailscale account or control plane can't add a device. Plan: check current docs (iPhone as signer, pre-signed auth keys for pve/CT 113 rejoin), `tailscale lock init` with both PCs, disablement secrets in Vaultwarden + offline, update R-029. Do on a weekend with the ExpertBook at home | 6.4, R-029 | Not urgent: R-029 residual 5, pve still needs TOTP or the SSH key |
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
+| B-12 | CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus from the pins in `roles/gatus/defaults` and fails if the SHA-256 differs from `gatus_sha256`; same job can later build Caddy with xcaddy (R-004) | 2.1, 16.x, R-031, R-004 | Only independent check of the build chain |
+| B-13 | Renew the Grafana `homepage` service-account token before it expires on 2027-11-16 (Grafana → Service accounts; new token into `vault_homepage_grafana_token`, run `services.yml --limit docker`) | 5.4 | Homepage's Proxmox/Grafana cards stop working on expiry |
 
 ## Assessment
 
@@ -96,7 +98,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl` | apt packages and PC software not inventoried → B-04 |
+| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl`; self-built Gatus binary pinned by source commit and SHA-256 (R-031, E-032) | apt packages and PC software not inventoried → B-04 |
 | 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate; ExpertBook Windows 11 26H2 (E-009) | No EOL tracking; Fedora PC pending → B-02 |
 | 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
 
@@ -118,7 +120,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
 | 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP ONT): reviewed 2026-11-15 (E-010) but not managed as code; WPS and Wi-Fi mode not visible to the user account (R-025) |
 | 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
-| 4.4 | Firewall on servers | ✅ | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); CTs 113–115 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027 |
+| 4.4 | Firewall on servers | ✅ | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); nftables in CT 116 (`roles/monitoring/templates/nftables.conf.j2`); CTs 113–115 and 117 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027 |
 | 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
 | 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); PC built-in accounts not evidenced |
@@ -130,7 +132,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 5.1 | Inventory of accounts | ✅ | [inventory.md](inventory.md) (pve, guests, apps, router, SaaS), E-016 | — |
 | 5.2 | Unique passwords | 🟡 | Vaultwarden in use; every service secret is separate in ansible-vault | No audit of reuse across accounts |
 | 5.3 | Disable dormant accounts | ✅ | Quarterly review in [inventory.md](inventory.md), first done 2026-11-15 (E-016) | — |
-| 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
+| 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens; Homepage uses read-only keys (Immich `server.statistics`, Grafana Viewer service account, E-033) | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
 
 ### 6 Access control management
 
@@ -217,7 +219,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 17.1 | Personnel for incident handling | ✅ | Owner as handler, written in [incident-response.md](incident-response.md) (E-015) | No backup person (R-012) |
 | 17.2 | Contacts for reporting incidents | ✅ | Alert channels (`ansible/host.yml`, `roles/monitoring`); provider contact list in [incident-response.md](incident-response.md) (E-015) | — |
-| 17.3 | Process for reporting incidents | ✅ | Process and three playbooks in [incident-response.md](incident-response.md) (E-015) | Not yet exercised |
+| 17.3 | Process for reporting incidents | ✅ | Process and three playbooks in [incident-response.md](incident-response.md) (E-015); used for [INC-001](incidents/INC-001-vault-password-loss.md) and [INC-002](incidents/INC-002-immich-db-passwords-in-chat.md); alert path tested end to end (E-034) | — |
 
 ## Source verification
 
