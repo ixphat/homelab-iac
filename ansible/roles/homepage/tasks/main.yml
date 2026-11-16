@@ -1,8 +1,6 @@
 - name: Homepage secrets are set
   ansible.builtin.assert:
     that:
-      - vault_homepage_auth_secret | default('') | length >= 32
-      - vault_homepage_password | default('') | length >= 16
       - vault_homepage_immich_family_key | default('') | length > 0
       - vault_homepage_immich_camellia_key | default('') | length > 0
       - vault_homepage_grafana_token | default('') | length > 0

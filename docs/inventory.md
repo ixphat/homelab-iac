@@ -45,7 +45,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Immich family, camellia | owner (admin) | Admin | Password |
 | ezBookkeeping | owner | Admin | Password |
 | Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
-| Homepage | (single shared password) | Viewer (read-only dashboard) | Password from vault (R-023) |
+| Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login (password + passkey/TOTP) |
 | Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key in vault |
 | Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token in vault |
 | Router | ISP user account | Admin | Default password (R-026) |

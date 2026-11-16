@@ -12,6 +12,7 @@ homepage_cards:
   ezb: { title: ezBookkeeping, icon: mdi-cash-multiple, description: Finances }
   grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure, order: 1, metrics: homepage_grafana_metrics }
   status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, order: 2, gatus: true }
+  auth: { title: Authelia, icon: authelia.png, description: "SSO login, 2FA devices", group: Infrastructure, order: 3 }
   pihole: { title: Pi-hole, icon: pi-hole.png, description: DNS admin, group: Infrastructure, order: 9 } # link only: v6 has no read-only key
   home: { skip: true } # this page
 
@@ -33,6 +34,5 @@ homepage_grafana_metrics:
   - { label: DNS down, query: '1 - probe_success{job="blackbox-dns"}' }
   - { label: Alerts, query: 'count(ALERTS{alertstate="firing", alertname!="Watchdog"}) or vector(0)' }
 
-# Secrets in vault.yml: vault_homepage_auth_secret (>= 32 chars), vault_homepage_password,
-# vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics),
+# Secrets in vault.yml: vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics),
 # vault_homepage_grafana_token (Grafana service account `homepage`, role Viewer)
