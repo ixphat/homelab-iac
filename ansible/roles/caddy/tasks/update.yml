@@ -13,8 +13,4 @@
   ansible.builtin.command: caddy version
   register: caddy_after
   changed_when: caddy_after.stdout != caddy_before.stdout
-  notify: Restart caddy
-
-# Run the new binary before the health check
-- name: Apply Caddy upgrade
-  ansible.builtin.meta: flush_handlers
+  notify: Restart caddy # update.yml flushes it before the health check

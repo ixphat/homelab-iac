@@ -30,6 +30,10 @@
             tasks_from: update
           when: (role_dir + '/update.yml') is file
 
+        # Restart into the new version first, so the health check tests it; a failed restart lands in rescue
+        - name: Apply pending restarts
+          ansible.builtin.meta: flush_handlers
+
         - name: Health check
           ansible.builtin.include_role:
             name: "{{ inventory_hostname }}"
