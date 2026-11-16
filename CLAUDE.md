@@ -42,7 +42,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
 - Never hardcode secrets; use tfvars or ansible-vault
 - Never create a secret with echo/printf of a typed string in a shell (`$`, `!` get expanded, INC-001); generate it in Vaultwarden, copy it to paper, and test the stored copy at once
 - Ansible vault password lives only in Vaultwarden + paper (no password file); use `--ask-vault-pass`. Quarterly secrets recovery test in docs/backup-policy.md
-- Running playbooks (from ansible/): `ssh-agent bash -c 'ssh-add -t 30m <key> && ansible-playbook <playbook>.yml --ask-vault-pass --check --diff'`; the agent lives only for that command (R-028); host.yml (pve, user phat) also needs `-K` for the sudo password
+- Running playbooks (from ansible/): `ssh-agent bash -c 'ssh-add -t 30m <key> && ansible-playbook <playbook>.yml --ask-vault-pass --check --diff'`; the agent lives only for that command (R-028); host.yml (pve, user phat) and update.yml (snapshots on pve) also need `-K` for the sudo password
 - Keep code comments short and easy to read
 - LXC features: only nesting via OpenTofu (token cannot set others); Docker goes in a VM; root-only features (keyctl, fuse...) only via Ansible `pct set` + `ignore_changes`, last resort
 - Possible future refactor (audit 3, skipped for now): merge the near-identical LXC .tf files into one resource with for_each; needs `tofu state mv` per CT so nothing is replaced
