@@ -45,7 +45,7 @@
   loop: "{{ syncthing_options | dict2items }}"
   loop_control:
     loop_var: opt # item is taken: the docker role loops over docker_apps
-  register: syncthing_options
+  register: syncthing_opts_result
   ignore_errors: "{{ ansible_check_mode }}" # lxml/config.xml may not exist yet in --check
 
 - name: GUI login
@@ -112,7 +112,7 @@
 - name: Restart Syncthing to load config changes
   ansible.builtin.command: docker restart syncthing
   when: >-
-    syncthing_options is changed or syncthing_gui is changed or syncthing_folder is changed
+    syncthing_opts_result is changed or syncthing_gui is changed or syncthing_folder is changed
     or syncthing_folder_type is changed or syncthing_folder_marker is changed
   changed_when: true
 
