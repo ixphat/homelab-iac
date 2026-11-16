@@ -33,6 +33,7 @@ No personal data here; account details are in Vaultwarden.
 | ID | Date | Title |
 |---|---|---|
 | [INC-001](incidents/INC-001-vault-password-loss.md) | 2026-11-15 | Ansible vault password lost (first real use of this process) |
+| [INC-002](incidents/INC-002-immich-db-passwords-in-chat.md) | 2026-11-16 | Immich DB passwords pasted into an AI chat, rotated the same day |
 
 ## Playbooks
 

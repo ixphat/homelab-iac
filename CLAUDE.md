@@ -42,6 +42,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
 - tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); commit terraform.tfstate after every apply. Token comes from env PROXMOX_VE_API_TOKEN
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
 - Never hardcode secrets; use tfvars or ansible-vault
+- Never paste secret values into the chat (INC-002); to ask about vault entries show key names only, to compare secrets use hashes
 - Never create a secret with echo/printf of a typed string in a shell (`$`, `!` get expanded, INC-001); generate it in Vaultwarden, copy it to paper, and test the stored copy at once
 - Ansible vault password lives only in Vaultwarden + paper (no password file); use `--ask-vault-pass`. Quarterly secrets recovery test in docs/backup-policy.md
 - Running playbooks (from ansible/): `ssh-agent bash -c 'ssh-add -t 30m <key> && ansible-playbook <playbook>.yml --ask-vault-pass --check --diff'`; the agent lives only for that command (R-028); host.yml (pve, user phat) and update.yml (snapshots on pve) also need `-K` for the sudo password
