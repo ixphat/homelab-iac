@@ -29,8 +29,3 @@
     name: grafana-server
     state: restarted
     daemon_reload: true
-
-- name: Restart nftables
-  ansible.builtin.service:
-    name: nftables
-    state: restarted

@@ -232,7 +232,7 @@
     state: directory
     mode: "0755"
 
-# Settings come from the env file; who may connect is set in nftables.conf (systemd IPAddressAllow is a no-op in an unprivileged LXC)
+# Settings come from the env file; who may connect: roles/firewall (systemd IPAddressAllow is a no-op in an unprivileged LXC)
 - name: Grafana drop-in (settings)
   ansible.builtin.copy:
     dest: /etc/systemd/system/grafana-server.service.d/homelab.conf
@@ -266,25 +266,6 @@
     state: started
     enabled: true
     daemon_reload: true
-
-# Grafana listens on the LAN for Caddy; nftables lets only Caddy (and this LXC) reach it
-- name: Install nftables
-  ansible.builtin.apt:
-    name: nftables
-
-- name: Firewall rules
-  ansible.builtin.template:
-    src: nftables.conf.j2
-    dest: /etc/nftables.conf
-    mode: "0755"
-    validate: nft -c -f %s
-  notify: Restart nftables
-
-- name: Enable nftables
-  ansible.builtin.service:
-    name: nftables
-    state: started
-    enabled: true
 
 # Dashboards as code: Grafana re-reads the folder itself; UI edits cannot be saved, change the JSON here
 - name: Dashboard provider

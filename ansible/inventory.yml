@@ -29,6 +29,8 @@ all:
             - udp dport 443 ip saddr {{ firewall_lan }} accept # HTTP/3
         monitoring:
           ansible_host: 192.168.1.16
+          firewall_rules:
+            - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # Grafana, only via Caddy
         gatus: # status page (roles/gatus)
           ansible_host: 192.168.1.17
           firewall_rules:
