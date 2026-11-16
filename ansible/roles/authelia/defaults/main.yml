@@ -1,0 +1,11 @@
+# Authelia from its apt repo. Update: bump the version, run update.yml (--check first)
+authelia_version: 4.39.28-1
+# Signing key pinned by hash; fingerprint 1920 8591 5BD6 08A4 58AC 58DC E461 FA15 3128 6EEA (checked 2026-11-16)
+authelia_key_sha256: cd07be62e2304622960785c07c27c7956d69b010b1d869bc692836cbc4d96842
+authelia_url: "https://auth.{{ proxy_domain }}"
+# Files in /etc/authelia/secrets (root:authelia 0440), loaded via <env>_FILE. All 64 alphanumeric from Vaultwarden;
+# only storage_key also on paper (needed to read a restored DB). Password hash: vault_authelia_phat_password_hash
+authelia_secrets:
+  session_secret: { env: AUTHELIA_SESSION_SECRET, value: "{{ vault_authelia_session_secret }}" }
+  storage_key: { env: AUTHELIA_STORAGE_ENCRYPTION_KEY, value: "{{ vault_authelia_storage_key }}" }
+  jwt_secret: { env: AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET, value: "{{ vault_authelia_jwt_secret }}" }

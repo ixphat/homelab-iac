@@ -5,6 +5,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
 - pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service
 - Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
+  - Keep the wildcard cert: never per-name certs (they publish names in Certificate Transparency logs); never reuse the leaked names vaultwarden.ixphat.xyz and uptime.ixphat.xyz (E-036)
   - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
   - `caddy_proxies` in group_vars/all/main.yml is the single source for Caddyfile and Pi-hole local DNS; `dns: false` keeps a name out of Pi-hole and needs its own Cloudflare A record (DNS only), else the public wildcard sends it to .15 (browsers with secure DNS skip Pi-hole)
 - Risks: docs/risk-register.md is the single source (R-001…); add or change risks there, never here. Day-to-day note from R-007: disconnect Tailscale on a PC at home before stopping CT 113
@@ -32,6 +33,12 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
 - Dead man's switch (healthchecks.io, alerts by email + ntfy, not Discord): homelab-check, syncthing-check and timer.yml jobs ping `hc-ping.com/<vault_healthchecks_ping_key>/<unit name>` after success (ExecStartPost, key in root-only /etc/healthchecks.env); the nightly vzdump job's hook (`--script /usr/local/sbin/vzdump-hook`, host.yml) pings `vzdump/start`, then `vzdump` only if every guest succeeded, else `vzdump/fail`; Alertmanager's always-firing Watchdog pings check `watchdog` every 5 min. New timer job = add a check with the same slug. node_exporter's systemd collector + rule JobFailed alert on failed *-check/*-backup units
 - pve: unattended-upgrades Debian-Security only (no PVE repo, no reboot), pings healthchecks `apt-daily-upgrade`; phat's password is create-only (`update_password: on_create`)
 - Time zone Asia/Bangkok everywhere (pve; guests via roles/base, `homelab_timezone`): timers are local time: Immich dumps 02:00, app backups 02:30/02:35, vzdump 03:00, checks 08:00
+- Authelia CT 118 192.168.1.18 (`roles/authelia`, auth.ixphat.xyz, LAN/tailnet only): SSO + MFA portal. Apt package, key pinned by sha256 and version via /etc/apt/preferences.d (update: bump `authelia_version`, run update.yml)
+  - Own config /etc/authelia/homelab.yml via a unit drop-in (package's sandbox kept, ProtectSystem=strict added); /etc/authelia root:authelia read-only (package tmpfiles masked); secrets in /etc/authelia/secrets (0440, `*_FILE` env), all from vault
+  - File backend, single user phat (group admins, argon2id hash in vault), password reset off, notifier filesystem (`cat /var/lib/authelia/notification.txt` for 2FA registration codes); regulation per user only (tailnet = .13, R-006)
+  - Caddy → Authelia is TLS: self-signed cert made on CT 118, Caddy trusts only that cert (`backend_cert` in `caddy_proxies`, no skip-verify), so services.yml runs Authelia before Caddy
+  - 9091 only from Caddy, metrics 9959 only from CT 116 (alerts AuthFailures, AuthBanned); DB backup = vzdump only (lost DB = re-enrol 2FA; restore needs `storage_key`)
+- Single user: the owner is the only user of every app; the household only uses Pi-hole DNS
 - DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range

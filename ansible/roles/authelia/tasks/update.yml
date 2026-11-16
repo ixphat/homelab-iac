@@ -1,0 +1,3 @@
+# Called by update.yml: installs the pinned version (bump authelia_version first)
+- name: Deploy the pinned Authelia
+  ansible.builtin.import_tasks: main.yml

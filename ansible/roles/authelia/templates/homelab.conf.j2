@@ -1,0 +1,12 @@
+# Managed by Ansible (roles/authelia). Adds to the package's sandboxed unit
+[Service]
+ExecStart=
+ExecStart=/usr/bin/authelia --config /etc/authelia/homelab.yml
+{% for name, s in authelia_secrets.items() %}
+Environment={{ s.env }}_FILE=/etc/authelia/secrets/{{ name }}
+{% endfor %}
+StateDirectory=authelia
+StateDirectoryMode=0700
+ProtectSystem=strict
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

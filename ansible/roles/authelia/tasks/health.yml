@@ -1,0 +1,23 @@
+- name: Authelia is running
+  ansible.builtin.systemd_service:
+    name: authelia
+  register: authelia_unit
+  failed_when: authelia_unit.status.ActiveState != 'active'
+
+# Same TLS check Caddy does: our own cert, no skip-verify
+- name: Authelia answers over TLS  # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own port, never leaves it
+  ansible.builtin.uri:
+    url: https://{{ ansible_host }}:9091/api/health
+    ca_path: /etc/authelia/tls.crt
+  register: authelia_ready
+  until: authelia_ready.status == 200
+  retries: 6
+  delay: 5
+  check_mode: false # read-only
+
+- name: Installed version is the pinned one
+  ansible.builtin.command: dpkg-query -W -f=${Version} authelia
+  register: authelia_installed
+  changed_when: false
+  failed_when: authelia_installed.stdout != authelia_version
+  check_mode: false

@@ -11,6 +11,7 @@ Owner: Phat. Review: quarterly, together with a restore test and the [secrets re
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
+| Authelia (2FA registrations, bans) | CT 118 /var/lib/authelia/db.sqlite3 | vzdump only (part of the guests row) | Users and config come from Ansible; the DB is encrypted with `storage_key` (secrets recovery test) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
 
 ## Camellia backup design
@@ -54,6 +55,7 @@ Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-
 | SSH key passphrases (WSL, Windows) | Vaultwarden + paper | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
 | Proxmox TOTP recovery keys | Vaultwarden + paper | None (single use): check count matches what was issued |
 | Vaultwarden 2FA recovery code | Paper (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
+| Authelia storage encryption key (`vault_authelia_storage_key`) | Vaultwarden + paper | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_authelia_storage_key \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it a restored Authelia DB can't be read (2FA would need re-enrolling) |
 | Ente account password + recovery key | Vaultwarden + paper | Password: log in on the web in a private window. Recovery key: none, check present |
 | GitHub recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
 | Cloudflare recovery codes | Vaultwarden + paper | None (single use): check present, count matches |

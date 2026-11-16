@@ -1,4 +1,5 @@
-# Availability (sites, DNS, guests) + failed *-check/*-backup units; disk, backups and sync are alerted by homelab-check / syncthing-check
+# Availability (sites, DNS, guests), failed *-check/*-backup units, Authelia login failures;
+# disk, backups and sync are alerted by homelab-check / syncthing-check
 groups:
   - name: homelab
     rules:
@@ -39,3 +40,18 @@ groups:
         expr: node_systemd_unit_state{state="failed"} == 1
         annotations:
           summary: "{{ $labels.name }} failed on {{ $labels.instance }} (journalctl -u {{ $labels.name }})"
+
+      # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined
+      - alert: AuthFailures
+        expr: >-
+          (sum(increase(authelia_authn{success="false"}[15m])) or vector(0))
+          + (sum(increase(authelia_authn_second_factor{success="false"}[15m])) or vector(0)) >= 3
+        annotations:
+          summary: "Failed Authelia logins in the last 15 min: {{ $value }} (journalctl -u authelia on CT 118)"
+
+      - alert: AuthBanned # regulation ban hit (5 failures in 15 min bans the user for 1h)
+        expr: >-
+          (sum(increase(authelia_authn{banned="true"}[15m])) or vector(0))
+          + (sum(increase(authelia_authn_second_factor{banned="true"}[15m])) or vector(0)) > 0
+        annotations:
+          summary: "Login attempt by a banned Authelia user; list and lift bans with authelia storage bans on CT 118"

@@ -5,7 +5,7 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 ## 17.1 Who handles incidents
 
 - **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
-- **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running; the family uses Immich only and has no admin access.
+- **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household only uses Pi-hole DNS.
 
 ## 17.2 Contacts
 

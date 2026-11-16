@@ -12,6 +12,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 | CT 115 caddy | 192.168.1.15 | Reverse proxy, TLS | `terraform/caddy.tf`, `roles/caddy` |
 | CT 116 monitoring | 192.168.1.16 | Prometheus, Grafana, Alertmanager | `terraform/monitoring.tf`, `roles/monitoring` |
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
+| CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP fiber ONT) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), reviewed E-010 |
 | ExpertBook (Windows 11) | DHCP (seen at .50, Ethernet) | Admin PC, backup copy | Manual, E-009 |
@@ -37,9 +38,10 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | pve | `root@pam` | Built-in admin | GUI only with TOTP (E-002); SSH off |
 | pve | `tofu@pve` | Service (token only, TofuLXC/TofuVM) | API token |
 | pve | `prometheus@pve` | Service (token only, PVEAuditor) | API token |
-| CTs 113–117 | `root` | Admin | SSH key (`phat_ssh_keys`) |
+| CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) |
 | VM 120 | `phat` | Admin (sudo) | SSH key |
 | Vaultwarden | owner; `/admin` | User; admin | Master password + TOTP (E-004); `/admin` off by default (E-014) |
+| Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password + passkey/TOTP |
 | Immich family, camellia | owner (admin) | Admin | Password |
 | ezBookkeeping | owner | Admin | Password |
 | Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
@@ -48,6 +50,12 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token in vault |
 | Router | ISP user account | Admin | Default password (R-026) |
 | SaaS: GitHub, Cloudflare, Tailscale (via GitHub), healthchecks.io, Discord | owner | Admin | MFA where evidenced (E-007, E-008) |
+
+Single user: the owner is the only user of every app; the household only uses Pi-hole DNS.
+
+## Certificate Transparency (quarterly)
+
+Search crt.sh for `ixphat.xyz`: every cert issued by us must be the Caddy wildcard `*.ixphat.xyz`; Google Trust Services certs are Cloudflare Universal SSL. Any new specific name means a per-name cert was issued somewhere: find out where. Baseline in E-036.
 
 ## 6.1 Granting access
 

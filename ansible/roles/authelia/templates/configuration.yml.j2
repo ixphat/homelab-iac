@@ -1,0 +1,63 @@
+# Managed by Ansible (roles/authelia). Secrets come from /etc/authelia/secrets via *_FILE env (unit drop-in)
+theme: auto
+default_2fa_method: webauthn # passkey/security key first, TOTP as backup
+
+server:
+  address: tcp://0.0.0.0:9091/ # nftables: only Caddy may connect
+  tls: # Caddy verifies this self-signed cert (no skip-verify), so passwords never cross the LAN in clear
+    key: /etc/authelia/tls.key
+    certificate: /etc/authelia/tls.crt
+
+log:
+  level: info # journald
+
+telemetry:
+  metrics: # nftables: only CT 116 (Prometheus) may connect
+    enabled: true
+    address: tcp://0.0.0.0:9959/metrics
+
+totp:
+  issuer: {{ proxy_domain }}
+
+webauthn:
+  display_name: Homelab
+
+authentication_backend:
+  password_reset:
+    disable: true # users.yml is owned by Ansible; a reset in the UI would be overwritten
+  file:
+    path: /etc/authelia/users.yml
+
+# One admin group, two factors everywhere; anything not matched is denied.
+# Per-site probe bypasses are added before the catch-all when sites move behind Authelia.
+access_control:
+  default_policy: deny
+  rules:
+    - domain: '*.{{ proxy_domain }}'
+      subject: 'group:admins'
+      policy: two_factor
+
+session:
+  name: authelia_session
+  same_site: strict
+  inactivity: 1h
+  expiration: 12h
+  remember_me: -1 # off: no long-lived cookie
+  cookies:
+    - domain: {{ proxy_domain }}
+      authelia_url: {{ authelia_url }}
+
+# Per user only: every tailnet client shows as 192.168.1.13 (R-006), so an IP ban would lock out all of them
+regulation:
+  modes: [user]
+  max_retries: 5
+  find_time: 15m
+  ban_time: 1h
+
+storage:
+  local:
+    path: /var/lib/authelia/db.sqlite3
+
+notifier: # one-time codes for new 2FA devices: cat /var/lib/authelia/notification.txt
+  filesystem:
+    filename: /var/lib/authelia/notification.txt

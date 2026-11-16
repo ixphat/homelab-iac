@@ -91,6 +91,34 @@
 - name: Apply service changes
   ansible.builtin.meta: flush_handlers
 
+# HTTPS backends: Caddy trusts only the backend's own cert, read from that host (no skip-verify)
+- name: Read backend certs
+  ansible.builtin.slurp:
+    src: "{{ item.backend_cert.path }}"
+  delegate_to: "{{ item.backend_cert.host }}"
+  loop: "{{ caddy_proxies | selectattr('backend_cert', 'defined') }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: caddy_backend_certs
+  check_mode: false # read-only
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: the backend hasn't made its cert yet
+
+- name: Backend cert folder
+  ansible.builtin.file:
+    path: /etc/caddy/backend-certs
+    state: directory
+    mode: "0755"
+
+- name: Backend certs
+  ansible.builtin.copy:
+    dest: /etc/caddy/backend-certs/{{ item.item.name }}.pem
+    content: "{{ item.content | b64decode }}"
+    mode: "0644"
+  loop: "{{ caddy_backend_certs.results | selectattr('content', 'defined') }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  notify: Reload caddy
+
 - name: Caddyfile
   ansible.builtin.template:
     src: Caddyfile.j2

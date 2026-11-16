@@ -15,6 +15,13 @@
     - tailscale
     - firewall
 
+# Before Caddy: Caddy reads Authelia's TLS cert (caddy_proxies backend_cert)
+- name: SSO portal (Authelia)
+  hosts: authelia
+  roles:
+    - authelia
+    - firewall
+
 - name: Caddy reverse proxy
   hosts: caddy
   roles:

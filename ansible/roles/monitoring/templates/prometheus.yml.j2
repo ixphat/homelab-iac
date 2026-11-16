@@ -37,6 +37,12 @@ scrape_configs:
       - target_label: __address__
         replacement: 127.0.0.1:9221
 
+  # Authelia login counters (nftables on CT 118 allows only this LXC)
+  - job_name: authelia
+    static_configs:
+      - targets: ["{{ hostvars['authelia']['ansible_host'] }}:9959"]
+        labels: { instance: authelia }
+
   # HTTPS checks of every caddy_proxies site (same list as the Caddyfile)
   - job_name: blackbox
     metrics_path: /probe

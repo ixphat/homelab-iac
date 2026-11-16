@@ -10,10 +10,10 @@
 	@{{ p.name }} host {{ p.name }}.{{ proxy_domain }}
 	handle @{{ p.name }} {
 {% if p.backend.startswith('https://') %}
-		# Backend has a self-signed cert
+		# Self-signed backend: trust only its own cert (backend_cert)
 		reverse_proxy {{ p.backend }} {
 			transport http {
-				tls_insecure_skip_verify
+				tls_trust_pool file /etc/caddy/backend-certs/{{ p.name }}.pem
 			}
 		}
 {% else %}

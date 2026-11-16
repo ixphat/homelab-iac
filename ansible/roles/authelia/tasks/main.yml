@@ -1,0 +1,146 @@
+# Authelia SSO portal: apt package (pinned key + version), config, users and secrets from Ansible
+- name: Secrets are set
+  ansible.builtin.assert:
+    that:
+      - authelia_secrets.values() | map(attribute='value') | select('match', '^[A-Za-z0-9]{64,}$') | list | length == authelia_secrets | length
+      - vault_authelia_phat_password_hash.startswith('$argon2id$')
+    fail_msg: vault_authelia_* missing or wrong format (64+ alphanumeric secrets, argon2id hash)
+    quiet: true
+  no_log: true
+
+- name: Authelia signing key
+  ansible.builtin.get_url:
+    url: https://www.authelia.com/keys/authelia-security.gpg
+    dest: /etc/apt/keyrings/authelia.gpg
+    checksum: sha256:{{ authelia_key_sha256 }}
+    mode: "0644"
+
+- name: Authelia repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/authelia.sources
+    content: |
+      Types: deb
+      URIs: https://apt.authelia.com
+      Suites: stable
+      Components: main
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/authelia.gpg
+    mode: "0644"
+
+- name: Pin Authelia {{ authelia_version }}
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/authelia
+    content: |
+      Package: authelia
+      Pin: version {{ authelia_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
+- name: Install Authelia
+  ansible.builtin.apt:
+    name:
+      - authelia={{ authelia_version }}
+      - openssl
+    update_cache: true
+  notify: Restart authelia
+  ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
+
+# The package's tmpfiles hand /etc/authelia to the service user at every boot; keep it root-owned and read-only
+- name: Mask the package's tmpfiles rules
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/{{ item }}
+    content: "# Managed by Ansible (roles/authelia): masks /usr/lib/tmpfiles.d/{{ item }}\n"
+    mode: "0644"
+  loop: [authelia.conf, authelia-config.conf]
+
+- name: Config folders
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: authelia
+    mode: "0750"
+  loop: [/etc/authelia, /etc/authelia/secrets]
+  ignore_errors: "{{ ansible_check_mode }}" # group authelia comes with the package
+
+- name: Secret files
+  ansible.builtin.copy:
+    dest: /etc/authelia/secrets/{{ item.key }}
+    content: "{{ item.value.value }}"
+    owner: root
+    group: authelia
+    mode: "0440"
+  loop: "{{ authelia_secrets | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+  notify: Restart authelia
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# Self-signed cert for the Caddy -> Authelia hop; Caddy trusts exactly this cert (caddy_proxies backend_cert).
+# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (authelia, then caddy) to replace it
+- name: TLS key and cert
+  ansible.builtin.command: >-
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650
+    -subj /CN=authelia -addext subjectAltName=IP:{{ ansible_host }}
+    -keyout /etc/authelia/tls.key -out /etc/authelia/tls.crt
+  args:
+    creates: /etc/authelia/tls.crt
+  notify: Restart authelia
+
+- name: TLS file permissions
+  ansible.builtin.file:
+    path: /etc/authelia/{{ item.name }}
+    owner: root
+    group: authelia
+    mode: "{{ item.mode }}"
+  loop:
+    - { name: tls.key, mode: "0440" }
+    - { name: tls.crt, mode: "0444" }
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Users file
+  ansible.builtin.template:
+    src: users.yml.j2
+    dest: /etc/authelia/users.yml
+    owner: root
+    group: authelia
+    mode: "0440"
+  no_log: true # holds the password hash
+  notify: Restart authelia
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/authelia.service.d
+    state: directory
+    mode: "0755"
+
+- name: Service drop-in (own config, secrets, extra sandbox)
+  ansible.builtin.template:
+    src: homelab.conf.j2
+    dest: /etc/systemd/system/authelia.service.d/homelab.conf
+    mode: "0644"
+  notify: Restart authelia
+
+- name: Authelia config
+  ansible.builtin.template:
+    src: configuration.yml.j2
+    dest: /etc/authelia/homelab.yml
+    owner: root
+    group: authelia
+    mode: "0440"
+    # Same env as the unit, so the check sees the secrets
+    validate: >-
+      env {% for name, s in authelia_secrets.items() %}{{ s.env }}_FILE=/etc/authelia/secrets/{{ name }} {% endfor %}
+      authelia validate-config --config %s
+  notify: Restart authelia
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Enable Authelia
+  ansible.builtin.systemd_service:
+    name: authelia
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"

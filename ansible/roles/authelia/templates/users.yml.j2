@@ -1,0 +1,7 @@
+# Managed by Ansible (roles/authelia). Single user; password hash from vault
+users:
+  phat:
+    displayname: phat
+    email: phat@{{ proxy_domain }} # not a mailbox; notifier is filesystem
+    password: '{{ vault_authelia_phat_password_hash }}'
+    groups: [admins]
