@@ -3,12 +3,24 @@
 {% for p in caddy_proxies %}
 {%   set c = homepage_cards[p.name] | default({}) %}
 {%   if not c.skip | default(false) %}
-{%     set _ = groups[c.group | default('Apps')].append((p, c)) %}
+{%     set _ = groups[c.group | default('Apps')].append((p, c, c.order | default(5))) %}
 {%   endif %}
 {% endfor %}
 {% for group, cards in groups.items() %}
 - {{ group }}:
-{%   for p, c in cards %}
+{%   if group == 'Infrastructure' %}
+    - Proxmox:
+        href: https://{{ hostvars['pve']['ansible_host'] }}/
+        icon: proxmox.png
+        description: pve GUI (tailnet only)
+        widget:
+          type: prometheusmetric
+          url: {{ homepage_prometheus_url }}
+          headers: { Authorization: "Bearer {{ '{{' }}HOMEPAGE_VAR_GRAFANA_TOKEN{{ '}}' }}" }
+          refreshInterval: 30000
+          metrics: {{ homepage_pve_metrics | to_json }}
+{%   endif %}
+{%   for p, c, _o in cards | sort(attribute='2') %}
     - {{ c.title | default(p.name) }}:
         href: https://{{ p.name }}.{{ proxy_domain }}/
 {%     if c.icon is defined %}
@@ -23,18 +35,19 @@
           version: 2
           url: https://{{ p.name }}.{{ proxy_domain }}
           key: "{{ '{{' }}HOMEPAGE_VAR_{{ c.immich_key }}{{ '}}' }}"
+{%     elif c.metrics is defined %}
+        widget:
+          type: prometheusmetric
+          url: {{ homepage_prometheus_url }}
+          headers: { Authorization: "Bearer {{ '{{' }}HOMEPAGE_VAR_GRAFANA_TOKEN{{ '}}' }}" }
+          refreshInterval: 30000
+          metrics: {{ lookup('vars', c.metrics) | to_json }}
 {%     elif c.gatus | default(false) %}
         widget:
           type: gatus
           url: https://{{ p.name }}.{{ proxy_domain }}
 {%     endif %}
 {%   endfor %}
-{%   if group == 'Infrastructure' %}
-    - Proxmox:
-        href: https://{{ hostvars['pve']['ansible_host'] }}/
-        icon: proxmox.png
-        description: pve GUI (tailnet only)
-{%   endif %}
 {% endfor %}
 - Admin (SSH tunnel):
     - Prometheus:

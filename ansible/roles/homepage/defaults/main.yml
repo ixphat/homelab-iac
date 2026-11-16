@@ -10,9 +10,29 @@ homepage_cards:
   immich: { title: Immich (family), icon: immich.png, description: Family photos, immich_key: IMMICH_FAMILY_KEY }
   camellia: { title: Immich (camellia), icon: immich.png, description: Phone photos, immich_key: IMMICH_CAMELLIA_KEY }
   ezb: { title: ezBookkeeping, icon: mdi-cash-multiple, description: Finances }
-  pihole: { title: Pi-hole, icon: pi-hole.png, description: DNS admin, group: Infrastructure }
-  grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure }
-  status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, gatus: true }
+  grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure, order: 1, metrics: homepage_grafana_metrics }
+  status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, order: 2, gatus: true }
+  pihole: { title: Pi-hole, icon: pi-hole.png, description: DNS admin, group: Infrastructure, order: 9 } # link only: v6 has no read-only key
   home: { skip: true } # this page
+
+# Read-only Prometheus queries through Grafana's datasource proxy (Viewer service account token);
+# Prometheus stays on 127.0.0.1 and the pve API stays firewalled. Max 4 per card
+homepage_prometheus_url: "https://grafana.{{ proxy_domain }}/api/datasources/proxy/uid/prometheus"
+homepage_pve_metrics:
+  - { label: Uptime, query: 'time() - node_boot_time_seconds{instance="pve"}', format: { type: duration } }
+  - { label: LXC up, query: 'sum(pve_up{id=~"lxc/.*"})', format: { type: number, suffix: " / {{ groups['containers'] | length }}" } }
+  - { label: VMs up, query: 'sum(pve_up{id=~"qemu/.*"})', format: { type: number, suffix: " / {{ groups['vms'] | length }}" } }
+  - label: RAM
+    query: '100 * (1 - node_memory_MemAvailable_bytes{instance="pve"} / node_memory_MemTotal_bytes{instance="pve"})'
+    format: { type: number, suffix: " %", options: { maximumFractionDigits: 0 } }
+homepage_grafana_metrics:
+  - label: Guests up
+    query: 'sum(pve_up{id=~"lxc/.*|qemu/.*"})'
+    format: { type: number, suffix: " / {{ groups['containers'] | length + groups['vms'] | length }}" }
+  - { label: Sites down, query: 'count(probe_success{job="blackbox"} == 0) or vector(0)' }
+  - { label: DNS down, query: '1 - probe_success{job="blackbox-dns"}' }
+  - { label: Alerts, query: 'count(ALERTS{alertstate="firing", alertname!="Watchdog"}) or vector(0)' }
+
 # Secrets in vault.yml: vault_homepage_auth_secret (>= 32 chars), vault_homepage_password,
-# vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics)
+# vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics),
+# vault_homepage_grafana_token (Grafana service account `homepage`, role Viewer)

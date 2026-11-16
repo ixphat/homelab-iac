@@ -45,6 +45,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
 | Homepage | (single shared password) | Viewer (read-only dashboard) | Password from vault (R-023) |
 | Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key in vault |
+| Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token in vault |
 | Router | ISP user account | Admin | Default password (R-026) |
 | SaaS: GitHub, Cloudflare, Tailscale (via GitHub), healthchecks.io, Discord | owner | Admin | MFA where evidenced (E-007, E-008) |
 
