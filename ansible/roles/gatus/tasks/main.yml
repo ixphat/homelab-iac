@@ -1,0 +1,74 @@
+# Gatus status page: binary built on the controller (scripts/build-gatus.sh, R-031), config from caddy_proxies + inventory
+- name: Hash of the locally built binary
+  ansible.builtin.stat:
+    path: "{{ gatus_build }}"
+    checksum_algorithm: sha256
+  delegate_to: localhost
+  become: false
+  register: gatus_local
+
+- name: Refuse any binary but the pinned build
+  ansible.builtin.assert:
+    that:
+      - gatus_sha256 | length == 64
+      - gatus_local.stat.exists
+      - gatus_local.stat.checksum == gatus_sha256
+    fail_msg: build/gatus is missing or is not the pinned build; run scripts/build-gatus.sh and check gatus_sha256
+    quiet: true
+
+- name: System user gatus
+  ansible.builtin.user:
+    name: gatus
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+  register: gatus_user
+
+# Unprivileged ICMP sockets for the gatus group only (Gatus pings as non-root)
+- name: Allow ping for the gatus group
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/60-gatus-ping.conf
+    mode: "0644"
+    content: |
+      # Managed by Ansible (roles/gatus)
+      net.ipv4.ping_group_range = {{ gatus_user.group | default(0) }} {{ gatus_user.group | default(0) }}
+  notify: Apply ping sysctl
+
+- name: Gatus binary
+  ansible.builtin.copy:
+    src: "{{ gatus_build }}"
+    dest: /usr/local/bin/gatus
+    mode: "0755"
+  notify: Restart gatus
+
+- name: Config folder
+  ansible.builtin.file:
+    path: /etc/gatus
+    state: directory
+    owner: root
+    group: gatus
+    mode: "0750"
+
+- name: Gatus config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/gatus/config.yaml
+    owner: root
+    group: gatus
+    mode: "0640"
+  notify: Restart gatus
+
+- name: Service unit for Gatus
+  ansible.builtin.template:
+    src: gatus.service.j2
+    dest: /etc/systemd/system/gatus.service
+    mode: "0644"
+  notify: Restart gatus
+
+- name: Enable Gatus
+  ansible.builtin.systemd_service:
+    name: gatus
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: the unit file isn't written yet

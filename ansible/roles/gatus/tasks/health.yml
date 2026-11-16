@@ -1,0 +1,21 @@
+- name: Gatus is running
+  ansible.builtin.systemd_service:
+    name: gatus
+  register: gatus_unit
+  failed_when: gatus_unit.status.ActiveState != 'active'
+
+- name: Gatus answers  # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own port, never leaves it
+  ansible.builtin.uri:
+    url: http://127.0.0.1:8080/health
+  register: gatus_ready
+  until: gatus_ready.status == 200
+  retries: 6
+  delay: 5
+  check_mode: false # read-only
+
+- name: Deployed binary is the pinned build
+  ansible.builtin.stat:
+    path: /usr/local/bin/gatus
+    checksum_algorithm: sha256
+  register: gatus_deployed
+  failed_when: gatus_deployed.stat.checksum | default('') != gatus_sha256

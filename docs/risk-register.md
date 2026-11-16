@@ -52,6 +52,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
 | [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
+| [R-031](#r-031) | Gatus binary is built from source on the admin PC | 6 | 3 | Mitigate + accept (planned fix) |
 
 No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
 
@@ -342,6 +343,23 @@ Signed: Phat (owner), 2026-11-15
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password typed with `--ask-vault-pass`, no password file
 - **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and Vaultwarden (VM 120 and its backups on the PCs) are all at home, so fire or theft can take every copy ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
 
+### R-031
+**Gatus binary is built from source on the admin PC (no upstream package or release binary)**
+- **Asset**: CT 117 (status page) and, through it, a foothold on the LAN; the status page's honesty
+- **Threat**: a compromised Gatus tag, Go toolchain or Go module ends up in the binary; or the binary is swapped on the ExpertBook between build and deploy (the AI agent runs as the same user, [R-028](#r-028))
+- **Weakness**: Gatus publishes only a Docker image, so the binary is built locally (`scripts/build-gatus.sh`); nobody else rebuilds it yet
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3. I3: Gatus holds no secrets and sends no alerts, but it runs on the LAN and could probe it
+- **Treatment**: mitigate; accept the rest, with a planned fix
+- **Controls**:
+  - Pins in one place (`roles/gatus/defaults`): tag `gatus_version` + its commit `gatus_commit` (the build fails if the tag moved), Go version + go.dev's SHA-256 (checked before unpacking), `GOTOOLCHAIN=local`
+  - Modules checked against `go.sum` and the public Go checksum database; `-mod=readonly`
+  - Reproducible build (`CGO_ENABLED=0`, `-trimpath`, empty build ID): the owner builds it twice and both hashes must match; the hash is committed as `gatus_sha256`
+  - Ansible refuses to deploy a binary whose SHA-256 differs; `tasks/health.yml` re-checks the deployed binary (drift) on every update.yml run
+  - The owner, not the agent, runs the build (R-028); `build/` is gitignored, only the hash is in git
+  - Runtime: own unprivileged CT, `gatus` system user, systemd sandbox (no capabilities, read-only system, `NoNewPrivileges`), ping allowed for its group only, nftables lets only Caddy reach port 8080
+- **Gaps**: both builds run on the same PC with the same module cache, so a poisoned cache or toolchain would give matching hashes
+- **Planned fix**: CI job that rebuilds from the same pins on a clean GitHub runner and fails if the SHA-256 differs from `gatus_sha256` (same idea as [R-004](#r-004))
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -351,5 +369,11 @@ Signed: Phat (owner), 2026-11-15
 ### Addendum 2026-11-16
 
 R-030 (critical secret with one working copy, residual 5) was added after [INC-001](incidents/INC-001-vault-password-loss.md). I have reviewed it with its controls and gaps and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-16
+
+### Addendum 2026-11-16 (R-031)
+
+R-031 (Gatus binary built from source on the admin PC, residual 3) was added with the status page on CT 117 (E-032). I have reviewed it with its controls, gap and planned fix (CI rebuild-and-compare) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-16

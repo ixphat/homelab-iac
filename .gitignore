@@ -14,3 +14,6 @@ graphify-out/
 
 # Per-machine Claude Code settings
 .claude/settings.local.json
+
+# Locally built binaries (scripts/build-gatus.sh); only their SHA-256 is committed
+build/

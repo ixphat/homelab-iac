@@ -1,0 +1,49 @@
+# Managed by Ansible (roles/gatus). Status page only: alerts stay in Alertmanager
+storage:
+  type: sqlite
+  path: /var/lib/gatus/data.db
+web:
+  port: 8080 # nftables: only Caddy may connect
+ui:
+  title: Homelab status
+  header: Homelab status
+
+endpoints:
+  # Every caddy_proxies site through Caddy (same list as the Caddyfile, Pi-hole and Prometheus)
+{% for p in caddy_proxies %}
+  - name: {{ p.name }}
+    group: Sites
+    url: https://{{ p.name }}.{{ proxy_domain }}{{ p.probe | default('/') }}
+    interval: 60s
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 336h" # 14 days, as CertExpiringSoon
+{% endfor %}
+
+  # Pi-hole: a local record must resolve to Caddy (as blackbox dns_local)
+  - name: Pi-hole local DNS
+    group: DNS
+    url: "{{ hostvars['pihole']['ansible_host'] }}"
+    interval: 60s
+    dns:
+      query-name: "{{ caddy_proxies[0].name }}.{{ proxy_domain }}"
+      query-type: A
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+      - "[BODY] == {{ hostvars['caddy']['ansible_host'] }}"
+
+  # Ping pve (LAN address) and every guest in the inventory
+  - name: pve
+    group: Hosts
+    url: icmp://{{ pve_lan_ip }}
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+{% for h in groups['containers'] + groups['vms'] %}
+  - name: {{ h }}
+    group: Hosts
+    url: icmp://{{ hostvars[h]['ansible_host'] }}
+    interval: 60s
+    conditions:
+      - "[CONNECTED] == true"
+{% endfor %}

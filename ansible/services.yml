@@ -26,6 +26,12 @@
   roles:
     - monitoring
 
+- name: Status page (Gatus)
+  hosts: gatus
+  roles:
+    - gatus
+    - firewall
+
 - name: Docker VM
   hosts: docker
   roles:

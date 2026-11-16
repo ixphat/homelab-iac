@@ -1,0 +1,3 @@
+# Called by update.yml: deploys the pinned build (bump the pins in defaults first)
+- name: Deploy the pinned Gatus build
+  ansible.builtin.import_tasks: main.yml

@@ -1,0 +1,28 @@
+# Managed by Ansible (roles/gatus)
+[Unit]
+Description=Gatus status page
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=gatus
+Group=gatus
+Environment=GATUS_CONFIG_PATH=/etc/gatus/config.yaml
+ExecStart=/usr/local/bin/gatus
+StateDirectory=gatus
+WorkingDirectory=/var/lib/gatus
+Restart=on-failure
+# Sandbox: read-only system, no new privileges or capabilities
+NoNewPrivileges=true
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
