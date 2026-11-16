@@ -175,6 +175,8 @@
   ansible.builtin.get_url:
     url: https://apt.grafana.com/gpg-full.key
     dest: /etc/apt/keyrings/grafana.asc
+    # Pinned (key B53AE77BADB630A683046005963FA27710458545 expires 2027-08-22, checked 2026-11-16; file also holds the revoked 2023 keys)
+    checksum: sha256:d8f5f6f4c174c3b9184cb6ebbf691a2ee69831a109425de4e821f5b43c53a2f8
     mode: "0644"
 
 - name: Grafana repo
