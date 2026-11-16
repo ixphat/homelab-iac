@@ -34,7 +34,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
 | [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
-| [R-013](#r-013) | Five cold archives of old CTs kept on backup-hdd | 3 | 3 | Accept (review quarterly) |
+| [R-013](#r-013) | Four cold archives of old CTs kept on backup-hdd | 3 | 3 | Accept (review quarterly) |
 | [R-014](#r-014) | Monitoring history only in vzdump | 4 | 4 | Accept |
 | [R-015](#r-015) | Monitoring runs on the host it watches | 12 | 4 | Mitigate |
 | [R-016](#r-016) | Old DB dumps pile up on the PCs | 3 | 3 | Accept |
@@ -160,12 +160,12 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Controls**: every change goes through git; `--check --diff` and `tofu plan` before apply; CI security scans on every push (`.github/workflows/security.yml`, 6125bcc); Discord alerts
 
 ### R-013
-**Five cold archives of old-install CTs kept on backup-hdd (newest of each, 2026-11-12)**: `lxc-101` Uptime Kuma (migration source), `lxc-110` Immich and `lxc-122` camellia (old DBs: albums, people, descriptions), `lxc-111` Vaultwarden, `lxc-120` ezBookkeeping
+**Four cold archives of old-install CTs kept on backup-hdd (newest of each, 2026-11-12)**: `lxc-110` Immich and `lxc-122` camellia (old DBs: albums, people, descriptions), `lxc-111` Vaultwarden, `lxc-120` ezBookkeeping
 - **Asset**: stale copies of finances, photo metadata and an old password vault (items encrypted with the master password of that time; `rsa_key.pem` is not)
 - **Threat**: retained longer than needed; their CT types/IDs are not backed up any more, so the nightly prune never removes them
 - **Score**: inherent L1 × I3 = 3, residual L1 × I3 = 3 (was 2 with only the ezBookkeeping archive; I3 for the vault copy)
-- **Treatment**: accept; review each at the quarterly restore test and delete by hand when no longer needed (`lxc-101` after the Uptime Kuma migration). All other old-install archives deleted 2026-11-16 (E-029)
-- **Controls**: root-only backup disk; SHA-256 of all five in `/root/kept-archives.sha256` on pve (`sha256sum -c` from the dump folder); deletion by dry-run list first (E-029)
+- **Treatment**: accept; review each at the quarterly restore test and delete by hand when no longer needed. All other old-install archives deleted 2026-11-16 (E-029); `lxc-101` (Uptime Kuma, not migrated: replaced by Gatus) deleted 2026-11-16 (E-030)
+- **Controls**: root-only backup disk; SHA-256 of all four in `/root/kept-archives.sha256` on pve (`sha256sum -c` from the dump folder); deletion by dry-run list first (E-029, E-030)
 
 ### R-014
 **Monitoring history exists only in vzdump**

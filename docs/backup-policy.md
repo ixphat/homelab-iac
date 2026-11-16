@@ -74,7 +74,7 @@ A missing or failing copy is fixed the same day: re-save it from the working cop
 
 ## Accepted risks
 
-All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), five cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), no PC disk encryption incl. the `rsa_key.pem` rotation steps (R-017).
+All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), no PC disk encryption incl. the `rsa_key.pem` rotation steps (R-017).
 
 ## Control mapping
 
@@ -99,6 +99,7 @@ All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depen
 | 2026-11-14 | Alert test: disk checks with the limit set to 0 (installed copies only, reset by Ansible) | Discord: "local-lvm thin pool (pve/data): data 14.22%, metadata 1.68%" (130 GB pool, 76 GB allocated, no overcommit) and "Disk on docker: / is 20% full" (= df) |
 | 2026-11-14 | Monitoring: `pct stop 113` for ~6 min, then start | Dashboard showed tailscale DOWN; Discord GuestDown (lxc/113), then RESOLVED after start |
 | 2026-11-16 | Old-install archive cleanup (E-029): 5 kept archives hashed into `/root/kept-archives.sha256` before and checked after deleting 77 GB | 5 × OK; `lxc-120` still `ddcd55cb…` |
+| 2026-11-16 | Uptime Kuma archive `lxc-101` deleted (E-030): kept-archive hashes checked before, line removed, checked after | 5 × OK before, 4 × OK after |
 | 2026-11-14 | Monitoring self-check: Alertmanager stopped in CT 116, `homelab-check` run by hand | Discord: "Monitoring CT 116: nothing healthy on 127.0.0.1:9093"; Alertmanager started again |
 
 ## Secrets recovery test log

@@ -107,7 +107,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 3.1 | Data management process | 🟡 | BP (scope, owner, retention, quarterly review) | No sensitivity classes or handling rules |
 | 3.2 | Data inventory | 🟡 | BP scope table (photos, passwords, finances, config) | Data on the PCs beyond the backups not listed |
 | 3.3 | Data access control lists | 🟡 | One uid and 0700 folder per app (`roles/immich`, `roles/ezbookkeeping`, `roles/syncthing`); secrets files 0600 root; `:ro` mounts; signups off | PCs not evidenced; virtiofs has no uid mapping (R-008) |
-| 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016); 5 cold archives of old CTs sit outside the prune, reviewed quarterly (R-013, E-029) |
+| 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016); 4 cold archives of old CTs sit outside the prune, reviewed quarterly (R-013, E-029, E-030) |
 | 3.5 | Securely dispose of data | ❌ | — | Deletions are by hand: the 2026-11-16 archive cleanup used a checksummed KEEP list and a dry-run delete list (E-029), but plain `rm` is not secure disposal and there is no written procedure → B-08 |
 | 3.6 | Encrypt data on end-user devices | ❌ | `manage-bde -status C:`: Protection Off (R-017) | Accepted risk R-017 → B-08 |
 
