@@ -56,9 +56,12 @@ Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-
 | Proxmox TOTP recovery keys | Vaultwarden + paper | None (single use): check count matches what was issued |
 | Vaultwarden 2FA recovery code | Paper (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
 | Authelia storage encryption key (`vault_authelia_storage_key`) | Vaultwarden + paper | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_authelia_storage_key \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it a restored Authelia DB can't be read (2FA would need re-enrolling) |
+| Grafana `admin` (break-glass after B-17b, E-061) | Vaultwarden + ansible-vault | Log in to grafana.ixphat.xyz in a private window |
 | Ente account password + recovery key | Vaultwarden + paper | Password: log in on the web in a private window. Recovery key: none, check present |
 | GitHub recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
 | Cloudflare recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
+
+Every admin or break-glass login also goes into Vaultwarden the day it is created (E-061): ansible-vault holds what the hosts need, Vaultwarden what the owner needs to log in.
 
 A missing or failing copy is fixed the same day: re-save it from the working copy, or rotate the secret if no copy works.
 
