@@ -15,13 +15,13 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | LAN address | 192.168.1.1/24 | 192.168.1.1/24 | OK |
 | DHCP pool | .50–.99 (never the static range .11–.49) | .50–.99 | OK |
 | DHCP lease | 1 day | 86400 s | OK |
-| DHCP DNS | Manual: 192.168.1.14 (Pi-hole), 1.1.1.1 | Manual: .14, 1.1.1.1 | OK |
+| DHCP DNS | Manual: 1.1.1.1, 1.0.0.1 (Pi-hole serves only the owner's devices via Tailscale DNS, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)) | Manual: .14, 1.1.1.1 | Change pending (B-14) |
 | DHCP reservations | None (servers are static outside the pool) | None | OK |
 | Clients in the static range | None | Two randomized-MAC Wi-Fi clients at .35 and .41 | Open (R-033, B-15) |
 | DHCPv6 | Off | Off | OK |
 | RA "Get other via DHCP" (O flag) | Off | Off (E-047) | OK |
-| IPv6 router advertisements / RDNSS | No ISP IPv6 DNS handed to clients (RA off, or RDNSS = Pi-hole) | RA still sent (600/200 s), clients get SLAAC addresses and the ISP's IPv6 DNS first | Open (R-032, B-14) |
-| IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour unverified | Open (R-032, B-14) |
+| IPv6 router advertisements / RDNSS | Left as the ISP set them (RA can't be turned off, E-051); household uses the ISP's IPv6 DNS | RA sent (600/200 s), DNS Origin = Network Connection, Prefix Origin = WANDelegated | Accepted (R-032, ADR-001) |
+| IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour unverified | Open (R-032, B-16) |
 | UPnP | Off | Off (3 mappings existed before, E-042) | OK |
 | Router firewall | On, DoS protection on | On (level Low), DoS on | OK |
 | Port forwards / DMZ / DDNS | None / off / off | None / off / off | OK |
