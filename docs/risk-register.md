@@ -316,6 +316,7 @@ No residual score is 15 or higher. R-004 (10) and R-032 (9) are in the 9–14 ba
   - Conventional Commits, one item per commit, and the owner approves every commit message; no AI co-author line
   - SSH keys on Windows and in WSL have a passphrase; the Windows ssh-agent service is disabled, so no command can use a key unattended (E-019)
   - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
+  - Fedora admin PC (native, no interop wall): no SSH agent in the niri/DMS/kitty/fish session and no SSH private key on disk, so the agent there can't reach any host (E-048). Other AI agents removed there: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049). A key added later must have a passphrase, with the agent rule from the Watch line
 - **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. ansible ad-hoc); approval fatigue
 - **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs. The playbook pattern in CLAUDE.md (`ssh-agent bash -c '… ssh-add -t 30m …'`) limits this to one command and at most 30 min, but the agent socket in /tmp is reachable by any process of the owner's user meanwhile: don't run it while the AI agent is working
 
