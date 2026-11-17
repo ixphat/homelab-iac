@@ -231,6 +231,8 @@
       GF_ANALYTICS_CHECK_FOR_UPDATES=false
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
       GF_NEWS_NEWS_FEED_ENABLED=false
+      # Alertmanager does all alerting; off here so Editor cannot add rules or contact points
+      GF_UNIFIED_ALERTING_ENABLED=false
       GF_AUTH_GENERIC_OAUTH_ENABLED=true
       GF_AUTH_GENERIC_OAUTH_NAME=Authelia
       GF_AUTH_GENERIC_OAUTH_CLIENT_ID=grafana
