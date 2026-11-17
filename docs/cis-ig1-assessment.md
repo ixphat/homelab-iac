@@ -117,7 +117,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 3.3 | Data access control lists | 🟡 | One uid and 0700 folder per app (`roles/immich`, `roles/ezbookkeeping`, `roles/syncthing`); secrets files 0600 root; `:ro` mounts; signups off | PCs not evidenced; virtiofs has no uid mapping (R-008) |
 | 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016); 4 cold archives of old CTs sit outside the prune, reviewed quarterly (R-013, E-029, E-030) |
 | 3.5 | Securely dispose of data | ❌ | — | Deletions are by hand: the 2026-11-16 archive cleanup used a checksummed KEEP list and a dry-run delete list (E-029), but plain `rm` is not secure disposal and there is no written procedure → B-08 |
-| 3.6 | Encrypt data on end-user devices | ❌ | `manage-bde -status C:`: Protection Off (R-017) | Accepted risk R-017 → B-08 |
+| 3.6 | Encrypt data on end-user devices | ❌ | `manage-bde -status C:`: Protection Off (R-017); Fedora PC: LUKS2 on / and /home (E-050) | ExpertBook: accepted risk R-017 → B-08 |
 
 ### 4 Secure configuration of enterprise assets and software
 
@@ -125,9 +125,9 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
 | 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
-| 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
+| 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009); Fedora PC: DMS lock after 15 min and before suspend (E-050) | No SSH idle timeout on servers |
 | 4.4 | Firewall on servers | 🟡 | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); CTs 113–118 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025; CT 116 moved off its allow-all ruleset, E-040); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027; VM 120 has no host input filter: SSH 22 and LLMNR 5355 reachable over its public IPv6 addresses unless the router drops them (E-046, R-032, B-16); CTs' `inet` tables cover IPv6 |
-| 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
+| 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC: firewalld zone FedoraWorkstation opens 1025–65535 on the dorm Wi-Fi (E-050 G1) → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
 | 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); new router's password change pending, its remote-admin setting not checked yet (R-026); PC built-in accounts not evidenced |
 
