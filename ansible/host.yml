@@ -457,18 +457,22 @@
       failed_when: false
       check_mode: false
 
-    # secret is only shown once by Proxmox; printed here, never saved
-    - name: Create tofu@pve!opentofu token
-      ansible.builtin.command: pveum user token add tofu@pve opentofu --privsep 0 --output-format json
+    # One token per admin PC (tofu_token_ids); secret is only shown once by Proxmox; printed here, never saved
+    - name: Create tofu@pve tokens
+      ansible.builtin.command: pveum user token add tofu@pve {{ item }} --privsep 0 --output-format json
       register: tofu_token
-      when: "'opentofu' not in tofu_tokens.stdout"
+      loop: "{{ tofu_token_ids }}"
+      when: "item not in tofu_tokens.stdout"
       changed_when: true
 
     # lint: a handler is skipped if a later task fails, and this secret is shown only once
     - name: Show token secret (SAVE IT NOW, shown only once)  # noqa: no-handler
       ansible.builtin.debug:
-        msg: "PROXMOX_VE_API_TOKEN=tofu@pve!opentofu={{ (tofu_token.stdout | from_json).value }}"
-      when: tofu_token is changed
+        msg: "PROXMOX_VE_API_TOKEN=tofu@pve!{{ item.item }}={{ (item.stdout | from_json).value }}"
+      loop: "{{ tofu_token.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: item is changed
 
     # --- Read-only API access for prometheus-pve-exporter (monitoring LXC) ---
     - name: Add prometheus@pve user (no password, token only)

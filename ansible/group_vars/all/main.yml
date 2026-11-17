@@ -50,6 +50,8 @@ tofu_vm_privs:
   - VM.Config.Cloudinit
   - VM.Config.HWType
 tofu_vm_ids: [120]
+# One API token per admin PC, revocable on its own (ADR-002); opentofu = ExpertBook
+tofu_token_ids: [opentofu, fedora]
 
 # virtiofs directory mappings (id: host path), all attached to VM 120 by OpenTofu
 pve_dir_mappings:
