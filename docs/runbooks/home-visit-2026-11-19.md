@@ -51,6 +51,7 @@ Only after step 4 is green and a vzdump from last night is OK.
 
 - [ ] R-026: set a unique router admin password (generated in Vaultwarden, no longer than the form accepts), log out and log in again with the stored copy before closing the session; then close R-026
 - [ ] B-15: in the router's DHCP client list identify the clients at .35 and .41; on those devices forget and rejoin the Wi-Fi so they lease in .50–.99; confirm the list has nothing in .11–.49, then close R-033's fix
+- [ ] B-17a / E-062: with Tailscale subnet routes off, start Syncthing on the ExpertBook and confirm it connects in directly over the LAN: the VM's Syncthing shows it connected as `tcp-server` or `quic-server`, and `sudo iptables -L DOCKER-USER -v -n -x` on VM 120 shows packets on a 22000 rule
 
 ## 7. Afterwards
 
