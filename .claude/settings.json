@@ -12,6 +12,7 @@
       "Bash(sftp:*)",
       "Bash(gh auth token:*)",
       "Read(~/.ssh/**)",
+      "Read(~/.cache/dms/**)",
       "Read(//mnt/c/Users/*/.ssh/**)",
       "Read(~/.config/gh/**)",
       "Read(./**/*.tfvars)",
