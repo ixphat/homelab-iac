@@ -1,7 +1,10 @@
 # CLAUDE.md
 
 # homelab-iac
-OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible all live in Fedora WSL (~/homelab-iac); Windows interop is off there (R-028)
+OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with repo, tofu and Ansible in ~/homelab-iac (ADR-002, R-028):
+- ExpertBook: Fedora WSL, bash, Windows interop off
+- Fedora PC (off-site, dorm): native Fedora, niri + DMS, fish shell: commands the owner runs there must work in fish or be wrapped in `bash -c '...'`; no interop wall, so the agent has the owner's full user
+- Each PC has its own SSH key (passphrase), PVE token and Tailscale node, revocable on their own; no tfvars or token files: `PROXMOX_VE_API_TOKEN` and `TF_VAR_state_passphrase` are typed per command with `read -s`, never put in shell config
 - pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service
 - Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
@@ -45,16 +48,16 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Repo, tofu and Ansible a
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
-- AI coding agent (R-028): runs as the owner on the ExpertBook, so it is not isolated from hosts; `.claude/settings.json` denies ssh/scp/sftp, ~/.ssh, tofu apply/destroy, and asks before ansible-playbook. It only edits, lints, runs plan and --check; every real change is run by the owner
+- AI coding agent (R-028): runs as the owner on both admin PCs, so it is not isolated from hosts; it never starts or uses an ssh-agent; `.claude/settings.json` denies ssh/scp/sftp, ~/.ssh, tofu apply/destroy, and asks before ansible-playbook. It only edits, lints, runs plan and --check; every real change is run by the owner
 - pve admin only via the tailnet (B-10, docs/pve-firewall-plan.md): Tailscale on pve (`tag:pve`, policy in docs/tailscale-policy.hujson, applied by hand), GUI https://pve.<tailnet>.ts.net (tailscale serve); Ansible and OpenTofu use that name. pve firewall (`pve_firewall_enabled`) drops 22/8006 from the LAN except .16 (monitoring); console recovery: `pve-firewall stop`. /etc/pve refuses Ansible's copy, so host.yml stages files in /root/pve-firewall and `cat`s them in
 - Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
-- tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); commit terraform.tfstate after every apply. Token comes from env PROXMOX_VE_API_TOKEN
+- tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); apply only from a clean, up-to-date main (`git pull --ff-only`), then commit and push terraform.tfstate at once (two PCs, no locking; never merge state by hand). Token comes from env PROXMOX_VE_API_TOKEN
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
 - Never hardcode secrets; use tfvars or ansible-vault
 - Never paste secret values into the chat (INC-002); to ask about vault entries show key names only, to compare secrets use hashes
 - Never create a secret with echo/printf of a typed string in a shell (`$`, `!` get expanded, INC-001); generate it in Vaultwarden, copy it to paper, and test the stored copy at once
 - Ansible vault password lives only in Vaultwarden + paper (no password file); use `--ask-vault-pass`. Quarterly secrets recovery test in docs/backup-policy.md
-- Running playbooks (from ansible/): `ssh-agent bash -c 'ssh-add -t 30m <key> && ansible-playbook <playbook>.yml --ask-vault-pass --check --diff'`; the agent lives only for that command (R-028); host.yml (pve, user phat) and update.yml (snapshots on pve) also need `-K` for the sudo password
+- Running playbooks (from ansible/): `ssh-agent bash -c 'ssh-add -t 30m ~/.ssh/id_ed25519 && ansible-playbook <playbook>.yml --ask-vault-pass --check --diff'` (same on both PCs; on the Fedora PC paste it into fish as is, it is already bash -c); the agent lives only for that command (R-028); host.yml (pve, user phat) and update.yml (snapshots on pve) also need `-K` for the sudo password
 - Keep code comments short and easy to read
 - LXC features: only nesting via OpenTofu (token cannot set others); Docker goes in a VM; root-only features (keyctl, fuse...) only via Ansible `pct set` + `ignore_changes`, last resort
 - Possible future refactor (audit 3, skipped for now): merge the near-identical LXC .tf files into one resource with for_each; needs `tofu state mv` per CT so nothing is replaced
