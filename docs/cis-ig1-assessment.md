@@ -39,6 +39,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-15 | B-07 log management (E-018): 8.1 ❌→✅ (8.2, 8.3 still 🟡) | 15 | 29 | 3 | 9 | 32% |
 | 2026-11-15 | B-10 pve firewall, Tailscale-only admin (E-020–E-022); no status change (4.4 still 🟡: CTs 113–115) | 15 | 29 | 3 | 9 | 32% |
 | 2026-11-15 | Round 4: CT 113–115 firewalls (E-025), .16 → pve:22 drop proven (E-024), Funnel guard (E-023), Tailscale auto-updates (R-029): 4.4 🟡→✅ (4.5 still 🟡, Fedora PC pending) | 16 | 28 | 3 | 9 | 34% |
+| 2026-11-17 | ISP router swap: new router reviewed and hardened, lease table read (E-042–E-045, [router-baseline.md](router-baseline.md)); no status change (1.2, 4.2, 4.7, 9.2, 12.1 still 🟡: IPv6 DNS bypass R-032, clients in static range R-033, admin password pending R-026) | 16 | 28 | 3 | 9 | 34% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -71,8 +72,8 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 |---|---|---|---|
 | ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); Vaultwarden `/admin` now off by default (E-014) | 6.4, 6.5 | — |
 | B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). Left: run `scripts/pc-evidence.sh` on the Fedora PC (off-site now) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
-| ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Left: ISP to reset the locked admin login; ask them about WPS and Wi-Fi security mode; router default password accepted (R-026) | 4.2, 4.7, 6.3, 12.1 | — |
-| ~~B-04~~ | **Done 2026-11-15** ([inventory.md](inventory.md), E-016). Left: check the router's DHCP lease table (1.2) | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | — |
+| ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Router replaced by the ISP 2026-11-17 and re-reviewed (E-042–E-045, [router-baseline.md](router-baseline.md)). Left: set and test a unique admin password (R-026); check user remote management | 4.2, 4.7, 6.3, 12.1 | — |
+| ~~B-04~~ | **Done 2026-11-15** ([inventory.md](inventory.md), E-016). Router lease table read 2026-11-17 (E-044); left: B-15 | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | — |
 | ~~B-05~~ | **Done 2026-11-15** (E-013). PVE packages stay manual (`host.yml`, tag `upgrade`) | 7.3 | — |
 | ~~B-06~~ | **Done 2026-11-15** ([incident-response.md](incident-response.md), E-015) | 17.1–17.3 | — |
 | ~~B-07~~ | **Done 2026-11-15** ([log-management.md](log-management.md)). Caddy access log on. Left: pveproxy access log 7 days, no central log store | 8.1–8.3 | — |
@@ -82,6 +83,10 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
 | B-12 | CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus from the pins in `roles/gatus/defaults` and fails if the SHA-256 differs from `gatus_sha256`; same job can later build Caddy with xcaddy (R-004) | 2.1, 16.x, R-031, R-004 | Only independent check of the build chain |
 | B-13 | Renew the Grafana `homepage` service-account token before it expires on 2027-11-16 (Grafana → Service accounts; new token into `vault_homepage_grafana_token`, run `services.yml --limit docker`) | 5.4 | Homepage's Proxmox/Grafana cards stop working on expiry |
+| B-14 | Router IPv6: from the dorm via the Tailscale subnet route, look at Advance → IPv6 (Prefix Origin / DNS Origin) for a way to stop RA or RDNSS, or set RDNSS to Pi-hole, without touching the WAN config; then `ipconfig /all` must show no ISP IPv6 DNS | 9.2, 4.2, R-032 | Pi-hole is bypassed today |
+| B-15 | Clients at .35 and .41 (randomized MACs `fe:82:12:…`, `6e:33:07:…`): identify, rejoin Wi-Fi or reserve them in .50+; check the lease list is clear of .11–.49 | 1.1, 1.2, R-033 | Cheap; avoids an IP conflict with the next guest |
+| B-16 | Homelab IPv6 exposure: run the read-only check (global IPv6 addresses, IPv6 listeners, nft table families) on pve and every guest, log it; if any guest has a global address, apply the proposed roles/base sysctl (stop SLAAC on guests; options in R-032) | 4.4, 12.1, R-032 | Decides R-032's real score |
+| B-17 | Carried over for the Wednesday 2026-11-18 dorm run (details in the owner's notes, not yet in the repo): fixes from the Fable audit / security review; Authelia round from step 3; ezBookkeeping replacement | — | Planned |
 
 ## Assessment
 
@@ -91,8 +96,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 1.1 | Detailed asset inventory | 🟡 | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet), E-016; LAN ping sweep E-017 | Other LAN devices only from memory; .51, .54, .56 unidentified until the router lease table can be read (E-011) |
-| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016); LAN ping sweep from pve (E-017) | Router DHCP lease table not yet checked (locked out, E-011) |
+| 1.1 | Detailed asset inventory | 🟡 | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet), E-016; LAN ping sweep E-017; router lease table 2026-11-17 (E-044) | Other LAN devices only from memory; two randomized-MAC Wi-Fi clients (.35, .41) unidentified (R-033) |
+| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016); LAN ping sweep from pve (E-017); router lease table read after the swap (E-044) | Two unidentified clients sit in the static range (.35, .41): identify, then move them into .50+ (R-033, B-15) |
 
 ### 2 Inventory and control of software assets
 
@@ -118,12 +123,12 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 4.1 | Secure configuration process | ✅ | Everything in git (OpenTofu + Ansible); `--check --diff` / `tofu plan` before apply (CLAUDE.md); CI lint and scans (CI) | — |
-| 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP ONT): reviewed 2026-11-15 (E-010) but not managed as code; WPS and Wi-Fi mode not visible to the user account (R-025) |
+| 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
 | 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009) | Fedora PC pending (B-02); no SSH idle timeout on servers |
-| 4.4 | Firewall on servers | ✅ | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); CTs 113–118 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025; CT 116 moved off its allow-all ruleset, E-040); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027 |
+| 4.4 | Firewall on servers | ✅ | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); CTs 113–118 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025; CT 116 moved off its allow-all ruleset, E-040); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027; IPv6 coverage not yet checked on the hosts (VM 120 SSH would be unfiltered over IPv6), R-032, B-16 |
 | 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
-| 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); PC built-in accounts not evidenced |
+| 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); new router's password change pending, its remote-admin setting not checked yet (R-026); PC built-in accounts not evidenced |
 
 ### 5 Account management
 
@@ -166,7 +171,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 9.1 | Supported browsers and email clients | 🟡 | ExpertBook: Brave 157, Edge 157 (E-009) | Fedora PC pending → B-02 |
-| 9.2 | DNS filtering | 🟡 | Pi-hole as the router's DHCP DNS (`roles/pihole`, CLAUDE.md) | Fallback 1.1.1.1 and browser secure DNS bypass the filter |
+| 9.2 | DNS filtering | 🟡 | Pi-hole as the router's DHCP DNS (`roles/pihole`, CLAUDE.md) | Fallback 1.1.1.1 and browser secure DNS bypass the filter; router RA hands clients the ISP's IPv6 DNS ahead of Pi-hole (E-045, R-032, B-14) |
 
 ### 10 Malware defenses
 
@@ -189,7 +194,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml`; router firmware recorded (E-010) | Router firmware dates from 2022-03 and is ISP-managed, no user update path (R-025) |
+| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml`; router firmware recorded (E-010) | New router (2026-11-17) firmware V1.0.12, ISP-managed, no user update path; version recorded each quarter ([router-baseline.md](router-baseline.md), R-034) |
 
 ### 14 Security awareness and skills training
 

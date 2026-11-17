@@ -46,15 +46,18 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-022](#r-022) | IaC scanner has no Proxmox rules | 6 | 6 | Accept |
 | [R-023](#r-023) | Some admin web UIs have no MFA | 10 | 5 | Accept |
 | [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
-| [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | 8 | Accept |
+| [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | — | Closed 2026-11-17 (router replaced, see R-034) |
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
 | [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
 | [R-031](#r-031) | Gatus binary is built from source on the admin PC | 6 | 3 | Mitigate + accept (planned fix) |
+| [R-032](#r-032) | Router IPv6 RA bypasses Pi-hole; LAN hosts get public IPv6 | 16 | 9 | Mitigate (planned fix B-14, B-16) |
+| [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | 4 | Accept (fix B-15) |
+| [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 
-No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band; its planned fix is in its entry.
+No residual score is 15 or higher. R-004 (10) and R-032 (9) are in the 9–14 band; their planned fixes are in their entries.
 
 ## Risks
 
@@ -261,6 +264,8 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Fix if needed**: a separate local admin account, daily account as standard user
 
 ### R-025
+**Closed 2026-11-17**: the ISP replaced this router (E-042); the new device's risks are [R-034](#r-034). Kept for history.
+
 **The router is an ISP-managed fiber ONT (Skyworth GN542VF) with firmware from 2022**
 - **Asset**: the only internet-facing device; it hands out DHCP and DNS settings for the whole LAN
 - **Threat**: an unpatched router vulnerability, or compromise of the ISP's remote management (TR-069), gives an attacker a foothold on the LAN
@@ -278,6 +283,7 @@ No residual score is 15 or higher. R-004 (10) is the only one in the 9–14 band
 - **Treatment**: accept (owner decision 2026-11-15). A changed password was lost to a truncated save and needed an ISP reset (E-011); the owner keeps the default afterwards
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
+- **Update 2026-11-17**: the ISP replaced the router (T625Pro, [R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](router-baseline.md)). Close this risk once the owner has set and tested a unique password
 
 ### R-027
 **IP camera and air conditioner share the flat LAN with pve, the guests and the router admin page**
@@ -360,6 +366,39 @@ Signed: Phat (owner), 2026-11-15
 - **Gaps**: both builds run on the same PC with the same module cache, so a poisoned cache or toolchain would give matching hashes
 - **Planned fix**: CI job that rebuilds from the same pins on a clean GitHub runner and fails if the SHA-256 differs from `gatus_sha256` (same idea as [R-004](#r-004)); backlog B-12
 
+### R-032
+**Router IPv6 router advertisements bypass Pi-hole, and LAN hosts get publicly routable IPv6 addresses**
+- **Asset**: Pi-hole DNS filtering and local names for every LAN client; every LAN host with a global IPv6 address (PCs, possibly pve, the CTs and VM 120)
+- **Threat**: (a) clients use the ISP's IPv6 resolvers, which they list before Pi-hole, so blocklists and the Pi-hole query log are skipped (happening now, E-045); (b) a host with a global IPv6 address is reached directly from the internet if the router does not drop unsolicited inbound IPv6 (no NAT on IPv6, CGNAT only protects IPv4)
+- **Weakness**: the router keeps sending RAs (prefix delegated by the ISP, RDNSS = ISP) with DHCPv6 off; its IPv6 firewall behaviour is undocumented; guests have no IPv6 setting in OpenTofu, so the kernel may accept SLAAC
+- **Score**: inherent L4 × I4 = 16, residual L3 × I3 = 9 (provisional until B-16 is done)
+- **Likelihood**: (a) is certain today; (b) needs the router to pass inbound IPv6 and a listening service that the host firewall allows
+- **Impact**: I3 with controls: DNS filtering lost on the LAN, no data exposure shown. Host controls (from code, not yet verified on the hosts): CT firewalls are `table inet` with default drop and IPv4-only allow rules, so only ICMP and Tailscale UDP 41641 are open over IPv6; Docker publishes ports on the IPv4 address only; pve firewall `policy_in: DROP` covers IPv6 too; Windows Firewall on (E-009). Unfiltered over IPv6 if VM 120 has a global address: its SSH (key-only; DOCKER-USER is iptables IPv4 only)
+- **Treatment**: mitigate, with planned fixes
+- **Controls**: router firewall on (E-043); DHCPv6 off; host firewalls above; services need MFA or keys
+- **Planned fix**: B-14 stop the router handing out ISP IPv6 DNS (RA off, or RDNSS = Pi-hole); B-16 check every host for global IPv6 and firewall families. If a guest has a global address, the proposed IaC fix is a sysctl in roles/base (`net.ipv6.conf.{all,default}.accept_ra=0`, or `disable_ipv6=1`; net sysctls work in unprivileged CTs) so no guest takes SLAAC, since OpenTofu's `ip_config` has no "IPv6 off". Not roles/firewall on VM 120: its `flush ruleset` would wipe Docker's rules. pve stays under its own firewall (`policy_in: DROP` covers IPv6)
+
+### R-033
+**DHCP clients keep addresses inside the static range .11–.49**
+- **Asset**: service IPs .11–.49 (a future guest, or a guest that is down)
+- **Threat**: an IP conflict when a new guest is created at that address, or a client takes a service IP while its guest is stopped; DNS and Caddy then point at the wrong device
+- **Weakness**: the old router's pool was .33–.254; two Wi-Fi clients with randomized MACs kept .35 and .41 after the swap (E-044)
+- **Score**: inherent L3 × I2 = 6, residual L2 × I2 = 4
+- **Treatment**: accept; fix is cheap (B-15)
+- **Controls**: pool now .50–.99, lease 1 day (E-043), so the leases should not be renewed; no guest uses .35 or .41 today; the quarterly lease check in [inventory.md](inventory.md)
+- **Fix**: rejoin Wi-Fi on those devices, or add reservations in .50+; confirm on the next lease list
+
+### R-034
+**The new router is ISP-managed CPE (True Gigatex T625Pro) the owner can't fully control**
+- **Asset**: the only internet-facing device; DHCP, DNS and firewall for the whole LAN
+- **Threat**: an unpatched router vulnerability, a bad ISP push (settings reset, new firmware), or compromise of the ISP's remote management (TR-069/ACS) gives an attacker a foothold on the LAN or undoes the baseline
+- **Weakness**: TR-069/ACS present; firmware updates only from the ISP; WPS not visible, so not controllable; IPv6 RA options limited (R-032)
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
+- **Treatment**: accept; firmware and TR-069 are the ISP's
+- **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](router-baseline.md) catches an ISP reset
+- **Gaps**: admin password pending (R-026); user remote management not checked yet; IPv6 inbound filtering unverified (R-032)
+- **Fix if needed**: ONT in bridge mode with an own router the owner patches (also gives VLANs for R-027)
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -377,3 +416,9 @@ Signed: Phat (owner), 2026-11-16
 R-031 (Gatus binary built from source on the admin PC, residual 3) was added with the status page on CT 117 (E-032). I have reviewed it with its controls, gap and planned fix (CI rebuild-and-compare) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-16
+
+### Addendum 2026-11-17 (router swap)
+
+The ISP replaced the router (E-042–E-045): R-025 closed, R-026 updated, R-032 (IPv6 RA and reachability, residual 9, planned fix B-14/B-16), R-033 (clients in the static range, residual 4) and R-034 (new ISP-managed CPE, residual 8) added. R-032 is in the 9–14 band and needs the owner's acceptance with its planned fix.
+
+Signed: _pending owner review_

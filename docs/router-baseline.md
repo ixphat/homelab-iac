@@ -1,0 +1,47 @@
+# Router baseline
+
+Target configuration of the home router and its current state. The router is ISP-managed and has no API, so this page (plus the evidence log) stands in for config as code. Covers CIS 4.2, 4.7, 12.1; risks [R-026](risk-register.md#r-026), [R-032](risk-register.md#r-032), [R-033](risk-register.md#r-033), [R-034](risk-register.md#r-034).
+
+- **Device**: True Gigatex Fiber "T3 WiFi6 GPON ONU", model T625Pro, HW V2.0, firmware V1.0.12 (ISP-managed, TR-069/ACS). Installed by the ISP 2026-11-17; replaced the Skyworth GN542VF ([R-025](risk-register.md#r-025), closed)
+- **WAN**: CGNAT (address in 100.64.0.0/10), no public IPv4; IPv6 prefix delegated by the ISP
+- **Never record here or in git**: admin password, serial number, LOID/GPON password, Wi-Fi passphrase, public IPv6 prefix
+
+## Target vs current
+
+Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-045 verification).
+
+| Setting | Target | Current | Status |
+|---|---|---|---|
+| LAN address | 192.168.1.1/24 | 192.168.1.1/24 | OK |
+| DHCP pool | .50–.99 (never the static range .11–.49) | .50–.99 | OK |
+| DHCP lease | 1 day | 86400 s | OK |
+| DHCP DNS | Manual: 192.168.1.14 (Pi-hole), 1.1.1.1 | Manual: .14, 1.1.1.1 | OK |
+| DHCP reservations | None (servers are static outside the pool) | None | OK |
+| Clients in the static range | None | Two randomized-MAC Wi-Fi clients at .35 and .41 | Open (R-033, B-15) |
+| DHCPv6 | Off | Off | OK |
+| IPv6 router advertisements / RDNSS | No ISP IPv6 DNS handed to clients (RA off, or RDNSS = Pi-hole) | RA still sent (600/200 s), clients get SLAAC addresses and the ISP's IPv6 DNS first | Open (R-032, B-14) |
+| IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour unverified | Open (R-032, B-14) |
+| UPnP | Off | Off (3 mappings existed before, E-042) | OK |
+| Router firewall | On, DoS protection on | On (level Low), DoS on | OK |
+| Port forwards / DMZ / DDNS | None / off / off | None / off / off | OK |
+| Remote (WAN) management by the user | Off | Not yet checked on this device | Check |
+| TR-069 / ACS | ISP-controlled (accepted) | Present | Accepted (R-034) |
+| Admin password | Unique, in Vaultwarden, tested by logging in again | Change pending | Open (R-026) |
+| Wi-Fi security | WPA2-AES at least; WPA3 if offered | WPA2-AES (2.4 and 5 GHz) | OK |
+| WPS | Off | Not shown in this firmware's UI | Accepted (R-034) |
+| Firmware | Latest from the ISP | V1.0.12 | Record each quarter (R-034) |
+| IGMP proxy, ALGs | Left as the ISP set them (IPTV, VoIP) | IGMP proxy on; ALGs on except FTP | Accepted |
+
+## Quarterly re-check
+
+With the risk register review (next 2027-02-15). Read-only; log the result as a new evidence-log entry.
+
+1. Log in to the admin UI from the LAN. Note the firmware version; if it changed, re-check every row above (an ISP push can reset settings)
+2. DHCP: pool .50–.99, lease 1 day, DNS .14 + 1.1.1.1, no reservations
+3. DHCP client list: every lease is a known device ([inventory.md](inventory.md) 1.2); nothing inside .11–.49 except the servers
+4. UPnP off and its mapping list empty; port forwards empty; DMZ and DDNS off
+5. Firewall on, DoS protection on
+6. IPv6: DHCPv6 off; RA/RDNSS state; on the ExpertBook `ipconfig /all` shows 192.168.1.14 as the first DNS server and no ISP IPv6 DNS
+7. Remote management off; WPS still absent or off; Wi-Fi WPA2-AES or better
+8. From pve or CT 116: ping sweep of .13–.20 and .42 still answers (no IP conflict)
+9. Update this page's Current column and the risk register if anything changed
