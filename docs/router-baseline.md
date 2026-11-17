@@ -25,7 +25,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | UPnP | Off | Off (3 mappings existed before, E-042) | OK |
 | Router firewall | On, DoS protection on | On (level Low), DoS on | OK |
 | Port forwards / DMZ / DDNS | None / off / off | None / off / off | OK |
-| Remote (WAN) management by the user | Off | Not yet checked on this device | Check |
+| Remote (WAN) management by the user | Off | Not exposed to this admin account; the ISP manages the CPE over TR-069 | Accepted (R-034) |
 | TR-069 / ACS | ISP-controlled (accepted) | Present | Accepted (R-034) |
 | Admin password | Unique, in Vaultwarden, tested by logging in again | Change pending | Open (R-026) |
 | Wi-Fi security | WPA2-AES at least; WPA3 if offered | WPA2-AES (2.4 and 5 GHz) | OK |

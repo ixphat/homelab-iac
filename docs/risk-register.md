@@ -396,11 +396,11 @@ Signed: Phat (owner), 2026-11-15
 **The new router is ISP-managed CPE (True Gigatex T625Pro) the owner can't fully control**
 - **Asset**: the only internet-facing device; DHCP, DNS and firewall for the whole LAN
 - **Threat**: an unpatched router vulnerability, a bad ISP push (settings reset, new firmware), or compromise of the ISP's remote management (TR-069/ACS) gives an attacker a foothold on the LAN or undoes the baseline
-- **Weakness**: TR-069/ACS present; firmware updates only from the ISP; WPS not visible, so not controllable; IPv6 RA options limited (R-032)
+- **Weakness**: the admin account the ISP hands out exposes no remote-management or WAN settings (E-042, E-051), the CPE is managed by the ISP over TR-069/ACS; firmware updates only from the ISP; WPS not exposed in the UI, so neither checkable nor controllable; IPv6 RA options limited (R-032)
 - **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
-- **Treatment**: accept; firmware and TR-069 are the ISP's
-- **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](router-baseline.md) catches an ISP reset
-- **Gaps**: admin password pending (R-026); user remote management not checked yet; IPv6 inbound filtering unverified (R-032)
+- **Treatment**: accept (owner decision 2026-11-17); firmware, TR-069, remote management and WPS are the ISP's
+- **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](router-baseline.md) catches an ISP reset. These compensate for the settings the owner can't see or change
+- **Gaps**: admin password pending (R-026); user remote management not visible to this account, so not checkable (accepted); IPv6 inbound filtering untested (R-032, E-059)
 - **Fix if needed**: ONT in bridge mode with an own router the owner patches (also gives VLANs for R-027)
 
 ### Addendum 2026-11-15
