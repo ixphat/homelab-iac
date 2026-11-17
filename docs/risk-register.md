@@ -49,7 +49,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | — | Closed 2026-11-17 (router replaced, see R-034) |
 | [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
-| [R-028](#r-028) | AI coding agent proposes or runs a harmful change | 15 | 5 | Mitigate + accept |
+| [R-028](#r-028) | AI coding agent proposes or runs a harmful change; two admin PCs, one off-site | 15 | 10 | Mitigate (planned fix: E-050 G1–G4) |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
 | [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
 | [R-031](#r-031) | Gatus binary is built from source on the admin PC | 6 | 3 | Mitigate + accept (planned fix) |
@@ -301,24 +301,26 @@ No residual score is 15 or higher. R-004 (10) and R-032 (9) are in the 9–14 ba
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN (see R-025)
 
 ### R-028
-**An AI coding agent (Claude Code) proposes or runs a harmful change**
+**An AI coding agent (Claude Code) proposes or runs a harmful change; admin credentials on two PCs, one off-site**
 - **Asset**: every host and guest, the repo, the secrets in the vault; `/mnt/data1tb`
-- **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself
-- **Weakness**: the agent runs as the owner on the ExpertBook, with the owner's files and network. The owner's SSH key is on disk, so access to hosts is limited by permission rules, not by isolation. `--check` and `tofu plan` need host and API access too
-- **Score**: inherent L3 × I5 = 15, residual L1 × I5 = 5
-- **Likelihood**: agents make confident mistakes, and approving prompts can become routine; L1 because every real change needs the owner to run it and the agent can't use the SSH keys (E-019)
-- **Treatment**: mitigate; accept the rest
-- **Controls**:
+- **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself. Since ADR-002 also: the off-site Fedora PC (dorm, shared Wi-Fi) is stolen or attacked while it holds an SSH key and tailnet access to pve
+- **Weakness**: on both admin PCs the agent runs as the owner, with the owner's files and network, and the owner's SSH key is on disk. Access to hosts is limited by permission rules and key passphrases, not by isolation. `--check` and `tofu plan` need host and API access too. The Fedora PC has no interop wall and sits on an untrusted network
+- **Score**: inherent L3 × I5 = 15; residual L2 × I5 = **10** until the E-050 gaps G1–G4 are fixed, then L1 × I5 = 5 (as before ADR-002)
+- **Likelihood**: agents make confident mistakes, and approving prompts can become routine. L2 because a second PC with a key and tooling doubles the paths and has gaps (E-050); back to L1 once they are closed, since every real change still needs the owner to run it and no key is usable without its passphrase
+- **Treatment**: mitigate (G1–G4), then accept the rest
+- **Controls (both PCs)**:
   - Human in the loop: the agent only edits files, lints, runs `tofu plan` and `ansible-playbook --check --diff`; the owner reviews the diff and runs every real `tofu apply` and playbook (CLAUDE.md)
-  - `.claude/settings.json`: deny `ssh`, `scp`, `sftp`, reading `~/.ssh` (WSL and Windows), `tofu apply`, `tofu destroy`, reading tfvars/tfstate, reading the gh token (`~/.config/gh`, `gh auth token`); ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
-  - The agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`: `[interop] enabled=false`, `appendWindowsPath=false`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` (other distros) to get around the deny rules (E-026)
+  - `.claude/settings.json` (in the repo, so the same on both): deny `ssh`, `scp`, `sftp`, reading `~/.ssh`, `tofu apply`, `tofu destroy`, reading tfvars/tfstate, reading the gh token (`~/.config/gh`, `gh auth token`); ask before `ansible-playbook`. Deny rules match the command prefix only, so they are a seatbelt, not a wall
   - CI on every push: gitleaks, `tofu validate`, tflint, checkov, ansible-lint ([security.yml](../.github/workflows/security.yml))
   - Conventional Commits, one item per commit, and the owner approves every commit message; no AI co-author line
-  - SSH keys on Windows and in WSL have a passphrase; the Windows ssh-agent service is disabled, so no command can use a key unattended (E-019)
-  - Secrets only in ansible-vault and tfvars; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
-  - Fedora admin PC (native, no interop wall): no SSH agent in the niri/DMS/kitty/fish session and no SSH private key on disk, so the agent there can't reach any host (E-048). Other AI agents removed there: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049). A key added later must have a passphrase, with the agent rule from the Watch line
-- **Gaps**: the agent could still reach hosts through a command the deny rules don't match (e.g. ansible ad-hoc); approval fatigue
-- **Watch**: starting ssh-agent or a WSL agent with the key loaded removes the E-019 control while it runs. The playbook pattern in CLAUDE.md (`ssh-agent bash -c '… ssh-add -t 30m …'`) limits this to one command and at most 30 min, but the agent socket in /tmp is reachable by any process of the owner's user meanwhile: don't run it while the AI agent is working
+  - Every SSH key has a passphrase and no agent runs in the session; the only agent is the owner's one-command `ssh-agent bash -c '… ssh-add -t 30m …'`
+  - One SSH key, one PVE token (`tofu@pve`, same least-privilege roles) and one Tailscale node per PC, so each PC can be revoked on its own (ADR-002)
+  - No secret files: no tfvars; the API token and the state passphrase are typed per command (`read -s`), the vault password with `--ask-vault-pass`; nothing in shell config
+  - Secrets only in ansible-vault and the encrypted state; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
+- **Controls (ExpertBook)**: the agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` to get around the deny rules (E-026); Windows ssh-agent service disabled (E-019)
+- **Controls (Fedora PC, off-site)**: LUKS2 on / and /home, swap in zram only; DMS lock after 15 min and before suspend; Tailscale key expiry on, no Tailscale SSH; gcr-ssh-agent and ssh-agent units disabled (E-048, E-050). Other AI agents removed: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049)
+- **Gaps** (E-050): G1 the Fedora PC's Wi-Fi is in firewalld zone FedoraWorkstation (1025–65535 open) on the dorm network; G2 DMS clipboard history keeps copied secrets on disk; G3 the deny rules missed `tofu -chdir=terraform apply` and ad-hoc `ansible` (added to `.claude/settings.json` 2026-11-17, with `ssh-agent`/`ssh-add` denied); G4 Fedora PC LUKS unlock method not verified (TPM2 auto-unlock would defeat it against theft). Also: approval fatigue
+- **Watch**: while the owner's one-command ssh-agent runs (at most 30 min), its socket in /tmp is reachable by any process of the owner's user: don't run it while the AI agent is working. Any `tofu apply` starts from a clean, up-to-date `main` and ends with the state committed and pushed (ADR-002)
 
 ## Risk acceptance
 
@@ -421,5 +423,11 @@ Signed: Phat (owner), 2026-11-16
 ### Addendum 2026-11-17 (router swap)
 
 The ISP replaced the router (E-042–E-045): R-025 closed, R-026 updated, R-032 (IPv6 RA and reachability, residual 9, planned fix B-14/B-16), R-033 (clients in the static range, residual 4) and R-034 (new ISP-managed CPE, residual 8) added. R-032 is in the 9–14 band and needs the owner's acceptance with its planned fix.
+
+Signed: _pending owner review_
+
+### Addendum 2026-11-17 (second admin PC)
+
+The Fedora PC becomes a second admin PC ([ADR-002](decisions/ADR-002-second-admin-pc.md)). R-028 residual goes from 5 to 10 until the gaps G1–G4 in E-050 are fixed, then back to 5. It is in the 9–14 band and needs the owner's acceptance with that planned fix.
 
 Signed: _pending owner review_
