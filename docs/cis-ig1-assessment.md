@@ -90,6 +90,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-15 | Clients at .35 and .41 (randomized MACs `fe:82:12:…`, `6e:33:07:…`): identify, rejoin Wi-Fi or reserve them in .50+; check the lease list is clear of .11–.49 | 1.1, 1.2, R-033 | Cheap; avoids an IP conflict with the next guest |
 | B-17 | Carried over for the Wednesday 2026-11-18 dorm run (details in the owner's notes, not yet in the repo): fixes from the Fable audit / security review; Authelia round from step 3; ezBookkeeping replacement | — | Planned |
 | B-18 | Home visit Thursday 2026-11-19 (physical access): BIOS AC Recovery = Power On and no POST halts, power-cut test, pve upgrade (pending PVE packages) with reboot, B-15, R-026. Checklist: [runbooks/home-visit-2026-11-19.md](runbooks/home-visit-2026-11-19.md) | 7.3, 7.4, R-026, R-033 | Planned; never from the dorm |
+| B-20 | Internal-only bridge (`vmbr1`, no physical port) for guests that need no LAN exposure; VLANs instead once an own router exists (R-034 fix). Plan only. Candidates: CTs 116, 117, 118 (reached only via Caddy). Needs: second NIC on Caddy, NAT on pve for their updates, Ansible via a jump host, monitoring/Gatus paths re-checked. VM 120: second NIC on `vmbr1` with the app ports bound there; only Syncthing 22000 and SSH stay on the LAN NIC | 4.4, R-027 | Takes the Caddy → backend HTTP legs off the household L2 (ARP spoofing) |
 
 ## Assessment
 
