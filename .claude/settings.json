@@ -3,6 +3,10 @@
     "deny": [
       "Bash(tofu destroy:*)",
       "Bash(tofu apply:*)",
+      "Bash(tofu -chdir=terraform apply:*)",
+      "Bash(tofu -chdir=terraform destroy:*)",
+      "Bash(ssh-agent:*)",
+      "Bash(ssh-add:*)",
       "Bash(ssh:*)",
       "Bash(scp:*)",
       "Bash(sftp:*)",
@@ -14,7 +18,8 @@
       "Read(./**/*.tfstate*)"
     ],
     "ask": [
-      "Bash(ansible-playbook:*)"
+      "Bash(ansible-playbook:*)",
+      "Bash(ansible:*)"
     ]
   }
 }
