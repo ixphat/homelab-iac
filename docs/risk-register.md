@@ -53,11 +53,11 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
 | [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
 | [R-031](#r-031) | Gatus binary is built from source on the admin PC | 6 | 3 | Mitigate + accept (planned fix) |
-| [R-032](#r-032) | Router IPv6 RA gives the household ISP DNS; LAN hosts get public IPv6 | 16 | 9 | Mitigate (B-16 top priority); household DNS accepted (ADR-001) |
+| [R-032](#r-032) | Router IPv6 RA gives the household ISP DNS; LAN hosts get public IPv6 | 16 | 6 | Mitigated (B-16 done); household DNS accepted (ADR-001) |
 | [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | 4 | Accept (fix B-15) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 
-No residual score is 15 or higher. R-004 (10) and R-032 (9) are in the 9–14 band; their planned fixes are in their entries.
+No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
 ## Risks
 
@@ -373,13 +373,13 @@ Signed: Phat (owner), 2026-11-15
 **Router IPv6 router advertisements give LAN clients the ISP's DNS, and LAN hosts get publicly routable IPv6 addresses**
 - **Asset**: DNS filtering on the owner's devices; every LAN host with a global IPv6 address (PCs, the CTs and VM 120)
 - **Threat**: (a) LAN clients use the ISP's IPv6 resolvers from the RA (E-045, E-047); (b) a host with a global IPv6 address is reached directly from the internet if the router does not drop unsolicited inbound IPv6 (no NAT on IPv6, CGNAT only protects IPv4)
-- **Weakness**: the router keeps sending RAs (prefix delegated by the ISP and changed on reboot, RDNSS = ISP) and cannot turn them off or edit the WAN (E-051); its IPv6 firewall behaviour is undocumented; guests have no IPv6 setting in OpenTofu, so every guest takes SLAAC addresses (E-046: 6–7 global addresses each); VM 120 has no host input filter
-- **Score**: inherent L4 × I4 = 16, residual L3 × I3 = 9 until B-16, then L2 × I3 = 6
-- **Likelihood**: (a) is certain for household devices and accepted; (b) needs the router to pass inbound IPv6 and a listening service the host firewall allows
-- **Impact**: I3 with controls. (a) Since [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md) Pi-hole serves only the owner's devices, through Tailscale DNS with override on, so the RA's DNS does not reach them; the household is out of scope for filtering (router DHCP DNS 1.1.1.1/1.0.0.1). (b) Checked on the hosts (E-046): CT firewalls are `table inet` with default drop and IPv4-only allow rules, so only ICMP and Tailscale UDP 41641 are open over IPv6; Docker publishes ports on the IPv4 address only; pve has no global IPv6 and its firewall `policy_in: DROP` covers IPv6; Windows Firewall on (E-009). Unfiltered over IPv6: VM 120's SSH (key-only) and LLMNR 5355, so the router's IPv6 firewall is the only filter for them
-- **Treatment**: (a) accept for the household, mitigate for the owner's devices (ADR-001, B-14); (b) mitigate, B-16 top priority
+- **Weakness**: the router keeps sending RAs (prefix delegated by the ISP and changed on reboot, RDNSS = ISP) and cannot turn them off or edit the WAN (E-051); its IPv6 firewall behaviour is undocumented; guests have no IPv6 setting in OpenTofu, so every guest takes SLAAC addresses (E-046: 6–7 global addresses each); VM 120 has no host input filter (since B-16 it has no IPv6 at all, E-060); the router's inbound IPv6 filtering is untested: no IPv6-capable outside network was available (E-059)
+- **Score**: inherent L4 × I4 = 16, residual L2 × I3 = 6 (was L3 × I3 = 9 until B-16, done 2026-11-17)
+- **Likelihood**: (a) is certain for household devices and accepted; (b) needs the router to pass inbound IPv6 and a listening service the host firewall allows; after B-16 no LAN server has such a service, so L2
+- **Impact**: I3 with controls. (a) Since [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md) Pi-hole serves only the owner's devices, through Tailscale DNS with override on, so the RA's DNS does not reach them; the household is out of scope for filtering (router DHCP DNS 1.1.1.1/1.0.0.1). (b) Checked on the hosts (E-046): CT firewalls are `table inet` with default drop and IPv4-only allow rules, so only ICMP and Tailscale UDP 41641 are open over IPv6; Docker publishes ports on the IPv4 address only; pve has no global IPv6 and its firewall `policy_in: DROP` covers IPv6; Windows Firewall on (E-009). VM 120's SSH and LLMNR were unfiltered over IPv6 (E-046, E-059) until B-16 removed its IPv6 addresses and turned LLMNR off (E-060)
+- **Treatment**: (a) accept for the household, mitigate for the owner's devices (ADR-001, B-14); (b) mitigated (B-16 done, E-060)
 - **Controls**: router firewall on (E-043); DHCPv6 off; host firewalls above; services need MFA or keys; owner devices resolve through Pi-hole over the tailnet (E-052, B-14)
-- **Planned fix**: B-16 turn IPv6 off on VM 120's NIC (proposal in B-16). CTs need no change: their `inet` default drop already covers IPv6. Not roles/firewall on VM 120: its `flush ruleset` would wipe Docker's rules
+- **Fix done**: B-16, roles/docker drop-in for netplan's `10-netplan-eth0.network` (`IPv6AcceptRA=no`, `LinkLocalAddressing=no`, `LLMNR=no`) plus resolved `LLMNR=no` (E-060). Left: test the router's inbound IPv6 filtering from an IPv6-capable outside network when one is available. CTs need no change: their `inet` default drop already covers IPv6. Not roles/firewall on VM 120: its `flush ruleset` would wipe Docker's rules
 - **History**: a ULA-only LAN (router Static prefix + Pi-hole ULA as IPv6 DNS) was planned on 2026-11-17 and dropped for ADR-001 before any change
 
 ### R-033

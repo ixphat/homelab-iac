@@ -21,7 +21,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | DHCPv6 | Off | Off | OK |
 | RA "Get other via DHCP" (O flag) | Off | Off (E-047) | OK |
 | IPv6 router advertisements / RDNSS | Left as the ISP set them (RA can't be turned off, E-051); household uses the ISP's IPv6 DNS | RA sent (600/200 s), DNS Origin = Network Connection, Prefix Origin = WANDelegated | Accepted (R-032, ADR-001) |
-| IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour unverified | Open (R-032, B-16) |
+| IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour untested: no IPv6-capable outside network (E-059); since B-16 no LAN server relies on it (E-060) | Open (R-032) |
 | UPnP | Off | Off (3 mappings existed before, E-042) | OK |
 | Router firewall | On, DoS protection on | On (level Low), DoS on | OK |
 | Port forwards / DMZ / DDNS | None / off / off | None / off / off | OK |
