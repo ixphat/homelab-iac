@@ -8,14 +8,14 @@ Target configuration of the home router and its current state. The router is ISP
 
 ## Target vs current
 
-Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-045 verification).
+Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-045 verification, E-051/E-053 IPv6 and DHCP DNS).
 
 | Setting | Target | Current | Status |
 |---|---|---|---|
 | LAN address | 192.168.1.1/24 | 192.168.1.1/24 | OK |
 | DHCP pool | .50–.99 (never the static range .11–.49) | .50–.99 | OK |
 | DHCP lease | 1 day | 86400 s | OK |
-| DHCP DNS | Manual: 1.1.1.1, 1.0.0.1 (Pi-hole serves only the owner's devices via Tailscale DNS, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)) | Manual: .14, 1.1.1.1 | Change pending (B-14) |
+| DHCP DNS | Manual: 1.1.1.1, 1.0.0.1 (Pi-hole serves only the owner's devices via Tailscale DNS, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)) | Manual: 1.1.1.1, 1.0.0.1 (E-053, DHCPOFFER checked) | OK |
 | DHCP reservations | None (servers are static outside the pool) | None | OK |
 | Clients in the static range | None | Two randomized-MAC Wi-Fi clients at .35 and .41 | Open (R-033, B-15) |
 | DHCPv6 | Off | Off | OK |
