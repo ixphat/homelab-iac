@@ -172,7 +172,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 9.1 | Supported browsers and email clients | 🟡 | ExpertBook: Brave 157, Edge 157 (E-009) | Fedora PC pending → B-02 |
-| 9.2 | DNS filtering | 🟡 | Pi-hole as the router's DHCP DNS (`roles/pihole`, CLAUDE.md) | Fallback 1.1.1.1 and browser secure DNS bypass the filter; router RA hands clients the ISP's IPv6 DNS ahead of Pi-hole (E-045, R-032, B-14) |
+| 9.2 | DNS filtering | 🟡 | Pi-hole for the owner's devices via Tailscale DNS, override on, on any network (`roles/pihole`, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md), E-052) | Browser secure DNS (DoH) bypasses the filter; when CT 113/114 is down the break-glass (`tailscale set --accept-dns=false`, ADR-001) is unfiltered; household devices are out of scope (router DHCP DNS 1.1.1.1, IPv6 RA DNS from the ISP, R-032) |
 
 ### 10 Malware defenses
 
