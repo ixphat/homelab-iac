@@ -89,6 +89,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-14~~ | **Done 2026-11-17** (E-053): Pi-hole serves the owner's devices via Tailscale DNS (global nameserver 192.168.1.14 only, override on; [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)); router DHCP DNS 1.1.1.1, 1.0.0.1, checked by a DHCPOFFER from pve. Pi-hole is the only global nameserver on purpose (no fallback: parallel queries would leak blocked domains). Household IPv6 RA DNS accepted (R-032). Left over (optional): `Resolve-DnsName doubleclick.net` on the ExpertBook → 0.0.0.0 | 9.2, R-032 | — |
 | B-15 | Clients at .35 and .41 (randomized MACs `fe:82:12:…`, `6e:33:07:…`): identify, rejoin Wi-Fi or reserve them in .50+; check the lease list is clear of .11–.49 | 1.1, 1.2, R-033 | Cheap; avoids an IP conflict with the next guest |
 | B-17 | Carried over for the Wednesday 2026-11-18 dorm run (details in the owner's notes, not yet in the repo): fixes from the Fable audit / security review; Authelia round from step 3; ezBookkeeping replacement | — | Planned |
+| B-18 | Home visit Thursday 2026-11-19 (physical access): BIOS AC Recovery = Power On and no POST halts, power-cut test, pve upgrade (pending PVE packages) with reboot, B-15, R-026. Checklist: [runbooks/home-visit-2026-11-19.md](runbooks/home-visit-2026-11-19.md) | 7.3, 7.4, R-026, R-033 | Planned; never from the dorm |
 
 ## Assessment
 

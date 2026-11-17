@@ -1,0 +1,59 @@
+# Home visit 2026-11-19 (Thursday, physical access)
+
+Checklist for the jobs that need someone at home: BIOS, power-cut test, pve upgrade with reboot, router password, clients in the static range. Backlog B-18. Never do the pve upgrade or the power-cut test from the dorm.
+
+Log each part as its own evidence entry (next free E-number). pve commands run from an admin PC as `ssh -t phat@pve.<tailnet>.ts.net 'sudo …'`; keep a monitor and keyboard on pve for the BIOS and in case the tailnet doesn't come back.
+
+## 0. Before leaving the dorm
+
+- [ ] Nothing on pve still uncommitted or half-applied (`git status` clean, last check run shows no changes except the PVE upgrade)
+- [ ] Gatus all green, healthchecks.io all up
+
+## 1. Pre-checks (at home, before touching anything)
+
+- [ ] On the PC at home: Tailscale "use subnet routes" off (or Tailscale disconnected), else the PC loses the LAN while CT 113 is down (R-007). pve stays reachable over the tailnet directly
+- [ ] Last nightly vzdump OK for every guest: `pvesh get /nodes/pve/tasks --typefilter vzdump --limit 3` (status OK) and healthchecks `vzdump` green
+- [ ] Backup job still enabled: `pvesh get /cluster/backup`
+- [ ] Every guest starts on boot: `grep -H onboot /etc/pve/qemu-server/120.conf /etc/pve/lxc/*.conf` shows `onboot: 1` for all 7 (fix in OpenTofu first if not)
+- [ ] Pending packages recorded: `apt list --upgradable` (expect the ~10 PVE packages: pve-manager, pve-qemu-kvm, …) and `pveversion -v` (before)
+- [ ] Not between 02:00 and 03:30 (Immich dumps, app backups, vzdump)
+
+## 2. pve upgrade
+
+- [ ] Check run from an admin PC: `ansible-playbook host.yml --tags upgrade --ask-vault-pass -K --check --diff` (in the usual ssh-agent wrapper); only the upgrade task should change
+- [ ] Real run, same command without `--check`; the play warns that a reboot is needed (it never reboots itself)
+- [ ] Reboot from the pve console or `sudo systemctl reboot`, and go straight into the BIOS (step 3)
+
+## 3. BIOS (during that reboot)
+
+- [ ] Restore on AC power loss / AC Recovery = **Power On**
+- [ ] POST does not stop on warnings (no keyboard, fan or "press F1 to continue" halts; e.g. Halt On = No Errors)
+- [ ] Note the BIOS version; photo of the changed pages for the evidence (no serial numbers)
+- [ ] Save and boot
+
+## 4. Post-checks (after the upgrade reboot)
+
+- [ ] `pveversion -v` shows the new versions; `apt list --upgradable` empty for PVE packages
+- [ ] `qm list` and `pct list`: all 7 guests running; `/mnt/data1tb` mounted (`findmnt /mnt/data1tb`)
+- [ ] Gatus green, Alertmanager GuestDown/SiteDown resolved, healthchecks.io up
+- [ ] Owner devices resolve through Pi-hole again (CT 114 up)
+
+## 5. Power-cut test
+
+Only after step 4 is green and a vzdump from last night is OK.
+
+- [ ] Pull pve's power plug while idle (no backup running), wait 30 s, plug it back in; touch nothing else
+- [ ] pve powers on by itself (AC Recovery) and boots without a keyboard press (POST)
+- [ ] Repeat the step 4 checks; note the time from plug-in to Gatus all green
+- [ ] Check filesystems came back clean: `journalctl -b -p err` on pve, no fsck errors for the data disk
+
+## 6. Router and LAN (B-15, R-026)
+
+- [ ] R-026: set a unique router admin password (generated in Vaultwarden, no longer than the form accepts), log out and log in again with the stored copy before closing the session; then close R-026
+- [ ] B-15: in the router's DHCP client list identify the clients at .35 and .41; on those devices forget and rejoin the Wi-Fi so they lease in .50–.99; confirm the list has nothing in .11–.49, then close R-033's fix
+
+## 7. Afterwards
+
+- [ ] Tailscale subnet routes back on for the PC once you leave home (R-007)
+- [ ] Evidence entries for: pve upgrade, BIOS + power-cut test, router password, static range clear
+- [ ] Still open (needs an IPv6-capable outside network, not the home LAN): router inbound IPv6 filtering test (R-032)
