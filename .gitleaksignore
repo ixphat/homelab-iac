@@ -1,0 +1,3 @@
+# False positives only, one fingerprint per line (commit:file:rule:line). Real secrets are never ignored: rotate them
+# authelia_key_sha256: SHA-256 pin of Authelia's public apt signing key, not a secret
+672ed469b756907786565ed4fa7fc6afa239d12a:ansible/roles/authelia/defaults/main.yml:generic-api-key:4
