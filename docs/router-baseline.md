@@ -19,6 +19,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | DHCP reservations | None (servers are static outside the pool) | None | OK |
 | Clients in the static range | None | Two randomized-MAC Wi-Fi clients at .35 and .41 | Open (R-033, B-15) |
 | DHCPv6 | Off | Off | OK |
+| RA "Get other via DHCP" (O flag) | Off | Off (E-047) | OK |
 | IPv6 router advertisements / RDNSS | No ISP IPv6 DNS handed to clients (RA off, or RDNSS = Pi-hole) | RA still sent (600/200 s), clients get SLAAC addresses and the ISP's IPv6 DNS first | Open (R-032, B-14) |
 | IPv6 inbound filtering | Unsolicited inbound IPv6 dropped | Firewall on, IPv6 behaviour unverified | Open (R-032, B-14) |
 | UPnP | Off | Off (3 mappings existed before, E-042) | OK |
