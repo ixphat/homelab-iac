@@ -67,6 +67,38 @@
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
+# B-16: no IPv6 on the VM (router RAs give it public addresses, no host input filter; R-032).
+# Drop-in extends netplan's /run/systemd/network/10-netplan-eth0.network; IPv4 stays there
+- name: Drop-in folders for networkd and resolved
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/systemd/network/10-netplan-eth0.network.d
+    - /etc/systemd/resolved.conf.d
+
+- name: No IPv6 or LLMNR on eth0
+  ansible.builtin.copy:
+    dest: /etc/systemd/network/10-netplan-eth0.network.d/no-ipv6.conf
+    content: |
+      [Network]
+      IPv6AcceptRA=no
+      LinkLocalAddressing=no
+      LLMNR=no
+    mode: "0644"
+  notify: Reconfigure eth0
+
+# Per-link LLMNR=no keeps resolved's global 5355 sockets open; this closes them
+- name: No LLMNR in systemd-resolved
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/no-llmnr.conf
+    content: |
+      [Resolve]
+      LLMNR=no
+    mode: "0644"
+  notify: Restart systemd-resolved
+
 # --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer ---
 - name: Install sqlite3 for online backups, curl for healthchecks.io pings
   ansible.builtin.apt:
