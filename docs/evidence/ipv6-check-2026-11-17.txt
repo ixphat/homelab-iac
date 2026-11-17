@@ -1,0 +1,100 @@
+# Read-only IPv6 check, 2026-11-17 (E-046). Public /64 prefixes replaced by P1..P7, tailnet address by <tailnet-ip>; nothing else changed
+caddy | CHANGED | rc=0 >>
+eth0@if8         UP             P7:be24:11ff:fe62:a4b4/64 P2:be24:11ff:fe62:a4b4/64 P4:be24:11ff:fe62:a4b4/64 P6:be24:11ff:fe62:a4b4/64 P5:be24:11ff:fe62:a4b4/64 P3:be24:11ff:fe62:a4b4/64 P1:be24:11ff:fe62:a4b4/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1547sec hoplimit 64 pref low
+LISTEN
+udp UNCONN 0      0          *:443    *:*
+tcp LISTEN 0      4096       *:22     *:*
+tcp LISTEN 0      4096       *:80     *:*
+tcp LISTEN 0      4096       *:443    *:*
+tcp LISTEN 0      100    [::1]:25  [::]:*
+NFT
+table inet homelab
+monitoring | CHANGED | rc=0 >>
+eth0@if9         UP             P7:be24:11ff:feab:cfaa/64 P2:be24:11ff:feab:cfaa/64 P4:be24:11ff:feab:cfaa/64 P6:be24:11ff:feab:cfaa/64 P5:be24:11ff:feab:cfaa/64 P3:be24:11ff:feab:cfaa/64 P1:be24:11ff:feab:cfaa/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1547sec hoplimit 64 pref low
+LISTEN
+tcp LISTEN 0      100    [::1]:25 [::]:*
+tcp LISTEN 0      4096       *:22    *:*
+NFT
+table inet homelab
+pihole | CHANGED | rc=0 >>
+eth0@if5         UP             P7:be24:11ff:fe66:c74d/64 P2:be24:11ff:fe66:c74d/64 P4:be24:11ff:fe66:c74d/64 P6:be24:11ff:fe66:c74d/64 P5:be24:11ff:fe66:c74d/64 P3:be24:11ff:fe66:c74d/64 P1:be24:11ff:fe66:c74d/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1547sec hoplimit 64 pref low
+LISTEN
+udp UNCONN 0      0       [::]:53  [::]:*
+tcp LISTEN 0      32      [::]:53  [::]:*
+tcp LISTEN 0      4096       *:22     *:*
+tcp LISTEN 0      200     [::]:80  [::]:*
+tcp LISTEN 0      200     [::]:443 [::]:*
+tcp LISTEN 0      100    [::1]:25  [::]:*
+NFT
+table inet homelab
+tailscale | CHANGED | rc=0 >>
+eth0@if7         UP             P7:be24:11ff:fe88:5ef9/64 P2:be24:11ff:fe88:5ef9/64 P4:be24:11ff:fe88:5ef9/64 P6:be24:11ff:fe88:5ef9/64 P5:be24:11ff:fe88:5ef9/64 P3:be24:11ff:fe88:5ef9/64 P1:be24:11ff:fe88:5ef9/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1547sec hoplimit 64 pref low
+LISTEN
+udp UNCONN 0      0       [::]:41641 [::]:*
+udp UNCONN 0      0          *:64030    *:*
+udp UNCONN 0      0          *:65454    *:*
+tcp LISTEN 0      4096       *:22       *:*
+tcp LISTEN 0      100    [::1]:25    [::]:*
+NFT
+table inet homelab
+pve | CHANGED | rc=0 >>
+tailscale0       UNKNOWN        <tailnet-ip>/128 
+ROUTE
+LISTEN
+udp UNCONN 0      0                                        [::]:41641 [::]:*
+udp UNCONN 0      0                                        [::]:111   [::]:*
+udp UNCONN 0      0                                       [::1]:323   [::]:*
+tcp LISTEN 0      100                                     [::1]:25    [::]:*
+tcp LISTEN 0      4096                                        *:8006     *:*
+tcp LISTEN 0      4096                                     [::]:111   [::]:*
+tcp LISTEN 0      128                                      [::]:22    [::]:*
+tcp LISTEN 0      4096                                        *:3128     *:*
+tcp LISTEN 0      4096   [<tailnet-ip>]%tailscale0:443   [::]:*
+tcp LISTEN 0      4096   [<tailnet-ip>]%tailscale0:62264 [::]:*
+tcp LISTEN 0      4096                                        *:9100     *:*
+NFT
+gatus | CHANGED | rc=0 >>
+eth0@if10        UP             P7:be24:11ff:fe40:a1e8/64 P2:be24:11ff:fe40:a1e8/64 P4:be24:11ff:fe40:a1e8/64 P6:be24:11ff:fe40:a1e8/64 P5:be24:11ff:fe40:a1e8/64 P3:be24:11ff:fe40:a1e8/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1546sec hoplimit 64 pref low
+LISTEN
+tcp LISTEN 0      4096       *:22      *:*
+tcp LISTEN 0      4096       *:8080    *:*
+tcp LISTEN 0      100    [::1]:25   [::]:*
+NFT
+table inet homelab
+authelia | CHANGED | rc=0 >>
+eth0@if11        UP             P7:be24:11ff:fe35:aabb/64 P2:be24:11ff:fe35:aabb/64 P4:be24:11ff:fe35:aabb/64 P6:be24:11ff:fe35:aabb/64 P5:be24:11ff:fe35:aabb/64 P3:be24:11ff:fe35:aabb/64 
+ROUTE
+default via fe80::1 dev eth0 proto ra metric 1024 expires 1546sec hoplimit 64 pref low
+LISTEN
+tcp LISTEN 0      4096       *:22      *:*
+tcp LISTEN 0      100    [::1]:25   [::]:*
+tcp LISTEN 0      4096       *:9959    *:*
+tcp LISTEN 0      4096       *:9091    *:*
+NFT
+table inet homelab
+docker | CHANGED | rc=0 >>
+eth0             UP             P7:be24:11ff:fe2f:5165/64 P2:be24:11ff:fe2f:5165/64 P4:be24:11ff:fe2f:5165/64 P6:be24:11ff:fe2f:5165/64 P5:be24:11ff:fe2f:5165/64 P3:be24:11ff:fe2f:5165/64 P1:be24:11ff:fe2f:5165/64 
+ROUTE
+default nhid 3735409910 via fe80::1 dev eth0 proto ra metric 2048 expires 1546sec pref low
+LISTEN
+udp UNCONN 0      0                                  [::]:5355 [::]:*
+udp UNCONN 0      0      [fe80::be24:11ff:fe2f:5165]%eth0:546  [::]:*
+tcp LISTEN 0      4096                               [::]:5355 [::]:*
+tcp LISTEN 0      4096                                  *:9100    *:*
+tcp LISTEN 0      128                                [::]:22   [::]:*
+NFT
+table ip nat
+table ip filter
+table ip6 nat
+table ip6 filter
+table ip raw

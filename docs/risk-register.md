@@ -370,13 +370,13 @@ Signed: Phat (owner), 2026-11-15
 **Router IPv6 router advertisements bypass Pi-hole, and LAN hosts get publicly routable IPv6 addresses**
 - **Asset**: Pi-hole DNS filtering and local names for every LAN client; every LAN host with a global IPv6 address (PCs, possibly pve, the CTs and VM 120)
 - **Threat**: (a) clients use the ISP's IPv6 resolvers, which they list before Pi-hole, so blocklists and the Pi-hole query log are skipped (happening now, E-045); (b) a host with a global IPv6 address is reached directly from the internet if the router does not drop unsolicited inbound IPv6 (no NAT on IPv6, CGNAT only protects IPv4)
-- **Weakness**: the router keeps sending RAs (prefix delegated by the ISP, RDNSS = ISP) with DHCPv6 off; its IPv6 firewall behaviour is undocumented; guests have no IPv6 setting in OpenTofu, so the kernel may accept SLAAC
-- **Score**: inherent L4 × I4 = 16, residual L3 × I3 = 9 (provisional until B-16 is done)
+- **Weakness**: the router keeps sending RAs (prefix delegated by the ISP, RDNSS = ISP) with DHCPv6 off; its IPv6 firewall behaviour is undocumented; guests have no IPv6 setting in OpenTofu, so every guest takes SLAAC addresses (E-046: 6–7 global addresses each); VM 120 has no host input filter
+- **Score**: inherent L4 × I4 = 16, residual L3 × I3 = 9
 - **Likelihood**: (a) is certain today; (b) needs the router to pass inbound IPv6 and a listening service that the host firewall allows
-- **Impact**: I3 with controls: DNS filtering lost on the LAN, no data exposure shown. Host controls (from code, not yet verified on the hosts): CT firewalls are `table inet` with default drop and IPv4-only allow rules, so only ICMP and Tailscale UDP 41641 are open over IPv6; Docker publishes ports on the IPv4 address only; pve firewall `policy_in: DROP` covers IPv6 too; Windows Firewall on (E-009). Unfiltered over IPv6 if VM 120 has a global address: its SSH (key-only; DOCKER-USER is iptables IPv4 only)
+- **Impact**: I3 with controls: DNS filtering lost on the LAN, no data exposure shown. Checked on the hosts (E-046): CT firewalls are `table inet` with default drop and IPv4-only allow rules, so only ICMP and Tailscale UDP 41641 are open over IPv6; Docker publishes ports on the IPv4 address only; pve has no global IPv6 and its firewall `policy_in: DROP` covers IPv6; Windows Firewall on (E-009). Unfiltered over IPv6: VM 120's SSH (key-only) and LLMNR 5355, so the router's IPv6 firewall is the only filter for them
 - **Treatment**: mitigate, with planned fixes
 - **Controls**: router firewall on (E-043); DHCPv6 off; host firewalls above; services need MFA or keys
-- **Planned fix**: B-14 stop the router handing out ISP IPv6 DNS (RA off, or RDNSS = Pi-hole); B-16 check every host for global IPv6 and firewall families. If a guest has a global address, the proposed IaC fix is a sysctl in roles/base (`net.ipv6.conf.{all,default}.accept_ra=0`, or `disable_ipv6=1`; net sysctls work in unprivileged CTs) so no guest takes SLAAC, since OpenTofu's `ip_config` has no "IPv6 off". Not roles/firewall on VM 120: its `flush ruleset` would wipe Docker's rules. pve stays under its own firewall (`policy_in: DROP` covers IPv6)
+- **Planned fix**: B-14 stop the router handing out ISP IPv6 DNS (RA off, or RDNSS = Pi-hole); B-16 turn IPv6 off on VM 120's NIC (proposal in B-16). CTs need no change: their `inet` default drop already covers IPv6. Not roles/firewall on VM 120: its `flush ruleset` would wipe Docker's rules
 
 ### R-033
 **DHCP clients keep addresses inside the static range .11–.49**
