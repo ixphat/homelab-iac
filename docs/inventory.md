@@ -51,7 +51,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Router | ISP user account | Admin | Default password (R-026) |
 | SaaS: GitHub, Cloudflare, Tailscale (via GitHub), healthchecks.io, Discord | owner | Admin | MFA where evidenced (E-007, E-008) |
 
-Single user: the owner is the only user of every app; the household only uses Pi-hole DNS.
+Single user: the owner is the only user of every app and of Pi-hole (via Tailscale DNS, ADR-001); the household uses the router's DNS (1.1.1.1, 1.0.0.1).
 
 ## Certificate Transparency (quarterly)
 

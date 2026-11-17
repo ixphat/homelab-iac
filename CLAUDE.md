@@ -6,7 +6,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with
 - Fedora PC (off-site, dorm): native Fedora, niri + DMS, fish shell: commands the owner runs there must work in fish or be wrapped in `bash -c '...'`; no interop wall, so the agent has the owner's full user
 - Each PC has its own SSH key (passphrase), PVE token and Tailscale node, revocable on their own; no tfvars or token files: `PROXMOX_VE_API_TOKEN` and `TF_VAR_state_passphrase` are typed per command with `read -s`, never put in shell config
 - pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service
-- Pi-hole 192.168.1.14 (CT 114, DNS only), service IPs .11–.49, VMID = 100 + last octet
+- Pi-hole 192.168.1.14 (CT 114, DNS only) serves only the owner's devices: Tailscale DNS global nameserver .14, override on (ADR-001); service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
   - Keep the wildcard cert: never per-name certs (they publish names in Certificate Transparency logs); never reuse the leaked names vaultwarden.ixphat.xyz and uptime.ixphat.xyz (E-036)
   - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
@@ -43,8 +43,8 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with
   - Sites with `auth: true` in `caddy_proxies` get Caddy forward_auth (two_factor, group admins); their `probe:` path is bypassed only for CT 116/117 (GET/HEAD, exact path). Caddy strips the `authelia_session` cookie from every upstream and closes idle connections to Authelia after 5 s (Authelia's read timeout is 6 s, else 408 noise)
   - Break-glass: `-e authelia_forward_auth=false` on services.yml --limit caddy removes every forward_auth (template uses `| bool`: -e passes a string); docs/incident-response.md, tested E-038
   - 9091 only from Caddy, metrics 9959 only from CT 116 (alerts AuthFailures, AuthBanned); DB backup = vzdump only (lost DB = re-enrol 2FA; restore needs `storage_key`)
-- Single user: the owner is the only user of every app; the household only uses Pi-hole DNS
-- DHCP stays on the router (DNS .14, fallback 1.1.1.1) so the network works when pve is down; Pi-hole DHCP off
+- Single user: the owner is the only user of every app and of Pi-hole; the household is not filtered (router DNS, ISP IPv6 RA DNS accepted, R-032)
+- DHCP stays on the router (DNS 1.1.1.1, 1.0.0.1) so the household never depends on pve; Pi-hole DHCP off. If CT 113/114 is down, owner devices lose DNS. Pi-hole is the only Tailscale global nameserver on purpose (no 1.1.1.1: parallel queries would leak blocked domains). Break-glass: `tailscale set --accept-dns=false` on the affected device (tailnet stays up; reach hosts by 100.x or LAN IP), revert with `--accept-dns=true`; if no device works, turn "Override DNS servers" off in the Tailscale admin console from a phone on mobile data. Never turn Tailscale itself off: that cuts the way in to fix it
 - Tailscale subnet router 192.168.1.13 (CT 113, userspace mode) advertises 192.168.1.0/24; split DNS ixphat.xyz → .14
 - Router 192.168.1.1, its DHCP pool is .50–.99; never assign static IPs in that range
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it
