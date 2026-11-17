@@ -4,7 +4,8 @@
     that:
       - authelia_secrets.values() | map(attribute='value') | select('match', '^[A-Za-z0-9]{64,}$') | list | length == authelia_secrets | length
       - vault_authelia_phat_password_hash.startswith('$argon2id$')
-    fail_msg: vault_authelia_* missing or wrong format (64+ alphanumeric secrets, argon2id hash)
+      - authelia_grafana_client_digest.startswith('$pbkdf2-sha512$')
+    fail_msg: vault_authelia_* missing or wrong format (64+ alphanumeric secrets, argon2id hash, pbkdf2-sha512 digest)
     quiet: true
   no_log: true
 
@@ -77,6 +78,25 @@
   notify: Restart authelia
   ignore_errors: "{{ ansible_check_mode }}"
 
+# Read by the config's template filter, so the digest stays out of --diff
+- name: Grafana OIDC client digest
+  ansible.builtin.copy:
+    dest: /etc/authelia/secrets/oidc_grafana_digest
+    content: "{{ authelia_grafana_client_digest }}"
+    owner: root
+    group: authelia
+    mode: "0440"
+  no_log: true
+  notify: Restart authelia
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# OIDC signing key, made on CT 118 and never leaves it (vzdump only). Lost = rerun: Grafana fetches the new public key
+- name: OIDC signing key
+  ansible.builtin.command: openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /etc/authelia/oidc.key
+  args:
+    creates: /etc/authelia/oidc.key
+  notify: Restart authelia
+
 # Self-signed cert for the Caddy -> Authelia hop; Caddy trusts exactly this cert (caddy_proxies backend_cert).
 # shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (authelia, then caddy) to replace it
 - name: TLS key and cert
@@ -97,6 +117,7 @@
   loop:
     - { name: tls.key, mode: "0440" }
     - { name: tls.crt, mode: "0444" }
+    - { name: oidc.key, mode: "0440" }
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Users file
@@ -132,7 +153,7 @@
     mode: "0440"
     # Same env as the unit, so the check sees the secrets
     validate: >-
-      env {% for name, s in authelia_secrets.items() %}{{ s.env }}_FILE=/etc/authelia/secrets/{{ name }} {% endfor %}
+      env X_AUTHELIA_CONFIG_FILTERS=template {% for name, s in authelia_secrets.items() %}{{ s.env }}_FILE=/etc/authelia/secrets/{{ name }} {% endfor %}
       authelia validate-config --config %s
   notify: Restart authelia
   ignore_errors: "{{ ansible_check_mode }}"

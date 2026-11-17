@@ -9,3 +9,6 @@ authelia_secrets:
   session_secret: { env: AUTHELIA_SESSION_SECRET, value: "{{ vault_authelia_session_secret }}" }
   storage_key: { env: AUTHELIA_STORAGE_ENCRYPTION_KEY, value: "{{ vault_authelia_storage_key }}" }
   jwt_secret: { env: AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET, value: "{{ vault_authelia_jwt_secret }}" }
+  oidc_hmac_secret: { env: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET, value: "{{ vault_authelia_oidc_hmac_secret }}" }
+# OIDC client for Grafana: pbkdf2-sha512 digest of vault_grafana_oidc_client_secret (`authelia crypto hash generate pbkdf2 --variant sha512` on CT 118)
+authelia_grafana_client_digest: "{{ vault_authelia_grafana_client_digest }}"
