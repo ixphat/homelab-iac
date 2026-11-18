@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Ansible --vault-password-file: prints the vault password from rbw (ops account). Never falls back.
+set -euo pipefail
+rbw unlocked 2>/dev/null || { echo "rbw is locked: run rbw unlock first" >&2; exit 1; }
+exec rbw get "${HOMELAB_RBW_VAULT_ITEM:-homelab-ansible-vault}"

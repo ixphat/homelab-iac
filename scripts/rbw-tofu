@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs tofu with the state passphrase and this PC's PVE token from rbw, set for this one command only
+set -euo pipefail
+: "${HOMELAB_RBW_TOKEN_ITEM:?set it per PC in shell config: homelab-pve-token-fedora or homelab-pve-token-expertbook}"
+rbw unlocked 2>/dev/null || { echo "rbw is locked: run rbw unlock first" >&2; exit 1; }
+TF_VAR_state_passphrase=$(rbw get "${HOMELAB_RBW_STATE_ITEM:-homelab-tofu-state}")
+PROXMOX_VE_API_TOKEN=$(rbw get "$HOMELAB_RBW_TOKEN_ITEM")
+export TF_VAR_state_passphrase PROXMOX_VE_API_TOKEN
+exec tofu "$@"

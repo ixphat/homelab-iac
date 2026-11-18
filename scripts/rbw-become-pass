@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Ansible --become-password-file: prints phat's sudo password on pve from rbw. Never falls back.
+set -euo pipefail
+rbw unlocked 2>/dev/null || { echo "rbw is locked: run rbw unlock first" >&2; exit 1; }
+exec rbw get "${HOMELAB_RBW_BECOME_ITEM:-homelab-pve-sudo}"
