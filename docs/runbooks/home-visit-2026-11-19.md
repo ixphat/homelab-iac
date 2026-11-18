@@ -21,6 +21,7 @@ Log each part as its own evidence entry (next free E-number). pve commands run f
 ## 2. pve upgrade
 
 - [ ] Check run from an admin PC: `ansible-playbook host.yml --tags upgrade --ask-vault-pass -K --check --diff` (in the usual ssh-agent wrapper); only the upgrade task should change
+- [ ] Keep the admin PC awake and its terminal open for the whole upgrade run (a sleep or closed terminal kills apt mid-upgrade)
 - [ ] Real run, same command without `--check`; the play warns that a reboot is needed (it never reboots itself)
 - [ ] Reboot from the pve console or `sudo systemctl reboot`, and go straight into the BIOS (step 3)
 
