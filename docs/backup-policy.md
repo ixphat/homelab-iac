@@ -50,8 +50,10 @@ Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-
 | Secret | Copies | Safe test (owner, Fedora WSL in `~/homelab-iac` unless noted) |
 |---|---|---|
 | Vaultwarden master password | Paper only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
-| Ansible vault password | Vaultwarden + paper | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
-| OpenTofu state passphrase | Vaultwarden + paper | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
+| Vaultwarden `ops` master password (rbw on both admin PCs) | Main Vaultwarden account + paper | Once per copy: log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
+| Vaultwarden `ops` 2FA recovery code | Paper | None (using it turns 2FA off): check present |
+| Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
+| OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
 | SSH key passphrases (WSL, Windows) | Vaultwarden + paper | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
 | Proxmox TOTP recovery keys | Vaultwarden + paper | None (single use): check count matches what was issued |
 | Vaultwarden 2FA recovery code | Paper (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
