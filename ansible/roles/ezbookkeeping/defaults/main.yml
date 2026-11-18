@@ -7,5 +7,5 @@ ezbookkeeping_domain: "ezb.{{ proxy_domain }}"
 # secret_key lives in vault.yml (vault_ezbookkeeping_secret_key), reused from the old install
 # Login: Authelia OIDC, matched by username (phat); first OIDC login asks the ezb password once to link.
 # Password login is break-glass: rerun with -e ezbookkeeping_password_login=true
-ezbookkeeping_password_login: true # stage 1: on until the account is linked
+ezbookkeeping_password_login: false # account linked to Authelia (2026-11-18)
 # OIDC client secret lives in vault.yml (vault_ezbookkeeping_oidc_client_secret)

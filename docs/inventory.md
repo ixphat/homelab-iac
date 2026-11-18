@@ -44,7 +44,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password + passkey/TOTP |
 | Immich family, camellia | owner, admin account | Admin (users, jobs; settings come from the repo) | Password; break-glass only once password login is off (`immich_password_login`) |
 | Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth); no `immich_role` claim and Auto Register off, so OIDC never creates users or admins |
-| ezBookkeeping | owner | Admin | Password |
+| ezBookkeeping | owner, one daily account (web + phone PWA) | Admin | Authelia OIDC (two factors), linked by hand (Security → Third-Party Login); password login off, break-glass only (`ezbookkeeping_password_login`); auto-register off, so OIDC never creates users |
 | Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
 | Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login (password + passkey/TOTP) |
 | Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key in vault |
