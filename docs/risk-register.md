@@ -342,7 +342,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-030
 **A critical secret has only one working copy, or an untested one**
-- **Asset**: Ansible vault password, OpenTofu state passphrase, SSH key passphrases, Vaultwarden master password and 2FA recovery code, Proxmox TOTP recovery keys, Ente, GitHub and Cloudflare recovery codes
+- **Asset**: Ansible vault password, OpenTofu state passphrase, SSH key passphrases, Vaultwarden master password and 2FA recovery code, Proxmox TOTP recovery keys, Ente, GitHub and Cloudflare recovery codes, Authelia second factor (passkey; TOTP as backup)
 - **Threat**: the only working copy is lost (distro removed, PC lost, Vaultwarden down) or the backup copy is wrong; the secret can't be recovered and what it protects must be rebuilt or is lost
 - **Weakness**: a copy that was written down but never tested looks like a control without being one; secrets typed into a shell can differ from what was noted (`$`, `!` expansion)
 - **Score**: inherent L4 × I5 = 20 (it happened: [INC-001](incidents/INC-001-vault-password-loss.md)), residual L1 × I5 = 5
@@ -350,6 +350,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**:
   - Every critical secret in Vaultwarden and on paper; Vaultwarden master password and 2FA recovery code on paper only (they can't be read from inside Vaultwarden when locked out)
   - Quarterly [secrets recovery test](backup-policy.md#secrets-recovery-test): both copies found, tested where safe, result logged; baseline for the vault password 2026-11-16 (both copies OK)
+  - Authelia passkey is stored in Vaultwarden, so it syncs to every device with Vaultwarden and is in its backups; it is not tied to one device. If Vaultwarden is down: Authelia TOTP (seed in Ente Auth, a separate app), then break-glass (`authelia_forward_auth=false`, Grafana local `admin`)
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password typed with `--ask-vault-pass`, no password file
 - **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and Vaultwarden (VM 120 and its backups on the PCs) are all at home, so fire or theft can take every copy ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
 
