@@ -5,6 +5,12 @@
     fail_msg: Set vault_ezbookkeeping_secret_key in vault.yml (secret_key from the old ezbookkeeping.ini)
   no_log: true
 
+- name: OIDC client secret is set
+  ansible.builtin.assert:
+    that: vault_ezbookkeeping_oidc_client_secret is match('^[A-Za-z0-9]{64,}$')
+    fail_msg: Set vault_ezbookkeeping_oidc_client_secret (64+ alphanumeric, from Vaultwarden)
+  no_log: true
+
 - name: Group ezbookkeeping
   ansible.builtin.group:
     name: ezbookkeeping

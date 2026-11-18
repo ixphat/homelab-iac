@@ -11,7 +11,7 @@ authelia_secrets:
   jwt_secret: { env: AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET, value: "{{ vault_authelia_jwt_secret }}" }
   oidc_hmac_secret: { env: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET, value: "{{ vault_authelia_oidc_hmac_secret }}" }
 # OIDC clients. digest = pbkdf2-sha512 of the client's secret (`authelia crypto hash generate pbkdf2 --variant sha512` on CT 118);
-# secrets: vault_grafana_oidc_client_secret, vault_immich_oidc_client_secrets.<instance>
+# secrets: vault_grafana_oidc_client_secret, vault_immich_oidc_client_secrets.<instance>, vault_ezbookkeeping_oidc_client_secret
 authelia_oidc_clients:
   - id: grafana
     name: Grafana
@@ -28,4 +28,9 @@ authelia_oidc_clients:
     name: Immich (camellia)
     digest: "{{ vault_authelia_immich_client_digests.camellia }}"
     redirect_uris: ["https://camellia.{{ proxy_domain }}/auth/login", "https://camellia.{{ proxy_domain }}/user-settings", "app.immich:///oauth-callback"]
+    scopes: [openid, profile, email]
+  - id: ezbookkeeping
+    name: ezBookkeeping
+    digest: "{{ vault_authelia_ezbookkeeping_client_digest }}"
+    redirect_uris: ["https://ezb.{{ proxy_domain }}/oauth2/callback"] # fixed path in ezBookkeeping, web and mobile UI
     scopes: [openid, profile, email]
