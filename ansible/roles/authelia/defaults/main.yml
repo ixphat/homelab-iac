@@ -10,5 +10,22 @@ authelia_secrets:
   storage_key: { env: AUTHELIA_STORAGE_ENCRYPTION_KEY, value: "{{ vault_authelia_storage_key }}" }
   jwt_secret: { env: AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET, value: "{{ vault_authelia_jwt_secret }}" }
   oidc_hmac_secret: { env: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET, value: "{{ vault_authelia_oidc_hmac_secret }}" }
-# OIDC client for Grafana: pbkdf2-sha512 digest of vault_grafana_oidc_client_secret (`authelia crypto hash generate pbkdf2 --variant sha512` on CT 118)
-authelia_grafana_client_digest: "{{ vault_authelia_grafana_client_digest }}"
+# OIDC clients. digest = pbkdf2-sha512 of the client's secret (`authelia crypto hash generate pbkdf2 --variant sha512` on CT 118);
+# secrets: vault_grafana_oidc_client_secret, vault_immich_oidc_client_secrets.<instance>
+authelia_oidc_clients:
+  - id: grafana
+    name: Grafana
+    digest: "{{ vault_authelia_grafana_client_digest }}"
+    redirect_uris: ["https://grafana.{{ proxy_domain }}/login/generic_oauth"]
+    scopes: [openid, profile, groups, email]
+  # Immich: web login, account linking (user-settings) and the mobile app
+  - id: immich-family
+    name: Immich (family)
+    digest: "{{ vault_authelia_immich_client_digests.family }}"
+    redirect_uris: ["https://immich.{{ proxy_domain }}/auth/login", "https://immich.{{ proxy_domain }}/user-settings", "app.immich:///oauth-callback"]
+    scopes: [openid, profile, email]
+  - id: immich-camellia
+    name: Immich (camellia)
+    digest: "{{ vault_authelia_immich_client_digests.camellia }}"
+    redirect_uris: ["https://camellia.{{ proxy_domain }}/auth/login", "https://camellia.{{ proxy_domain }}/user-settings", "app.immich:///oauth-callback"]
+    scopes: [openid, profile, email]

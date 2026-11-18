@@ -4,7 +4,7 @@
     that:
       - authelia_secrets.values() | map(attribute='value') | select('match', '^[A-Za-z0-9]{64,}$') | list | length == authelia_secrets | length
       - vault_authelia_phat_password_hash.startswith('$argon2id$')
-      - authelia_grafana_client_digest.startswith('$pbkdf2-sha512$')
+      - authelia_oidc_clients | map(attribute='digest') | reject('match', '^\$pbkdf2-sha512\$') | list | length == 0
     fail_msg: vault_authelia_* missing or wrong format (64+ alphanumeric secrets, argon2id hash, pbkdf2-sha512 digest)
     quiet: true
   no_log: true
@@ -78,14 +78,17 @@
   notify: Restart authelia
   ignore_errors: "{{ ansible_check_mode }}"
 
-# Read by the config's template filter, so the digest stays out of --diff
-- name: Grafana OIDC client digest
+# Read by the config's template filter, so the digests stay out of --diff
+- name: OIDC client digests
   ansible.builtin.copy:
-    dest: /etc/authelia/secrets/oidc_grafana_digest
-    content: "{{ authelia_grafana_client_digest }}"
+    dest: /etc/authelia/secrets/oidc_{{ item.id }}_digest
+    content: "{{ item.digest }}"
     owner: root
     group: authelia
     mode: "0440"
+  loop: "{{ authelia_oidc_clients }}"
+  loop_control:
+    label: "{{ item.id }}"
   no_log: true
   notify: Restart authelia
   ignore_errors: "{{ ansible_check_mode }}"
