@@ -365,6 +365,7 @@
   notify: Restart grafana-server
 
 # Provisioned from the repo: edits in the UI are not saved back, change the files here
+# Loki cert: indent(8), because content: drops the task's 6 spaces and the PEM sits at 8 in the file
 - name: Grafana datasource
   ansible.builtin.copy:
     dest: /etc/grafana/provisioning/datasources/homelab.yml
@@ -389,7 +390,7 @@
             tlsAuthWithCACert: true
           secureJsonData:
             tlsCACert: |
-              {{ (monitoring_loki_cert.content | default('') | b64decode) | indent(14) }}
+              {{ (monitoring_loki_cert.content | default('') | b64decode) | indent(8) }}
   notify: Restart grafana-server
 
 - name: Enable Grafana
