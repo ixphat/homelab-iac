@@ -441,7 +441,9 @@ Signed: Phat (owner), 2026-11-16
 
 The ISP replaced the router (E-042–E-045): R-025 closed, R-026 updated, R-032 (IPv6 RA and reachability, residual 9, planned fix B-14/B-16), R-033 (clients in the static range, residual 4) and R-034 (new ISP-managed CPE, residual 8) added. R-032 is in the 9–14 band and needs the owner's acceptance with its planned fix.
 
-Signed: _pending owner review_
+Update 2026-11-19: the planned fixes are done. B-14 (E-047, E-053) keeps the RA's ISP DNS away from the owner's devices, and B-16 (E-060) removed VM 120's IPv6 and LLMNR, so R-032 dropped from 9 to 6. I have reviewed R-032 with its controls and its gaps (the household keeps the ISP's IPv6 DNS, out of scope under ADR-001; the router's inbound IPv6 filtering is untested until an IPv6-capable outside network is available, E-059), and R-026 (8), R-033 (4) and R-034 (8), and I accept their residual risks.
+
+Signed: Phat (owner), 2026-11-19
 
 ### Addendum 2026-11-17 (second admin PC)
 
