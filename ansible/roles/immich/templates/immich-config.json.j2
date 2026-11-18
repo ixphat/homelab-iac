@@ -1,0 +1,20 @@
+{# Managed by Ansible. Immich reads only this file (IMMICH_CONFIG_FILE): admin UI settings are read-only, keys left out use Immich defaults #}
+{{ {
+  "map": {"enabled": false},
+  "passkey": {"enabled": false},
+  "storageTemplate": {"enabled": true, "hashVerificationEnabled": true, "template": "{{y}}/{{MM}}/{{dd}}/{{filename}}"},
+  "passwordLogin": {"enabled": immich_password_login | bool},
+  "oauth": {
+    "enabled": true,
+    "issuerUrl": "https://auth." ~ proxy_domain,
+    "clientId": "immich-" ~ inst.name,
+    "clientSecret": vault_immich_oidc_client_secrets[inst.name],
+    "scope": "openid email profile",
+    "tokenEndpointAuthMethod": "client_secret_basic",
+    "signingAlgorithm": "RS256",
+    "profileSigningAlgorithm": "none",
+    "buttonText": "Login with Authelia",
+    "autoRegister": false,
+    "autoLaunch": false
+  }
+} | to_nice_json }}

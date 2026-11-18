@@ -9,7 +9,10 @@ services:
     volumes:
       - /mnt/immich-{{ inst.name }}:/data
       - /etc/localtime:/etc/localtime:ro
+      - ./immich-config.json:/config/immich-config.json:ro
     env_file: .env
+    environment:
+      IMMICH_CONFIG_FILE: /config/immich-config.json
     ports:
       - "{{ ansible_host }}:{{ inst.port }}:2283"
     depends_on:

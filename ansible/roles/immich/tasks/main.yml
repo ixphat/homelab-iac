@@ -9,6 +9,16 @@
     label: "{{ inst.name }}"
   no_log: true
 
+- name: Immich OIDC client secrets are set
+  ansible.builtin.assert:
+    that: vault_immich_oidc_client_secrets[inst.name] | default('') is match('^[A-Za-z0-9]{64,}$')
+    fail_msg: "Set vault_immich_oidc_client_secrets.{{ inst.name }} in vault.yml (64+ alphanumeric, from Vaultwarden)"
+  loop: "{{ immich_instances }}"
+  loop_control:
+    loop_var: inst
+    label: "{{ inst.name }}"
+  no_log: true
+
 - name: Immich instances
   ansible.builtin.include_tasks: instance.yml
   loop: "{{ immich_instances }}"

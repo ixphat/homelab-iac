@@ -50,9 +50,21 @@
     mode: "0600"
   diff: false # keep the password out of --diff output
 
+# Settings and login (OIDC client secret inside); readable by the server's uid only
+- name: Immich config of instance {{ inst.name }}
+  ansible.builtin.template:
+    src: immich-config.json.j2
+    dest: /opt/immich-{{ inst.name }}/immich-config.json
+    owner: root
+    group: "{{ inst.uid }}"
+    mode: "0640"
+  diff: false # keep the client secret out of --diff output
+  register: immich_config_file
+
 # Recreates containers when the image tags or files change
 - name: Start instance {{ inst.name }}
   community.docker.docker_compose_v2:
     project_src: /opt/immich-{{ inst.name }}
     pull: missing
+    recreate: "{{ 'always' if immich_config_file is changed else 'auto' }}" # config file is only read at start
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check

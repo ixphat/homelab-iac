@@ -5,4 +5,7 @@ immich_ml_digest: sha256:8adebf414256f6e4f837bfbb66fa94f14f4da7260e3a1d65cbba49e
 immich_postgres_image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
 immich_valkey_image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
 immich_tz: "{{ homelab_timezone }}"
+# Login: Authelia OIDC (B-17b); password login is break-glass: rerun with -e immich_password_login=true
+immich_password_login: true # set false once the daily account is linked to Authelia on both instances
+# OIDC client secrets live in vault.yml: vault_immich_oidc_client_secrets: { family: ..., camellia: ... }
 # DB passwords live in vault.yml: vault_immich_db_passwords: { family: ..., camellia: ... }
