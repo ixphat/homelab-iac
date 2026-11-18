@@ -47,22 +47,31 @@ Owner: Phat. Review: quarterly, together with a restore test and the [secrets re
 
 Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-password-loss.md): a copy that was never tested turned out wrong). For each secret: open the **Vaultwarden** item and find the **paper** copy; both must exist and match. Then test it where a safe test exists, typing the value by hand (no password files, nothing in shell history). Log only date, secret name and result, never the value.
 
+The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab secrets, C admin PCs, D recovery codes, E quarterly test log (date and OK per row, on paper too). The letter in the table below is the sheet section.
+
 | Secret | Copies | Safe test (owner, Fedora WSL in `~/homelab-iac` unless noted) |
 |---|---|---|
-| Vaultwarden master password | Paper only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
-| Vaultwarden `ops` master password (rbw on both admin PCs) | Main Vaultwarden account + paper | Once per copy: log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
-| Vaultwarden `ops` 2FA recovery code | Paper | None (using it turns 2FA off): check present |
-| Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper (key sheet, section A) | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
-| Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
-| OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
-| SSH key passphrases (WSL, Windows) | Vaultwarden + paper | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
-| Proxmox TOTP recovery keys | Vaultwarden + paper | None (single use): check count matches what was issued |
-| Vaultwarden 2FA recovery code | Paper (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
-| Authelia storage encryption key (`vault_authelia_storage_key`) | Vaultwarden + paper | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_authelia_storage_key \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it a restored Authelia DB can't be read (2FA would need re-enrolling) |
+| Vaultwarden master password | Paper A only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
+| Vaultwarden `ops` master password (rbw on both admin PCs) | Main Vaultwarden account + paper B | Once per copy: log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
+| Vaultwarden `ops` 2FA recovery code | Paper D | None (using it turns 2FA off): check present |
+| Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper C | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
+| Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper B | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
+| OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper B | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
+| SSH key passphrases (ExpertBook, Fedora PC) | Vaultwarden + paper C | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
+| Proxmox TOTP recovery keys (`phat@pam`, `root@pam`) | Vaultwarden + paper D | None (single use): check count matches what was issued |
+| Proxmox `root@pam` password | Vaultwarden + paper B | Log in to the pve GUI as `root@pam` in a private window (TOTP from Ente Auth) |
+| Proxmox `phat` password (sudo on pve) | Vaultwarden (`ops`, `homelab-pve-sudo`) + paper B | `ssh -t phat@pve.tail35e118.ts.net 'sudo -k true && echo OK'` → `OK` |
+| Router admin password | Vaultwarden + paper B | At home only: log in to the router web UI |
+| ExpertBook Windows sign-in = Microsoft account password (Windows Hello only at the lock screen, E-071) | Main Vaultwarden account + paper C | Sign in at account.microsoft.com in a private window (two-step verification) |
+| ExpertBook WSL Fedora sudo password | Main Vaultwarden account + paper C | In WSL: `sudo -k true && echo OK` → `OK` |
+| ExpertBook BitLocker recovery key (8×6 digits) | Microsoft account + main Vaultwarden account + paper C | None (would trigger recovery): elevated PowerShell `(Get-BitLockerVolume C:).KeyProtector \| ? KeyProtectorType -eq RecoveryPassword \| % KeyProtectorId` → same ID as on both copies (shows the ID, not the key). Without it a BitLocker recovery prompt (firmware update, TPM reset) locks the disk |
+| Fedora PC login/sudo password | Main Vaultwarden account + paper C | `sudo -k true && echo OK` → `OK` |
+| Vaultwarden 2FA recovery code | Paper A (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
+| Authelia storage encryption key (`vault_authelia_storage_key`) | Vaultwarden + paper B | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_authelia_storage_key \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it a restored Authelia DB can't be read (2FA would need re-enrolling) |
 | Grafana `admin` (break-glass after B-17b, E-061) | Vaultwarden + ansible-vault | Log in to grafana.ixphat.xyz in a private window |
-| Ente account password + recovery key | Vaultwarden + paper | Password: log in on the web in a private window. Recovery key: none, check present |
-| GitHub recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
-| Cloudflare recovery codes | Vaultwarden + paper | None (single use): check present, count matches |
+| Ente Auth password + recovery key | Vaultwarden + paper A | Password: log in on the web in a private window. Recovery key: none, check present |
+| GitHub recovery codes | Vaultwarden + paper D | None (single use): check present, count matches |
+| Cloudflare recovery codes | Vaultwarden + paper D | None (single use): check present, count matches |
 
 Every admin or break-glass login also goes into Vaultwarden the day it is created (E-061): ansible-vault holds what the hosts need, Vaultwarden what the owner needs to log in.
 
