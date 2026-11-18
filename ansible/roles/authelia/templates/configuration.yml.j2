@@ -7,6 +7,7 @@ server:
   tls: # Caddy verifies this self-signed cert (no skip-verify), so passwords never cross the LAN in clear
     key: /etc/authelia/tls.key
     certificate: /etc/authelia/tls.crt
+  asset_path: /etc/authelia/assets/ # branding: logo.png + favicon.ico only, no custom CSS
 
 log:
   level: info # journald

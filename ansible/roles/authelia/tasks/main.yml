@@ -123,6 +123,16 @@
     - { name: oidc.key, mode: "0440" }
   ignore_errors: "{{ ansible_check_mode }}"
 
+- name: Branding (logo, favicon)
+  ansible.builtin.copy:
+    src: assets/
+    dest: /etc/authelia/assets/
+    owner: root
+    group: authelia
+    mode: "0444"
+    directory_mode: "0755"
+  notify: Restart authelia
+
 - name: Users file
   ansible.builtin.template:
     src: users.yml.j2
