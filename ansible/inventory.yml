@@ -28,8 +28,11 @@ all:
             - tcp dport { 80, 443 } ip saddr {{ firewall_lan }} accept
         monitoring:
           ansible_host: 192.168.1.16
+          # Loki push (ADR-004): pve and every other guest; .13 also carries every tailnet client (R-035)
+          loki_senders: "{{ [pve_lan_ip] + (groups.containers + groups.vms) | difference(['monitoring']) | map('extract', hostvars, 'ansible_host') | list }}"
           firewall_rules:
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # Grafana, only via Caddy
+            - tcp dport 3100 ip saddr { {{ loki_senders | join(', ') }} } accept # Loki push
         gatus: # status page (roles/gatus)
           ansible_host: 192.168.1.17
           firewall_rules:

@@ -29,3 +29,10 @@
     name: grafana-server
     state: restarted
     daemon_reload: true
+
+- name: Restart loki
+  ansible.builtin.systemd_service:
+    name: loki
+    state: restarted
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package

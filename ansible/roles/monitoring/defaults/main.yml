@@ -5,3 +5,6 @@ monitoring_pve_exporter_version: 3.11.0
 # Pinned via /etc/apt/preferences.d/grafana (update.yml's full-upgrade keeps it); bump deliberately
 monitoring_grafana_version: 13.3.1
 # Admin password in vault.yml (vault_grafana_admin_password); only used when Grafana first creates its DB
+
+# Loki from apt.grafana.com, pinned via /etc/apt/preferences.d/loki; bump deliberately (ADR-004)
+monitoring_loki_version: 3.7.10

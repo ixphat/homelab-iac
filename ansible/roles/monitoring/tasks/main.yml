@@ -205,6 +205,100 @@
     name: grafana={{ monitoring_grafana_version }}
     update_cache: true
 
+# Loki (ADR-004): same Grafana repo, pinned like Grafana. The package starts it once with its
+# default config; the firewall (3100 closed until roles/firewall runs) keeps that unreachable
+- name: Pin Loki {{ monitoring_loki_version }}
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/loki
+    content: |
+      Package: loki
+      Pin: version {{ monitoring_loki_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
+- name: Install Loki
+  ansible.builtin.apt:
+    name:
+      - loki={{ monitoring_loki_version }}
+      - openssl
+  notify: Restart loki
+
+- name: Loki data folder
+  ansible.builtin.file:
+    path: /var/lib/loki
+    state: directory
+    owner: loki
+    mode: "0750"
+  ignore_errors: "{{ ansible_check_mode }}" # user loki comes with the package
+
+# The package makes user loki in nogroup (adduser --system, no --group), so nothing here uses a loki group
+# Self-signed cert for senders and Grafana; they trust exactly this cert.
+# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (monitoring, then the senders) to replace it
+- name: Loki TLS key and cert
+  ansible.builtin.command: >-
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650
+    -subj /CN=loki -addext subjectAltName=IP:{{ ansible_host }}
+    -keyout /etc/loki/tls.key -out /etc/loki/tls.crt
+  args:
+    creates: /etc/loki/tls.crt
+  notify: Restart loki
+
+- name: Loki TLS file permissions
+  ansible.builtin.file:
+    path: /etc/loki/{{ item.name }}
+    owner: "{{ item.owner }}"
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - { name: tls.key, owner: loki, mode: "0400" }
+    - { name: tls.crt, owner: root, mode: "0444" }
+  ignore_errors: "{{ ansible_check_mode }}" # not created in --check
+
+- name: Loki config
+  ansible.builtin.template:
+    src: loki.yml.j2
+    dest: /etc/loki/config.yml
+    owner: root
+    group: root
+    mode: "0644" # no secrets in it
+    validate: /usr/bin/loki -verify-config -config.file %s
+  notify: Restart loki
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Loki drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/loki.service.d
+    state: directory
+    mode: "0755"
+
+- name: Loki drop-in (sandbox)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/loki.service.d/homelab.conf
+    mode: "0644"
+    content: |
+      [Service]
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      PrivateTmp=true
+      ReadWritePaths=/var/lib/loki
+  notify: Restart loki
+
+- name: Enable Loki
+  ansible.builtin.systemd_service:
+    name: loki
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package
+
+# Grafana's Loki datasource pins this cert
+- name: Read Loki cert
+  ansible.builtin.slurp:
+    src: /etc/loki/tls.crt
+  register: monitoring_loki_cert
+  ignore_errors: "{{ ansible_check_mode }}" # not created in --check
+
 - name: Grafana OIDC client secret is set
   ansible.builtin.assert:
     that: vault_grafana_oidc_client_secret is match('^[A-Za-z0-9]{64,}$')
@@ -286,6 +380,16 @@
           url: http://127.0.0.1:9090
           isDefault: true
           editable: false
+        - name: Loki
+          uid: loki
+          type: loki
+          url: https://{{ ansible_host }}:3100
+          editable: false
+          jsonData:
+            tlsAuthWithCACert: true
+          secureJsonData:
+            tlsCACert: |
+              {{ (monitoring_loki_cert.content | default('') | b64decode) | indent(14) }}
   notify: Restart grafana-server
 
 - name: Enable Grafana
