@@ -413,10 +413,10 @@ Signed: Phat (owner), 2026-11-15
 **Logs live on the host they monitor (planned central logging, ADR-004)**
 - **Asset**: audit logs of every host and guest (logins, sudo, PVE tasks, Authelia, Caddy access)
 - **Threat**: an attacker with root on pve or on CT 116 deletes or changes the central logs to hide what they did; a compromised guest pushes fake lines labelled as another host, or floods Loki
-- **Weakness**: Loki (CT 116) and every log source run on the one pve host, and the nightly vzdump copy sits on the same machine (sdb). Loki is single-tenant and can't tell senders apart; only the CT 116 firewall limits who may push
+- **Weakness**: Loki (CT 116) and every log source run on the one pve host, and the nightly vzdump copy sits on the same machine (sdb). Loki is single-tenant and can't tell senders apart; only the CT 116 firewall limits who may push, and its allowed .13 (CT 113, the Tailscale subnet router) is also the source address of every tailnet client (R-006), so any owner device on the tailnet can push too
 - **Score**: inherent L2 × I3 = 6, residual L2 × I3 = 6
 - **Treatment**: accept (single-operator homelab). Still a gain over today: a compromised guest can no longer erase what it has already shipped
-- **Controls (once B-23 is built)**: TLS to Loki with a pinned self-signed cert; 3100 open only to the known hosts; Alloy runs without root; 30-day retention; pve admin only via the tailnet (B-10)
+- **Controls**: built in B-23 stage 1 (E-073): TLS to Loki with a pinned self-signed cert (plain HTTP refused), 3100 open only to pve and the guests (.42, .13–.15, .17, .18, .20), gRPC on 127.0.0.1, 30-day retention; pve admin only via the tailnet (B-10). With stage 2: Alloy runs without root
 - **Fix if needed**: off-box copy, e.g. a nightly LogQL export of the auth streams into the Syncthing `backups` folder (reaches the home PCs), or an off-site log service if sending auth logs to a SaaS becomes acceptable
 
 ### Addendum 2026-11-15
@@ -448,3 +448,9 @@ Signed: _pending owner review_
 The Fedora PC becomes a second admin PC ([ADR-002](decisions/ADR-002-second-admin-pc.md)). R-028 residual went from 5 to 10 with the gaps G1–G4 in E-050; G1 and G3 are fixed, G4 is known (passphrase-only LUKS) and G2 (clipboard history) is accepted (E-054), so it is back to 5. I have reviewed R-028 with its per-PC controls and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-17
+
+### Addendum 2026-11-18 (central logs, R-035)
+
+R-035 (logs live on the host they monitor, residual L2 × I3 = 6) was added with [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); stage 1 of B-23 is built (E-073). I have reviewed it with its controls, its gaps (Loki can't tell senders apart; port 3100 also accepts every tailnet client through CT 113 at .13; the central logs and their nightly vzdump copy sit on the same pve host as the sources) and its planned fix (an off-box copy of the auth streams), and I accept its residual risk.
+
+Signed: Phat (owner), 2026-11-18
