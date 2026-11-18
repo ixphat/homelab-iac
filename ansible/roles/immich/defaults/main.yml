@@ -6,6 +6,6 @@ immich_postgres_image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors
 immich_valkey_image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
 immich_tz: "{{ homelab_timezone }}"
 # Login: Authelia OIDC (B-17b); password login is break-glass: rerun with -e immich_password_login=true
-immich_password_login: true # set false once the daily account is linked to Authelia on both instances
+immich_password_login: false # daily account linked on both instances (2026-11-18)
 # OIDC client secrets live in vault.yml: vault_immich_oidc_client_secrets: { family: ..., camellia: ... }
 # DB passwords live in vault.yml: vault_immich_db_passwords: { family: ..., camellia: ... }
