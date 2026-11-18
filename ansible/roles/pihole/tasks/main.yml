@@ -73,3 +73,26 @@
   ansible.builtin.command: pihole setpassword {{ vault_pihole_password | quote }}
   changed_when: false
   no_log: true
+
+# Write-only: reads back "********" when set, "" when not (FTL v6)
+- name: Read 2FA state
+  ansible.builtin.command: pihole-FTL --config webserver.api.totp_secret
+  register: pihole_totp
+  changed_when: false
+  check_mode: false # read-only
+
+# Only when empty: setting it ends every session. Rotate: set it to '' on CT 114, rerun
+- name: Set 2FA TOTP secret
+  when: pihole_totp.stdout | trim | length == 0
+  block:
+    # FTL zero-pads a shorter seed, so the codes would not match the app
+    - name: Check TOTP seed is 32 Base32 characters (20 bytes)
+      ansible.builtin.assert:
+        that: vault_pihole_totp_secret is match('^[A-Z2-7]{32}$')
+        fail_msg: vault_pihole_totp_secret must be 32 characters A-Z / 2-7
+        quiet: true # prints the expression, never the value
+
+    - name: Set 2FA TOTP secret
+      ansible.builtin.command: pihole-FTL --config webserver.api.totp_secret {{ vault_pihole_totp_secret | quote }}
+      changed_when: true
+      no_log: true
