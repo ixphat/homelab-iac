@@ -91,7 +91,7 @@ A missing or failing copy is fixed the same day: re-save it from the working cop
 
 ## Accepted risks
 
-All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), no PC disk encryption incl. the `rsa_key.pem` rotation steps (R-017).
+All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), stolen PC incl. the `rsa_key.pem` rotation steps (R-017, mitigated by disk encryption on both PCs since 2026-11-18, E-071).
 
 ## Control mapping
 

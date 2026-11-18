@@ -42,6 +42,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-17 | ISP router swap: new router reviewed and hardened, lease table read (E-042–E-045, [router-baseline.md](router-baseline.md)); no status change (1.2, 4.2, 4.7, 9.2, 12.1 still 🟡: IPv6 DNS bypass R-032, clients in static range R-033, admin password pending R-026) | 16 | 28 | 3 | 9 | 34% |
 | 2026-11-17 | IPv6 check (E-046): every guest has public IPv6; VM 120 has no host input filter, its SSH and LLMNR listen on IPv6: 4.4 ✅→🟡 until B-16 | 15 | 29 | 3 | 9 | 32% |
 | 2026-11-17 | B-16 VM 120 IPv6 and LLMNR off (E-059, E-060): 4.4 🟡→✅ | 16 | 28 | 3 | 9 | 34% |
+| 2026-11-18 | ExpertBook BitLocker (E-071), Fedora PC LUKS (E-050, E-070): 3.6 ❌→✅ | 17 | 28 | 2 | 9 | 36% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -83,7 +84,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-09 | Off-site copy on the Fedora PC (kept off-site): receive-only Syncthing like the home PCs, over Tailscale | 11.4, R-009 | Only fire/theft protection; planned by owner |
 | ~~B-10~~ | pve management-plane firewall. Design in [pve-firewall-plan.md](pve-firewall-plan.md): recommended B (Tailscale on pve, 8006/22 only via `tailscale0` + .16 for monitoring, Caddy `proxmox` site removed, Tailscale ACLs); A (LAN IP allowlist, needs the router) rejected as weak against a LAN attacker (R-027). B approved and **done 2026-11-15** (E-020–E-022). CTs 113–115 firewalled and Tailscale auto-updated in round 4 (E-025, R-029) | 4.4, R-001–R-003, R-007, R-027, R-029 | — |
 | B-11 | Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so a compromised Tailscale account or control plane can't add a device. Plan: check current docs (iPhone as signer, pre-signed auth keys for pve/CT 113 rejoin), `tailscale lock init` with both PCs, disablement secrets in Vaultwarden + offline, update R-029. Do on a weekend with the ExpertBook at home | 6.4, R-029 | Not urgent: R-029 residual 5, pve still needs TOTP or the SSH key |
-| B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Owner decision; listed so it is reconsidered at review |
+| B-08 | Disk encryption on PCs (reverses the R-017 acceptance) and secure disposal procedure | 3.5, 3.6, 11.3 | Encryption done 2026-11-18 (E-071, R-017 mitigated); disposal procedure open |
 | B-12 | CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus from the pins in `roles/gatus/defaults` and fails if the SHA-256 differs from `gatus_sha256`; same job can later build Caddy with xcaddy (R-004) | 2.1, 16.x, R-031, R-004 | Only independent check of the build chain |
 | B-13 | Renew the Grafana `homepage` service-account token before it expires on 2027-11-16 (Grafana → Service accounts; new token into `vault_homepage_grafana_token`, run `services.yml --limit docker`) | 5.4 | Homepage's Proxmox/Grafana cards stop working on expiry |
 | ~~B-14~~ | **Done 2026-11-17** (E-053): Pi-hole serves the owner's devices via Tailscale DNS (global nameserver 192.168.1.14 only, override on; [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)); router DHCP DNS 1.1.1.1, 1.0.0.1, checked by a DHCPOFFER from pve. Pi-hole is the only global nameserver on purpose (no fallback: parallel queries would leak blocked domains). Household IPv6 RA DNS accepted (R-032). Left over (optional): `Resolve-DnsName doubleclick.net` on the ExpertBook → 0.0.0.0 | 9.2, R-032 | — |
@@ -126,7 +127,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 3.3 | Data access control lists | 🟡 | One uid and 0700 folder per app (`roles/immich`, `roles/ezbookkeeping`, `roles/syncthing`); secrets files 0600 root; `:ro` mounts; signups off | PCs not evidenced; virtiofs has no uid mapping (R-008) |
 | 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016); 4 cold archives of old CTs sit outside the prune, reviewed quarterly (R-013, E-029, E-030) |
 | 3.5 | Securely dispose of data | ❌ | — | Deletions are by hand: the 2026-11-16 archive cleanup used a checksummed KEEP list and a dry-run delete list (E-029), but plain `rm` is not secure disposal and there is no written procedure → B-08 |
-| 3.6 | Encrypt data on end-user devices | ❌ | `manage-bde -status C:`: Protection Off (R-017); Fedora PC: LUKS2 on / and /home (E-050) | ExpertBook: accepted risk R-017 → B-08 |
+| 3.6 | Encrypt data on end-user devices | ✅ | ExpertBook: BitLocker on C:, XTS-AES 128, TPM + recovery password, 100 % (E-071); Fedora PC: LUKS2 on / and /home (E-050, E-070) | Neither has a pre-boot PIN or TPM2/FIDO2 token beyond the default (ExpertBook TPM-only, Fedora passphrase-only) |
 
 ### 4 Secure configuration of enterprise assets and software
 

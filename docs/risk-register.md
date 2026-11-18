@@ -38,7 +38,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-014](#r-014) | Monitoring history only in vzdump | 4 | 4 | Accept |
 | [R-015](#r-015) | Monitoring runs on the host it watches | 12 | 4 | Mitigate |
 | [R-016](#r-016) | Old DB dumps pile up on the PCs | 3 | 3 | Accept |
-| [R-017](#r-017) | No disk encryption on the PCs | 8 | 8 | Accept |
+| [R-017](#r-017) | Stolen PC exposes the backups (both PCs now encrypted) | 8 | 4 | Mitigate |
 | [R-018](#r-018) | ntfy topic is secret-by-obscurity | 4 | 4 | Accept |
 | [R-019](#r-019) | Dead man's switch depends on one SaaS | 6 | 4 | Accept |
 | [R-020](#r-020) | Health probes use plain HTTP | 1 | 1 | Accept |
@@ -197,12 +197,12 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Treatment**: accept; prune by hand when space matters
 
 ### R-017
-**No disk encryption on the PCs**
+**Stolen PC exposes the backups (was: no disk encryption on the PCs)**
 - **Asset**: camellia photos and the Vaultwarden backup on the PCs, including `rsa_key.pem`
 - **Threat**: a stolen PC exposes the photos; with the live server's `rsa_key.pem` a thief could forge login tokens for vault.ixphat.xyz and fetch or delete encrypted items (not read them), from the LAN or tailnet only
-- **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
-- **Treatment**: accept (owner decision 2026-11-14: no BitLocker; `manage-bde -status C:` on the ExpertBook showed Fully Decrypted, Protection Off)
-- **Controls**: physical security; vault items stay encrypted with the master password; Vaultwarden is not internet-facing; 420a8e4
+- **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4 (was 8 until 2026-11-18)
+- **Treatment**: mitigate. Owner decision 2026-11-14 was no BitLocker (`manage-bde -status C:` showed Fully Decrypted, Protection Off); reversed 2026-11-18: ExpertBook BitLocker XTS-AES 128 with TPM, whole drive (E-071); Fedora PC LUKS2 on / and /home with its own passphrase (E-050, E-070)
+- **Controls**: disk encryption on both PCs, recovery key / passphrase on paper (key sheet C) and in Vaultwarden; physical security; vault items stay encrypted with the master password; Vaultwarden is not internet-facing; 420a8e4
 - **If a PC is lost**: rotate the key: stop vaultwarden, delete `/opt/vaultwarden/data/rsa_key*`, start it (this creates a new key and logs out all sessions)
 
 ### R-018
@@ -321,7 +321,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
   - No secret files: no tfvars; the vault password, pve sudo password, state passphrase and the PC's API token come from rbw per command (`scripts/rbw-*`, Vaultwarden account `ops` holding only those five items, [runbook](runbooks/rbw.md)); typed (`--ask-vault-pass`, `-K`, `read -s`) as fallback; shell config holds only the non-secret item name `HOMELAB_RBW_TOKEN_ITEM`
   - rbw: pinentry-curses (master password typed in the terminal, never the clipboard), `lock_timeout` 300 s. The owner unlocks only while the agent is idle (no Claude Code task running) and every documented command ends with `rbw lock`. This is the control for the socket gap: while unlocked, any process of the owner's user (the agent included) can ask rbw-agent's socket for these five secrets, and the deny rules only match command names. rbw keeps an encrypted copy of the `ops` vault on each PC (Argon2id KDF, LUKS while off); each PC can therefore read the other's PVE token, which grants nothing more (same roles) but blurs which PC used it; revoking one stays per PC
   - Secrets only in ansible-vault and the encrypted state; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
-- **Controls (ExpertBook)**: the agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` to get around the deny rules (E-026); sudo needs phat's password (E-057), so the agent can't become root to change that; Windows ssh-agent service disabled (E-019)
+- **Controls (ExpertBook)**: BitLocker on C: (XTS-AES 128, TPM + recovery password, whole drive); Windows sign-in is Windows Hello only (face, fingerprint, TPM-bound PIN), the Microsoft account password a 4-word passphrase with two-step verification; WSL sudo password changed (E-071). The agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` to get around the deny rules (E-026); sudo needs phat's password (E-057), so the agent can't become root to change that; Windows ssh-agent service disabled (E-019)
 - **Controls (Fedora PC, off-site)**: LUKS2 on / and /home, swap in zram only; DMS lock after 15 min and before suspend; Tailscale key expiry on, no Tailscale SSH; gcr-ssh-agent and ssh-agent units disabled (E-048, E-050). Other AI agents removed: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049)
 - **Gaps** (E-050): ~~G1~~ fixed 2026-11-17 (Wi-Fi in zone `public`, LLMNR off, E-054); G2 DMS clipboard history keeps copied secrets (Bitwarden does not set the password-manager hint, E-054): **mitigated for the five rbw items** (never copied since E-069), **accepted** for any other copy, history cleared at each login, PC shut down when unattended, LUKS while off, agent Read denied on `~/.cache/dms`; G3 the deny rules missed `tofu -chdir=terraform apply` and ad-hoc `ansible` (added to `.claude/settings.json` 2026-11-17, with `ssh-agent`/`ssh-add` denied); ~~G4~~ known 2026-11-17: passphrase only, no TPM2/FIDO2 token (E-054); since 2026-11-18 a 6-word passphrase, no longer the login password (E-070; Vaultwarden + paper key sheet section C). ~~G5~~ the ExpertBook WSL had password-free sudo (`/etc/sudoers.d/wsluser`), so the agent could become root and undo the interop wall; removed 2026-11-17, `sudo` denied for the agent (E-057). Also: approval fatigue
 - **Watch**: while the owner's one-command ssh-agent runs (at most 30 min), its socket in /tmp is reachable by any process of the owner's user, and the same holds for rbw's socket while unlocked: don't run either while the AI agent is working. Any `tofu apply` starts from a clean, up-to-date `main` and ends with the state committed and pushed (ADR-002)
