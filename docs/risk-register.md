@@ -56,6 +56,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-032](#r-032) | Router IPv6 RA gives the household ISP DNS; LAN hosts get public IPv6 | 16 | 6 | Mitigated (B-16 done); household DNS accepted (ADR-001) |
 | [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | 4 | Accept (fix B-15) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
+| [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -405,6 +406,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](router-baseline.md) catches an ISP reset. These compensate for the settings the owner can't see or change
 - **Gaps**: admin password pending (R-026); user remote management not visible to this account, so not checkable (accepted); IPv6 inbound filtering untested (R-032, E-059)
 - **Fix if needed**: ONT in bridge mode with an own router the owner patches (also gives VLANs for R-027)
+
+### R-035
+**Logs live on the host they monitor (planned central logging, ADR-004)**
+- **Asset**: audit logs of every host and guest (logins, sudo, PVE tasks, Authelia, Caddy access)
+- **Threat**: an attacker with root on pve or on CT 116 deletes or changes the central logs to hide what they did; a compromised guest pushes fake lines labelled as another host, or floods Loki
+- **Weakness**: Loki (CT 116) and every log source run on the one pve host, and the nightly vzdump copy sits on the same machine (sdb). Loki is single-tenant and can't tell senders apart; only the CT 116 firewall limits who may push
+- **Score**: inherent L2 × I3 = 6, residual L2 × I3 = 6
+- **Treatment**: accept (single-operator homelab). Still a gain over today: a compromised guest can no longer erase what it has already shipped
+- **Controls (once B-23 is built)**: TLS to Loki with a pinned self-signed cert; 3100 open only to the known hosts; Alloy runs without root; 30-day retention; pve admin only via the tailnet (B-10)
+- **Fix if needed**: off-box copy, e.g. a nightly LogQL export of the auth streams into the Syncthing `backups` folder (reaches the home PCs), or an off-site log service if sending auth logs to a SaaS becomes acceptable
 
 ### Addendum 2026-11-15
 

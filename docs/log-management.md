@@ -27,7 +27,7 @@ Logs are only readable by root or the service user (journal: root and `adm`; pve
 
 ## Gaps
 
-- No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab)
+- No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
 - pveproxy access log only 7 days; changing it means editing a PVE-owned logrotate file
 - Caddy access logs include query strings, e.g. Immich share-link keys; Caddy redacts the `Authorization` and `Cookie` headers
 - Tailnet clients all show as 192.168.1.13 (R-006)
