@@ -57,7 +57,7 @@ The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab
 | Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper C | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
 | Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper B | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
 | OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper B | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
-| SSH key passphrases (ExpertBook, Fedora PC) | Vaultwarden + paper C | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
+| SSH key passphrases (ExpertBook, Fedora PC; one per PC, different since 2026-11-19) | Vaultwarden + paper C | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
 | Proxmox TOTP recovery keys (`phat@pam`, `root@pam`) | Vaultwarden + paper D | None (single use): check count matches what was issued |
 | Proxmox `root@pam` password | Vaultwarden + paper B | Log in to the pve GUI as `root@pam` in a private window (TOTP from Ente Auth) |
 | Proxmox `phat` password (sudo on pve) | Vaultwarden (`ops`, `homelab-pve-sudo`) + paper B | `ssh -t phat@pve.tail35e118.ts.net 'sudo -k true && echo OK'` → `OK` |
