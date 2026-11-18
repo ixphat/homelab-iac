@@ -13,7 +13,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   }
 
   memory {
-    dedicated = 2048
+    dedicated = 3072 # 3 GB since Loki (ADR-004)
   }
 
   operating_system {
@@ -23,7 +23,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
 
   disk {
     datastore_id = "local-lvm"
-    size         = 16
+    size         = 24 # grow only; Loki data (ADR-004)
   }
 
   network_interface {
