@@ -1,6 +1,7 @@
 # ADR-004: Central logs with Loki + Alloy
 
 - Status: Proposed (design approved by the owner 2026-11-18; becomes Accepted once built, B-23)
+- Progress: stage 1 built 2026-11-18 (Loki 3.7.10 + Grafana datasource on CT 116, E-073); Alloy next
 - Date: 2026-11-18
 - Related: CIS 8.1–8.3, B-07, B-23, R-035, R-028, B-21, docs/log-management.md
 
