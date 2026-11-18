@@ -26,7 +26,6 @@ all:
           ansible_host: 192.168.1.15
           firewall_rules:
             - tcp dport { 80, 443 } ip saddr {{ firewall_lan }} accept
-            - udp dport 443 ip saddr {{ firewall_lan }} accept # HTTP/3
         monitoring:
           ansible_host: 192.168.1.16
           firewall_rules:

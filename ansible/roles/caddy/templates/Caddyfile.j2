@@ -1,6 +1,10 @@
 # Managed by Ansible (caddy_proxies in group_vars/all/main.yml)
 {
 	acme_dns cloudflare {env.CF_API_TOKEN}
+	# No HTTP/3: one listener for all sites (can't be per site); udp/443 stays closed (roles/firewall)
+	servers {
+		protocols h1 h2
+	}
 }
 
 {% set authelia = caddy_proxies | selectattr('name', 'equalto', 'auth') | first %}
