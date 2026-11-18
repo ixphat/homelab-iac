@@ -52,6 +52,7 @@ Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-
 | Vaultwarden master password | Paper only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
 | Vaultwarden `ops` master password (rbw on both admin PCs) | Main Vaultwarden account + paper | Once per copy: log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
 | Vaultwarden `ops` 2FA recovery code | Paper | None (using it turns 2FA off): check present |
+| Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper (key sheet, section A) | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
 | Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
 | OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
 | SSH key passphrases (WSL, Windows) | Vaultwarden + paper | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
