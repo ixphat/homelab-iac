@@ -57,6 +57,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | — | Closed 2026-11-19 (B-15, E-079) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 | [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
+| [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -422,6 +423,17 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: built in B-23 stage 1 (E-073): TLS to Loki with a pinned self-signed cert (plain HTTP refused), 3100 open only to pve and the guests (.42, .13–.15, .17, .18, .20), gRPC on 127.0.0.1, 30-day retention; pve admin only via the tailnet (B-10). With stage 2: Alloy runs without root
 - **Fix if needed**: off-box copy, e.g. a nightly LogQL export of the auth streams into the Syncthing `backups` folder (reaches the home PCs), or an off-site log service if sending auth logs to a SaaS becomes acceptable
 
+### R-036
+**pve can need hands-on recovery while the owner is off-site**
+- **Asset**: availability of every service (photos, password vault, DNS for the owner's devices)
+- **Threat**: after a power cut, an update reboot or a hardware fault, pve doesn't get back to the OS (POST stop, memory, disk) and nobody at home acts; services stay down until the next visit
+- **Weakness**: one physical host; the owner lives off-site; remote admin goes through pve's own Tailscale, which needs the OS running (R-029); no remote power or console. Seen in [INC-003](incidents/INC-003-pve-post-failure-ram.md): a POST stop the owner fixed only because they were at home
+- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6. The household is not affected (router DNS, ADR-001) and data is not at risk, so impact stays moderate even for several days
+- **Treatment**: mitigate, then accept
+- **Controls**: AC Recovery = Power On, POST continues on warnings, new CMOS battery, power-cut test passed (E-077, E-078); RAM layout that passes POST (E-081); PVE upgrades with a reboot only at home visits (B-18 runbook); Gatus, Alertmanager and the healthchecks.io dead man's switch tell the owner within minutes; DNS break-glass for the owner's devices (ADR-001)
+- **Gaps**: boot without monitor and keyboard not yet retested; the [home-helper card](runbooks/home-helper.md) exists but hasn't been walked through with the helper
+- **Fix if needed**: walk the helper through the card once; later remote power or console (e.g. Intel AMT, if this board has it), weighed against its own attack surface
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -459,3 +471,9 @@ Signed: Phat (owner), 2026-11-17
 R-035 (logs live on the host they monitor, residual L2 × I3 = 6) was added with [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); stage 1 of B-23 is built (E-073). I have reviewed it with its controls, its gaps (Loki can't tell senders apart; port 3100 also accepts every tailnet client through CT 113 at .13; the central logs and their nightly vzdump copy sit on the same pve host as the sources) and its planned fix (an off-box copy of the auth streams), and I accept its residual risk.
 
 Signed: Phat (owner), 2026-11-18
+
+### Addendum 2026-11-19 (home visit, R-036)
+
+At the home visit (B-18) pve was upgraded, its BIOS set to power on after a power loss, and a power-cut test passed (E-075–E-078). R-033 is closed (E-079). R-026 stays at 8, with its fix moved to the owner's own router (B-25). A planned reboot then ended in a POST stop ([INC-003](incidents/INC-003-pve-post-failure-ram.md)), which added R-036 (pve needs hands-on recovery while the owner is off-site, residual 6). I have reviewed R-036 with its controls, its gaps and its planned fix (walking the helper through the home-helper card) and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-19

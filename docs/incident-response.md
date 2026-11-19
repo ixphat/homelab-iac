@@ -5,6 +5,7 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 ## 17.1 Who handles incidents
 
 - **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
+- **Hands at home**: a family member may power-cycle pve and report the LED code or screen when I ask, using the [home-helper card](runbooks/home-helper.md); no credentials, no decisions (R-036).
 - **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household only uses Pi-hole DNS.
 
 ## 17.2 Contacts

@@ -6,7 +6,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 
 | Asset | Address | Role | Managed by |
 |---|---|---|---|
-| pve (Proxmox host) | 192.168.1.42 | Hypervisor, backups to `backup-hdd` | `ansible/host.yml` |
+| pve (Proxmox host; Dell OptiPlex 5060, BIOS 1.29.0, RAM DIMM1/2 8 GB + DIMM3/4 4 GB: keep this layout, INC-003) | 192.168.1.42 | Hypervisor, backups to `backup-hdd` | `ansible/host.yml` |
 | CT 113 tailscale | 192.168.1.13 | Tailscale subnet router | `terraform/tailscale.tf`, `roles/tailscale` |
 | CT 114 pihole | 192.168.1.14 | DNS | `terraform/pihole.tf`, `roles/pihole` |
 | CT 115 caddy | 192.168.1.15 | Reverse proxy, TLS | `terraform/caddy.tf`, `roles/caddy` |
