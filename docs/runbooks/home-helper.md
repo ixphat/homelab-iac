@@ -1,6 +1,6 @@
 # Home helper card
 
-For a family member at home when the owner is away and the home server (pve) is down. One page, plain words. Print it and keep it next to the server. Risk: [R-036](../risk-register.md#r-036).
+For a family member at home when the owner is away and the home server (pve) is down. One page, plain words. Print it and keep it next to the server. Risk: [R-036](../risk-register.md#r-036). Thai version: [home-helper-th.md](home-helper-th.md).
 
 **The server**: the Dell PC (OptiPlex 5060) the owner showed you. It normally runs day and night with a white power light.
 
@@ -14,7 +14,7 @@ For a family member at home when the owner is away and the home server (pve) is 
    - blinking orange (amber) and white: count it, e.g. "2 orange, then 7 white"
 2. **Turn it on**: press the power button once, briefly (less than 1 second).
 3. **Restart it after a power cut**: pull the power plug out of the PC, wait 30 seconds, plug it back in. It switches on by itself. Don't press anything else.
-4. **Show the owner the screen** (only if they ask): plug in the monitor's blue cable, switch the monitor on and read the text out loud or send a photo. Cover any sticker with a serial number.
+4. **Show the owner the screen** (only if they ask): plug the short black braided cable (DisplayPort, 1 m) into the monitor and the server, switch the monitor on and read the text out loud or send a photo. Cover any sticker with a serial number. Never unplug the blue cable: it is the network.
 5. **Wait**: after any of these, it takes about 5 minutes before the owner can see it again.
 
 ## Never
