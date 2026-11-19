@@ -72,6 +72,6 @@ Run from the ExpertBook with the rbw command forms from CLAUDE.md; pve reached b
 | 4. Post-checks | Green 20:11–20:13 | E-077 |
 | 5. Power-cut test | Powered on by itself, Gatus green about 4 min after plug-in, data disk clean | E-078 |
 | 6. Router and LAN | R-026 deferred to the owner's own router (B-25); B-15 done; Syncthing direct over the LAN proven | E-079, E-080 |
-| Extra | Reboot without monitor and keyboard ended in a POST stop (memory), fixed with another RAM layout; 76 min outage | E-081, [INC-003](../incidents/INC-003-pve-post-failure-ram.md) |
+| Extra | Reboot without monitor and keyboard ended in a POST stop (memory), fixed with another RAM layout; 76 min outage | E-081, E-082, [INC-003](../incidents/INC-003-pve-post-failure-ram.md) |
 
-Still open: reboot without monitor and keyboard (retest before leaving), the router's inbound IPv6 test (R-032, needs an outside IPv6 network). Lessons for the next visit: change one thing per boot; after a reboot judge Gatus by results newer than the boot; with pve down, use `tailscale set --accept-dns=false`, never turn Tailscale off.
+Headless retest the same night: warm reboot and a power cut, both boot without monitor and keyboard (E-082). Afterwards the ExpertBook went back to normal: subnet routes on, `accept-dns=true`, pve reached by name again. Still open: the router's inbound IPv6 test (R-032, needs an outside IPv6 network). Lessons for the next visit: change one thing per boot; after a reboot judge Gatus by results newer than the boot; with pve down, use `tailscale set --accept-dns=false`, never turn Tailscale off.

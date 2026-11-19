@@ -36,14 +36,14 @@ Not proven. What is known:
 - No stick is faulty (each passes alone); both layouts use the same four sticks. Which slots share a channel was not checked
 - The battery swap at 19:31 reset the BIOS, including the memory settings it keeps between boots. Three boots with the old layout still worked; the failing one was the first warm reboot without monitor and keyboard
 
-Most likely: memory setup with four mixed sticks (2 × 8 GB + 2 × 4 GB) is marginal after the BIOS reset, and the rearranged layout gets through it. A missing keyboard is less likely: the same failure stayed with the keyboard attached. Whether pve boots without a keyboard is retested separately.
+Most likely: memory setup with four mixed sticks (2 × 8 GB + 2 × 4 GB) is marginal after the BIOS reset, and the rearranged layout gets through it. A missing keyboard is ruled out: the failure stayed with the keyboard attached, and with the new layout pve boots without one (E-082).
 
 ## Corrective actions
 
 | # | Action | Owner | Status |
 |---|---|---|---|
 | 1 | Keep the working RAM layout; note it in the inventory | Owner | Done 2026-11-19 (E-081) |
-| 2 | Retest a reboot without monitor and keyboard while someone is at home | Owner | Planned 2026-11-20 morning |
+| 2 | Retest a reboot without monitor and keyboard while someone is at home | Owner | Done 2026-11-19 23:22–23:31: warm reboot and power cut both boot (E-082) |
 | 3 | Home-helper card: what a non-technical person at home may do (power cycle, read the LED code, report the screen), no credentials | Owner | Written 2026-11-19 ([home-helper.md](../runbooks/home-helper.md)); walk-through open |
 | 4 | New risk [R-036](../risk-register.md#r-036): pve can need hands-on recovery while the owner is off-site | Owner | Added and accepted 2026-11-19 |
 | 5 | Later: two matched sticks (2 × 16 GB) instead of four mixed ones | Owner | Open, optional |
