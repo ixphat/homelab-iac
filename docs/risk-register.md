@@ -47,7 +47,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-023](#r-023) | Some admin web UIs have no MFA (break-glass Grafana `admin`, Vaultwarden `/admin`) | 10 | 5 | Accept |
 | [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | — | Closed 2026-11-17 (router replaced, see R-034) |
-| [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept |
+| [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept (fix B-25) |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change; two admin PCs, one off-site | 15 | 5 | Mitigate + accept (G2 accepted outside rbw) |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
@@ -288,6 +288,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
 - **Update 2026-11-17**: the ISP replaced the router (T625Pro, [R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](router-baseline.md)). Close this risk once the owner has set and tested a unique password
+- **Update 2026-11-19 (home visit)**: password change deferred (owner decision). The router is the ISP's CPE (R-034), and the last changed password ended in an ISP reset (E-011). Fix: the owner's own router (GL.iNet, B-25) with a unique password from Vaultwarden; then close this risk. Score unchanged (8), accepted until then
 
 ### R-027
 **IP camera and air conditioner share the flat LAN with pve, the guests and the router admin page**
