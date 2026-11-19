@@ -54,7 +54,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-030](#r-030) | A critical secret has only one working copy | 20 | 5 | Mitigate + accept |
 | [R-031](#r-031) | Gatus binary is built from source on the admin PC | 6 | 3 | Mitigate + accept (planned fix) |
 | [R-032](#r-032) | Router IPv6 RA gives the household ISP DNS; LAN hosts get public IPv6 | 16 | 6 | Mitigated (B-16 done); household DNS accepted (ADR-001) |
-| [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | 4 | Accept (fix B-15) |
+| [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | — | Closed 2026-11-19 (B-15, E-079) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 | [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
 
@@ -390,6 +390,8 @@ Signed: Phat (owner), 2026-11-15
 - **History**: a ULA-only LAN (router Static prefix + Pi-hole ULA as IPv6 DNS) was planned on 2026-11-17 and dropped for ADR-001 before any change
 
 ### R-033
+**Closed 2026-11-19**: both clients identified as the owner's iPad and iPhone and moved to .55 and .61; the router's client list shows nothing else in .11–.49 (E-079). Kept for history.
+
 **DHCP clients keep addresses inside the static range .11–.49**
 - **Asset**: service IPs .11–.49 (a future guest, or a guest that is down)
 - **Threat**: an IP conflict when a new guest is created at that address, or a client takes a service IP while its guest is stopped; DNS and Caddy then point at the wrong device

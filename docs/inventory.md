@@ -15,7 +15,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP fiber ONT, True Gigatex T625Pro since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
-| ExpertBook (Windows 11) | DHCP (seen at .50, Ethernet) | Admin PC, backup copy | Manual, E-009 |
+| ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
 
 Static addresses: .11–.49, VMID = 100 + last octet.
@@ -78,3 +78,4 @@ Check every row of 5.1 and each app's user list: an account unused for 45 days o
 | 2026-11-15 | Tailnet: 5 devices, all owner's; iPad last seen 87 days ago, kept (still in use). LAN: owner listed devices from memory, router lease table not checked yet | Every app has only the owner's account; pve users and tokens match `host.yml` | No unknown device or account (E-016) |
 | 2026-11-15 | Ping sweep from pve: 11 hosts; all servers and .50 (ExpertBook) match; .51, .54, .56 unidentified (.56 randomized MAC, likely a phone). Router lease table blocked (E-011) | — | Open: identify .51, .54, .56 once the router password is reset (E-017) |
 | 2026-11-17 | Router swapped by the ISP; lease table after reboot: ExpertBook .50, Windows 10 PC .51, phones .52, .56; two randomized-MAC Wi-Fi clients still at .35 and .41 (static range) | — | Open: identify and move .35, .41 (R-033, B-15) |
+| 2026-11-19 | Router "Lan Host Information" after a router reboot: every client in .50–.61. .35/.41 were the owner's iPad and iPhone (randomized MACs), now .55/.61; father's PC .50, ExpertBook .51, three household phones, IP camera, air conditioner. Ping sweep of .11–.49 from pve: only the guests | — | No unknown device; static range clear, R-033 closed (E-079) |
