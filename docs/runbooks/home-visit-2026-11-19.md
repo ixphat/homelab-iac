@@ -59,3 +59,19 @@ Only after step 4 is green and a vzdump from last night is OK.
 - [ ] Tailscale subnet routes back on for the PC once you leave home (R-007)
 - [ ] Evidence entries for: pve upgrade, BIOS + power-cut test, router password, static range clear
 - [ ] Still open (needs an IPv6-capable outside network, not the home LAN): router inbound IPv6 filtering test (R-032)
+
+## Outcome (2026-11-19)
+
+Run from the ExpertBook with the rbw command forms from CLAUDE.md; pve reached by `pve.<tailnet>.ts.net`, and by its 100.x address with `HostKeyAlias` once Tailscale DNS was off.
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1. Pre-checks | All green 17:09; subnet routes off on the ExpertBook | E-075 |
+| 2. pve upgrade | 22 packages + kernel 7.0.14-30, `failed=0`; first reboot only checked the new kernel (one change per boot), BIOS on a later boot | E-075, E-076 |
+| 3. BIOS | AC Recovery Power On, Continue on warnings, clock in UTC; CMOS clock was lost while unplugged, battery replaced | E-077 |
+| 4. Post-checks | Green 20:11–20:13 | E-077 |
+| 5. Power-cut test | Powered on by itself, Gatus green about 4 min after plug-in, data disk clean | E-078 |
+| 6. Router and LAN | R-026 deferred to the owner's own router (B-25); B-15 done; Syncthing direct over the LAN proven | E-079, E-080 |
+| Extra | Reboot without monitor and keyboard ended in a POST stop (memory), fixed with another RAM layout; 76 min outage | E-081, [INC-003](../incidents/INC-003-pve-post-failure-ram.md) |
+
+Still open: reboot without monitor and keyboard (retest before leaving), the router's inbound IPv6 test (R-032, needs an outside IPv6 network). Lessons for the next visit: change one thing per boot; after a reboot judge Gatus by results newer than the boot; with pve down, use `tailscale set --accept-dns=false`, never turn Tailscale off.
