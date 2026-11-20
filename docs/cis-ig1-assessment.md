@@ -45,6 +45,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-18 | ExpertBook BitLocker (E-071), Fedora PC LUKS (E-050, E-070): 3.6 ❌→✅ | 17 | 28 | 2 | 9 | 36% |
 | 2026-11-20 | Password pattern rotated, every in-scope account unique with 2FA (E-083, R-037): 5.2 🟡→✅ | 18 | 27 | 2 | 9 | 38% |
 | 2026-11-20 | Rerate from existing evidence: 1.1, 1.2 🟡→✅ (B-15, E-079); 11.3 🟡→✅ (PC copies encrypted, E-071, E-050, E-070); 4.5 stays 🟡 (Fedora G1 fixed by E-054, rest of B-02 pending) | 21 | 24 | 2 | 9 | 45% |
+| 2026-11-21 | 3.5 ❌→🟡: disposal procedure written ([data-disposal.md](data-disposal.md)), not yet used | 21 | 25 | 1 | 9 | 45% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -130,7 +131,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 3.2 | Data inventory | 🟡 | BP scope table (photos, passwords, finances, config) | Data on the PCs beyond the backups not listed |
 | 3.3 | Data access control lists | 🟡 | One uid and 0700 folder per app (`roles/immich`, `roles/ezbookkeeping`, `roles/syncthing`); secrets files 0600 root; `:ro` mounts; signups off | PCs not evidenced; virtiofs has no uid mapping (R-008) |
 | 3.4 | Enforce data retention | ✅ | `backup_keep: 14` (`ansible/inventory.yml`); vzdump keep 7/4/3 (`backup_job_opts`); BP | PCs keep everything on purpose (R-016); 4 cold archives of old CTs sit outside the prune, reviewed quarterly (R-013, E-029, E-030) |
-| 3.5 | Securely dispose of data | ❌ | — | Procedure written 2026-11-20 ([data-disposal.md](data-disposal.md): crypto-erase for the PCs, disk-level erase for pve, hard rule for the data disk) but never used, so no evidence yet; routine deletes are plain `rm` (E-029 used a checksummed keep list) → B-08 |
+| 3.5 | Securely dispose of data | 🟡 | [data-disposal.md](data-disposal.md) (procedure, 2026-11-20) | Procedure written 2026-11-20 ([data-disposal.md](data-disposal.md): crypto-erase for the PCs, disk-level erase for pve, hard rule for the data disk) but never used, so no evidence yet; routine deletes are plain `rm` (E-029 used a checksummed keep list) → B-08. 2026-11-21: rated 🟡: the written procedure is a partial control; ✅ once its first real use is logged as evidence |
 | 3.6 | Encrypt data on end-user devices | ✅ | ExpertBook: BitLocker on C:, XTS-AES 128, TPM + recovery password, 100 % (E-071); Fedora PC: LUKS2 on / and /home (E-050, E-070) | Neither has a pre-boot PIN or TPM2/FIDO2 token beyond the default (ExpertBook TPM-only, Fedora passphrase-only) |
 
 ### 4 Secure configuration of enterprise assets and software
