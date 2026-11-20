@@ -60,7 +60,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
-| [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Proposed: accept (owner to decide) |
+| [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -466,7 +466,7 @@ Signed: Phat (owner), 2026-11-15
 - **Threat**: a wrong or harmful commit lands on main unreviewed and is applied from the other admin PC after `git pull`; or a force push rewrites history, including a `terraform.tfstate` commit (a stolen GitHub session or token on an admin PC, or a mistake)
 - **Weakness**: every commit goes straight to main; gitleaks, lint and scans run only after the push; no rule blocks force pushes or branch deletion. The repo is private on GitHub's free plan, where branch protection and rulesets are not available (API answer 403 "Upgrade to GitHub Pro or make this repository public", checked 2026-11-20)
 - **Score**: inherent L2 × I3 = 6, residual L2 × I3 = 6. Impact I3: nothing is applied automatically; every change still passes the owner's `--check --diff` or `tofu plan` before a real run
-- **Treatment**: proposed accept, owner to decide (accept or plan a fix)
+- **Treatment**: accept (owner, 2026-11-21)
 - **Controls**: single owner and only committer; the agent shows each commit message and pushes only on "OK push, wait for ci", then watches the run until green; CI on every push (gitleaks over the full history, tofu fmt/validate/tflint, checkov, ansible-lint, render tests); GitHub login with passkey + TOTP (E-007); apply only from a clean, up-to-date main with `git pull --ff-only`, which refuses rewritten history on the other PC; each PC holds a full clone, so a force push can be undone from it
 - **Gaps**: a red CI run is seen only after the commit is on main; nothing stops a force push on GitHub itself
 - **Fix if needed**: GitHub Pro (rulesets: block force push and deletion, require the `security` checks via pull requests), or a pre-push hook that runs the same linters locally
@@ -526,3 +526,9 @@ Signed: Phat (owner), 2026-11-20
 R-038 (SSH key passphrase and pve sudo in rbw, residual L1 × I5 = 5) was added with [ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md). I have reviewed it with its controls and its gap (an unlocked PC taken while rbw is unlocked) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-20
+
+### Addendum 2026-11-21 (no branch protection, R-039)
+
+R-039 (main has no branch protection and CI runs only after push, residual L2 × I3 = 6) was added 2026-11-20. Branch protection and rulesets are not available for this private repo on GitHub's free plan. I have reviewed it with its controls (single committer, OK before every push, CI on every push, `git pull --ff-only` before apply, a full clone on each PC) and its gaps (red CI is seen only after the commit is on main; nothing blocks a force push on GitHub), and I accept its residual risk.
+
+Signed: Phat (owner), 2026-11-21
