@@ -1,6 +1,6 @@
 # ADR-001: Pi-hole serves only the owner's devices, via Tailscale DNS
 
-- Status: accepted, not applied yet (B-14)
+- Status: accepted, applied 2026-11-17 (B-14, E-053)
 - Date: 2026-11-17
 - Related: R-032, R-006, R-007, B-14, B-16, E-045–E-047, E-051, E-052, CIS 9.2
 
