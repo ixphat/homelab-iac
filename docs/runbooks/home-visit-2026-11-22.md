@@ -87,20 +87,88 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scri
 - Rollback: `scripts/rbw-pve-sudo "pct exec 117 -- systemctl disable --now alloy"` (same wrapper as 3c), remove `gatus` from group `alloy` in inventory.yml, commit.
 - Evidence: next free E-number; B-23 row: "stage 2 started (CT 117)". CIS 8.2 stays 🟡 until every host ships.
 
-## 4. Loki readiness probe (B-26)
+## 4. After Alloy on CT 117 (Monday 2026-11-23)
+
+In this order, each part only after the one before is green. Keep the no-go window (02:00–03:30). rbw locks after 300 s, so run each command on its own.
+
+### 4a. Loki ruler (B-23 stage 3)
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit monitoring --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+```
+
+- Expect: `failed=0`; diff shows `/etc/loki/rules/fake/homelab.yml` (three rules) and the ruler block in `loki.yml` (the owner's 2026-11-20 check: ok=55 changed=4). Stop if anything outside Loki changes.
+- Then the same line without `--check --diff`. Loki restarts: wait for `probe_success{job="blackbox-loki"}` = 1 in Grafana → Explore → Prometheus, up to 20 min. `LokiNotReady` may fire meanwhile (20 min `for`); it must resolve.
+- Rule errors:
+
+```bash
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pct exec 116 -- journalctl -u loki --since -1h --no-pager | grep -i -e rule -e level=error | tail -n 30"'; rbw lock
+```
+
+- Expect: no `level=error` line naming a rule or `homelab.yml`. If one does: Loki keeps running without those rules (nothing else breaks); stop, fix in the repo, rerun 4a.
+
+### 4b. host.yml: alloy drift check and pve SSH keepalive
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook host.yml --skip-tags upgrade --vault-password-file ../scripts/rbw-vault-pass --become-password-file ../scripts/rbw-become-pass --check --diff'; rbw lock
+```
+
+- Expect: `failed=0`; diff only in `/usr/local/sbin/homelab-check` (alloy group loop for `gatus`, B-13 token-expiry line) and `/etc/ssh/sshd_config.d/10-hardening.conf` (`ClientAliveInterval 60`, `ClientAliveCountMax 3`). Stop on any other change and ask.
+- Then the same line without `--check --diff`. Then check the result on pve:
+
+```bash
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "sshd -T | grep -i -e permitrootlogin -e passwordauthentication -e kbdinteractive -e clientalive; /usr/local/sbin/homelab-check && echo CHECK-RAN"'; rbw lock
+```
+
+- Expect: `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`, `clientaliveinterval 60`, `clientalivecountmax 3`; `CHECK-RAN` and no Discord message (a message means a real finding: read it).
+
+### 4c. SudoUnexpected safe trigger (ADR-004)
+
+Typed (interactive sudo on pve):
+
+```bash
+ssh -t phat@pve.tail35e118.ts.net 'sudo pct exec 117 -- logger -t sudo "alerttest : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/true"'
+```
+
+- Grafana → Explore → Loki: `{host="gatus", identifier="sudo"}` shows the `alerttest` line within a minute.
+- Discord: `SudoUnexpected` firing for host `gatus` within about 5–10 min, then resolved after about 5 min more. Note both times for the evidence.
+- AutheliaLoginFailures and PveSshNotFromTailnet need logs from CT 118 and pve: their triggers wait until Alloy ships from there (B-23 stage 2).
+
+### 4d. Guest SSH hardening (`roles/base`, tag `ssh`)
+
+Drop-in `/etc/ssh/sshd_config.d/10-hardening.conf`: key only, `PermitRootLogin prohibit-password` on CTs (Ansible logs in as root there), `no` on VM 120, `ClientAliveInterval 60`, `ClientAliveCountMax 3`. One host at a time, CT 117 first; tailscale (CT 113) last.
+
+1. Open a second terminal and keep a typed session open on the host: `ssh root@192.168.1.17` (VM 120: `ssh phat@192.168.1.20`).
+2. Check, then the same line without `--check --diff`:
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit gatus --tags ssh --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+```
+
+3. In the open session: `sshd -T | grep -i -e permitrootlogin -e passwordauthentication -e kbdinteractive -e clientalive` (VM 120: `sudo sshd -T …`). Expect the values above.
+4. From a third terminal, a new key login must work: `ssh root@192.168.1.17 true`; a password-only login must be refused: `ssh -o PubkeyAuthentication=no root@192.168.1.17` → `Permission denied (publickey)`.
+5. Only then close the second session and repeat with `--limit` authelia, monitoring, pihole, caddy, docker, tailscale.
+
+- Locked out of a CT: from pve, `pct exec <id> -- rm /etc/ssh/sshd_config.d/10-hardening.conf` then `pct exec <id> -- systemctl reload ssh`. VM 120: the VM's console in the PVE GUI, same two commands with `sudo`.
+
+### 4e. Evidence
+
+One entry per part, next free E-number each: Loki ruler deployed (4a, journal clean, probe back to 1), host.yml drift check + pve keepalive (4b, `sshd -T` lines, check quiet), SudoUnexpected fired and resolved (4c, times), guest SSH hardening (4d, per host `sshd -T` and the refused password login). Then: B-23 row stage 3 "deployed, SudoUnexpected proven"; CIS 4.3 gap text (keepalive is not an idle timeout, see the report of 2026-11-20).
+
+## 5. Loki readiness probe (B-26)
 
 Deployed 2026-11-20 (E-088): confirm only, no playbook run.
 
 - Browser: https://grafana.ixphat.xyz → Explore → Prometheus: `probe_success{job="blackbox-loki"}` is 1.
 - No `LokiNotReady` alert in Discord after the VM 120 restart (Loki runs on CT 116, not VM 120; no log senders yet, B-23 stage 2).
 
-## 5. Optional: RAM (INC-003 action 5)
+## 6. Optional: RAM (INC-003 action 5)
 
 Only if two matched 16 GB sticks were bought. Otherwise skip and write "INC-003 action 5 skipped, no RAM bought" in the outcome.
 
 If done: one change per boot, monitor and keyboard attached, after step 2 is green. Power off cleanly (`systemctl poweroff` on the console), fit the two sticks in the slots the OptiPlex 5060 manual names for two DIMMs, first boot with monitor and keyboard, then a headless reboot as in E-082. Keep the old sticks; if POST hangs, put back the known-good layout (DIMM1 8G / DIMM2 8G / DIMM3 4G / DIMM4 4G). Note the time to Gatus green (about 3–4 min before).
 
-## 6. Afterwards
+## 7. Afterwards
 
-- Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); the next free E-number for Alloy on CT 117 (step 3); Loki probe confirm as a follow-up sentence on E-088.
+- Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); the next free E-number for Alloy on CT 117 (step 3), then the step 4 entries (4e); Loki probe confirm as a follow-up sentence on E-088.
 - Fill an Outcome table below like the 2026-11-19 runbook.
