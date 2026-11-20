@@ -39,7 +39,10 @@ ExpertBook (bash): the same `rbw` lines, then `echo 'export HOMELAB_RBW_TOKEN_IT
 ```
 cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c 'ssh-add -t 30m ~/.ssh/id_ed25519 && ansible-playbook <pb>.yml --vault-password-file ../scripts/rbw-vault-pass [--become-password-file ../scripts/rbw-become-pass] --check --diff'; rbw lock
 cd ~/homelab-iac && rbw unlock && scripts/rbw-tofu -chdir=terraform plan; rbw lock
+cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vault.yml --vault-password-file ../scripts/rbw-vault-pass; rbw lock
 ```
+
+`ansible.cfg` has no `vault_password_file` on purpose: the quarterly paper test needs `--ask-vault-pass`.
 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 

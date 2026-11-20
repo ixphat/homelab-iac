@@ -4,7 +4,7 @@ all:
       # Tailnet only: pve's firewall drops SSH from the LAN (B-10); LAN IP is pve_lan_ip
       ansible_host: pve.tail35e118.ts.net
       ansible_python_interpreter: /usr/bin/python3
-      # root SSH is disabled; run playbooks with -K (phat's sudo password)
+      # root SSH is disabled; phat's sudo password via --become-password-file ../scripts/rbw-become-pass (fallback -K)
       ansible_user: phat
   children:
     # LXCs: root login with phat's keys (seeded by OpenTofu, kept in sync by roles/base)
