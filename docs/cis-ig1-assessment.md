@@ -44,6 +44,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-17 | B-16 VM 120 IPv6 and LLMNR off (E-059, E-060): 4.4 🟡→✅ | 16 | 28 | 3 | 9 | 34% |
 | 2026-11-18 | ExpertBook BitLocker (E-071), Fedora PC LUKS (E-050, E-070): 3.6 ❌→✅ | 17 | 28 | 2 | 9 | 36% |
 | 2026-11-20 | Password pattern rotated, every in-scope account unique with 2FA (E-083, R-037): 5.2 🟡→✅ | 18 | 27 | 2 | 9 | 38% |
+| 2026-11-20 | Rerate from existing evidence: 1.1, 1.2 🟡→✅ (B-15, E-079); 11.3 🟡→✅ (PC copies encrypted, E-071, E-050, E-070); 4.5 stays 🟡 (Fedora G1 fixed by E-054, rest of B-02 pending) | 21 | 24 | 2 | 9 | 45% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -110,8 +111,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 1.1 | Detailed asset inventory | 🟡 | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet), E-016; LAN ping sweep E-017; router lease table 2026-11-17 (E-044) | Other LAN devices only from memory; two randomized-MAC Wi-Fi clients (.35, .41) unidentified (R-033) |
-| 1.2 | Address unauthorized assets | 🟡 | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016); LAN ping sweep from pve (E-017); router lease table read after the swap (E-044) | Two unidentified clients sit in the static range (.35, .41): identify, then move them into .50+ (R-033, B-15) |
+| 1.1 | Detailed asset inventory | ✅ | [inventory.md](inventory.md) (servers from code, PCs, router, tailnet), E-016; LAN ping sweep E-017; router lease table 2026-11-17 (E-044); every LAN client identified from the router's client list, .35/.41 = owner's iPad/iPhone (E-079) | — |
+| 1.2 | Address unauthorized assets | ✅ | Quarterly check in [inventory.md](inventory.md); tailnet checked (E-016); LAN ping sweep from pve (E-017); router lease table read after the swap (E-044); the two unknown clients identified and moved into .50+, static range holds only pve's guests (B-15, E-079) | — |
 
 ### 2 Inventory and control of software assets
 
@@ -140,7 +141,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 4.2 | Secure config for network infrastructure | 🟡 | Pi-hole, Caddy, Tailscale managed as code (`roles/pihole`, `roles/caddy`, `roles/tailscale`) | Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
 | 4.3 | Automatic session locking | 🟡 | ExpertBook: display off 5 min (3 on battery), Modern Standby, sign-in required every time (E-009); Fedora PC: DMS lock after 15 min and before suspend (E-050) | No SSH idle timeout on servers |
 | 4.4 | Firewall on servers | ✅ | pve firewall: 22/8006 only via the tailnet and from CT 116, default drop (`ansible/host.yml` step 9, E-022, E-024); DOCKER-USER (`roles/docker/templates/docker-user-firewall.service.j2`); CTs 113–118 nftables default drop, per-host rules in `inventory.yml` (`roles/firewall`, E-025; CT 116 moved off its allow-all ruleset, E-040); node_exporter `IPAddressAllow` | SSH on the CTs is open to the whole LAN (key-only; needed for Ansible from home and via the tailnet), R-027; VM 120 has no host input filter, but no IPv6 address and no LLMNR since B-16 (E-060), so only SSH (key-only, LAN) and Docker ports behind DOCKER-USER are reachable; CTs' `inet` tables cover IPv6 |
-| 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC: firewalld zone FedoraWorkstation opens 1025–65535 on the dorm Wi-Fi (E-050 G1) → B-02 |
+| 4.5 | Firewall on end-user devices | 🟡 | ExpertBook: Windows Firewall on for all profiles, inbound default (block) (E-009) | Fedora PC: G1 closed, Wi-Fi now in zone `public` and nothing on 5355 (E-054); its full baseline evidence still pending → B-02 |
 | 4.6 | Securely manage assets and software | ✅ | SSH key-only, root login off on pve (`ansible/host.yml`, Step 6); keys managed exclusively (`roles/base`); admin GUIs over HTTPS or SSH tunnel only (Syncthing, Prometheus); CI hardened (6125bcc) | — |
 | 4.7 | Manage default accounts | 🟡 | pve root SSH off, root GUI with TOTP (E-002); Grafana/Pi-hole/Syncthing admin passwords from vault; router remote admin off and refuses the default password from WAN (E-010) | Router admin still on the default password, accepted (R-026, E-011); new router's password change pending, its remote-admin setting is not exposed to this account (R-034); PC built-in accounts not evidenced |
 
@@ -201,7 +202,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
 | 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
-| 11.3 | Protect recovery data | 🟡 | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`) | PC copies unencrypted (R-017) → B-08 |
+| 11.3 | Protect recovery data | ✅ | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`); both PCs that hold copies ([inventory.md](inventory.md)) are disk-encrypted: ExpertBook BitLocker (E-071, its sync proven E-080), Fedora PC LUKS2 (E-050, E-070); R-017 mitigated | — |
 | 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy yet (R-009, planned B-09); PCs are online |
 
 ### 12 Network infrastructure management
