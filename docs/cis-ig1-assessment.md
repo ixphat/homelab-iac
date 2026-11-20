@@ -103,6 +103,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-24~~ | R-023 MFA gaps (decision in R-023, 2026-11-18): Pi-hole v6 built-in TOTP via `roles/pihole` (seed in ansible-vault `vault_pihole_totp_secret` and Ente Auth; set only when `pihole-FTL --config webserver.api.totp_secret` is empty; no app password; test UI login and that the uptime probe `/admin/` still passes); Syncthing GUI stays tunnel-only (docs note only, no code) | 6.5, R-023 | **Done 2026-11-18** (E-072) |
 | B-25 | Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique admin password in Vaultwarden (closes R-026), firmware the owner patches, VLANs for IoT (R-027, replaces B-20). Plan only, no purchase yet | 4.2, 4.7, 12.1, R-026, R-027, R-034 | Planned; R-026 accepted until then |
 | ~~B-26~~ | Loki readiness probe: blackbox `loki_ready` on `https://<CT 116>:3100/ready` with Loki's pinned cert, alert `LokiNotReady` after 20 min (covers the ~14–16 min cold boot); until now only health.yml checked it during a run | 8.2, ADR-004 | **Done 2026-11-20** (E-088) |
+| B-28 | Ansible logs in to the CTs as a sudo user instead of root over SSH, then `PermitRootLogin no` on every CT (VM 120 already uses phat). Future, not started | 4.7, 5.4 | Risky: a wrong step locks Ansible out of every CT; needs a home visit with console access |
 
 ## Assessment
 
