@@ -44,7 +44,7 @@ Most likely: memory setup with four mixed sticks (2 × 8 GB + 2 × 4 GB) is marg
 |---|---|---|---|
 | 1 | Keep the working RAM layout; note it in the inventory | Owner | Done 2026-11-19 (E-081) |
 | 2 | Retest a reboot without monitor and keyboard while someone is at home | Owner | Done 2026-11-19 23:22–23:31: warm reboot and power cut both boot (E-082) |
-| 3 | Home-helper card: what a non-technical person at home may do (power cycle, read the LED code, report the screen), no credentials | Owner | Written 2026-11-19 ([home-helper.md](../runbooks/home-helper.md)); walk-through open |
+| 3 | Home-helper card: what a non-technical person at home may do (power cycle, read the LED code, report the screen), no credentials | Owner | Done 2026-11-20 (E-084); card written 2026-11-19 ([home-helper.md](../runbooks/home-helper.md)) |
 | 4 | New risk [R-036](../risk-register.md#r-036): pve can need hands-on recovery while the owner is off-site | Owner | Added and accepted 2026-11-19 |
 | 5 | Later: two matched sticks (2 × 16 GB) instead of four mixed ones | Owner | Open, optional |
 

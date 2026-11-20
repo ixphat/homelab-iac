@@ -432,8 +432,8 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6. The household is not affected (router DNS, ADR-001) and data is not at risk, so impact stays moderate even for several days
 - **Treatment**: mitigate, then accept
 - **Controls**: AC Recovery = Power On, POST continues on warnings, new CMOS battery, power-cut test passed (E-077, E-078); RAM layout that passes POST, also without monitor and keyboard (E-081, E-082); PVE upgrades with a reboot only at home visits (B-18 runbook); Gatus, Alertmanager and the healthchecks.io dead man's switch tell the owner within minutes; DNS break-glass for the owner's devices (ADR-001)
-- **Gaps**: the [home-helper card](runbooks/home-helper.md) exists but hasn't been walked through with the helper
-- **Fix if needed**: walk the helper through the card once; later remote power or console (e.g. Intel AMT, if this board has it), weighed against its own attack surface
+- **Gaps**: the helper is not technical and can only power-cycle and report; the [home-helper card](runbooks/home-helper.md), written 2026-11-19, was walked through with the helper on 2026-11-20 (E-084)
+- **Fix if needed**: later remote power or console (e.g. Intel AMT, if this board has it), weighed against its own attack surface
 
 ### R-037
 **Shared password pattern across the owner's online accounts**
