@@ -34,7 +34,7 @@ Planned per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); not deploye
 - **Labels**: `host` (inventory name), `job="journal"`, `unit`, `identifier`, `level`. Never secrets, user names or IPs; those stay in the line
 - **Redaction**: query values of `key|token|access_token|id_token|code|state|password|secret|api_key`, `Bearer`/`Basic` credentials and `PVEAPIToken=` become `REDACTED` on the host (`alloy_redact`; `roles/alloy/tests/render.yml` proves each regex captures exactly the secret, run in CI)
 - **Transport**: `https://192.168.1.16:3100/loki/api/v1/push`, trusting only Loki's self-signed cert (copied from CT 116 to `/etc/alloy/loki.crt`, no skip-verify)
-- **Least privilege**: package user `alloy`, groups reduced to `systemd-journal` (the package also adds `adm`); `/etc/alloy` root:alloy 0750, config 0640; systemd drop-in `ProtectSystem=strict`, `NoNewPrivileges`, writes only `/var/lib/alloy`; UI on 127.0.0.1:12345; `--disable-reporting` (no usage stats to Grafana Labs)
+- **Least privilege**: package user `alloy`, groups reduced to `systemd-journal` on every run (the package also adds `adm`; `homelab-check` alerts if alloy on a CT or pve is in any other group); `/etc/alloy` root:alloy 0750, config 0640; systemd drop-in `ProtectSystem=strict`, `NoNewPrivileges`, writes only `/var/lib/alloy`; UI on 127.0.0.1:12345; `--disable-reporting` (no usage stats to Grafana Labs)
 - **Firewall**: unchanged; CT 116 already accepts 3100 only from `loki_senders` (pve and every other guest, stage 1). Alloy opens no port
 - **Pinning**: `alloy_version` 1.21.3-1 from apt.grafana.com (key pinned by sha256), via `/etc/apt/preferences.d/alloy`
 

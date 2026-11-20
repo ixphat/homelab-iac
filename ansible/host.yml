@@ -255,14 +255,15 @@
         mode: "0600"
       no_log: true
 
-    - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive)
+    - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
         mode: "0755"
         content: |
           #!/bin/bash
           # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
-          # an Immich instance has no DB dump <2 days old, or the monitoring CT (Prometheus/Alertmanager) is down.
+          # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
+          # or user alloy on a log shipper is in any group besides systemd-journal.
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
@@ -295,6 +296,16 @@
               || msgs+=("Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)")
           done
           systemctl is-active --quiet apt-daily-upgrade.timer || msgs+=("apt-daily-upgrade.timer is not active (no security updates)")
+          # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
+          # shortcut: VMs are skipped (no pct exec); add a check before VM 120 joins group alloy
+          {% for h in groups['alloy'] | default([]) if h == 'pve' or h in groups['containers'] %}
+          if g=$({{ '' if h == 'pve' else 'pct exec ' ~ (100 + (hostvars[h]['ansible_host'].split('.')[-1] | int)) ~ ' -- ' }}id -nG alloy); then
+            extra=$(tr ' ' '\n' <<<"$g" | grep -vxE 'alloy|systemd-journal' | xargs || true)
+            [[ -n $extra ]] && msgs+=("{{ h }}: user alloy is also in: ${extra} (expected only systemd-journal; rerun roles/alloy)")
+          else
+            msgs+=("{{ h }}: could not read user alloy's groups (Alloy not installed?)")
+          fi
+          {% endfor %}
           [[ -z ${msgs[*]:-} ]] && exit 0
           text=$(printf '%s\n' "${msgs[@]}")
           payload=$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$text")
