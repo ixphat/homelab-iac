@@ -255,7 +255,7 @@
         mode: "0600"
       no_log: true
 
-    - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups)
+    - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
         mode: "0755"
@@ -263,7 +263,7 @@
           #!/bin/bash
           # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
           # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
-          # or user alloy on a log shipper is in any group besides systemd-journal.
+          # user alloy on a log shipper is in any group besides systemd-journal, or a known token expires within 30 days.
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
@@ -296,6 +296,8 @@
               || msgs+=("Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)")
           done
           systemctl is-active --quiet apt-daily-upgrade.timer || msgs+=("apt-daily-upgrade.timer is not active (no security updates)")
+          # B-13: Grafana's homepage token expires 2027-11-16; after renewing it, put the new date here
+          (( $(date +%s) >= $(date -d '2027-11-16 -30 days' +%s) )) && msgs+=("Grafana homepage token expires 2027-11-16: renew it (B-13)")
           # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
           # shortcut: VMs are skipped (no pct exec); add a check before VM 120 joins group alloy
           {% for h in groups['alloy'] | default([]) if h == 'pve' or h in groups['containers'] %}
