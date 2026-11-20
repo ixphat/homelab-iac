@@ -113,7 +113,7 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scri
 cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook host.yml --skip-tags upgrade --vault-password-file ../scripts/rbw-vault-pass --become-password-file ../scripts/rbw-become-pass --check --diff'; rbw lock
 ```
 
-- Expect: `failed=0`; diff only in `/usr/local/sbin/homelab-check` (alloy group loop for `gatus`, B-13 token-expiry line) `/etc/ssh/sshd_config.d/10-hardening.conf` (`ClientAliveInterval 60`, `ClientAliveCountMax 3`) and the new `/etc/profile.d/idle-timeout.sh` (CIS 4.3, `TMOUT=900`). Stop on any other change and ask.
+- Expect: `failed=0`; diff only in `/usr/local/sbin/homelab-check` (alloy group loop for `gatus`, B-13 token-expiry line), `/etc/ssh/sshd_config.d/10-hardening.conf` (`ClientAliveInterval 60`, `ClientAliveCountMax 3`) and the new `/etc/profile.d/idle-timeout.sh` (CIS 4.3, `TMOUT=900`). Stop on any other change and ask.
 - Then the same line without `--check --diff`. Then check the result on pve:
 
 ```bash
@@ -121,7 +121,7 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scri
 ```
 
 - Expect: `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`, `clientaliveinterval 60`, `clientalivecountmax 3`; `CHECK-RAN` and no Discord message (a message means a real finding: read it).
-- Idle timeout, typed (a new interactive login shell): `ssh -t phat@pve.tail35e118.ts.net 'bash -lic "readonly -p | grep TMOUT"'` → `declare -rx TMOUT="900"`. From now on an idle pve shell (SSH, console, GUI shell) closes after 15 min.
+- Idle timeout, typed (a new interactive login shell): `ssh -t phat@pve.tail35e118.ts.net 'bash -lic "readonly -p | grep TMOUT"'` → `declare -rx TMOUT="900"`. From now on an idle pve shell (SSH, console, GUI shell) closes after 15 min, by design: run long interactive work on pve in a fresh session or inside a tmux/screen started for it.
 
 ### 4c. SudoUnexpected safe trigger (ADR-004)
 
@@ -149,6 +149,7 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 3. In the open session: `sshd -T | grep -i -e permitrootlogin -e passwordauthentication -e kbdinteractive -e clientalive` (VM 120: `sudo sshd -T …`). Expect the values above.
 4. From a third terminal, a new key login must work: `ssh root@192.168.1.17 true`; a password-only login must be refused: `ssh -o PubkeyAuthentication=no root@192.168.1.17` → `Permission denied (publickey)`.
 5. Idle timeout, in a new login: `ssh -t root@192.168.1.17 'bash -lic "readonly -p | grep TMOUT"'` (VM 120: `phat@192.168.1.20`) → `declare -rx TMOUT="900"`. The kept-open session started before the change, so it has no timeout.
+   - CT 117 only, dash check (Debian's `/bin/sh`): `ssh root@192.168.1.17 'sh -lc "echo TMOUT=\${TMOUT-unset}"'` → exactly `TMOUT=unset`, no error line; `ssh -t root@192.168.1.17 'sh -lic ". /etc/profile.d/idle-timeout.sh; readonly -p | grep TMOUT"'` → one `readonly TMOUT=…900…` line (quote style may differ), no error (file sourced twice). Any dash error: stop the chain here.
 6. Only then close the second session and repeat with `--limit` authelia, monitoring, pihole, caddy, docker, tailscale.
 
 - Stop the chain at the first failure; fix or roll back that host before the next one.
@@ -156,7 +157,7 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 
 ### 4e. Evidence
 
-One entry per part, next free E-number each: Loki ruler deployed (4a, journal clean, probe back to 1), host.yml drift check + pve keepalive (4b, `sshd -T` lines, check quiet), SudoUnexpected fired and resolved (4c, times), guest SSH hardening + idle timeout (4d, per host `sshd -T`, the refused password login and `TMOUT` readonly). Then: B-23 row stage 3 "deployed, SudoUnexpected proven"; CIS 4.3 rerate only if pve and every guest show key-only SSH and `TMOUT` readonly (keepalive alone is not an idle timeout, see the report of 2026-11-20).
+One entry per part, next free E-number each: Loki ruler deployed (4a, journal clean, probe back to 1), host.yml drift check + pve keepalive (4b, `sshd -T` lines, check quiet), SudoUnexpected fired and resolved (4c, times), guest SSH hardening + idle timeout (4d, per host `sshd -T`, the refused password login and `TMOUT` readonly). Then: B-23 row stage 3 "deployed, SudoUnexpected proven"; CIS 4.3 ✅ only when pve and every guest show key-only SSH and `TMOUT` readonly (Monday) and the B-02 `scripts/pc-evidence.sh` run on the Fedora PC (admin PC session, 2026-11-24 to 2026-11-26) shows its screen/idle lock; until then 4.3 stays 🟡 (keepalive alone is not an idle timeout, see the report of 2026-11-20).
 
 ## 5. Loki readiness probe (B-26)
 
