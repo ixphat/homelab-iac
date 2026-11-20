@@ -599,6 +599,8 @@
           PermitRootLogin no
           PasswordAuthentication no
           KbdInteractiveAuthentication no
+          ClientAliveInterval 60
+          ClientAliveCountMax 3
         validate: sshd -t -f %s
       notify: Reload ssh
 

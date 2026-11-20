@@ -11,3 +11,19 @@
     user: "{{ ansible_user }}"
     key: "{{ phat_ssh_keys | join('\n') }}"
     exclusive: true
+
+# Key-only SSH (CIS 4.3/4.6). CTs keep root by key: Ansible logs in as root there; VMs use phat.
+# ClientAlive* drops dead connections after ~3 min; it does not end a live idle session
+- name: SSH hardening drop-in
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    mode: "0644"
+    content: |
+      PermitRootLogin {{ 'prohibit-password' if ansible_user == 'root' else 'no' }}
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      ClientAliveInterval 60
+      ClientAliveCountMax 3
+    validate: sshd -t -f %s
+  notify: Reload ssh
+  tags: ssh
