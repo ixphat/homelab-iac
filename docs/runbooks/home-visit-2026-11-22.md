@@ -58,20 +58,49 @@ Log in on the console, then:
 - VM runs but no services: wait 10 min, then from the ExpertBook `ssh phat@192.168.1.20 sudo docker ps` (typed) and the VM's console in the PVE GUI.
 - New QEMU will not start any VM: roll back with the old version from 2a, typed: `ssh -t phat@pve.tail35e118.ts.net 'sudo apt install pve-qemu-kvm=<old version>'` (from `/var/cache/apt/archives`), then 2b. Open an incident (INC-004) if this happens.
 
-## 3. Loki readiness probe (B-26)
+## 3. Alloy on CT 117 (B-23 stage 2, Monday 2026-11-23)
+
+First log shipper, CT 117 (Gatus) only. Do this after step 2 is green; plan in docs/log-management.md (Central shipping).
+
+### 3a. Room on CT 117
+
+- Browser: https://grafana.ixphat.xyz → Explore → Prometheus: `pve_memory_usage_bytes{id="lxc/117"} / pve_memory_size_bytes{id="lxc/117"}` below 0.6 (512 MB; Alloy needs ~60–100 MB). Above 0.6: stop, raise CT 117 to 768 MB via OpenTofu first (ADR-004).
+
+### 3b. Check, then real run
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit gatus --tags alloy --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+```
+
+- Expect: `failed=0`; a few `ignored` on a fresh host (package, user and /etc/alloy don't exist in `--check`); diff shows the repo, pin, flags, drop-in and the config.
+- Then the same line without `--check --diff` (owner). Expect `failed=0`, handler `Restart alloy` ran.
+
+### 3c. Verify
+
+```bash
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pct exec 117 -- id alloy; pct exec 117 -- systemctl is-active alloy; pct exec 117 -- ss -tlnH sport = 12345"'; rbw lock
+```
+
+- Expect: `id` shows groups `alloy` and `systemd-journal` only (no `adm`); `active`; listener `127.0.0.1:12345` only.
+- Browser: Grafana → Explore → Loki: `{host="gatus"}` shows lines from the last minutes, labels `job`, `unit`, `identifier`, `level` only. `{host="gatus"} |= "REDACTED"` may be empty (nothing to redact on Gatus); that is fine.
+- `probe_success{job="blackbox-loki"}` still 1.
+- Rollback: `scripts/rbw-pve-sudo "pct exec 117 -- systemctl disable --now alloy"` (same wrapper as 3c), remove `gatus` from group `alloy` in inventory.yml, commit.
+- Evidence: next free E-number; B-23 row: "stage 2 started (CT 117)". CIS 8.2 stays 🟡 until every host ships.
+
+## 4. Loki readiness probe (B-26)
 
 Deployed 2026-11-20 (E-088): confirm only, no playbook run.
 
 - Browser: https://grafana.ixphat.xyz → Explore → Prometheus: `probe_success{job="blackbox-loki"}` is 1.
 - No `LokiNotReady` alert in Discord after the VM 120 restart (Loki runs on CT 116, not VM 120; no log senders yet, B-23 stage 2).
 
-## 4. Optional: RAM (INC-003 action 5)
+## 5. Optional: RAM (INC-003 action 5)
 
 Only if two matched 16 GB sticks were bought. Otherwise skip and write "INC-003 action 5 skipped, no RAM bought" in the outcome.
 
 If done: one change per boot, monitor and keyboard attached, after step 2 is green. Power off cleanly (`systemctl poweroff` on the console), fit the two sticks in the slots the OptiPlex 5060 manual names for two DIMMs, first boot with monitor and keyboard, then a headless reboot as in E-082. Keep the old sticks; if POST hangs, put back the known-good layout (DIMM1 8G / DIMM2 8G / DIMM3 4G / DIMM4 4G). Note the time to Gatus green (about 3–4 min before).
 
-## 5. Afterwards
+## 6. Afterwards
 
-- Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); Loki probe confirm as a follow-up sentence on E-088.
+- Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); the next free E-number for Alloy on CT 117 (step 3); Loki probe confirm as a follow-up sentence on E-088.
 - Fill an Outcome table below like the 2026-11-19 runbook.

@@ -25,6 +25,19 @@ Logs are only readable by root or the service user (journal: root and `adm`; pve
 - **Incident**: copy the relevant logs off the host first (they rotate), then follow [incident-response.md](incident-response.md).
 - **Change**: a new service writes to journald or Docker logs, so it is covered; anything with its own log file gets a row here.
 
+## Central shipping (B-23 stage 2)
+
+Planned per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); not deployed yet, so the table above still holds. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
+
+- **Hosts, in order**: CT 117 (first, home visit 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
+- **Source**: journald only (`loki.source.journal`, 12 h back-fill on first start). Container logs arrive through journald once VM 120's log driver changes; no docker.sock
+- **Labels**: `host` (inventory name), `job="journal"`, `unit`, `identifier`, `level`. Never secrets, user names or IPs; those stay in the line
+- **Redaction**: query values of `key|token|access_token|id_token|code|state|password|secret|api_key`, `Bearer`/`Basic` credentials and `PVEAPIToken=` become `REDACTED` on the host (`alloy_redact`; `roles/alloy/tests/render.yml` proves each regex captures exactly the secret, run in CI)
+- **Transport**: `https://192.168.1.16:3100/loki/api/v1/push`, trusting only Loki's self-signed cert (copied from CT 116 to `/etc/alloy/loki.crt`, no skip-verify)
+- **Least privilege**: package user `alloy`, groups reduced to `systemd-journal` (the package also adds `adm`); `/etc/alloy` root:alloy 0750, config 0640; systemd drop-in `ProtectSystem=strict`, `NoNewPrivileges`, writes only `/var/lib/alloy`; UI on 127.0.0.1:12345; `--disable-reporting` (no usage stats to Grafana Labs)
+- **Firewall**: unchanged; CT 116 already accepts 3100 only from `loki_senders` (pve and every other guest, stage 1). Alloy opens no port
+- **Pinning**: `alloy_version` 1.21.3-1 from apt.grafana.com (key pinned by sha256), via `/etc/apt/preferences.d/alloy`
+
 ## Gaps
 
 - No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
