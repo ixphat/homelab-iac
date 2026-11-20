@@ -29,7 +29,7 @@
   - pve `/var/log/pveproxy/access.log` as a file, readable by `alloy` through a default ACL on `/var/log/pveproxy`: 30 days centrally closes the 7-day gap
   - VM 120 containers: Docker log driver `local` → `journald` (tag = container name); `docker logs` keeps working; containers pick it up when recreated
 - **Grafana**: Loki datasource provisioned next to the Prometheus one (uid `loki`, `editable: false`)
-- **Detections**: Loki ruler, rules from `roles/monitoring/files/loki-rules.yml` (local storage) → Alertmanager on 127.0.0.1:9093 → Discord (existing route)
+- **Detections**: Loki ruler, rules from `roles/monitoring/templates/loki-rules.yml.j2` (local storage; thresholds in role defaults) → Alertmanager on 127.0.0.1:9093 → Discord (existing route)
 - **Rollout**: Loki + datasource → Alloy on CT 117 → the other CTs → pve → VM 120 (log driver last), each with `--check --diff` first (B-23)
 
 ## Detections

@@ -38,7 +38,17 @@ Planned per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); not deploye
 - **Firewall**: unchanged; CT 116 already accepts 3100 only from `loki_senders` (pve and every other guest, stage 1). Alloy opens no port
 - **Pinning**: `alloy_version` 1.21.3-1 from apt.grafana.com (key pinned by sha256), via `/etc/apt/preferences.d/alloy`
 
-## Gaps
+## Alert rules (B-23 stage 3)
+
+Stage 3 rules written and tested 2026-11-20, not deployed; deploy after senders exist (CT 117 first; PveSshNotFromTailnet and SudoUnexpected only fire once pve ships logs).
+
+- **Where**: `roles/monitoring/templates/loki-rules.yml.j2` → `/etc/loki/rules/fake/homelab.yml` on CT 116 (root-owned, read-only for loki; `fake` is the tenant when auth is off). Loki's ruler (`loki.yml.j2`) sends to Alertmanager on 127.0.0.1:9093, existing route to Discord
+- **Rules** (sketches in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md#detections)):
+  - AutheliaLoginFailures: ≥ `monitoring_loki_auth_failures` (5) failed or unknown-user logins per user and `remote_ip` in 10 min on host `authelia`
+  - PveSshNotFromTailnet: any sshd `Accepted` on host `pve` from outside 100.64.0.0/10 or Tailscale IPv6 (fd7a:115c:a1e0::/48), 5 min
+  - SudoUnexpected: any sudo `COMMAND=` by a host/user pair not in `monitoring_loki_sudo_allowed` (pve and docker: phat), or any failed sudo on any host, 5 min
+- **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. It does not run LogQL: Loki parses the rules when it loads them, so after deploy check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
+- **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
 
 - No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
 - pveproxy access log only 7 days; changing it means editing a PVE-owned logrotate file
