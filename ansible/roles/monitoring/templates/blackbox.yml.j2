@@ -7,6 +7,15 @@ modules:
     http:
       preferred_ip_protocol: ip4
       fail_if_not_ssl: true
+  # Loki /ready on this LXC: trusts only Loki's own cert, no skip-verify
+  loki_ready:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
+      tls_config:
+        ca_file: /etc/loki/tls.crt
   # Pi-hole: a local record must resolve to Caddy (same check as roles/pihole health)
   dns_local:
     prober: dns

@@ -73,3 +73,17 @@ scrape_configs:
         replacement: pihole-dns
       - target_label: __address__
         replacement: 127.0.0.1:9115
+
+  # Loki answers /ready (health.yml only checks it during a playbook run)
+  - job_name: blackbox-loki
+    metrics_path: /probe
+    params: { module: [loki_ready] }
+    static_configs:
+      - targets: ["https://{{ ansible_host }}:3100/ready"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: instance
+        replacement: loki
+      - target_label: __address__
+        replacement: 127.0.0.1:9115
