@@ -42,6 +42,10 @@ all:
           firewall_rules:
             - tcp dport 9091 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # portal + forward_auth, only via Caddy
             - tcp dport 9959 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # metrics, only Prometheus
+    # Log shippers (roles/alloy, ADR-004): add a host here as the B-23 rollout reaches it
+    alloy:
+      hosts:
+        gatus:
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:

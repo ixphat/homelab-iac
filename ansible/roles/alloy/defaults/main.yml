@@ -1,0 +1,13 @@
+# Alloy from apt.grafana.com, pinned via /etc/apt/preferences.d/alloy; bump deliberately, services.yml --tags alloy installs it (ADR-004:
+# newest patch release, not a fresh .0). 1.21.3 checked 2026-11-20, 1.22.0 was a week-old .0
+alloy_version: 1.21.3-1
+
+alloy_host_label: "{{ inventory_hostname }}"
+alloy_loki_url: https://{{ hostvars['monitoring']['ansible_host'] }}:3100/loki/api/v1/push
+
+# Each regex's capture groups become REDACTED before the line leaves the host (ADR-004).
+# tests/render.yml proves group 1 is exactly the secret
+alloy_redact:
+  - '(?i)[?&](?:key|token|access_token|id_token|code|state|password|secret|api_key)=([^&\s"]+)'
+  - '\b(?:Bearer|Basic) ([A-Za-z0-9._~+/=-]+)'
+  - 'PVEAPIToken=([^\s"]+)'

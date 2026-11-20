@@ -1,0 +1,128 @@
+# Log shipper (ADR-004, B-23): journald -> Loki on CT 116. Runs as user alloy, no root, no docker.sock
+
+# Same key and repo files as roles/monitoring (CT 116 gets identical content, no change)
+- name: Grafana signing key
+  ansible.builtin.get_url:
+    url: https://apt.grafana.com/gpg-full.key
+    dest: /etc/apt/keyrings/grafana.asc
+    # Pinned like roles/monitoring (key B53AE77BADB630A683046005963FA27710458545, checked 2026-11-16)
+    checksum: sha256:d8f5f6f4c174c3b9184cb6ebbf691a2ee69831a109425de4e821f5b43c53a2f8
+    mode: "0644"
+
+- name: Grafana repo
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/grafana.sources
+    content: |
+      Types: deb
+      URIs: https://apt.grafana.com
+      Suites: stable
+      Components: main
+      Architectures: amd64
+      Signed-By: /etc/apt/keyrings/grafana.asc
+    mode: "0644"
+
+- name: Pin Alloy {{ alloy_version }}
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/alloy
+    content: |
+      Package: alloy
+      Pin: version {{ alloy_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
+# The package starts Alloy once with its default config: local metrics only, sends nothing
+- name: Install Alloy
+  ansible.builtin.apt:
+    name: alloy={{ alloy_version }}
+    update_cache: true
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: the repo isn't added yet
+
+# The package also adds alloy to adm (all of /var/log); journal only. shortcut: an upgrade re-adds adm, the next services.yml run removes it
+- name: Alloy reads only the journal
+  ansible.builtin.user:
+    name: alloy
+    groups: [systemd-journal]
+    append: false
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}" # user alloy comes with the package
+
+# The package makes /etc/alloy 0770 (group-writable): Alloy must not change its own config
+- name: Config folder read-only for alloy
+  ansible.builtin.file:
+    path: /etc/alloy
+    state: directory
+    owner: root
+    group: alloy
+    mode: "0750"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# Senders trust exactly Loki's self-signed cert (no skip-verify)
+- name: Read Loki cert
+  ansible.builtin.slurp:
+    src: /etc/loki/tls.crt
+  delegate_to: monitoring
+  register: alloy_loki_cert
+  check_mode: false # read-only
+
+- name: Pinned Loki cert
+  ansible.builtin.copy:
+    dest: /etc/alloy/loki.crt
+    content: "{{ alloy_loki_cert.content | b64decode }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: /etc/alloy comes with the package
+
+# No usage reports to Grafana Labs; UI stays on localhost. Package conffile, kept on upgrade
+- name: Alloy flags
+  ansible.builtin.copy:
+    dest: /etc/default/alloy
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (roles/alloy)
+      CONFIG_FILE="/etc/alloy/config.alloy"
+      CUSTOM_ARGS="--disable-reporting --server.http.listen-addr=127.0.0.1:12345"
+      RESTART_ON_UPGRADE=true
+  notify: Restart alloy
+
+- name: Alloy config
+  ansible.builtin.template:
+    src: config.alloy.j2
+    dest: /etc/alloy/config.alloy
+    owner: root
+    group: alloy
+    mode: "0640" # no secrets in it
+    validate: /usr/bin/alloy fmt %s
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Alloy drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/alloy.service.d
+    state: directory
+    mode: "0755"
+
+- name: Alloy drop-in (sandbox)
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/alloy.service.d/homelab.conf
+    mode: "0644"
+    content: |
+      [Service]
+      NoNewPrivileges=true
+      ProtectSystem=strict
+      ProtectHome=true
+      PrivateTmp=true
+      ReadWritePaths=/var/lib/alloy
+  notify: Restart alloy
+
+- name: Enable Alloy
+  ansible.builtin.systemd_service:
+    name: alloy
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package

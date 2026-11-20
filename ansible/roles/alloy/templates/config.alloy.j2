@@ -1,0 +1,51 @@
+// Managed by Ansible (roles/alloy, ADR-004). journald -> redact -> Loki on CT 116 over pinned TLS
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "identifier"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+}
+
+loki.source.journal "journal" {
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  forward_to    = [loki.process.redact.receiver]
+  labels        = {
+    host = {{ alloy_host_label | to_json }},
+    job  = "journal",
+  }
+}
+
+loki.process "redact" {
+  forward_to = [loki.write.loki.receiver]
+{% for re in alloy_redact %}
+
+  stage.replace {
+    expression = {{ re | to_json }}
+    replace    = "REDACTED"
+  }
+{% endfor %}
+}
+
+loki.write "loki" {
+  endpoint {
+    url = {{ alloy_loki_url | to_json }}
+
+    tls_config {
+      ca_file = "/etc/alloy/loki.crt"
+    }
+  }
+}
