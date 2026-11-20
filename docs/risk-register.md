@@ -56,7 +56,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-032](#r-032) | Router IPv6 RA gives the household ISP DNS; LAN hosts get public IPv6 | 16 | 6 | Mitigated (B-16 done); household DNS accepted (ADR-001) |
 | [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | — | Closed 2026-11-19 (B-15, E-079) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
-| [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
+| [R-035](#r-035) | Logs live on the host they monitor (central Loki on the same pve, ADR-004) | 6 | 6 | Accept |
 | [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
@@ -305,7 +305,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Controls**: pve GUI needs TOTP and SSH needs a key (E-001, E-002); apps have MFA or are behind Caddy; no port forwards or UPnP, so the devices can't be reached from the internet (E-010); Pi-hole is the LAN's DNS
 - **Done (B-10)**: pve firewall drops 22/8006 from every LAN device and from CT 113; only the tailnet and monitoring (.16) get in (E-022); Tailscale policy lets only the owner's PCs reach pve (E-021). Score unchanged: the remaining likely path is the router (R-026)
 - **Done (round 4)**: CTs 113–115 drop all inbound except what each service needs; Pi-hole's web UI only from Caddy, Caddy's admin port and Pi-hole's 443 no longer reachable from the LAN (E-025). SSH on the CTs stays open to the LAN (key-only). Score unchanged (router path)
-- **Gaps**: router admin page still reachable by every LAN device with the default password; .51, .54, .56 on the LAN are not yet identified (E-017); ARP spoofing of the Caddy → backend HTTP legs (added 2026-11-17, B-17a). Score unchanged: still needs a LAN-aware, targeted attacker (L2), and the worst case stays I4 (app sessions, photos; Vaultwarden data is encrypted client-side and the master password is never sent)
+- **Gaps**: router admin page still reachable by every LAN device with the default password; the LAN clients E-017 could not identify are settled: every client on the router's list was matched on 2026-11-19 (E-079); ARP spoofing of the Caddy → backend HTTP legs (added 2026-11-17, B-17a). Score unchanged: still needs a LAN-aware, targeted attacker (L2), and the worst case stays I4 (app sessions, photos; Vaultwarden data is encrypted client-side and the master password is never sent)
 - **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN: ONT in bridge mode with an own router ([R-034](#r-034) fix). Until then: B-20, an internal-only bridge for guests that need no LAN exposure (plan only)
 
 ### R-028
@@ -417,7 +417,7 @@ Signed: Phat (owner), 2026-11-15
 - **Fix if needed**: ONT in bridge mode with an own router the owner patches (also gives VLANs for R-027)
 
 ### R-035
-**Logs live on the host they monitor (planned central logging, ADR-004)**
+**Logs live on the host they monitor (central Loki runs on the same pve, ADR-004, E-073)**
 - **Asset**: audit logs of every host and guest (logins, sudo, PVE tasks, Authelia, Caddy access)
 - **Threat**: an attacker with root on pve or on CT 116 deletes or changes the central logs to hide what they did; a compromised guest pushes fake lines labelled as another host, or floods Loki
 - **Weakness**: Loki (CT 116) and every log source run on the one pve host, and the nightly vzdump copy sits on the same machine (sdb). Loki is single-tenant and can't tell senders apart; only the CT 116 firewall limits who may push, and its allowed .13 (CT 113, the Tailscale subnet router) is also the source address of every tailnet client (R-006), so any owner device on the tailnet can push too
