@@ -56,10 +56,10 @@ Log in on the console, then:
 
 ## 3. Loki readiness probe (B-26)
 
-If not deployed yet: run the `services.yml --limit monitoring` check and real run from the round's chat. Then:
+Deployed 2026-11-20 (E-088): confirm only, no playbook run.
 
 - Browser: https://grafana.ixphat.xyz → Explore → Prometheus: `probe_success{job="blackbox-loki"}` is 1.
-- No `LokiNotReady` alert in Discord after the VM 120 restart (VM 120 is a Loki sender, not Loki itself).
+- No `LokiNotReady` alert in Discord after the VM 120 restart (Loki runs on CT 116, not VM 120; no log senders yet, B-23 stage 2).
 
 ## 4. Optional: RAM (INC-003 action 5)
 
@@ -69,5 +69,5 @@ If done: one change per boot, monitor and keyboard attached, after step 2 is gre
 
 ## 5. Afterwards
 
-- Evidence: VM 120 restart (QEMU before/after equality, outage time); Loki probe if verified here.
+- Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); Loki probe confirm as a follow-up sentence on E-088.
 - Fill an Outcome table below like the 2026-11-19 runbook.
