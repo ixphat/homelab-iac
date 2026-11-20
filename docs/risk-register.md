@@ -60,6 +60,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
+| [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Proposed: accept (owner to decide) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -458,6 +459,17 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: strong unique master on the `ops` account with 2FA on Vaultwarden login (E-083); rbw's local copy uses Argon2id and sits on LUKS (Fedora PC) or BitLocker (ExpertBook) while off; `lock_timeout` 300 s and `rbw lock` at the end of every command; the key lives in a one-command ssh-agent for at most 30 min; SSH passphrases also on paper section C; admin-PC sudo stays typed (E-057); each PC has its own key, token and Tailscale node, so a lost PC is revoked on its own ([incident response](incident-response.md): remove its key, then rotate every `ops` item)
 - **Gaps**: a running, unlocked PC taken while rbw is unlocked gives everything at once; the window is short (300 s) and the PCs lock on idle
 - **Fix if needed**: FIDO2 hardware keys (B-22) take the SSH factor out of rbw
+
+### R-039
+**main has no branch protection; CI runs only after push**
+- **Asset**: the repo (all config, the encrypted tofu state, the evidence log) and every host it configures
+- **Threat**: a wrong or harmful commit lands on main unreviewed and is applied from the other admin PC after `git pull`; or a force push rewrites history, including a `terraform.tfstate` commit (a stolen GitHub session or token on an admin PC, or a mistake)
+- **Weakness**: every commit goes straight to main; gitleaks, lint and scans run only after the push; no rule blocks force pushes or branch deletion. The repo is private on GitHub's free plan, where branch protection and rulesets are not available (API answer 403 "Upgrade to GitHub Pro or make this repository public", checked 2026-11-20)
+- **Score**: inherent L2 × I3 = 6, residual L2 × I3 = 6. Impact I3: nothing is applied automatically; every change still passes the owner's `--check --diff` or `tofu plan` before a real run
+- **Treatment**: proposed accept, owner to decide (accept or plan a fix)
+- **Controls**: single owner and only committer; the agent shows each commit message and pushes only on "OK push, wait for ci", then watches the run until green; CI on every push (gitleaks over the full history, tofu fmt/validate/tflint, checkov, ansible-lint, render tests); GitHub login with passkey + TOTP (E-007); apply only from a clean, up-to-date main with `git pull --ff-only`, which refuses rewritten history on the other PC; each PC holds a full clone, so a force push can be undone from it
+- **Gaps**: a red CI run is seen only after the commit is on main; nothing stops a force push on GitHub itself
+- **Fix if needed**: GitHub Pro (rulesets: block force push and deletion, require the `security` checks via pull requests), or a pre-push hook that runs the same linters locally
 
 ### Addendum 2026-11-15
 
