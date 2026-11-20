@@ -8,3 +8,17 @@ monitoring_grafana_version: 13.3.1
 
 # Loki from apt.grafana.com, pinned via /etc/apt/preferences.d/loki; bump deliberately (ADR-004)
 monitoring_loki_version: 3.7.10
+
+# Loki ruler alerts (B-23 stage 3, ADR-004); tests/loki-rules.yml proves each regex against sample lines
+monitoring_loki_auth_failures: 5 # per user and IP in 10 min; Authelia bans at 5 in 15 min
+monitoring_loki_sudo_allowed: # host: users whose sudo is expected (Ansible become); CTs use root, so no sudo at all
+  pve: [phat]
+  docker: [phat]
+monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
+  authelia_fail: 'Unsuccessful .* authentication attempt|indicates they do not exist'
+  authelia_user: "user(?:name input)? '(?P<user>[^']+)'"
+  remote_ip: 'remote_ip=(?P<remote_ip>[^ ]+)'
+  ssh_src: 'from (?P<src>\S+) port'
+  tailnet: '100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\..*|fd7a:115c:a1e0:.*' # 100.64.0.0/10 + Tailscale IPv6
+  sudo_user: '^\s*(?P<sudo_user>\S+) : '
+  sudo_fail: 'incorrect password|NOT in sudoers|authentication failure'

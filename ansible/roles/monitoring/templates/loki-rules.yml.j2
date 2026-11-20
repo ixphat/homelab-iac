@@ -1,0 +1,33 @@
+# Managed by Ansible (roles/monitoring). Loki ruler alerts (B-23 stage 3, ADR-004) -> Alertmanager -> Discord
+{% set re = monitoring_loki_re %}
+groups:
+  - name: homelab-logs
+    interval: 1m
+    rules:
+      - alert: AutheliaLoginFailures
+        expr: |
+          sum by (user, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_fail }}`
+            | regexp `{{ re.authelia_user }}` | regexp `{{ re.remote_ip }}` [10m])) >= {{ monitoring_loki_auth_failures }}
+        annotations:
+          summary: "{% raw %}{{ $value }}{% endraw %} failed Authelia logins for '{% raw %}{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %} in 10 min"
+
+      - alert: PveSshNotFromTailnet # pve's firewall allows 22 only on tailscale0
+        expr: |
+          sum by (src) (count_over_time({host="pve", identifier=~"sshd|sshd-session"} |= "Accepted "
+            | regexp `{{ re.ssh_src }}` | src !~ `{{ re.tailnet }}` [5m])) > 0
+        annotations:
+          summary: "SSH login on pve from {% raw %}{{ $labels.src }}{% endraw %}, not a tailnet address"
+
+      # Any sudo by a host/user pair outside monitoring_loki_sudo_allowed, or any failed sudo anywhere
+      - alert: SudoUnexpected
+        expr: |
+          (sum by (host, sudo_user) (count_over_time({identifier="sudo"} |= "COMMAND="
+            | regexp `{{ re.sudo_user }}`
+{% for host, users in monitoring_loki_sudo_allowed.items() %}
+            | host != "{{ host }}" or sudo_user !~ "{{ users | join('|') }}"
+{% endfor %}
+            [5m])) > 0)
+          or
+          (sum by (host) (count_over_time({identifier="sudo"} |~ `{{ re.sudo_fail }}` [5m])) > 0)
+        annotations:
+          summary: "Unexpected sudo on {% raw %}{{ $labels.host }} {{ $labels.sudo_user }}{% endraw %} (journalctl -t sudo there)"

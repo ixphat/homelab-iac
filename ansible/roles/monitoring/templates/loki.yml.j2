@@ -33,6 +33,15 @@ schema_config:
         prefix: index_
         period: 24h
 
+# Alert rules (B-23 stage 3) from root-owned /etc/loki/rules/fake ("fake" = the tenant when auth is off)
+ruler:
+  storage:
+    type: local
+    local:
+      directory: /etc/loki/rules
+  rule_path: /var/lib/loki/rules-temp
+  alertmanager_url: http://127.0.0.1:9093
+
 compactor:
   working_directory: /var/lib/loki/compactor
   retention_enabled: true

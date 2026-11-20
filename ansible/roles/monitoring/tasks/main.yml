@@ -265,6 +265,20 @@
   notify: Restart loki
   ignore_errors: "{{ ansible_check_mode }}"
 
+# Read-only for loki; the ruler loads them at start
+- name: Loki rules folder
+  ansible.builtin.file:
+    path: /etc/loki/rules/fake
+    state: directory
+    mode: "0755"
+
+- name: Loki alert rules
+  ansible.builtin.template:
+    src: loki-rules.yml.j2
+    dest: /etc/loki/rules/fake/homelab.yml
+    mode: "0644"
+  notify: Restart loki
+
 - name: Loki drop-in folder
   ansible.builtin.file:
     path: /etc/systemd/system/loki.service.d
