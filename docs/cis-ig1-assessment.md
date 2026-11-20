@@ -4,7 +4,7 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 
 ## Scope
 
-- **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, VM 120 Docker apps); my two Windows PCs; the home router (192.168.1.1); the tailnet
+- **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, CT 117 Gatus, CT 118 Authelia, VM 120 Docker apps); the two admin PCs, ExpertBook (Windows 11 + Fedora WSL) and Fedora PC ([inventory.md](inventory.md), ADR-002, E-058); the home router (192.168.1.1); the tailnet
 - **Out of scope**: phones and other household devices (no app accounts or admin access, they only use Pi-hole DNS), and third-party SaaS internals (listed under 15.1)
 - **Source**: the 56 IG1 safeguards of [CIS Controls v8.1](https://www.cisecurity.org/controls/implementation-groups/ig1). The titles below are shortened; see CIS for the full wording
 - **Source check**: IDs and titles were first taken from a third-party list (myctrl.tools, 56 items). verified against the official CIS v8.1.2 spreadsheet on 2026-11-15: 56/56 match; see [Source verification](#source-verification)
@@ -118,7 +118,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl`; self-built Gatus binary pinned by source commit and SHA-256 (R-031, E-032) | apt packages and PC software not inventoried → B-04 |
+| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl`; self-built Gatus binary pinned by source commit and SHA-256 (R-031, E-032) | apt packages and PC software not inventoried (B-04 covered assets and accounts only; no backlog item yet) |
 | 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate; ExpertBook Windows 11 26H2 (E-009) | No EOL tracking; Fedora PC pending → B-02 |
 | 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
 
@@ -162,7 +162,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 6.2 | Access revoking process | ✅ | [inventory.md](inventory.md) (E-016) | — |
 | 6.3 | MFA for externally-exposed apps | ➖ | No app is internet-facing: router has no port forwards, DMZ off, UPnP off, remote admin off (E-010); remote use goes through Tailscale | — |
 | 6.4 | MFA for remote network access | ✅ | Tailscale is the only remote path; it logs in via GitHub with passkey + TOTP (E-006, E-007) | — |
-| 6.5 | MFA for administrative access | 🟡 | pve GUI: TOTP + recovery keys for admin user and root (E-001–E-003); Vaultwarden account TOTP (E-004); GitHub and Cloudflare MFA (E-007, E-008); SSH key-only | No MFA on Vaultwarden `/admin`, Grafana `admin` (break-glass; daily login has MFA via Authelia, E-063) (R-023); Pi-hole has TOTP since E-072; Syncthing GUI tunnel-only (SSH key + bcrypt password, compensating control in R-023); router unproven (B-03) |
+| 6.5 | MFA for administrative access | 🟡 | pve GUI: TOTP + recovery keys for admin user and root (E-001–E-003); Vaultwarden account TOTP (E-004); GitHub and Cloudflare MFA (E-007, E-008); SSH key-only | No MFA on Vaultwarden `/admin`, Grafana `admin` (break-glass; daily login has MFA via Authelia, E-063) (R-023); Pi-hole has TOTP since E-072; Syncthing GUI tunnel-only (SSH key + bcrypt password, compensating control in R-023); router admin still on the default password, accepted until B-25 (R-026) |
 
 ### 7 Continuous vulnerability management
 
