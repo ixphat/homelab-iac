@@ -26,6 +26,7 @@ backup_job_opts: >-
 # Admin user; one public key per workstation
 phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJjjLjGpUShflEGIbZp53ic79NHTdUr/3WlGHOn1603h phat@expertbook"
+  - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMYgBKsOOcD3VtpGcgp1y0pJvCB1a0atS2F1MO/8/cG8 phat@expertbook-wsl"
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEB4Vkwgybw++TewT8BhquU7vjwFiFxuwLA6b5Rg30n phat@fedora"
 # phat password hash lives in vault.yml (vault_phat_password_hash)
 
