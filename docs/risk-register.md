@@ -59,6 +59,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
 | [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
+| [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -324,6 +325,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
   - One SSH key, one PVE token (`tofu@pve`, same least-privilege roles) and one Tailscale node per PC, so each PC can be revoked on its own (ADR-002)
   - No secret files: no tfvars; the vault password, pve sudo password, state passphrase and the PC's API token come from rbw per command (`scripts/rbw-*`, Vaultwarden account `ops` holding only those five items, [runbook](runbooks/rbw.md)); typed (`--ask-vault-pass`, `-K`, `read -s`) as fallback; shell config holds only the non-secret item name `HOMELAB_RBW_TOKEN_ITEM`
   - rbw: pinentry-curses (master password typed in the terminal, never the clipboard), `lock_timeout` 300 s. The owner unlocks only while the agent is idle (no Claude Code task running) and every documented command ends with `rbw lock`. This is the control for the socket gap: while unlocked, any process of the owner's user (the agent included) can ask rbw-agent's socket for these five secrets, and the deny rules only match command names. rbw keeps an encrypted copy of the `ops` vault on each PC (Argon2id KDF, LUKS while off); each PC can therefore read the other's PVE token, which grants nothing more (same roles) but blurs which PC used it; revoking one stays per PC
+  - 2026-11-20 ([ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md)): each PC's SSH key passphrase (`homelab-ssh-*`, `scripts/rbw-ssh-add`) and pve sudo for one-off commands (`scripts/rbw-pve-sudo`) also come from rbw, so `ops` holds seven items and only the rbw master is typed in normal work; the concentration this adds is R-038
   - Secrets only in ansible-vault and the encrypted state; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
 - **Controls (ExpertBook)**: BitLocker on C: (XTS-AES 128, TPM + recovery password, whole drive); Windows sign-in is Windows Hello only (face, fingerprint, TPM-bound PIN), the Microsoft account password a 4-word passphrase with two-step verification; WSL sudo password changed (E-071). The agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` to get around the deny rules (E-026); sudo needs phat's password (E-057), so the agent can't become root to change that; Windows ssh-agent service disabled (E-019)
 - **Controls (Fedora PC, off-site)**: LUKS2 on / and /home, swap in zram only; DMS lock after 15 min and before suspend; Tailscale key expiry on, no Tailscale SSH; gcr-ssh-agent and ssh-agent units disabled (E-048, E-050). Other AI agents removed: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049)
@@ -446,6 +448,17 @@ Signed: Phat (owner), 2026-11-15
 - **Gaps**: none in scope. The owner's other e-mail accounts already had unique generated passwords with 2FA and are not used by the homelab (owner-stated, out of scope)
 - **Fix if needed**: any new account gets a Vaultwarden-generated password from the start
 
+### R-038
+**SSH key passphrase and pve sudo in rbw: one master password guards two factors**
+- **Asset**: admin access to every host (each PC's SSH key, phat's sudo on pve) and the other `ops` secrets (vault password, state passphrase, PVE tokens)
+- **Threat**: an admin PC is stolen, or the rbw master password is phished, shoulder-surfed or guessed; with the PC's disk the attacker opens rbw's local copy and gets the key's passphrase and pve sudo with it
+- **Weakness**: since [ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md) the key file (something you have) and its passphrase sit behind the same rbw master password; before, the passphrase was only in the owner's head and on paper. Vaultwarden's login 2FA does not protect the local encrypted copy, only new logins
+- **Score**: inherent L2 × I5 = 10; residual L1 × I5 = 5. Impact stays severe (admin on every host); likelihood is low because both PCs are encrypted at rest and the master is long and unique
+- **Treatment**: mitigate, then accept
+- **Controls**: strong unique master on the `ops` account with 2FA on Vaultwarden login (E-083); rbw's local copy uses Argon2id and sits on LUKS (Fedora PC) or BitLocker (ExpertBook) while off; `lock_timeout` 300 s and `rbw lock` at the end of every command; the key lives in a one-command ssh-agent for at most 30 min; SSH passphrases also on paper section C; admin-PC sudo stays typed (E-057); each PC has its own key, token and Tailscale node, so a lost PC is revoked on its own ([incident response](incident-response.md): remove its key, then rotate every `ops` item)
+- **Gaps**: a running, unlocked PC taken while rbw is unlocked gives everything at once; the window is short (300 s) and the PCs lock on idle
+- **Fix if needed**: FIDO2 hardware keys (B-22) take the SSH factor out of rbw
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -493,5 +506,11 @@ Signed: Phat (owner), 2026-11-19
 ### Addendum 2026-11-20 (password pattern, R-037)
 
 R-037 (shared password pattern across the owner's online accounts, residual L1 × I4 = 4) was added after the pattern was rotated out of every account the homelab depends on (E-083). I have reviewed it with its controls and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-20
+
+### Addendum 2026-11-20 (SSH and pve sudo from rbw, R-038)
+
+R-038 (SSH key passphrase and pve sudo in rbw, residual L1 × I5 = 5) was added with [ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md). I have reviewed it with its controls and its gap (an unlocked PC taken while rbw is unlocked) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-20

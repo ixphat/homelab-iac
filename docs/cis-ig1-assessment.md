@@ -148,7 +148,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 5.1 | Inventory of accounts | ✅ | [inventory.md](inventory.md) (pve, guests, apps, router, SaaS), E-016 | — |
-| 5.2 | Unique passwords | ✅ | Vaultwarden in use; every service secret is separate in ansible-vault; shared password pattern rotated out of every account the homelab depends on, all with 2FA (E-083, R-037) | — |
+| 5.2 | Unique passwords | ✅ | Vaultwarden in use; every service secret is separate in ansible-vault; shared password pattern rotated out of every account the homelab depends on, all with 2FA (E-083, R-037); admin SSH key passphrases and pve sudo kept in the `ops` vault, typed only as fallback (ADR-005, R-038) | — |
 | 5.3 | Disable dormant accounts | ✅ | Quarterly review in [inventory.md](inventory.md), first done 2026-11-15 (E-016) | — |
 | 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens; Homepage uses read-only keys (Immich `server.statistics`, Grafana Viewer service account, E-033); Grafana daily account `phat` (Editor via Authelia) separate from the local `admin` (E-063) | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
 

@@ -64,6 +64,7 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 3. Rotate the Vaultwarden server key (R-017 steps) and sign out other sessions in GitHub, Cloudflare and Vaultwarden.
 4. The PC held the ansible-vault and tfstate passphrases and app backups: rekey the vault with a new random passphrase, change `TF_VAR_state_passphrase`, rotate the vault secrets (tokens, webhook, admin hashes).
 5. Remove the PC from Syncthing's devices on VM 120 (GUI via SSH tunnel; devices are not managed by Ansible).
+6. Either admin PC (R-038): its rbw copy holds every `ops` item, its SSH passphrase included, behind the master password only. Change the `ops` master, delete the PC's PVE token, change phat's sudo password on pve and update every `homelab-*` item that step 4 changed.
 
 ### Compromised or corrupted guest → restore
 
