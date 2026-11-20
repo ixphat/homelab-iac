@@ -58,6 +58,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 | [R-035](#r-035) | Logs live on the host they monitor (planned, ADR-004) | 6 | 6 | Accept |
 | [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
+| [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -434,6 +435,17 @@ Signed: Phat (owner), 2026-11-15
 - **Gaps**: the [home-helper card](runbooks/home-helper.md) exists but hasn't been walked through with the helper
 - **Fix if needed**: walk the helper through the card once; later remote power or console (e.g. Intel AMT, if this board has it), weighed against its own attack surface
 
+### R-037
+**Shared password pattern across the owner's online accounts**
+- **Asset**: the owner's online accounts: the Vaultwarden master and `ops` accounts, e-mail, GitHub (also the Tailscale and Cloudflare sign-in), Cloudflare (DNS and the DNS-01 token), healthchecks.io, Discord
+- **Threat**: one site's password leaks (breach, phishing); the attacker guesses the others from the pattern and takes over e-mail (password resets), the password vault or the tailnet
+- **Weakness**: several passwords were a shared component plus the site name, so one known password gave away the rest (the same pattern as the old Windows password, E-071)
+- **Score**: inherent L4 × I5 = 20; residual L1 × I4 = 4: every account in scope now has a unique generated password and 2FA; impact stays major because e-mail resets other accounts
+- **Treatment**: mitigate (rotate to unique generated passwords or passphrases from Vaultwarden, review 2FA, sessions and recovery codes), then accept
+- **Controls** (E-083): new passphrases on the Vaultwarden master and `ops` accounts (on paper, tested); primary and secondary e-mail and GitHub rotated with 2FA and new recovery codes; Cloudflare and Discord already had unique passwords, reviewed with 2FA and new backup codes; healthchecks.io with 2FA; recovery codes only on paper sheet D
+- **Gaps**: none in scope. The owner's other e-mail accounts already had unique generated passwords with 2FA and are not used by the homelab (owner-stated, out of scope)
+- **Fix if needed**: any new account gets a Vaultwarden-generated password from the start
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -477,3 +489,9 @@ Signed: Phat (owner), 2026-11-18
 At the home visit (B-18) pve was upgraded, its BIOS set to power on after a power loss, and a power-cut test passed (E-075–E-078). R-033 is closed (E-079). R-026 stays at 8, with its fix moved to the owner's own router (B-25). A planned reboot then ended in a POST stop ([INC-003](incidents/INC-003-pve-post-failure-ram.md)), which added R-036 (pve needs hands-on recovery while the owner is off-site, residual 6). I have reviewed R-036 with its controls, its gaps and its planned fix (walking the helper through the home-helper card) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-19
+
+### Addendum 2026-11-20 (password pattern, R-037)
+
+R-037 (shared password pattern across the owner's online accounts, residual L1 × I4 = 4) was added after the pattern was rotated out of every account the homelab depends on (E-083). I have reviewed it with its controls and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-20

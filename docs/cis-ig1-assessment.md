@@ -43,6 +43,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-17 | IPv6 check (E-046): every guest has public IPv6; VM 120 has no host input filter, its SSH and LLMNR listen on IPv6: 4.4 ✅→🟡 until B-16 | 15 | 29 | 3 | 9 | 32% |
 | 2026-11-17 | B-16 VM 120 IPv6 and LLMNR off (E-059, E-060): 4.4 🟡→✅ | 16 | 28 | 3 | 9 | 34% |
 | 2026-11-18 | ExpertBook BitLocker (E-071), Fedora PC LUKS (E-050, E-070): 3.6 ❌→✅ | 17 | 28 | 2 | 9 | 36% |
+| 2026-11-20 | Password pattern rotated, every in-scope account unique with 2FA (E-083, R-037): 5.2 🟡→✅ | 18 | 27 | 2 | 9 | 38% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -147,7 +148,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 5.1 | Inventory of accounts | ✅ | [inventory.md](inventory.md) (pve, guests, apps, router, SaaS), E-016 | — |
-| 5.2 | Unique passwords | 🟡 | Vaultwarden in use; every service secret is separate in ansible-vault | No audit of reuse across accounts |
+| 5.2 | Unique passwords | ✅ | Vaultwarden in use; every service secret is separate in ansible-vault; shared password pattern rotated out of every account the homelab depends on, all with 2FA (E-083, R-037) | — |
 | 5.3 | Disable dormant accounts | ✅ | Quarterly review in [inventory.md](inventory.md), first done 2026-11-15 (E-016) | — |
 | 5.4 | Dedicated admin accounts | 🟡 | pve: phat uses sudo, root SSH off; tofu and prometheus have separate least-privilege tokens; Homepage uses read-only keys (Immich `server.statistics`, Grafana Viewer service account, E-033); Grafana daily account `phat` (Editor via Authelia) separate from the local `admin` (E-063) | ExpertBook daily account is a local admin (E-009), accepted as R-024; Fedora pending |
 
