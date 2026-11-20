@@ -1,6 +1,6 @@
 # rbw: admin secrets from Vaultwarden without copy-paste
 
-rbw (unofficial Bitwarden CLI) reads five items from the dedicated Vaultwarden account `ops`, so playbook and tofu runs no longer need pasted secrets (clipboard history, R-028 G2). The SSH key passphrase stays with `ssh-agent -t 30m`.
+rbw (unofficial Bitwarden CLI) reads seven items from the dedicated Vaultwarden account `ops`, so playbook, tofu, SSH and pve sudo runs need no pasted or typed secret except the rbw master password (clipboard history, R-028 G2; ADR-005, R-038). The SSH key still lives in the agent for at most 30 min (`ssh-add -t 30m`).
 
 | Item | Used by |
 |---|---|
@@ -8,8 +8,10 @@ rbw (unofficial Bitwarden CLI) reads five items from the dedicated Vaultwarden a
 | `homelab-pve-sudo` | `scripts/rbw-become-pass` (`--become-password-file`, host.yml and update.yml) |
 | `homelab-tofu-state` | `scripts/rbw-tofu` (`TF_VAR_state_passphrase`) |
 | `homelab-pve-token-fedora`, `homelab-pve-token-expertbook` | `scripts/rbw-tofu` (`PROXMOX_VE_API_TOKEN`), picked by `HOMELAB_RBW_TOKEN_ITEM` |
+| `homelab-ssh-fedora`, `homelab-ssh-expertbook` | `scripts/rbw-ssh-add` (this PC's SSH key passphrase, via `SSH_ASKPASS`), picked by `HOMELAB_RBW_SSH_ITEM` |
+| `homelab-pve-sudo` | also `scripts/rbw-pve-sudo` (one command as root on pve, `sudo -S` on stdin) |
 
-Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` is unset.
+Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM` is unset. `rbw-ssh-add` also exits 1 outside an ssh-agent and gives up after one wrong passphrase.
 
 ## Rule
 
@@ -30,17 +32,24 @@ rbw config set sync_interval 3600
 rbw config set pinentry pinentry-curses
 rbw login; rbw sync; rbw lock
 set -Ux HOMELAB_RBW_TOKEN_ITEM homelab-pve-token-fedora
+set -Ux HOMELAB_RBW_SSH_ITEM homelab-ssh-fedora
 ```
 
-ExpertBook (bash): the same `rbw` lines, then `echo 'export HOMELAB_RBW_TOKEN_ITEM=homelab-pve-token-expertbook' >> ~/.bashrc`. `rbw login` asks for the master password and a TOTP code (rbw can't use passkeys).
+ExpertBook (bash): the same `rbw` lines, then `printf 'export %s\n' HOMELAB_RBW_TOKEN_ITEM=homelab-pve-token-expertbook HOMELAB_RBW_SSH_ITEM=homelab-ssh-expertbook >> ~/.bashrc`. `rbw login` asks for the master password and a TOTP code (rbw can't use passkeys).
 
 ## Use
 
 ```
-cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c 'ssh-add -t 30m ~/.ssh/id_ed25519 && ansible-playbook <pb>.yml --vault-password-file ../scripts/rbw-vault-pass [--become-password-file ../scripts/rbw-become-pass] --check --diff'; rbw lock
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook <pb>.yml --vault-password-file ../scripts/rbw-vault-pass [--become-password-file ../scripts/rbw-become-pass] --check --diff'; rbw lock
 cd ~/homelab-iac && rbw unlock && scripts/rbw-tofu -chdir=terraform plan; rbw lock
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "id -u"'; rbw lock
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16'; rbw lock
 cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vault.yml --vault-password-file ../scripts/rbw-vault-pass; rbw lock
 ```
+
+The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
+
+`rbw-pve-sudo` has no TTY and gives the command an empty stdin. Anything interactive (`pct enter`, `qm terminal`, editors, apt prompts, `pveum passwd`) uses the fallback below with the password typed. It never uses `ssh -tt`: a pty would echo the password.
 
 `ansible.cfg` has no `vault_password_file` on purpose: the quarterly paper test needs `--ask-vault-pass`.
 
@@ -48,4 +57,4 @@ After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unloc
 
 ## Fallback
 
-`--ask-vault-pass`, `-K`, and `read -s` for the tofu variables, as before.
+`--ask-vault-pass`, `-K`, and `read -s` for the tofu variables, as before. SSH: `ssh-add -t 30m ~/.ssh/id_ed25519` with the passphrase typed (paper section C). pve sudo: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` with the password typed. Admin-PC sudo and the quarterly paper test are always typed (E-057, docs/backup-policy.md).

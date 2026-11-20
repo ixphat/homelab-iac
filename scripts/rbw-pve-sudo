@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs one command as root on pve: phat's sudo password from rbw goes to sudo -S on stdin only. No TTY: interactive commands use ssh -t and a typed password.
+set -euo pipefail
+(($#)) || { echo "usage: rbw-pve-sudo '<command>'" >&2; exit 2; }
+rbw unlocked 2>/dev/null || { echo "rbw is locked: run rbw unlock first" >&2; exit 1; }
+# -k: always ask, so a cached sudo ticket can't leave the password on the command's stdin
+# shellcheck disable=SC2029 # quoted here on purpose: the remote shell gets one sh -c argument
+rbw get "${HOMELAB_RBW_BECOME_ITEM:-homelab-pve-sudo}" |
+  ssh phat@pve.tail35e118.ts.net "sudo -k -S -p '' -- sh -c ${*@Q}"

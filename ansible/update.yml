@@ -45,8 +45,9 @@
             msg: >-
               {% if ansible_check_mode %}{{ inventory_hostname }} check failed (--check: no snapshot taken, nothing changed).
               {% else %}{{ inventory_hostname }} update failed; snapshot '{{ snap }}' kept.
-              Roll back: ssh -t phat@{{ hostvars['pve']['ansible_host'] }} 'sudo {{ pve_cmd }} rollback {{ vmid }} {{ snap }} --start'
-              To keep the update instead: ssh -t phat@{{ hostvars['pve']['ansible_host'] }} 'sudo {{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}'{% endif %}
+              Roll back: scripts/rbw-pve-sudo '{{ pve_cmd }} rollback {{ vmid }} {{ snap }} --start'
+              To keep the update instead: scripts/rbw-pve-sudo '{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}'
+              (repo root, inside rbw-ssh-add, see docs/runbooks/rbw.md; typed fallback: ssh -t phat@{{ hostvars['pve']['ansible_host'] }} 'sudo …'){% endif %}
 
     - name: Healthy, delete snapshot
       ansible.builtin.command: "{{ pve_cmd }} delsnapshot {{ vmid }} {{ snap }}"

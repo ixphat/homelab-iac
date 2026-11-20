@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Loads this PC's admin key into the current ssh-agent for 30 min; passphrase from rbw via SSH_ASKPASS. Never falls back.
+set -euo pipefail
+: "${HOMELAB_RBW_SSH_ITEM:?set it per PC in shell config: homelab-ssh-fedora or homelab-ssh-expertbook}"
+if (($#)); then
+  # Called by ssh-add as askpass: answer only the first prompt, so a wrong passphrase stops instead of looping
+  [[ $1 == "Enter passphrase for"* ]] || exit 1
+  exec rbw get "$HOMELAB_RBW_SSH_ITEM"
+fi
+: "${SSH_AUTH_SOCK:?no ssh-agent: run inside ssh-agent bash -c '...'}"
+rbw unlocked 2>/dev/null || { echo "rbw is locked: run rbw unlock first" >&2; exit 1; }
+SSH_ASKPASS=$(readlink -f "$0") SSH_ASKPASS_REQUIRE=force ssh-add -t 30m ~/.ssh/id_ed25519 </dev/null ||
+  { echo "ssh-add failed: is ~/.ssh/id_ed25519 the key whose passphrase is in $HOMELAB_RBW_SSH_ITEM?" >&2; exit 1; }
