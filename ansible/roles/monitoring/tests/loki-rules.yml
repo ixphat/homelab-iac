@@ -1,7 +1,7 @@
 # Render test for the Loki ruler alerts, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml
 # Proves the regexes against sample lines (Python re; the patterns use only RE2-compatible syntax).
-# LogQL itself is checked on CT 116 when Loki loads the rules
+# LogQL is parsed in CI by lokitool (rendered file below) and again by Loki on CT 116
 - name: Render and check the Loki alert rules
   hosts: localhost
   connection: local
@@ -40,6 +40,12 @@
     - name: Render
       ansible.builtin.set_fact:
         monitoring_test_rules: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2') }}"
+
+    - name: Write the rendered file for lokitool (CI lints its LogQL)
+      ansible.builtin.copy:
+        content: "{{ monitoring_test_rules }}"
+        dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
+        mode: "0644"
 
     - name: Three alerts, valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:

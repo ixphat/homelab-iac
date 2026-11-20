@@ -76,3 +76,9 @@ jobs:
       - run: ansible-lint # profile in .ansible-lint
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
+      - name: Install lokitool 3.7.10 (checksum from the release's SHA256SUMS)
+        run: |
+          curl -sSLo lt.zip https://github.com/grafana/loki/releases/download/v3.7.10/lokitool-linux-amd64.zip
+          echo "c9bed8adae26a6638b198b7e0c8390bb0f9c8743d37be0af91759d40780d3848  lt.zip" | sha256sum -c -
+          unzip -q lt.zip lokitool-linux-amd64
+      - run: ./lokitool-linux-amd64 rules lint --dry-run /tmp/loki-rules.yml # parses the LogQL as Loki would

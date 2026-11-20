@@ -47,7 +47,7 @@ Stage 3 rules written and tested 2026-11-20, not deployed; deploy after senders 
   - AutheliaLoginFailures: ≥ `monitoring_loki_auth_failures` (5) failed or unknown-user logins per user and `remote_ip` in 10 min on host `authelia`
   - PveSshNotFromTailnet: any sshd `Accepted` on host `pve` from outside 100.64.0.0/10 or Tailscale IPv6 (fd7a:115c:a1e0::/48), 5 min
   - SudoUnexpected: any sudo `COMMAND=` by a host/user pair not in `monitoring_loki_sudo_allowed` (pve and docker: phat), or any failed sudo on any host, 5 min
-- **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. It does not run LogQL: Loki parses the rules when it loads them, so after deploy check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
+- **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. CI then runs `lokitool rules lint` (Loki 3.7.10, checksum pinned) on the rendered file, which parses the LogQL as Loki does; it does not query any logs, so after deploy still check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
 - **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
 
 - No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
