@@ -1,6 +1,8 @@
 # Home visit 2026-11-22 (Sunday–Monday, physical access)
 
-Admin PC: ExpertBook (Fedora WSL, bash). Tailscale runs on Windows only; Tailscale commands go in a Windows terminal, never in WSL. Monitor and keyboard on pve available. Log each part as its own evidence entry (next free E-number). Not between 02:00 and 03:30 (Immich dumps, app backups, vzdump).
+Admin PC: ExpertBook (Fedora WSL, bash). Tailscale runs on Windows only; Tailscale commands go in a Windows terminal, never in WSL. Monitor and keyboard on pve available. Log each part as its own evidence entry (next free E-number).
+
+**No-go window 02:00–03:30:** Immich dumps (02:00), app backups (02:30/02:35), vzdump (03:00). Do not stop VM 120 or reboot pve then.
 
 ## 1. Pre-check
 
@@ -19,25 +21,27 @@ E-086 upgraded `pve-qemu-kvm` on pve while VM 120 kept running; it still runs th
 ### 2a. Record the "before" state
 
 ```bash
-cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pveversion -v | grep pve-qemu-kvm; qm status 120 --verbose | grep running-qemu; readlink /proc/\$(cat /run/qemu-server/120.pid)/exe; grep -ohE pve-qemu-kvm:amd64.[^\)]+ /var/log/apt/history.log"'; rbw lock
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pveversion -v | grep pve-qemu-kvm; qm status 120 --verbose | grep running-qemu; readlink /proc/\$(cat /run/qemu-server/120.pid)/exe; grep pve-qemu-kvm /var/log/apt/history.log | tail -n 4"'; rbw lock
 ```
 
-- Expect: the installed `pve-qemu-kvm` version; `running-qemu`; the exe path ending in ` (deleted)` (the binary on disk was replaced after the VM started); the history line with old and new version (note the old one, it is the rollback target).
+- Expect: the installed `pve-qemu-kvm` version; `running-qemu`; the exe path ending in ` (deleted)` (the binary on disk was replaced after the VM started); the last `Upgrade:` line names `pve-qemu-kvm:amd64 (<old>, <new>)` among other packages (note the old one, it is the rollback target).
 - Stop if: no ` (deleted)` and `running-qemu` already matches the installed version: VM 120 was already restarted, skip to 3.
 
 ### 2b. Clean shutdown and start
 
+The command runs `rbw sync` first: Vaultwarden lives on VM 120, so this is the last chance to refresh rbw's cache before it goes down.
+
 ```bash
-cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "qm shutdown 120 --timeout 300 && qm start 120 && qm status 120"'; rbw lock
+cd ~/homelab-iac && rbw unlock && rbw sync && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "qm shutdown 120 --timeout 300 && qm start 120 && qm status 120"'; rbw lock
 ```
 
 - `protection` only blocks delete, not stop/start. `qm shutdown` sends ACPI and waits up to 5 min; without `--forceStop` it never kills the VM, and `&&` means no start runs after a failed shutdown.
 - Expect: `status: running` after 1–2 min.
-- If the shutdown times out: wait 5 min, run 2b again once. Only if it still hangs: on the pve console `qm stop 120` (hard stop; Postgres and SQLite recover from their journals, the 02:00/02:30 dumps are the fallback), then `qm start 120`.
+- If the shutdown times out: wait 5 min, run 2b again once without `rbw sync &&` (Vaultwarden may already be stopping). Only if it still hangs: on the pve console `qm stop 120` (hard stop; Postgres and SQLite recover from their journals, the 02:00/02:30 dumps are the fallback), then `qm start 120`.
 
 ### 2c. Record the "after" state
 
-Run the 2a command again.
+Run the 2a command again. `rbw unlock` works offline from its cache, so it does not need Vaultwarden; if it fails anyway, type the same checks at the pve console with `sudo`.
 
 - Expect: the exe path without ` (deleted)`; `running-qemu` equal to the installed `pve-qemu-kvm` upstream version (compare by equality, both lines in the evidence).
 - Browser: https://status.ixphat.xyz green within about 5 min (Immich ML can take longer to load); Discord alerts resolve; https://vault.ixphat.xyz loads.
