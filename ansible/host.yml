@@ -72,6 +72,12 @@
         name: base
         tasks_from: timezone
 
+    # CIS 4.3: idle interactive shells close after 15 min
+    - name: Idle shell timeout
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: idle-timeout
+
     # shortcut: pings when apt-daily-upgrade ran, not per-package errors; read /var/log/unattended-upgrades if it goes quiet
     - name: Drop-in folder for apt-daily-upgrade
       ansible.builtin.file:

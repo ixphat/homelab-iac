@@ -5,6 +5,11 @@
 - name: Time zone
   ansible.builtin.import_tasks: timezone.yml
 
+# Tag ssh: rolls out with the SSH drop-in (runbook 4d)
+- name: Idle shell timeout
+  ansible.builtin.import_tasks: idle-timeout.yml
+  tags: ssh
+
 # OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
 - name: Deploy SSH keys for the login user
   ansible.posix.authorized_key:

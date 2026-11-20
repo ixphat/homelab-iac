@@ -107,13 +107,13 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scri
 
 - Expect: no `level=error` line naming a rule or `homelab.yml`. If one does: Loki keeps running without those rules (nothing else breaks); stop, fix in the repo, rerun 4a.
 
-### 4b. host.yml: alloy drift check and pve SSH keepalive
+### 4b. host.yml: alloy drift check, pve SSH keepalive and idle timeout
 
 ```bash
 cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook host.yml --skip-tags upgrade --vault-password-file ../scripts/rbw-vault-pass --become-password-file ../scripts/rbw-become-pass --check --diff'; rbw lock
 ```
 
-- Expect: `failed=0`; diff only in `/usr/local/sbin/homelab-check` (alloy group loop for `gatus`, B-13 token-expiry line) and `/etc/ssh/sshd_config.d/10-hardening.conf` (`ClientAliveInterval 60`, `ClientAliveCountMax 3`). Stop on any other change and ask.
+- Expect: `failed=0`; diff only in `/usr/local/sbin/homelab-check` (alloy group loop for `gatus`, B-13 token-expiry line) `/etc/ssh/sshd_config.d/10-hardening.conf` (`ClientAliveInterval 60`, `ClientAliveCountMax 3`) and the new `/etc/profile.d/idle-timeout.sh` (CIS 4.3, `TMOUT=900`). Stop on any other change and ask.
 - Then the same line without `--check --diff`. Then check the result on pve:
 
 ```bash
@@ -121,6 +121,7 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scri
 ```
 
 - Expect: `permitrootlogin no`, `passwordauthentication no`, `kbdinteractiveauthentication no`, `clientaliveinterval 60`, `clientalivecountmax 3`; `CHECK-RAN` and no Discord message (a message means a real finding: read it).
+- Idle timeout, typed (a new interactive login shell): `ssh -t phat@pve.tail35e118.ts.net 'bash -lic "readonly -p | grep TMOUT"'` → `declare -rx TMOUT="900"`. From now on an idle pve shell (SSH, console, GUI shell) closes after 15 min.
 
 ### 4c. SudoUnexpected safe trigger (ADR-004)
 
@@ -134,9 +135,9 @@ ssh -t phat@pve.tail35e118.ts.net 'sudo pct exec 117 -- logger -t sudo "alerttes
 - Discord: `SudoUnexpected` firing for host `gatus` within about 5–10 min, then resolved after about 5 min more. Note both times for the evidence.
 - AutheliaLoginFailures and PveSshNotFromTailnet need logs from CT 118 and pve: their triggers wait until Alloy ships from there (B-23 stage 2).
 
-### 4d. Guest SSH hardening (`roles/base`, tag `ssh`)
+### 4d. Guest SSH hardening and idle timeout (`roles/base`, tag `ssh`)
 
-Drop-in `/etc/ssh/sshd_config.d/10-hardening.conf`: key only, `PermitRootLogin prohibit-password` on CTs (Ansible logs in as root there), `no` on VM 120, `ClientAliveInterval 60`, `ClientAliveCountMax 3`. One host at a time, CT 117 first; tailscale (CT 113) last.
+Drop-in `/etc/ssh/sshd_config.d/10-hardening.conf`: key only, `PermitRootLogin prohibit-password` on CTs (Ansible logs in as root there), `no` on VM 120, `ClientAliveInterval 60`, `ClientAliveCountMax 3`; plus `/etc/profile.d/idle-timeout.sh` (CIS 4.3: `TMOUT=900`, readonly, interactive shells only). One host at a time, CT 117 first; tailscale (CT 113) last.
 
 1. Open a second terminal and keep a typed session open on the host: `ssh root@192.168.1.17` (VM 120: `ssh phat@192.168.1.20`).
 2. Check, then the same line without `--check --diff`:
@@ -147,13 +148,15 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 
 3. In the open session: `sshd -T | grep -i -e permitrootlogin -e passwordauthentication -e kbdinteractive -e clientalive` (VM 120: `sudo sshd -T …`). Expect the values above.
 4. From a third terminal, a new key login must work: `ssh root@192.168.1.17 true`; a password-only login must be refused: `ssh -o PubkeyAuthentication=no root@192.168.1.17` → `Permission denied (publickey)`.
-5. Only then close the second session and repeat with `--limit` authelia, monitoring, pihole, caddy, docker, tailscale.
+5. Idle timeout, in a new login: `ssh -t root@192.168.1.17 'bash -lic "readonly -p | grep TMOUT"'` (VM 120: `phat@192.168.1.20`) → `declare -rx TMOUT="900"`. The kept-open session started before the change, so it has no timeout.
+6. Only then close the second session and repeat with `--limit` authelia, monitoring, pihole, caddy, docker, tailscale.
 
+- Stop the chain at the first failure; fix or roll back that host before the next one.
 - Locked out of a CT: from pve, `pct exec <id> -- rm /etc/ssh/sshd_config.d/10-hardening.conf` then `pct exec <id> -- systemctl reload ssh`. VM 120: the VM's console in the PVE GUI, same two commands with `sudo`.
 
 ### 4e. Evidence
 
-One entry per part, next free E-number each: Loki ruler deployed (4a, journal clean, probe back to 1), host.yml drift check + pve keepalive (4b, `sshd -T` lines, check quiet), SudoUnexpected fired and resolved (4c, times), guest SSH hardening (4d, per host `sshd -T` and the refused password login). Then: B-23 row stage 3 "deployed, SudoUnexpected proven"; CIS 4.3 gap text (keepalive is not an idle timeout, see the report of 2026-11-20).
+One entry per part, next free E-number each: Loki ruler deployed (4a, journal clean, probe back to 1), host.yml drift check + pve keepalive (4b, `sshd -T` lines, check quiet), SudoUnexpected fired and resolved (4c, times), guest SSH hardening + idle timeout (4d, per host `sshd -T`, the refused password login and `TMOUT` readonly). Then: B-23 row stage 3 "deployed, SudoUnexpected proven"; CIS 4.3 rerate only if pve and every guest show key-only SSH and `TMOUT` readonly (keepalive alone is not an idle timeout, see the report of 2026-11-20).
 
 ## 5. Loki readiness probe (B-26)
 

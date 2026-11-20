@@ -1,0 +1,6 @@
+# Own file so host.yml can apply it to pve (tasks_from)
+- name: Idle shell timeout (TMOUT)
+  ansible.builtin.copy:
+    src: idle-timeout.sh
+    dest: /etc/profile.d/idle-timeout.sh
+    mode: "0644"
