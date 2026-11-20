@@ -20,7 +20,7 @@ Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `
 
 Static addresses: .11–.49, VMID = 100 + last octet.
 
-**Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113.
+**Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113, pve (`tag:pve`, B-10, E-020).
 
 **Other LAN devices** (out of scope, no admin access; DHCP): air conditioner, IP camera, 5 phones, 1 iPad, guests' phones.
 

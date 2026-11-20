@@ -29,7 +29,7 @@ Owner: Phat. Review: quarterly, together with a restore test and the [secrets re
 | Ransomware/compromise in the VM | read-only mount; PC keeps old versions, server can't reach them |
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
-| Stolen/lost PC | **Accepted risk** [R-017](risk-register.md#r-017): no disk encryption; vault items stay encrypted with the master password |
+| Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](risk-register.md#r-017) (mitigated) |
 | Fire/theft at home | **Not covered**, accepted as [R-009](risk-register.md#r-009) |
 
 ## App backup design (Vaultwarden, ezBookkeeping)
