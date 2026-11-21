@@ -61,6 +61,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 | [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
+| [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception, B-32) | 6 | 3 | Accept (expires 2026-12-21) |
+| [R-041](#r-041) | immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2026-12-21) |
+| [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -472,6 +475,36 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: single owner and only committer; the agent shows each commit message and pushes only on "OK push, wait for ci", then watches the run until green; CI on every push (gitleaks over the full history, tofu fmt/validate/tflint, checkov, ansible-lint, render tests); GitHub login with passkey + TOTP (E-007); apply only from a clean, up-to-date main with `git pull --ff-only`, which refuses rewritten history on the other PC; each PC holds a full clone, so a force push can be undone from it
 - **Gaps**: a red CI run is seen only after the commit is on main; nothing stops a force push on GitHub itself
 - **Fix if needed**: GitHub Pro (rulesets: block force push and deletion, require the `security` checks via pull requests), or a pre-push hook that runs the same linters locally
+
+### R-040
+**ezbookkeeping 2.1.1 ships Go 1.27.1 and x/net v0.59.0 with GO-2026-6612 (critical), no fixed release**
+- **Asset**: ezBookkeeping (finances) on VM 120
+- **Threat**: the HTTP/2 server flow-control bug in Go is used against the app (resource exhaustion or worse)
+- **Weakness**: the fix needs Go 1.27.2 / x/net 0.60.0 in a new upstream build; 2.1.1 is the newest release and its tag is unchanged; the reachable-critical SLA (7 days, due 2026-11-28) can't be met ([triage](vuln-triage/2026-11-21.md))
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
+- **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
+- **Controls**: only Caddy reaches :8082 (DOCKER-USER); Caddy speaks plain HTTP/1.1 to it, so HTTP/2 is never negotiated; login via Authelia OIDC
+- **Exit**: bump to the first ezBookkeeping release built with the fix; or re-triage at the December monthly check
+
+### R-041
+**immich-server v3.4.1 ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
+- **Asset**: both Immich instances (family and camellia photos) on VM 120
+- **Threat**: a crafted EXR file, when decoded for thumbnails, runs code in the immich-server container
+- **Weakness**: the fix (3.2.12-1~deb13u1) needs an upstream image rebuild; v3.4.2 still has 3.1.13-2; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))
+- **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4
+- **Controls**: uploads need an Immich login (Authelia OIDC + 2FA, single user); only Caddy reaches 2283/2284; the container runs as uid 1101/1102 (not root), no docker.sock
+- **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
+- **Exit**: bump to the first Immich release whose image has the fixed libopenexr; or re-triage at the December monthly check
+
+### R-042
+**syncthing 2.1.7 image has brotli-libs CVE-2026-111497 (CISA KEV) and curl/libcurl criticals, fixed in Alpine but not in a Syncthing image**
+- **Asset**: Syncthing on VM 120 (camellia read-only, app backups to the PCs)
+- **Threat**: a known-exploited brotli bug or a curl bug is triggered in the container
+- **Weakness**: fixes (brotli 1.2.1-r0, curl 8.23.0-r0) need an upstream rebuild; 2.1.7 is the newest release and its tag is unchanged; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))
+- **Score**: inherent L2 × I2 = 4, residual L1 × I2 = 2
+- **Controls**: `/bin/syncthing` is statically linked and does not load brotli or libcurl; curl only runs in the compose healthcheck against `127.0.0.1:8384` (Syncthing's own GUI); port 22000 (Syncthing protocol over TLS) is the only LAN-reachable one
+- **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
+- **Exit**: bump to the first Syncthing image with the fixed Alpine packages; or re-triage at the December monthly check
 
 ### Addendum 2026-11-15
 
