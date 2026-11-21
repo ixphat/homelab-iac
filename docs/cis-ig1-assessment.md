@@ -46,6 +46,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-20 | Password pattern rotated, every in-scope account unique with 2FA (E-083, R-037): 5.2 🟡→✅ | 18 | 27 | 2 | 9 | 38% |
 | 2026-11-20 | Rerate from existing evidence: 1.1, 1.2 🟡→✅ (B-15, E-079); 11.3 🟡→✅ (PC copies encrypted, E-071, E-050, E-070); 4.5 stays 🟡 (Fedora G1 fixed by E-054, rest of B-02 pending) | 21 | 24 | 2 | 9 | 45% |
 | 2026-11-21 | 3.5 ❌→🟡: disposal procedure written ([data-disposal.md](data-disposal.md)), not yet used | 21 | 25 | 1 | 9 | 45% |
+| 2026-11-21 | Inventory from code and vulnerability process (E-090): 7.1 🟡→✅; 2.1, 2.2 stay 🟡 (B-31, PCs); 7.2 stays 🟡 until the Grype baseline is triaged (B-32) | 22 | 24 | 1 | 9 | 47% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -124,8 +125,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 2.1 | Software inventory | 🟡 | Versions pinned in `ansible/roles/*/defaults`, `terraform/versions.tf`, `.terraform.lock.hcl`; self-built Gatus binary pinned by source commit and SHA-256 (R-031, E-032) | apt packages and PC software not inventoried (B-04 covered assets and accounts only; no backlog item yet) |
-| 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests; image bumps deliberate; ExpertBook Windows 11 26H2 (E-009) | No EOL tracking; Fedora PC pending → B-02 |
+| 2.1 | Software inventory | 🟡 | [software-inventory.md](software-inventory.md), generated from the code by `scripts/software-inventory.py`; CI fails if it drifts (E-090). Images with digest, apt/pip versions, downloads with checksum, self-built Gatus and Caddy (R-031, ADR-008), OpenTofu lock, CI tools | PC software not inventoried; packages that come with base images not listed; findings in B-31 |
+| 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests and packages on Debian security updates (`distro` rows in [software-inventory.md](software-inventory.md)); image bumps deliberate; ExpertBook Windows 11 26H2 (E-009) | No EOL tracking: "Supported?" is `unknown` for most non-Debian rows; Fedora PC pending → B-02 |
 | 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
 
 ### 3 Data protection
@@ -174,8 +175,8 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 7.1 | Vulnerability management process | 🟡 | Security auto-updates on guests (`roles/base`); `update.yml` with snapshot, health check per guest (all guests incl. CT 116, E-012) and rollback; CI scans; risk register review | Not written as one process; no host vulnerability scan |
-| 7.2 | Remediation process | 🟡 | Risk register: treatment, owner, review date | No time limits by severity |
+| 7.1 | Vulnerability management process | ✅ | [vulnerability-management.md](vulnerability-management.md): sources, cadence, SLAs, exceptions, evidence pattern; security auto-updates (`roles/base`); `update.yml` with snapshot, health check and rollback; Grype image scan in CI weekly and per push (E-090) | — |
+| 7.2 | Remediation process | 🟡 | SLAs by severity and exposure, exceptions as risk-register entries ([vulnerability-management.md](vulnerability-management.md)) | Grype baseline (105 critical, E-090) not yet triaged against the SLAs → B-32 |
 | 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); pve: same, no PVE repo, no reboot (`ansible/host.yml`, E-013); ExpertBook: Windows Update searched today, installed yesterday (E-009) | Fedora PC pending (B-02) |
 | 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
 
