@@ -15,18 +15,15 @@ Supported: `unknown` unless the repo proves it.
 | checksum | 15 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
-| digest | 6 |
+| digest | 8 |
 | digest (commit SHA) | 5 |
 | distro | 22 |
-| tag only | 2 |
 | unpinned | 14 |
 | version | 11 |
 | version (label; image updated by GitHub) | 1 |
 
 ## Findings (unpinned or tag only)
 
-- **tag only**: docker.io/syncthing/syncthing (2.1.7), `ansible/roles/syncthing/defaults/main.yml:2`
-- **tag only**: docker.io/vaultwarden/server (1.37.5), `ansible/roles/vaultwarden/defaults/main.yml:2`
 - **unpinned**: caddy (Cloudsmith (Caddy)) (newest in repo), `ansible/roles/caddy/tasks/main.yml:19`
 - **unpinned**: docker-ce (download.docker.com) (newest in repo), `ansible/roles/docker/tasks/main.yml:37`
 - **unpinned**: docker-ce-cli (download.docker.com) (newest in repo), `ansible/roles/docker/tasks/main.yml:37`
@@ -52,8 +49,8 @@ Supported: `unknown` unless the repo proves it.
 | ghcr.io/immich-app/immich-machine-learning | v3.4.1 @sha256:8adebf414256 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
 | docker.io/valkey/valkey | 9 @sha256:418652cfb58e | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |
 | ghcr.io/immich-app/postgres | 14-vectorchord0.4.3-pgvectors0.2.0 @sha256:bcf63357191b | digest | `ansible/roles/immich/defaults/main.yml:5` | docker | unknown |
-| docker.io/syncthing/syncthing | 2.1.7 | tag only | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
-| docker.io/vaultwarden/server | 1.37.5 | tag only | `ansible/roles/vaultwarden/defaults/main.yml:2` | docker | unknown |
+| docker.io/syncthing/syncthing | 2.1.7 @sha256:2b71da7c0d0a | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
+| docker.io/vaultwarden/server | 1.37.5 @sha256:4fe17f415f90 | digest | `ansible/roles/vaultwarden/defaults/main.yml:2` | docker | unknown |
 
 ## apt packages
 

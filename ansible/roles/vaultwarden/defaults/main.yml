@@ -1,5 +1,5 @@
-# Pinned; bump deliberately, update.yml then pulls it. Releases: github.com/dani-garcia/vaultwarden/releases
-vaultwarden_image: docker.io/vaultwarden/server:1.37.5
+# Pinned (tag + digest from Docker Hub); bump deliberately, update.yml then pulls it. Releases: github.com/dani-garcia/vaultwarden/releases
+vaultwarden_image: docker.io/vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
 vaultwarden_dir: /opt/vaultwarden # data in ./data
 vaultwarden_port: 8081 # on the VM's LAN IP; Caddy proxies to it
 vaultwarden_domain: "https://vault.{{ proxy_domain }}"

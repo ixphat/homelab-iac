@@ -1,5 +1,5 @@
-# Pinned; bump deliberately, update.yml then pulls it. Releases: github.com/syncthing/syncthing/releases
-syncthing_image: docker.io/syncthing/syncthing:2.1.7
+# Pinned (tag + digest from Docker Hub); bump deliberately, update.yml then pulls it. Releases: github.com/syncthing/syncthing/releases
+syncthing_image: docker.io/syncthing/syncthing:2.1.7@sha256:2b71da7c0d0a91a6ae5285ad079226fecc0a365d08b27720e1f7037b018f7546
 syncthing_dir: /opt/syncthing # config + database in ./data (VM disk)
 # Runs as camellia's owner so it can read the photos; the share itself is mounted read-only
 syncthing_uid: "{{ backup_gid }}" # camellia's uid (inventory), also the group that reads /opt/backups
