@@ -74,6 +74,7 @@ jobs:
       - run: pip install ansible-lint==26.11.0
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
+      - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
