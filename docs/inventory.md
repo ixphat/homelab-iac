@@ -41,7 +41,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 | CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) |
 | VM 120 | `phat` | Admin (sudo) | SSH key |
 | Vaultwarden | owner; `/admin` | User; admin | Master password + TOTP (E-004); `/admin` off by default (E-014) |
-| Vaultwarden | `ops` (owner) | User: only the five `homelab-*` items, read by rbw on both admin PCs (E-069) | Master password (Argon2id KDF) + TOTP (Ente Auth); invited via `/admin`, signups stay off |
+| Vaultwarden | `ops` (owner) | User: only the seven `homelab-*` items, read by rbw on both admin PCs (E-069, ADR-005) | Master password (Argon2id KDF) + TOTP (Ente Auth); invited via `/admin`, signups stay off |
 | Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password + passkey/TOTP |
 | Immich family, camellia | owner, admin account | Admin (users, jobs; settings come from the repo) | Password; break-glass only once password login is off (`immich_password_login`) |
 | Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth); no `immich_role` claim and Auto Register off, so OIDC never creates users or admins |
