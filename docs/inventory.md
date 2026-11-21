@@ -32,26 +32,36 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 ## 5.1 Accounts
 
-| System | Account | Kind | Login |
-|---|---|---|---|
-| pve | `phat@pam` | Admin (sudo, Administrator role) | SSH key; GUI TOTP (E-001) |
-| pve | `root@pam` | Built-in admin | GUI only with TOTP (E-002); SSH off |
-| pve | `tofu@pve` | Service (token only, TofuLXC/TofuVM) | API token |
-| pve | `prometheus@pve` | Service (token only, PVEAuditor) | API token |
-| CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) |
-| VM 120 | `phat` | Admin (sudo) | SSH key |
-| Vaultwarden | owner; `/admin` | User; admin | Master password + TOTP (E-004); `/admin` off by default (E-014) |
-| Vaultwarden | `ops` (owner) | User: only the seven `homelab-*` items, read by rbw on both admin PCs (E-069, ADR-005) | Master password (Argon2id KDF) + TOTP (Ente Auth); invited via `/admin`, signups stay off |
-| Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password + passkey/TOTP |
-| Immich family, camellia | owner, admin account | Admin (users, jobs; settings come from the repo) | Password; break-glass only once password login is off (`immich_password_login`) |
-| Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth); no `immich_role` claim and Auto Register off, so OIDC never creates users or admins |
-| ezBookkeeping | owner, one daily account (web + phone PWA) | Admin | Authelia OIDC (two factors), linked by hand (Security → Third-Party Login); password login off, break-glass only (`ezbookkeeping_password_login`); auto-register off, so OIDC never creates users |
-| Grafana, Pi-hole, Syncthing GUI | `admin` / `phat` | Admin | Password from vault (R-023) |
-| Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login (password + passkey/TOTP) |
-| Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key in vault |
-| Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token in vault |
-| Router | ISP user account | Admin | Default password (R-026) |
-| SaaS: GitHub, Cloudflare, Tailscale (via GitHub), healthchecks.io, Discord | owner | Admin | MFA where evidenced (E-007, E-008) |
+Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential** = where the secret lives, by name only: `ops` items are the seven `homelab-*` items read by rbw ([rbw.md](runbooks/rbw.md)), `vault_*` keys are in ansible-vault (`ansible/group_vars/all/vault.yml`), "main vault" = the owner's own Vaultwarden account (item names there are not recorded in the repo: unverified); **Grant / revoke** = where the account is created and removed (process in [6.1](#61-granting-access) and [6.2](#62-revoking-access)).
+
+| System | Account | Kind | Login | MFA | Credential | Grant / revoke |
+|---|---|---|---|---|---|---|
+| pve | `phat@pam` | Admin (sudo, Administrator role) | SSH key; GUI password | GUI TOTP (E-001); SSH key + passphrase | sudo: `homelab-pve-sudo` (`ops`), hash `vault_phat_password_hash`; SSH passphrases `homelab-ssh-expertbook`, `homelab-ssh-fedora` (`ops`) | `ansible/host.yml` (`pveum user add`, create-only password); keys via `phat_ssh_keys` (exclusive) |
+| pve | `root@pam` | Built-in admin | GUI only; SSH off | TOTP (E-002), recovery keys offline (E-003) | Main vault (item name unverified) | Built-in, cannot be removed; root SSH off in `ansible/host.yml` |
+| pve | `tofu@pve`, tokens `!expertbook`, `!fedora` | Service (TofuLXC on /, TofuVM on `/vms/<id>`) | API token, one per admin PC (E-055, E-056) | n/a (token) | `homelab-pve-token-expertbook`, `homelab-pve-token-fedora` (`ops`) | `ansible/host.yml` (`tofu_token_ids`); revoke: delete the token in the GUI or `pveum user token remove` |
+| pve | `prometheus@pve!exporter` | Service (PVEAuditor, privsep) | API token | n/a (token) | `vault_pve_exporter_token` | `ansible/host.yml`; revoke as above |
+| CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) | Key + passphrase | `homelab-ssh-*` (`ops`) | OpenTofu seeds keys, `roles/base` keeps them exclusive; revoke = drop the key, run `services.yml` |
+| VM 120 | `phat` | Admin (passwordless sudo) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | cloud-init (`terraform/docker.tf`), `roles/base`; revoke as above |
+| Vaultwarden | owner | User | Master password | TOTP (E-004) | Master password on paper (R-030) | Signups off; created via `/admin` |
+| Vaultwarden | `/admin` | Admin | Admin token | None, off by default (E-014, R-023) | `vault_vaultwarden_admin_token` (argon2 hash) | Off unless `-e vaultwarden_admin_enabled=true` for one run (`roles/vaultwarden`) |
+| Vaultwarden | `ops` (owner) | User: only the seven `homelab-*` items, read by rbw on both admin PCs (E-069, ADR-005) | Master password (Argon2id KDF) | TOTP, Ente Auth (E-083) | Master password on paper (R-030) | Invited via `/admin`, signups stay off; revoke = delete the user in `/admin` |
+| Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password | Passkey/TOTP (two_factor policy) | `vault_authelia_phat_password_hash` | File backend (`roles/authelia`); revoke = remove from the users file, run `services.yml` |
+| Immich family, camellia | owner, admin account | Admin (users, jobs; settings come from the repo) | Password; break-glass only (`immich_password_login`) | None (break-glass, R-023) | Main vault (item names unverified) | Created at first start; Auto Register off |
+| Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth) | Via Authelia (E-066) | Authelia login | No `immich_role` claim, Auto Register off: OIDC never creates users; revoke = delete the user in Immich |
+| Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key | n/a (key) | `vault_homepage_immich_family_key`, `vault_homepage_immich_camellia_key` | Made by hand in Immich; revoke = delete the key there |
+| ezBookkeeping | owner, one daily account (web + phone PWA) | Admin | Authelia OIDC (Security → Third-Party Login); password login break-glass only (`ezbookkeeping_password_login`) | Via Authelia | Authelia login; password: main vault (unverified) | Registration and auto-register off; revoke = delete the user |
+| Grafana | `admin` (local) | Admin, break-glass | Password | None (R-023) | `vault_grafana_admin_password` (first start only) | `roles/monitoring`; reset with `grafana cli admin reset-admin-password` |
+| Grafana | `phat` | Editor (group `admins`) | Authelia OIDC (E-063) | Via Authelia | Authelia login | No `admins` group = no login |
+| Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token, expires 2027-11-16 (B-13) | n/a (token) | `vault_homepage_grafana_token` | Grafana UI → Service accounts; revoke = delete the token |
+| Pi-hole | web admin | Admin | Password | TOTP (E-072) | `vault_pihole_password`, `vault_pihole_totp_secret` | `roles/pihole` |
+| Syncthing | GUI `phat` | Admin, SSH tunnel only | Password | None; SSH key to reach it (R-023) | `vault_syncthing_gui_password_hash` | `roles/syncthing` |
+| Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login | Via Authelia | — | `auth: true` in `caddy_proxies` |
+| Router | ISP user account | Admin | Default password (R-026) | None (R-026, B-25) | Default (not stored) | ISP-managed (R-034) |
+| GitHub | owner | Admin (repo, CI; also the Tailscale identity) | Passkey | Passkey + TOTP (E-007) | Main vault (unverified); recovery codes on paper (E-083) | No collaborators besides the owner (`gh api …/collaborators`, 2026-11-21); revoke = settings → sessions, SSH keys, tokens |
+| Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
+| Cloudflare | owner; API token | Admin; scoped API token | Password; token | TOTP (E-008); n/a (token) | Main vault (unverified); `vault_cloudflare_api_token` | Revoke the token in the dashboard, new one into ansible-vault |
+| healthchecks.io | owner; ping key | Admin; ping-only key | Password; key | Unverified | Main vault (unverified); `vault_healthchecks_ping_key` | Rotate the ping key in the project settings |
+| Discord | owner; webhook | Admin of the alert server; post-only webhook | Password; URL | Unverified | Main vault (unverified); `vault_discord_webhook_url` | Delete the webhook in the channel settings, new URL into ansible-vault |
 
 Single user: the owner is the only user of every app and of Pi-hole (via Tailscale DNS, ADR-001); the household uses the router's DNS (1.1.1.1, 1.0.0.1).
 
