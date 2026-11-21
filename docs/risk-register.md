@@ -101,6 +101,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Treatment**: accept, with a planned fix. Owner's reason: the build service is run by the Caddy project and is downloaded over HTTPS
 - **Controls**: HTTPS download; snapshot before every update (`ansible/update.yml`); c89e8c3
 - **Planned fix**: build with xcaddy in CI and pin the binary's hash (backlog B-12, next quarter)
+- **Design 2026-11-21**: [ADR-008](decisions/ADR-008-pinned-caddy-build.md): Caddy + plugin built from hash-pinned `caddy/go.sum` (no xcaddy), CI rebuild-and-compare against `caddy_sha256`, Ansible installs only that hash behind `caddy_pinned_build` (off). Rating unchanged until deployed
 
 ### R-005
 **Pi-hole installs from `basic-install.sh` on GitHub master and updates with `pihole -up`, both unpinned and as root**

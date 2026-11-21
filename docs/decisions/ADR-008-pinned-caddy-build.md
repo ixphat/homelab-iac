@@ -1,0 +1,37 @@
+# ADR-008: Caddy with the Cloudflare plugin, built in CI from pinned modules
+
+- Status: proposed 2026-11-21. Code is in the repo behind `caddy_pinned_build` (off), CI builds it on every push. Not deployed
+- Date: 2026-11-21
+- Related: R-004, B-12, R-031 (Gatus, same pattern), CIS 2.1, 2.2, 16.x
+
+## Context
+
+- CT 115 runs a Caddy binary with `github.com/caddy-dns/cloudflare`, needed for the wildcard cert by DNS-01. Today `roles/caddy` gets it with `caddy add-package` (install) and `caddy upgrade` (update.yml). Both download a build made on demand by caddyserver.com's build service. It has no checksum or signature, and the version is whatever is newest at run time (R-004, L2 × I5 = 10, the highest residual score in the register).
+- This binary terminates TLS for every site, Vaultwarden included, and holds the Cloudflare DNS token.
+- Gatus already runs the "build from source, pin the SHA-256, Ansible refuses any other binary" pattern (R-031, `scripts/build-gatus.sh`).
+
+## Decision
+
+1. **Source in the repo**: `caddy/main.go` (the same 10-line main that xcaddy generates), `caddy/go.mod` with the two direct pins (Caddy v2.11.9, caddy-dns/cloudflare v0.2.4), and `caddy/go.sum`, which pins every module by hash.
+2. **No xcaddy.** xcaddy writes the same main.go and go.mod, then runs `go get`, so the full dependency set is fixed only at build time. With go.mod/go.sum committed, `go build -mod=readonly` checks every module against go.sum and sum.golang.org and cannot change any version. That pin is stronger, and it drops one tool from the trust chain. xcaddy stays useful once per bump, to see what it would pick.
+3. **Build**: `scripts/build-caddy.sh`, the same flags as Gatus (`CGO_ENABLED=0 -trimpath -ldflags='-s -w -buildid='`, `GOTOOLCHAIN=local`) plus `-buildvcs=false`, so a repo commit does not change the hash. It uses Go `caddy_go_version`, checked against go.dev's SHA-256. Outputs: `build/caddy`, its SHA-256, and `build/caddy.modules.txt` (`go version -m`: every module with its version and h1 hash; the SBOM).
+4. **CI** (`caddy-build` job): runs the same script on a clean GitHub runner, compares the SHA-256 with `caddy_sha256` and uploads the binary + module list as an artifact (30 days). That gives B-12's rebuild-and-compare for Caddy. The compare starts **report-only** (`continue-on-error`: a mismatch shows as a failed step, main stays green). Once two CI runs on GitHub runners give the same hash as `caddy_sha256`, a one-line follow-up commit removes `continue-on-error`, so a mismatch fails CI.
+5. **Ansible** (`roles/caddy/tasks/pinned.yml`, only when `caddy_pinned_build: true`): checks that `build/caddy` on the controller has `caddy_sha256`, copies it to `/usr/bin/caddy.custom` (the existing alternatives slot) and restarts Caddy. With the flag on, `add-package` and `caddy upgrade` are skipped. The apt package, dpkg-divert and alternatives stay as they are, so rollback = flag off + `caddy add-package` as before, or `update-alternatives` to `caddy.default` (no DNS plugin: certs keep working until renewal).
+6. **Update**: bump in `caddy/go.mod`, `go mod tidy`, run `scripts/build-caddy.sh`, put the hash in `caddy_sha256`, push, and check that CI got the same hash. Then `update.yml --limit caddy`.
+
+## Reproducibility
+
+- 2026-11-21, ExpertBook (WSL), go1.27.4: two builds with empty, separate build caches gave the same SHA-256 `b3d20b74c6dd551e742e3a69c982a29ced325e38cfa8306c9e0c621b0c444607`. It is pinned in `caddy_sha256`.
+- CI on a GitHub runner: the `caddy-build` job compares its hash with this pin. If CI matches, the build is reproducible across machines. If it does not, both hashes are reported to the owner and nothing is re-pinned without the owner's OK; the fallback is "CI-built + checksum pinned" (pin = CI's hash, binary from the CI artifact, local build only a cross-check). CI results go in the evidence log.
+
+## Rollout (later, owner)
+
+1. Read the CI result. Download the artifact or build locally, and check the hash.
+2. `services.yml --limit caddy -e caddy_pinned_build=true --check --diff`, then the real run. Health check: `HTTPS via Caddy works`. Then `caddy list-modules | grep cloudflare` and `caddy version` (expect v2.11.9).
+3. Set `caddy_pinned_build: true` in defaults, update CLAUDE.md's Caddy line and R-004 (rating), add an evidence entry.
+
+## Consequences
+
+- R-004 drops in likelihood once deployed: the binary is built from public, hash-pinned source, the same on two machines, and Ansible won't install anything else. That is rated at deploy time, not now.
+- Caddy updates become deliberate pin bumps, like everything else. A Caddy security release then needs a bump within the SLA in [vulnerability-management.md](../vulnerability-management.md).
+- CI is about 1–2 min longer, in a parallel job.
