@@ -1,0 +1,7 @@
+# B-28 (ADR-007): set per CT in inventory.yml; the defaults keep today's root login
+# Phase 1: add phat with sudo and keys (Ansible may still log in as root)
+base_sudo_user: false
+# Phase 2 on a CT = drop its `base_root_login: true` once it runs as phat: PermitRootLogin no
+base_root_login: "{{ ansible_user == 'root' }}"
+# Users whose authorized_keys roles/base manages (exclusive)
+base_login_users: "{{ ([ansible_user] + (['phat'] if base_sudo_user | bool else []) + (['root'] if base_root_login | bool else [])) | unique }}"

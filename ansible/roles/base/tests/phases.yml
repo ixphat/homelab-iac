@@ -1,0 +1,26 @@
+# B-28 phase test, no host or vault needed. From ansible/:
+#   ansible-playbook -i localhost, roles/base/tests/phases.yml
+- name: Login users and root login per B-28 phase
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../defaults/main.yml
+  tasks:
+    - name: Each phase gives the expected users and PermitRootLogin
+      ansible.builtin.assert:
+        that:
+          - base_login_users == item.users
+          - (base_root_login | bool) == item.root_login
+        fail_msg: "{{ item.name }}"
+      vars: # task vars beat vars_files
+        ansible_user: "{{ item.ansible_user }}"
+        base_sudo_user: "{{ item.sudo }}"
+        base_root_login: "{{ item.root_override | default(ansible_user == 'root') }}"
+      loop:
+        - {name: CT today, ansible_user: root, sudo: false, users: [root], root_login: true}
+        - {name: VM 120, ansible_user: phat, sudo: false, users: [phat], root_login: false}
+        - {name: "CT phase 1, as root", ansible_user: root, sudo: true, users: [root, phat], root_login: true}
+        - {name: "CT phase 1, as phat", ansible_user: phat, sudo: true, root_override: true, users: [phat, root], root_login: true}
+        - {name: CT phase 2, ansible_user: phat, sudo: true, users: [phat], root_login: false}
+      loop_control:
+        label: "{{ item.name }}"

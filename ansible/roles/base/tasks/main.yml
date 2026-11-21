@@ -10,21 +10,33 @@
   ansible.builtin.import_tasks: idle-timeout.yml
   tags: ssh
 
+# Root login off while Ansible still logs in as root would lock it out (B-28)
+- name: Root login stays on while Ansible uses root
+  ansible.builtin.assert:
+    that: base_root_login | bool or ansible_user != 'root'
+    quiet: true
+
+- name: Sudo user (B-28 phase 1)
+  ansible.builtin.import_tasks: sudo-user.yml
+  when: base_sudo_user | bool
+
 # OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
-- name: Deploy SSH keys for the login user
+- name: Deploy SSH keys for the login users
   ansible.posix.authorized_key:
-    user: "{{ ansible_user }}"
+    user: "{{ item }}"
+    path: "{{ '/root' if item == 'root' else '/home/' ~ item }}/.ssh/authorized_keys" # lets --check work before phat exists
     key: "{{ phat_ssh_keys | join('\n') }}"
     exclusive: true
+  loop: "{{ base_login_users }}"
 
-# Key-only SSH (CIS 4.3/4.6). CTs keep root by key: Ansible logs in as root there; VMs use phat.
+# Key-only SSH (CIS 4.3/4.6). CTs keep root by key until B-28 phase 2; VMs use phat.
 # ClientAlive* drops dead connections after ~3 min; it does not end a live idle session
 - name: SSH hardening drop-in
   ansible.builtin.copy:
     dest: /etc/ssh/sshd_config.d/10-hardening.conf
     mode: "0644"
     content: |
-      PermitRootLogin {{ 'prohibit-password' if ansible_user == 'root' else 'no' }}
+      PermitRootLogin {{ 'prohibit-password' if base_root_login | bool else 'no' }}
       PasswordAuthentication no
       KbdInteractiveAuthentication no
       ClientAliveInterval 60

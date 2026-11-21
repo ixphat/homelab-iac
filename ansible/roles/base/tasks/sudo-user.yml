@@ -1,0 +1,18 @@
+# B-28 phase 1 (ADR-007): phat logs in by key only and sudoes without a password, as on VM 120
+- name: Install sudo
+  ansible.builtin.apt:
+    name: sudo
+
+- name: Create user phat
+  ansible.builtin.user:
+    name: phat
+    shell: /bin/bash
+    password: "*" # no password: key login only
+    update_password: on_create
+
+- name: Sudo for phat
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-phat
+    mode: "0440"
+    content: "phat ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    validate: visudo -cf %s
