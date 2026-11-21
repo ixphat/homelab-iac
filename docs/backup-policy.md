@@ -1,6 +1,6 @@
 # Backup policy (homelab)
 
-Owner: Phat. Review: quarterly, together with a restore test and the [secrets recovery test](#secrets-recovery-test).
+Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks/restore-test.md)) and the [secrets recovery test](#secrets-recovery-test).
 
 ## Scope
 
