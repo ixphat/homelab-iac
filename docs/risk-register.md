@@ -66,6 +66,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
+| [R-045](#r-045) | No idle timeout for non-shell SSH sessions (tunnels, Ansible) | 6 | 3 | Accept (review 2027-11-21) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -527,6 +528,15 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: internal only: the `database` service publishes no port (`ansible/roles/immich/templates/compose.yml.j2:42-54`; the only `ports:` in the file is immich-server's, `:16`), so only the containers of the same compose project reach it; VM 120's DOCKER-USER lets only Caddy reach published ports; the DB password is in ansible-vault; nightly Immich dumps + vzdump; `--data-checksums`
 - **Treatment**: accept as an exception (owner, 2026-11-21), **expires 2027-02-21 or when B-35 closes, whichever is first**; reviewed at every monthly check ([vulnerability-management.md](vulnerability-management.md#exceptions))
 - **Exit**: B-35 done (Postgres on a supported major per Immich's upgrade path), or re-decide at expiry
+
+### R-045
+**No idle timeout for non-shell SSH sessions (CIS 4.3)**
+- **Asset**: SSH sessions from the admin PCs to pve and the guests, mainly `ssh -N -L` tunnels (Prometheus, Alertmanager, Syncthing GUI) and Ansible's connections
+- **Threat**: a tunnel left open on an unattended admin PC is used by another local process or a person at the PC to reach a localhost-only admin UI
+- **Weakness**: `TMOUT` (`roles/base/files/idle-timeout.sh`, deploy pending) ends only idle interactive shells; `ClientAliveInterval 60` / `ClientAliveCountMax 3` (`roles/base/tasks/main.yml`, `ansible/host.yml`) drop dead connections, not live idle ones. OpenSSH's `ChannelTimeout` would close idle channels but is **rejected**: it can cut a long silent Ansible task (apt upgrade, image pull) mid-run
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
+- **Controls**: tunnels are started per use from a one-shot command and end with it; the ssh-agent lives only for that command (R-028); the PCs lock after 5 min (ExpertBook, E-009) and 15 min (Fedora PC, E-050) and are disk-encrypted; the UIs behind tunnels still need their own login (Syncthing bcrypt password, R-023)
+- **Treatment**: accept (owner, 2026-11-21). **Review 2027-11-21**, or earlier if a tool needs a long-lived tunnel. CIS 4.3 stays 🟡 until the TMOUT deploy and the Fedora PC baseline (B-02) are evidenced
 
 ### Addendum 2026-11-15
 
