@@ -1,0 +1,60 @@
+# Append-only restic target for pve's weekly off-site copy (ADR-006, B-29).
+# Installed by install.sh in this folder, which sets @DATA@ to <HDD>/rest-server; the Fedora PC is not managed by Ansible.
+[Unit]
+Description=restic rest-server, append-only, tailnet only (ADR-006)
+Wants=tailscaled.service
+After=tailscaled.service network-online.target
+# HDD not mounted = no start (never fill the root disk)
+RequiresMountsFor=@DATA@
+
+[Service]
+User=rest-server
+Group=rest-server
+# Binds the tailnet IP only (docs/tailscale-policy.hujson "fedora"). If it isn't up yet the bind fails
+# and systemd retries: never falls back to all interfaces.
+ExecStart=/usr/local/bin/rest-server \
+  --listen 100.106.181.19:8000 \
+  --path @DATA@ \
+  --htpasswd-file /etc/rest-server/htpasswd \
+  --append-only --private-repos \
+  --max-size 400000000000 \
+  --log -
+Restart=on-failure
+RestartSec=15s
+
+# Only tailnet sources (Tailscale drops 100.64/10 sources on other interfaces) and localhost
+IPAddressDeny=any
+IPAddressAllow=localhost 100.64.0.0/10
+
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=@DATA@
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+DevicePolicy=closed
+ProtectHostname=yes
+ProtectClock=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
