@@ -1,0 +1,49 @@
+# CIS 2.3, read-only: compare each host's software with ansible/software-baseline/<host>.txt
+# Refresh after a reviewed change: -e software_baseline_write=true (writes on the controller only)
+- name: Software drift check
+  hosts: all
+  gather_facts: false
+  vars:
+    baseline_file: "{{ playbook_dir }}/software-baseline/{{ inventory_hostname }}.txt"
+    write_baseline: "{{ software_baseline_write | default(false) | bool }}"
+  tasks:
+    - name: Read manually installed apt packages
+      ansible.builtin.command: apt-mark showmanual
+      register: drift_apt
+      changed_when: false
+      check_mode: false
+
+    - name: Read running services
+      ansible.builtin.service_facts:
+
+    - name: Read running containers
+      ansible.builtin.command:
+        argv: [docker, ps, --format, "{% raw %}{{.Names}}{% endraw %}"]
+      register: drift_ctr
+      changed_when: false
+      check_mode: false
+      when: docker_apps is defined
+
+    - name: Build the current list
+      ansible.builtin.set_fact:
+        drift_now: >-
+          {{ ((drift_apt.stdout_lines | map('regex_replace', '^', 'apt ') | list)
+          + (ansible_facts.services.values() | selectattr('state', 'eq', 'running') | map(attribute='name') | map('regex_replace', '^', 'service ') | list)
+          + (drift_ctr.stdout_lines | default([]) | map('regex_replace', '^', 'container ') | list)) | sort }}
+
+    - name: Write baseline
+      ansible.builtin.copy:
+        content: "{{ drift_now | join('\n') }}\n"
+        dest: "{{ baseline_file }}"
+        mode: "0644"
+      delegate_to: localhost
+      when: write_baseline
+
+    - name: Compare with baseline
+      vars:
+        baseline: "{{ lookup('ansible.builtin.file', baseline_file, errors='ignore') | default('', true) | split('\n') | select | list }}"
+      ansible.builtin.assert:
+        that: drift_now == baseline
+        fail_msg: "Not in baseline: {{ drift_now | difference(baseline) }}; missing: {{ baseline | difference(drift_now) }}"
+        quiet: true
+      when: not write_baseline

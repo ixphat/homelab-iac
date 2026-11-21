@@ -1,6 +1,6 @@
 # Asset and account inventory
 
-Covers CIS 1.1, 1.2, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `ansible/inventory.yml`, which stay the source of truth; this page adds what is not in code. Risks are in the [risk register](risk-register.md). Review quarterly with the risk register; next review **2027-02-15**.
+Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `ansible/inventory.yml`, which stay the source of truth; this page adds what is not in code. Risks are in the [risk register](risk-register.md). Review quarterly with the risk register; next review **2027-02-15**.
 
 ## 1.1 Devices
 
@@ -29,6 +29,16 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, purge). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
 3. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
+
+## 2.3 Unauthorized software (monthly)
+
+Authorized software = what the code declares ([software-inventory.md](software-inventory.md), generated from the repo) plus the Debian/PVE base system. Done at the monthly check in [vulnerability-management.md](vulnerability-management.md#cadence).
+
+1. From `ansible/`, read-only: `ansible-playbook software-drift.yml` (usual rbw/ssh-agent wrapper, `--check --diff` works the same; no become password needed). Per host it lists manually installed apt packages, running services and, on VM 120, running containers, and fails on any line that differs from `ansible/software-baseline/<host>.txt`.
+2. Each difference is either explained by a commit since the last review (then refresh the baseline: same command without `--check` and with `-e software_baseline_write=true`, which writes only on the admin PC, review `git diff ansible/software-baseline`, commit) or is unauthorized: remove it (as code where possible), or record a time-boxed exception in the [risk register](risk-register.md). Unknown and suspicious = [incident-response.md](incident-response.md).
+3. Log the result as one evidence entry (hosts checked, differences, action).
+
+Not covered yet (why 2.3 is 🟡): the two admin PCs (installed apps are listed only by `scripts/pc-evidence.*`, not compared), and the first run, which writes the baseline, has not happened.
 
 ## 5.1 Accounts
 
