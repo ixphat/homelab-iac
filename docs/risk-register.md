@@ -64,6 +64,8 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception, B-32) | 6 | 3 | Accept (expires 2026-12-21) |
 | [R-041](#r-041) | immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2026-12-21) |
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
+| [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
+| [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -505,6 +507,26 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: `/bin/syncthing` is statically linked and does not load brotli or libcurl; curl only runs in the compose healthcheck against `127.0.0.1:8384` (Syncthing's own GUI); port 22000 (Syncthing protocol over TLS) is the only LAN-reachable one
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Exit**: bump to the first Syncthing image with the fixed Alpine packages; or re-triage at the December monthly check
+
+### R-043
+**Server disks are not encrypted at rest**
+- **Asset**: pve's system disk (local-lvm: VM 120 with the Vaultwarden DB and `rsa_key.pem`, ezBookkeeping, Immich Postgres; every CT incl. the Authelia DB and rendered secrets) and `/mnt/data1tb` (both photo libraries, every vzdump) ([data-inventory.md](data-inventory.md))
+- **Threat**: pve or one of its disks is stolen, or a disk leaves the house without being wiped; photos, finances and host secrets are read offline
+- **Weakness**: no LUKS on either disk; `/mnt/data1tb` is plain ext4 (`ansible/host.yml:133-137`)
+- **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
+- **Controls**: Vaultwarden items are encrypted client-side with each master password, so a stolen DB does not reveal passwords (`rsa_key.pem` rotation steps in R-017); the off-site copy is restic-encrypted and its key is not stored at the destination (ADR-006, B-29); physical access is home-only; a disk that leaves is wiped first ([data-disposal.md](data-disposal.md)); host secrets can be rotated from ansible-vault
+- **Out of scope**: encrypting `/mnt/data1tb` would require reformatting it, which the "never format or wipe /mnt/data1tb" rule forbids. LUKS is possible only on a future new disk, as a planned migration with its own approval (data-disposal.md, hard rule)
+- **Treatment**: accept (owner, 2026-11-21). **Review 2027-11-21**, or earlier if pve moves or a disk is replaced
+
+### R-044
+**Immich's PostgreSQL 14 is past end of life (exception, B-35)**
+- **Asset**: both Immich databases (faces, places, metadata, accounts) on VM 120
+- **Threat**: a PostgreSQL 14 vulnerability found after 2026-11-12 gets no fix and is used against the database
+- **Weakness**: `ghcr.io/immich-app/postgres:14-vectorchord…` (`ansible/roles/immich/defaults/main.yml:5`); upstream Immich v3.4.2 still ships 14; a major-version move needs a migration (B-35). Found by the EOL check (`scripts/software-inventory.py --eol`)
+- **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4
+- **Controls**: internal only: the `database` service publishes no port (`ansible/roles/immich/templates/compose.yml.j2:42-54`; the only `ports:` in the file is immich-server's, `:16`), so only the containers of the same compose project reach it; VM 120's DOCKER-USER lets only Caddy reach published ports; the DB password is in ansible-vault; nightly Immich dumps + vzdump; `--data-checksums`
+- **Treatment**: accept as an exception (owner, 2026-11-21), **expires 2027-02-21 or when B-35 closes, whichever is first**; reviewed at every monthly check ([vulnerability-management.md](vulnerability-management.md#exceptions))
+- **Exit**: B-35 done (Postgres on a supported major per Immich's upgrade path), or re-decide at expiry
 
 ### Addendum 2026-11-15
 
