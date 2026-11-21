@@ -25,11 +25,21 @@
 - CI on a GitHub runner: the `caddy-build` job compares its hash with this pin. If CI matches, the build is reproducible across machines. If it does not, both hashes are reported to the owner and nothing is re-pinned without the owner's OK; the fallback is "CI-built + checksum pinned" (pin = CI's hash, binary from the CI artifact, local build only a cross-check). CI results go in the evidence log.
 - Update 2026-11-21: three GitHub runner builds (runs 44868367411, 44868991418, 44869318226) gave the same SHA-256 as `caddy_sha256` (E-090), so the build is reproducible across machines and the compare now gates: `continue-on-error` removed, a mismatch fails CI
 
-## Rollout (later, owner)
+## Rollout (owner, next home visit after Thu 2026-11-26)
 
-1. Read the CI result. Download the artifact or build locally, and check the hash.
-2. `services.yml --limit caddy -e caddy_pinned_build=true --check --diff`, then the real run. Health check: `HTTPS via Caddy works`. Then `caddy list-modules | grep cloudflare` and `caddy version` (expect v2.11.9).
-3. Set `caddy_pinned_build: true` in defaults, update CLAUDE.md's Caddy line and R-004 (rating), add an evidence entry.
+Not while off-site: Caddy fronts every web service, Vaultwarden included, so a failed flip means no rbw sync and no web UIs until it is fixed. pve and SSH stay reachable over the tailnet without Caddy, so the rollback below works from the home LAN or the tailnet.
+
+1. **Before**: CI `caddy-build` green on the commit to deploy. `scripts/build-caddy.sh` locally prints "matches pinned caddy_sha256" (or take the run's `caddy` artifact into `build/` and check `sha256sum build/caddy`).
+2. **Snapshot CT 115** (from repo root): `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pct snapshot 115 pre-adr008"'; rbw lock`
+3. **Check** (from ansible/): `rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit caddy -e caddy_pinned_build=true --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock`. Expected: `Pinned Caddy binary` changed, `Add Cloudflare DNS plugin` skipped, nothing else beyond normal.
+4. **Real run**: the same command without `--check --diff`. The role's health check `HTTPS via Caddy works` must pass.
+5. **Health checks**:
+   - Gatus (status page): every site green within 5 min
+   - Each vhost from the admin PC: `for n in pihole vault immich camellia grafana ezb status home auth; do curl -s -o /dev/null -w "%{http_code} $n\n" https://$n.ixphat.xyz/; done`. Every line 200, 302 or 401, none 000/502
+   - On CT 115: `caddy version` shows v2.11.9, `caddy list-modules | grep dns.providers.cloudflare` shows the module
+   - rbw: `rbw sync` works (the Vaultwarden path)
+6. **Rollback** if any check fails: `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "pct rollback 115 pre-adr008 --start 1"'; rbw lock`, then re-run the step 5 checks. "Flag off + rerun" alone is **not** a rollback: the pinned binary stays in `/usr/bin/caddy.custom`, and with the flag off `add-package` is skipped because the module is already there. After a snapshot rollback, flag off + rerun brings the repo and CT back in line.
+7. **After a pass**: `pct delsnapshot 115 pre-adr008`; set `caddy_pinned_build: true` in defaults; update CLAUDE.md's Caddy line ("updated by caddy upgrade" no longer holds) and R-004's rating; add an evidence entry.
 
 ## Consequences
 
