@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.10"
+  required_version = "= 1.13.9" # exact, same as CI tofu_version (B-31)
 
   required_providers {
     proxmox = {

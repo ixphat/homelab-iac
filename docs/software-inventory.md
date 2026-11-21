@@ -18,8 +18,8 @@ Supported: `unknown` unless the repo proves it.
 | digest | 8 |
 | digest (commit SHA) | 5 |
 | distro | 22 |
-| unpinned | 14 |
-| version | 11 |
+| unpinned | 10 |
+| version | 15 |
 | version (label; image updated by GitHub) | 1 |
 
 ## Findings (unpinned or tag only)
@@ -34,10 +34,6 @@ Supported: `unknown` unless the repo proves it.
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service) (latest at run time), `ansible/roles/caddy/tasks/main.yml:60`
 - **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
 - **unpinned**: Pi-hole, `pihole -up` (latest at run time), `ansible/roles/pihole/tasks/update.yml:2`
-- **unpinned**: OpenTofu CLI on the admin PCs (>= 1.10), `terraform/versions.tf:2`
-- **unpinned**: Ansible collection ansible.posix (>=2.2.2), `ansible/requirements.yml:3`
-- **unpinned**: Ansible collection community.docker (>=5.4.0), `ansible/requirements.yml:5`
-- **unpinned**: Ansible collection community.general (>=13.5.0), `ansible/requirements.yml:7`
 
 ## Container images
 
@@ -132,7 +128,7 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | provider registry.opentofu.org/bpg/proxmox | 0.122.0 | checksum (27 hashes in lock file) | `terraform/.terraform.lock.hcl:4` | admin PCs, CI | unknown |
-| OpenTofu CLI on the admin PCs | >= 1.10 | unpinned | `terraform/versions.tf:2` | admin PCs | unknown |
+| OpenTofu CLI on the admin PCs | = 1.13.9 | version | `terraform/versions.tf:2` | admin PCs | unknown |
 | image debian-13-standard_13.6-1_amd64.tar.zst | - | checksum | `terraform/templates.tf:6` | pve (guest templates) | yes: Debian 13 |
 | image debian-13-generic-amd64-20261111-2659.qcow2 | - | checksum | `terraform/templates.tf:16` | pve (guest templates) | yes: Debian 13 |
 
@@ -154,6 +150,6 @@ Supported: `unknown` unless the repo proves it.
 | lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:85` | CI | unknown |
 | grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:100` | CI | unknown |
 | action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:115` | CI | unknown |
-| Ansible collection ansible.posix | >=2.2.2 | unpinned | `ansible/requirements.yml:3` | admin PCs, CI | unknown |
-| Ansible collection community.docker | >=5.4.0 | unpinned | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
-| Ansible collection community.general | >=13.5.0 | unpinned | `ansible/requirements.yml:7` | admin PCs, CI | unknown |
+| Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
+| Ansible collection community.docker | 5.4.0 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
+| Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

@@ -219,7 +219,9 @@ def scan_tofu():
     vf = ROOT / "terraform/versions.tf"
     for n, line in enumerate(vf.read_text().splitlines(), 1):
         if m := re.search(r'required_version\s*=\s*"(.+)"', line):
-            add("opentofu", "OpenTofu CLI on the admin PCs", m.group(1), "unpinned", f"{rel(vf)}:{n}", "admin PCs")
+            exact = re.fullmatch(r"=\s*\d+\.\d+\.\d+", m.group(1))
+            add("opentofu", "OpenTofu CLI on the admin PCs", m.group(1), "version" if exact else "unpinned",
+                f"{rel(vf)}:{n}", "admin PCs")
     for f in sorted((ROOT / "terraform").glob("*.tf")):
         lines = f.read_text().splitlines()
         for n, line in enumerate(lines, 1):
