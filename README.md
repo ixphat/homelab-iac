@@ -6,6 +6,14 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab. Details and 
 
 **Portfolio entry point**: [CIS Controls v8.1 IG1 self-assessment](docs/cis-ig1-assessment.md), backed by the [risk register](docs/risk-register.md), the [backup policy and restore tests](docs/backup-policy.md) and security scanning in CI (badge above).
 
+## How to audit this repo
+
+1. **Start here**: [evidence index](docs/evidence-index.md): one row per CIS IG1 safeguard with its policy, code, evidence, risks and open work (generated, checked in CI)
+2. **Ratings**: [CIS IG1 self-assessment](docs/cis-ig1-assessment.md): status, reasons and the dated scorecard
+3. **Evidence**: [evidence log](docs/evidence-log.md) (E-IDs) and [incidents](docs/incident-response.md#incidents) (INC-IDs)
+4. **Risks**: [risk register](docs/risk-register.md) (R-IDs, accepted exceptions with expiry) and [threat model](docs/threat-model.md)
+5. **CI**: [security workflow](.github/workflows/security.yml): secret scan, IaC and Ansible lint, image scan, inventory and index drift checks
+
 Work from the clone in `~/homelab-iac` on either admin PC (ExpertBook Fedora WSL, not a Windows folder; Fedora PC; ADR-002); tofu and Ansible both run there. Tools match CI ([security.yml](.github/workflows/security.yml)): `uv tool install --python 3.12 ansible-lint==26.11.0 --with ansible-core==2.21.6`, `uv tool install --python 3.12 checkov==3.4.5`, OpenTofu 1.13.9, tflint v0.66.0 and gitleaks 8.30.1 (checksum in security.yml) standalone in `~/.local/bin`.
 
 Install the Ansible collections first: `ansible-galaxy collection install -r ansible/requirements.yml`

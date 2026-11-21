@@ -77,6 +77,7 @@ jobs:
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
+      - run: python3 ../scripts/evidence-index.py --check # docs/evidence-index.md matches the assessment and logs
       # CIS 2.2: report-only, runs on push and the Monday schedule; API failure reads "unknown"
       - name: End-of-life check (endoflife.date)
         if: ${{ !cancelled() }}
