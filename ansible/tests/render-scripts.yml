@@ -1,0 +1,64 @@
+# Render test for homelab-check (host.yml) and app-backup (roles/docker), no host or vault needed. From ansible/:
+#   ansible-playbook -i localhost, tests/render-scripts.yml
+# Renders both with the real inventory and group_vars, then runs bash -n and shellcheck.
+# Shellcheck: warnings and errors fail; info notes (SC2013/SC2012 on digit-only IDs, dated names) do not.
+- name: Render and check the host scripts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../group_vars/all/main.yml # not vault.yml: neither script reads a secret
+  vars:
+    inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../inventory.yml') | from_yaml }}"
+    # from_yaml can't read host.yml (its !unsafe tags), so the block text is cut out by regex and de-indented
+    hc_pattern: '(?s)name: Homelab-check script.*?content: [|]\n(.*?)\n\n    - name:'
+    hc_block: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../host.yml') | regex_search(hc_pattern, '\\1') | first }}"
+    out: "{{ lookup('ansible.builtin.env', 'TMPDIR', default='/tmp') }}/homelab-render-test"
+    # groups and hostvars as the inventory gives them (only names and ansible_host are read)
+    test_vars:
+      groups:
+        containers: "{{ inv.all.children.containers.hosts.keys() | list }}"
+        vms: "{{ inv.all.children.vms.hosts.keys() | list }}"
+        alloy: "{{ inv.all.children.alloy.hosts.keys() | list }}"
+      hostvars: "{{ inv.all.children.containers.hosts | combine(inv.all.children.vms.hosts) }}"
+      backup_dir: "{{ inv.all.children.vms.hosts.docker.backup_dir }}"
+      backup_keep: "{{ inv.all.children.vms.hosts.docker.backup_keep }}"
+      backup_gid: 1102 # inventory computes it from immich_instances (camellia's uid)
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out }}"
+        state: directory
+        mode: "0700"
+
+    # host.yml writes the script with copy: content; take that text as the source
+    - name: Homelab-check source from host.yml
+      ansible.builtin.copy:
+        dest: "{{ out }}/homelab-check.j2"
+        content: "{{ hc_block | regex_replace('(?m)^ {10}', '') }}\n"
+        mode: "0600"
+
+    - name: Render both scripts
+      ansible.builtin.copy:
+        dest: "{{ out }}/{{ item.name }}"
+        content: "{{ lookup('ansible.builtin.template', item.src, template_vars=test_vars) }}"
+        mode: "0700"
+      loop:
+        - {name: homelab-check, src: "{{ out }}/homelab-check.j2"}
+        - {name: app-backup, src: "{{ playbook_dir }}/../roles/docker/templates/app-backup.sh.j2"}
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: No Jinja left, inventory values filled in
+      ansible.builtin.assert:
+        that:
+          - script is not search('[{][{]|[{][%]')
+          - "'mon=116' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'pct exec 117 -- id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/app-backup')"
+      vars:
+        script: "{{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup') }}"
+
+    - name: Bash syntax and shellcheck
+      ansible.builtin.command: "{{ item[0] }} {{ out }}/{{ item[1] }}"
+      loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup']) }}"
+      changed_when: false
