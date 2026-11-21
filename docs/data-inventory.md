@@ -1,0 +1,78 @@
+# Data inventory (CIS 3.2)
+
+Every place homelab data is stored, with its class from [data-management.md](data-management.md). Built from the repo on 2026-11-21; paths and settings are proven by `file:line`. **unverified** = not provable from the repo (host default, set by hand, or off-repo); it is checked at the next home visit or admin PC session, not assumed. Owner of every store: Phat. Review: quarterly, and in the same commit as any new volume, app or log file.
+
+Encryption at rest on the servers: none. pve's system disk (local-lvm: every CT and VM 120's disk) and the data disk `/mnt/data1tb` (plain ext4, `ansible/host.yml:133-137`) are not encrypted ([data-disposal.md](data-disposal.md)). So "no" below means "plain on an unencrypted disk" unless the app encrypts itself. Both admin PCs are encrypted (BitLocker E-071, LUKS2 E-050/E-070).
+
+Backup columns: **local** = on pve or the home PCs; **off-site** = outside the house. Today nothing is off-site except git (R-009; restic to the Fedora PC is B-29, not built).
+
+## Application data
+
+| Store | Class | Host and path (proof) | At rest | Backup local / off-site | Retention (proof) |
+|---|---|---|---|---|---|
+| Vaultwarden DB, attachments, `rsa_key*` | Secret | VM 120 `/opt/vaultwarden/data` (`ansible/roles/vaultwarden/defaults/main.yml:3`, `roles/vaultwarden/templates/compose.yml.j2:9`) | Vault items end-to-end encrypted with each master password; DB metadata and `rsa_key.pem` plain (R-017) | App backup 02:30 (`roles/vaultwarden/tasks/main.yml:42-43`) + vzdump; Syncthing `backups` → PCs / none | Live: kept. On the VM: 14 days (`ansible/inventory.yml:61`, `roles/docker/templates/app-backup.sh.j2:27`); PCs: all (ignoreDelete, R-016) |
+| ezBookkeeping DB + `storage/` (transaction pictures) | Personal | VM 120 `/opt/ezbookkeeping/data`, `/storage` (`roles/ezbookkeeping/defaults/main.yml:3`, `templates/compose.yml.j2:10-11`) | no | App backup 02:35 (`roles/ezbookkeeping/tasks/main.yml:75`) + vzdump; Syncthing → PCs / none | Live: kept. VM 14 days, PCs all (as above) |
+| Immich **family** library (static) | Personal | pve `/mnt/data1tb/immich-family` (`ansible/group_vars/all/main.yml:64`), in the VM at `/mnt/immich-family` (`roles/immich/templates/compose.yml.j2:10`) | no | Offline hard copy (**unverified**: [backup-policy.md](backup-policy.md) only); not in vzdump (virtiofs) / none | Kept, no end date |
+| Immich **camellia** library (grows) | Personal | pve `/mnt/data1tb/immich-camellia` (`group_vars/all/main.yml:65`), same mount | no | Syncthing (`roles/syncthing/templates/compose.yml.j2:13`) → PCs; not in vzdump / none | Kept. PCs: ignoreDelete + staggered versioning up to 365 days (set by hand on the PCs, **unverified**) |
+| Immich Postgres (×2: faces, places, metadata, accounts) | Personal | VM 120 `/opt/immich-<name>/postgres` (`roles/immich/templates/compose.yml.j2:50`) | no | vzdump; Immich DB dumps into `<library>/backups` (checked < 2 days by `ansible/host.yml:295`), camellia's go to the PCs / none | Dumps: Immich's default count and 02:00 schedule, **not set in repo** (`roles/immich/templates/immich-config.json.j2` has no `backup` key) |
+| App backups (Vaultwarden + ezBookkeeping copies) | Secret | VM 120 `/opt/backups` (`ansible/inventory.yml:60`) | no | Syncthing → PCs (`roles/syncthing/templates/compose.yml.j2:14`) / none | 14 days on the VM (`inventory.yml:61`); PCs all |
+| Syncthing config, index DB, device key, GUI hash | Secret | VM 120 `/opt/syncthing/data` (`roles/syncthing/defaults/main.yml:3`, `templates/compose.yml.j2:12`) | no | vzdump / none | n/a (state) |
+| Homepage | — (no data) | VM 120 `/opt/homepage`: config from Ansible, no state (`roles/homepage/defaults/main.yml:3`) | — | — | — |
+| Authelia DB (2FA registrations, bans, login history) | Secret | CT 118 `/var/lib/authelia/db.sqlite3` (`roles/authelia/templates/configuration.yml.j2:68`) | TOTP secrets encrypted with `storage_key`; login history plain | vzdump only / none | Login history: Authelia default, **not set in repo** (**unverified** whether it is pruned) |
+| Authelia secrets, OIDC signing key, 2FA notification file | Secret | CT 118 `/etc/authelia/secrets` (`roles/authelia/tasks/main.yml:64-69`), `/etc/authelia/oidc.key`, `/var/lib/authelia/notification.txt` (`configuration.yml.j2:104`) | no (0440 root:authelia) | vzdump; secrets also in ansible-vault / none | Until rotated |
+| Caddy ACME account and `*.ixphat.xyz` private key; Cloudflare token | Secret | CT 115, Caddy's default data dir (path not set in repo, **unverified**) | no | vzdump / none | Cert renewed by Caddy (ACME default) |
+| Pi-hole query database (every name the owner's devices look up) | Personal | CT 114 `/etc/pihole/pihole-FTL.db` ([log-management.md](log-management.md)) | no | vzdump / none | 91 days = Pi-hole default, **not set in repo** (`roles/pihole` sets no `database.maxDBdays`) |
+| Gatus history | Internal | CT 117 `/var/lib/gatus/data.db` (`roles/gatus/templates/config.yaml.j2:4`) | no | vzdump / none | Gatus default, **not set in repo** |
+| Grafana DB (users, service-account token hashes, OIDC link) | Secret | CT 116, package default `/var/lib/grafana` (**unverified**) | no | vzdump / none | n/a (state) |
+
+## Logs and metrics
+
+| Store | Class | Host and path (proof) | At rest | Backup | Retention (proof) |
+|---|---|---|---|---|---|
+| System journals (SSH logins with IPs, sudo, service output) | Personal | pve, every CT, VM 120: `/var/log/journal` (journald defaults; no drop-in in `ansible/roles`) | no | vzdump (guests) / none | **Not set in repo**: journald default size cap (10% of the fs, max 4 GB), no age limit, so low-volume CTs can keep far more than 90 days |
+| Caddy access log (client IP, host, path, **query strings** incl. Immich share-link keys) | Personal | CT 115 journald (`roles/caddy/templates/Caddyfile.j2:24-25`) | no | vzdump / none | As the journal: **not set in repo** |
+| Docker container logs | Personal | VM 120, `local` driver (`roles/docker/tasks/main.yml:48`) | no | vzdump / none | Driver default 20 MB × 5 per container, **not set in repo** |
+| pveproxy access log | Personal | pve `/var/log/pveproxy/access.log` | no | none (host, not in vzdump) | 7 days, Proxmox's logrotate, not changed ([log-management.md](log-management.md)) |
+| Loki (central logs; no sender yet) | Personal | CT 116 `/var/lib/loki` (`roles/monitoring/templates/loki.yml.j2:16`) | no; in transit pinned TLS | vzdump / none | 30 days (`loki.yml.j2:51`) |
+| Prometheus TSDB | Internal | CT 116, Debian default path (**unverified**) | no | vzdump (R-014) / none | 90 days (`roles/monitoring/tasks/main.yml:14`) |
+| Alertmanager silences and notification log | Internal | CT 116, Debian default path (**unverified**) | no | vzdump / none | Alertmanager default, **not set in repo** |
+
+## Infrastructure and backups
+
+| Store | Class | Host and path (proof) | At rest | Backup | Retention (proof) |
+|---|---|---|---|---|---|
+| vzdump archives (every guest; contain all the VM 120 and CT stores above) | Secret | pve `/mnt/data1tb/pve-backup` (`ansible/group_vars/all/main.yml:17`, job at `:20-24`) | **no** (zstd only) | They are the backup; none off-site until B-29 | keep-daily 7, weekly 4, monthly 3 (`group_vars/all/main.yml:23`); 4 cold archives outside the prune (R-013) |
+| Off-site restic repository | Secret (ciphertext) | Fedora PC rest-server (`admin-pc/fedora/rest-server`), push job `ansible/host.yml:360-403`, off by default (B-29) | restic AES-256 + LUKS2 | — | **Not built**; prune policy not decided yet (ADR-006: owner prunes locally) |
+| OpenTofu state | Secret | `terraform/terraform.tfstate` in git | AES-GCM with the state passphrase (`terraform/versions.tf:12-24`) | GitHub + both PC clones (off-site) | Git history: forever |
+| Ansible vault | Secret | `ansible/group_vars/all/vault.yml` in git | ansible-vault AES-256 (file starts with `$ANSIBLE_VAULT`, checked before each commit) | GitHub + both PCs (off-site) | Git history: forever (old values stay under the old password) |
+| Repo, everything else (code, docs, evidence) | Internal | GitHub (private) + both PCs | PCs encrypted | GitHub (off-site) | Forever (evidence is append-only) |
+| CI logs and artifacts | Internal | GitHub Actions; `caddy` build artifact (`.github/workflows/security.yml:126`) | GitHub | — | Artifact 30 days (`security.yml:126`); run logs: GitHub default (**unverified**) |
+| Alert messages (Discord, healthchecks.io, ntfy) | Internal | SaaS | SaaS | — | Provider default (**unverified**); must not carry Secret or Personal content |
+
+## Admin PCs (homelab data only)
+
+The owner's other files on the PCs are outside the homelab scope. Homelab data on them:
+
+| Store | Class | Where (proof) | At rest | Retention |
+|---|---|---|---|---|
+| Syncthing receive copies: camellia, `backups` (Vaultwarden + ezBookkeeping) | Secret | ExpertBook (path in [backup-policy.md](backup-policy.md)), Fedora PC (**unverified**) | BitLocker (E-071), LUKS2 (E-050, E-070) | All (ignoreDelete) + versions up to 365 days (set by hand, **unverified**), R-016 |
+| rbw local cache (`ops` account, seven `homelab-*` items) | Secret | Both PCs ([runbooks/rbw.md](runbooks/rbw.md)) | Encrypted with the `ops` master password + disk encryption | Until the items are rotated |
+| SSH private keys (one per PC) | Secret | Both PCs, `~/.ssh` (not read by the agent) | Passphrase + disk encryption | Until rotated |
+| Repo clones (with the encrypted vault and state) | Secret | Both PCs, `~/homelab-iac` | Disk encryption | Same as git |
+
+## Paper
+
+| Store | Class | Where | Retention |
+|---|---|---|---|
+| Key sheet (sections A–E) | Secret | Physical; location deliberately not recorded | Current version only; the old one is cross-cut shredded ([data-disposal.md](data-disposal.md)) |
+
+## Findings
+
+Proposals only; no backlog IDs are opened until the owner approves.
+
+1. **Server disks not encrypted at rest.** pve's system disk (VM 120: Vaultwarden, ezBookkeeping, Immich Postgres; every CT's secrets) and `/mnt/data1tb` (photos, every vzdump) are plain. A stolen pve or data disk exposes Secret and Personal data, incl. `rsa_key.pem` (R-017 covers this only for the PCs). No risk entry covers it. Proposal: new risk (accept while pve stays at home; LUKS only on a future new disk, since the data disk must never be reformatted).
+2. **Log retention not set in the repo.** journald (every host) has no age limit, Pi-hole keeps 91 days by default, Docker and Alertmanager use defaults. Retention works, but by default, not as code. Proposal: one backlog item to set explicit values (journald `MaxRetentionSec=90day` drop-in in `roles/base`, Pi-hole `database.maxDBdays`, Docker `log-opts`). It changes hosts, so it is planned for a home visit.
+3. **Secrets and browsing history in logs.** The Caddy access log keeps full query strings (Immich share-link keys); the Pi-hole DB is the owner's full browsing history for 91 days. Proposal: Caddy log filter that drops query values; decide whether 91 days of DNS history is needed (30 days may be enough).
+4. **App retention left to app defaults.** Immich DB dumps and Authelia login history are kept per the app's defaults, which the repo does not state. Proposal: set them in `immich-config.json.j2` / Authelia config together with finding 2.
+5. **Off-site prune policy not defined** (ADR-006). Proposal: decide it inside B-29 (no new ID).
+6. **PC-side Syncthing settings unverified** (receive-only, ignoreDelete, 365-day versioning). Proposal: record them as evidence at the admin PC session (B-02 run), no new ID.
