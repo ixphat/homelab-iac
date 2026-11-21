@@ -47,6 +47,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-20 | Rerate from existing evidence: 1.1, 1.2 🟡→✅ (B-15, E-079); 11.3 🟡→✅ (PC copies encrypted, E-071, E-050, E-070); 4.5 stays 🟡 (Fedora G1 fixed by E-054, rest of B-02 pending) | 21 | 24 | 2 | 9 | 45% |
 | 2026-11-21 | 3.5 ❌→🟡: disposal procedure written ([data-disposal.md](data-disposal.md)), not yet used | 21 | 25 | 1 | 9 | 45% |
 | 2026-11-21 | Inventory from code and vulnerability process (E-090): 7.1 🟡→✅; 2.1, 2.2 stay 🟡 (B-31, PCs); 7.2 stays 🟡 until the Grype baseline is triaged (B-32) | 22 | 24 | 1 | 9 | 47% |
+| 2026-11-21 | B-32 Grype baseline triaged (E-091): 7.2 🟡→✅ (SLAs, dated triage, KEV check, exceptions R-040–R-042 expiring 2026-12-21) | 23 | 23 | 1 | 9 | 49% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -176,7 +177,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management.md](vulnerability-management.md): sources, cadence, SLAs, exceptions, evidence pattern; security auto-updates (`roles/base`); `update.yml` with snapshot, health check and rollback; Grype image scan in CI weekly and per push (E-090) | — |
-| 7.2 | Remediation process | 🟡 | SLAs by severity and exposure, exceptions as risk-register entries ([vulnerability-management.md](vulnerability-management.md)) | Grype baseline (105 critical, E-090) not yet triaged against the SLAs → B-32 |
+| 7.2 | Remediation process | ✅ | SLAs by severity and exposure, exceptions as risk-register entries ([vulnerability-management.md](vulnerability-management.md)); first dated triage with KEV check ([vuln-triage/2026-11-21.md](vuln-triage/2026-11-21.md), E-091); time-boxed exceptions R-040–R-042 (expire 2026-12-21) | — |
 | 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); pve: same, no PVE repo, no reboot (`ansible/host.yml`, E-013); ExpertBook: Windows Update searched today, installed yesterday (E-009) | Fedora PC pending (B-02) |
 | 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
 
