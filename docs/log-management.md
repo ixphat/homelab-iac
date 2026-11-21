@@ -1,6 +1,6 @@
 # Log management
 
-Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it is kept. Logs stay on the host that writes them (no central log server, see Gaps). Target: enough history to investigate an incident found at the next quarterly review, i.e. about 90 days where it is cheap.
+Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it is kept. Logs stay on the host that writes them: Loki runs on CT 116 (E-073), but no host ships to it yet (see Gaps). Target: enough history to investigate an incident found at the next quarterly review, i.e. about 90 days where it is cheap.
 
 ## Sources
 
@@ -50,7 +50,7 @@ Stage 3 rules written and tested 2026-11-20, not deployed; deploy after senders 
 - **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. CI then runs `lokitool rules lint` (Loki 3.7.10, checksum pinned) on the rendered file, which parses the LogQL as Loki does; it does not query any logs, so after deploy still check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
 - **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
 
-- No central log store: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
+- No host ships to the central store yet: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
 - pveproxy access log only 7 days; changing it means editing a PVE-owned logrotate file
 - Caddy access logs include query strings, e.g. Immich share-link keys; Caddy redacts the `Authorization` and `Cookie` headers
 - Tailnet clients all show as 192.168.1.13 (R-006)
