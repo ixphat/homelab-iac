@@ -12,7 +12,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 14 |
+| checksum | 15 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 6 |
@@ -143,19 +143,20 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:14` | CI | unknown |
-| action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:16` | CI | unknown |
-| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:22` | CI | unknown |
-| action opentofu/setup-opentofu | v2.0.2 | digest (commit SHA) | `.github/workflows/security.yml:37` | CI | unknown |
-| tofu | 1.13.9 | version | `.github/workflows/security.yml:39` | CI | unknown |
-| action terraform-linters/setup-tflint | v6.3.2 | digest (commit SHA) | `.github/workflows/security.yml:44` | CI | unknown |
-| tflint | v0.66.0 | version | `.github/workflows/security.yml:46` | CI | unknown |
-| action actions/setup-python | v7.1.0 | digest (commit SHA) | `.github/workflows/security.yml:56` | CI | unknown |
-| python | 3.12 | version | `.github/workflows/security.yml:58` | CI | unknown |
-| checkov (PyPI, deps unpinned) | 3.4.5 | version | `.github/workflows/security.yml:59` | CI | unknown |
-| ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:74` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:83` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:100` | CI | unknown |
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
+| action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
+| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:24` | CI | unknown |
+| action opentofu/setup-opentofu | v2.0.2 | digest (commit SHA) | `.github/workflows/security.yml:39` | CI | unknown |
+| tofu | 1.13.9 | version | `.github/workflows/security.yml:41` | CI | unknown |
+| action terraform-linters/setup-tflint | v6.3.2 | digest (commit SHA) | `.github/workflows/security.yml:46` | CI | unknown |
+| tflint | v0.66.0 | version | `.github/workflows/security.yml:48` | CI | unknown |
+| action actions/setup-python | v7.1.0 | digest (commit SHA) | `.github/workflows/security.yml:58` | CI | unknown |
+| python | 3.12 | version | `.github/workflows/security.yml:60` | CI | unknown |
+| checkov (PyPI, deps unpinned) | 3.4.5 | version | `.github/workflows/security.yml:61` | CI | unknown |
+| ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:76` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:85` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:100` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:117` | CI | unknown |
 | Ansible collection ansible.posix | >=2.2.2 | unpinned | `ansible/requirements.yml:3` | admin PCs, CI | unknown |
 | Ansible collection community.docker | >=5.4.0 | unpinned | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.general | >=13.5.0 | unpinned | `ansible/requirements.yml:7` | admin PCs, CI | unknown |

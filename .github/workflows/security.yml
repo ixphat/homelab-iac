@@ -5,6 +5,8 @@ name: security
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "0 1 * * 1" # Monday 08:00 Bangkok: image scan sees new CVEs without a push
 
 permissions:
   contents: read
@@ -84,6 +86,21 @@ jobs:
           echo "c9bed8adae26a6638b198b7e0c8390bb0f9c8743d37be0af91759d40780d3848  lt.zip" | sha256sum -c -
           unzip -q lt.zip lokitool-linux-amd64
       - run: ./lokitool-linux-amd64 rules lint --dry-run /tmp/loki-rules.yml # parses the LogQL as Loki would
+
+  # CIS 7.1: Grype on every image in the software inventory. Report-only (always green); counts go to the job summary
+  image-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install grype 0.122.1 (checksum from the release's checksums.txt)
+        run: |
+          curl -sSLo grype.tgz https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz
+          echo "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  grype.tgz" | sha256sum -c -
+          tar xzf grype.tgz grype
+      - run: scripts/scan-images.sh ./grype >>"$GITHUB_STEP_SUMMARY"
 
   # ADR-008 (R-004): build Caddy from caddy/go.sum with the pinned Go and compare its SHA-256 with caddy_sha256.
   # Report-only until two runner builds match the pin (ADR-008); then drop continue-on-error
