@@ -1,0 +1,67 @@
+# ADR-006: Off-site copy of the vzdump backups on the Fedora PC
+
+- Status: proposed (design only, not built; implementation is B-29)
+- Date: 2026-11-21
+- Related: B-09, B-29, R-009, R-028, R-038, CIS 11.4, [backup-policy.md](../backup-policy.md)
+
+## Context
+
+- Every vzdump (nightly 03:00, keep 7/4/3) sits on `backup-hdd` (/mnt/data1tb) inside pve. Fire, theft or a pve compromise that wipes that disk loses every guest backup at once (R-009). The PCs hold camellia and the app backups via Syncthing, but no guest backup.
+- The Fedora PC is an admin PC kept off-site (ADR-002), on the tailnet, LUKS2 on / and /home. It is not managed by Ansible.
+- pve is reached only over the tailnet (B-10); its outbound policy is ACCEPT. pve has no route or credential to the PCs today.
+
+## Criteria
+
+1. Ransomware resistance: root on pve must not be able to delete or overwrite the off-site copies
+2. Encryption at rest, with a key copy outside pve (restore must not need pve)
+3. Tailscale only, nothing exposed to the internet
+4. Least privilege on both ends
+5. Restore effort
+6. Cost
+7. RAM on pve (about 16.9 of 23 GB allocated, ADR-004)
+
+## Options
+
+| | (a) Proxmox Backup Server on the Fedora PC | (b) restic push to an append-only rest-server on the Fedora PC | (c) encrypted push to a cloud bucket |
+|---|---|---|---|
+| 1. pve can't delete | Only if the pve user has backup rights without prune/delete; the exact PBS privilege set must be checked against the PBS docs before relying on it. Safest form is PBS pull sync, which needs a second PBS on pve | Yes: `rest-server --append-only` refuses delete and overwrite; only the owner, locally on the PC, can prune | Only with object lock / a key without delete rights; restic's lock and prune files clash with object lock, so in practice rclone crypt + versioned bucket |
+| 2. Encrypted, key outside pve | Client-side encryption, key on pve + paper | restic AES-256 repo, password on pve (to push) + Vaultwarden + paper; the PC only ever holds ciphertext | rclone crypt or restic, key on pve + paper |
+| 3. Tailscale only | Yes | Yes (rest-server bound to the PC's tailnet IP, one grant `tag:pve` → `fedora:8000`) | No: internet egress to a SaaS, one more account to protect |
+| 4. Least privilege | PBS user + datastore ACL; the PC runs a full PBS | pve: one rest-server login, write-only in effect; PC: one unprivileged container, no shell or key on pve | Bucket key scoped to one bucket |
+| 5. Restore | Best: pve GUI restores straight from the PBS storage | `restic restore` on pve (read is allowed in append-only), then `pct restore` / `qmrestore` as today | Same as (b), slower download |
+| 6. Cost | Free; the PC must run a Debian VM (PBS has no Fedora build) | Free | Small monthly fee per 100 GB, grows with history |
+| 7. RAM on pve | Backup client only; a second PBS on pve for pull mode adds about 1–2 GB | restic only while it runs (a few hundred MB) | Same as (b) |
+| Bandwidth | Best: chunk dedup sends only changed data | Poor: vzdump's zstd output does not deduplicate, so each run sends every newest dump in full | Same as (b) |
+
+## Decision (recommended)
+
+**(b) restic → rest-server `--append-only` on the Fedora PC.** It meets criteria 1–4 with the least new software: no VM on the PC, no PBS on pve, no SaaS. The PC holds only ciphertext, so the AI agent running there (R-028) can't read guest data from it. Restores reuse the existing `pct restore` / `qmrestore` steps.
+
+What it costs: bandwidth (full newest dumps each run) and the PC must be on at run time. So it runs weekly, not nightly, and copies only the newest dump of each guest. (a) stays the upgrade path if the weekly upload turns out too big for the home uplink; (c) stays the fallback if the Fedora PC stops being off-site.
+
+No new risk entry: the restic password on pve lets an attacker who already has root on pve read old guest versions from the off-site copy, which adds little to what that attacker already holds. Filling the PC's disk is capped by `--max-size`.
+
+## Design
+
+- **PC (receive only)**: `restic/rest-server` container under podman, rootless, as the owner's user; repo folder on the 1 TB HDD (restic encrypts the data, whether or not that disk is LUKS); `--append-only --private-repos --max-size 400000000000` (bytes, 400 GB), htpasswd with one user `pve`; listens on the PC's tailnet IP only, plain HTTP inside WireGuard (no `tailscale cert`: it would publish the PC's name in Certificate Transparency logs). firewalld: port 8000/tcp only in the zone that holds `tailscale0`. Image pinned by digest.
+- **Repo**: created once on the PC with `restic init` on the local folder (not through rest-server). Repo password generated in Vaultwarden (main account), on paper section B, and in ansible-vault as `vault_offsite_restic_password`; rest-server password the same way as `vault_offsite_rest_password`.
+- **pve (push only)**: Debian's `restic` package; `/etc/offsite-copy.env` (root, 0600) with repo URL, repo password and rest-server login; `/usr/local/sbin/offsite-copy` backs up the newest `vzdump-*-<id>-*.zst` of every guest; `offsite-copy.timer` Sundays 12:00 (well clear of 02:00–03:30), `Persistent=true`. Gated by `offsite_copy_enabled` in group_vars (false until the PC side exists).
+- **Monitoring**: healthchecks.io check `offsite-copy` (pinged after success), period 7 days, grace 3 days, so one missed Sunday with the PC off is quiet but two are not. Unit name avoids the `*-backup` / `*-check` patterns on purpose: a run with the PC off fails, and healthchecks.io, not JobFailed, decides when that matters.
+- **Retention**: append-only, so nothing ages out by itself. Quarterly, on the PC, the owner runs `restic forget --keep-weekly 8 --keep-monthly 6 --prune` against the local folder after `restic snapshots` shows no unexpected snapshot (an attacker could add snapshots, never remove them).
+- **Tailscale policy** (applied by hand, then copied into `docs/tailscale-policy.hujson`):
+  - grant `{"src": ["tag:pve"], "dst": ["fedora"], "ip": ["tcp:8000"]}`
+  - test `{"src": "tag:pve", "accept": ["fedora:8000"], "deny": ["fedora:22", "expertbook:8000"]}`
+  - Note: the existing grant `192.168.1.0/24 → fedora *` also lets LAN hosts reach port 8000; the rest-server login is what stops them.
+
+## Owner answers (2026-11-21)
+
+1. The Fedora PC is usually on Sundays at 12:00: timer kept.
+2. Newest dumps are 0.2–6.7 GB per guest (7 guests, so at most about 47 GB per run, likely much less; exact total read at the first run). The Fedora PC has a 1 TB SSD and a 1 TB HDD: the repo goes on the HDD, capped with `--max-size 400000000000` (bytes, 400 GB). With no dedup, 8 weekly + 6 monthly snapshots need up to 14 runs' worth; the first runs show the real size, then the cap and keep counts are checked.
+
+## Rollout (B-29)
+
+1. Owner, Fedora PC: rest-server container + firewalld zone, `restic init`, htpasswd user `pve`; secrets generated in Vaultwarden and on paper first (INC-001)
+2. Owner, Tailscale admin console: the grant and test above
+3. Agent: vault keys added by the owner (`ansible-vault edit`), `offsite_copy_enabled: true`, `host.yml --check --diff --skip-tags upgrade`; owner runs it
+4. Owner: first run by hand (`systemctl start offsite-copy.service`), `restic snapshots` on the PC, a delete attempt from pve refused (evidence for criterion 1)
+5. First restore from the off-site copy at the next home visit ([restore-test.md](../runbooks/restore-test.md)); then CIS 11.4 can be rerated

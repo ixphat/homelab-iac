@@ -104,6 +104,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-25 | Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique admin password in Vaultwarden (closes R-026), firmware the owner patches, VLANs for IoT (R-027, replaces B-20). Plan only, no purchase yet | 4.2, 4.7, 12.1, R-026, R-027, R-034 | Planned; R-026 accepted until then |
 | ~~B-26~~ | Loki readiness probe: blackbox `loki_ready` on `https://<CT 116>:3100/ready` with Loki's pinned cert, alert `LokiNotReady` after 20 min (covers the ~14–16 min cold boot); until now only health.yml checked it during a run | 8.2, ADR-004 | **Done 2026-11-20** (E-088) |
 | B-28 | Ansible logs in to the CTs as a sudo user instead of root over SSH, then `PermitRootLogin no` on every CT (VM 120 already uses phat). Future, not started | 4.7, 5.4 | Risky: a wrong step locks Ansible out of every CT; needs a home visit with console access |
+| B-29 | Build the off-site copy per [ADR-006](decisions/ADR-006-offsite-backup.md): rest-server `--append-only` on the Fedora PC, Tailscale grant `tag:pve` → `fedora:8000`, `offsite_copy_enabled` + two vault keys, weekly `offsite-copy` timer on pve (code in `ansible/host.yml`, off by default), healthchecks check `offsite-copy`; then a delete from pve proven refused and a first restore from the off-site copy ([restore-test.md](runbooks/restore-test.md)). Planned, not started | 11.4, R-009 | Closes the single-site gap once the restore is proven; open questions in ADR-006 first |
 
 ## Assessment
 
@@ -205,7 +206,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
 | 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
 | 11.3 | Protect recovery data | ✅ | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`); both PCs that hold copies ([inventory.md](inventory.md)) are disk-encrypted: ExpertBook BitLocker (E-071, its sync proven E-080), Fedora PC LUKS2 (E-050, E-070); R-017 mitigated | — |
-| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy yet (R-009, planned B-09); PCs are online |
+| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy yet (R-009); planned: B-29 per ADR-006 (append-only off-site copy, 2026-11-21); PCs are online |
 
 ### 12 Network infrastructure management
 

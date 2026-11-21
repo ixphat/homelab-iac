@@ -143,6 +143,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Treatment**: accept
 - **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients
 - **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
+- **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
 
 ### R-010
 **Backup RPO depends on a PC being switched on**
