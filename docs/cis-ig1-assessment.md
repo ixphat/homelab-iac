@@ -5,7 +5,7 @@ Assessor and owner: Phat. Date: 2026-11-15. Next review: 2027-02-15, together wi
 ## Scope
 
 - **In scope**: Proxmox host `pve`; every guest (CT 113 Tailscale, CT 114 Pi-hole, CT 115 Caddy, CT 116 monitoring, CT 117 Gatus, CT 118 Authelia, VM 120 Docker apps); the two admin PCs, ExpertBook (Windows 11 + Fedora WSL) and Fedora PC ([inventory.md](inventory.md), ADR-002, E-058); the home router (192.168.1.1); the tailnet
-- **Out of scope**: phones and other household devices (no app accounts or admin access, they only use Pi-hole DNS), and third-party SaaS internals (listed under 15.1)
+- **Out of scope**: phones and other household devices (no app accounts or admin access; they use the router's DNS, not Pi-hole, which serves only the owner's tailnet devices, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)), and third-party SaaS internals (listed under 15.1)
 - **Source**: the 56 IG1 safeguards of [CIS Controls v8.1](https://www.cisecurity.org/controls/implementation-groups/ig1). The titles below are shortened; see CIS for the full wording
 - **Source check**: IDs and titles were first taken from a third-party list (myctrl.tools, 56 items). verified against the official CIS v8.1.2 spreadsheet on 2026-11-15: 56/56 match; see [Source verification](#source-verification)
 
@@ -228,7 +228,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 14.1–14.8 | Awareness program; social engineering; authentication; data handling; unintentional exposure; reporting incidents; missing updates; insecure networks | ➖ | Single-operator homelab: no workforce. Household members only use Pi-hole DNS (no app accounts) | Revisit if anyone else gets admin access |
+| 14.1–14.8 | Awareness program; social engineering; authentication; data handling; unintentional exposure; reporting incidents; missing updates; insecure networks | ➖ | Single-operator homelab: no workforce. Household members have no app accounts and use the router's DNS (ADR-001) | Revisit if anyone else gets admin access |
 
 ### 15 Service provider management
 
