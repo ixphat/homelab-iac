@@ -58,9 +58,13 @@
 # Experimental command; downloads a new build from caddyserver.com
 - name: Add Cloudflare DNS plugin
   ansible.builtin.command: /usr/bin/caddy.custom add-package github.com/caddy-dns/cloudflare
-  when: "'dns.providers.cloudflare' not in caddy_modules.stdout"
+  when: not caddy_pinned_build | bool and 'dns.providers.cloudflare' not in caddy_modules.stdout
   changed_when: true
   notify: Restart caddy
+
+- name: Pinned Caddy build
+  ansible.builtin.include_tasks: pinned.yml
+  when: caddy_pinned_build | bool
 
 # Read by systemd and by caddy validate
 - name: Cloudflare token env file

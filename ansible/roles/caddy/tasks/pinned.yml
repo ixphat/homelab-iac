@@ -1,0 +1,24 @@
+# Pinned build (ADR-008): only the binary with caddy_sha256 goes to /usr/bin/caddy.custom (main.yml and update.yml)
+- name: Hash of the locally built Caddy
+  ansible.builtin.stat:
+    path: "{{ caddy_build }}"
+    checksum_algorithm: sha256
+  delegate_to: localhost
+  become: false
+  register: caddy_local
+
+- name: Refuse any Caddy but the pinned build
+  ansible.builtin.assert:
+    that:
+      - caddy_sha256 | length == 64
+      - caddy_local.stat.exists
+      - caddy_local.stat.checksum == caddy_sha256
+    fail_msg: build/caddy is missing or is not the pinned build; run scripts/build-caddy.sh (or take the CI artifact) and check caddy_sha256
+    quiet: true
+
+- name: Pinned Caddy binary
+  ansible.builtin.copy:
+    src: "{{ caddy_build }}"
+    dest: /usr/bin/caddy.custom
+    mode: "0755"
+  notify: Restart caddy

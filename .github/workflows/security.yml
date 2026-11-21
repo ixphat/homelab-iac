@@ -83,3 +83,23 @@ jobs:
           echo "c9bed8adae26a6638b198b7e0c8390bb0f9c8743d37be0af91759d40780d3848  lt.zip" | sha256sum -c -
           unzip -q lt.zip lokitool-linux-amd64
       - run: ./lokitool-linux-amd64 rules lint --dry-run /tmp/loki-rules.yml # parses the LogQL as Loki would
+
+  # ADR-008 (R-004): build Caddy from caddy/go.sum with the pinned Go and compare its SHA-256 with caddy_sha256.
+  # Report-only until two runner builds match the pin (ADR-008); then drop continue-on-error
+  caddy-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/build-caddy.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # -o pipefail: a hash mismatch fails the step through tee
+        continue-on-error: true # report-only: a mismatch shows as a failed step, the job stays green
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: caddy
+          path: |
+            build/caddy
+            build/caddy.modules.txt
+          retention-days: 30

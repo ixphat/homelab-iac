@@ -8,6 +8,11 @@
 - name: Caddy upgrade (keeps plugins)
   ansible.builtin.command: caddy upgrade
   changed_when: false
+  when: not caddy_pinned_build | bool
+
+- name: Pinned Caddy build
+  ansible.builtin.include_tasks: pinned.yml
+  when: caddy_pinned_build | bool
 
 - name: New Caddy version
   ansible.builtin.command: caddy version
