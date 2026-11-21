@@ -1,0 +1,36 @@
+# update.yml's dropped-link handling, no host or vault needed. From ansible/:
+#   ansible-playbook -i tests/unreachable.ini tests/update-unreachable.yml
+# Ansible skips rescue for an unreachable host; with ignore_unreachable + wait_for_connection
+# (same tasks as update.yml) a link that stays down must end in rescue, not a silent stop.
+- name: Unreachable host still reaches rescue
+  hosts: gone
+  gather_facts: false
+  tasks:
+    - name: Same block shape as update.yml
+      block:
+        - name: Apt full-upgrade (stand-in, the host refuses SSH)
+          ansible.builtin.ping:
+          ignore_unreachable: true
+          register: update_apt
+
+        - name: Reconnect after a dropped link
+          ansible.builtin.wait_for_connection:
+            timeout: 5
+          when: update_apt.unreachable | default(false)
+
+        - name: Not reached
+          ansible.builtin.set_fact:
+            test_path: block
+      rescue:
+        - name: Rescue ran
+          ansible.builtin.set_fact:
+            test_path: rescue
+          delegate_to: localhost
+          delegate_facts: false
+
+    - name: The dropped link ended in rescue
+      ansible.builtin.assert:
+        that:
+          - update_apt.unreachable | default(false)
+          - test_path == 'rescue'
+      delegate_to: localhost

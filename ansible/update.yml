@@ -18,11 +18,27 @@
 
     - name: Update and check
       block:
+        # An upgrade can drop the SSH link (tailscaled restart on CT 113 carries the session); unreachable
+        # skips rescue, so it is ignored here and the reconnect below decides (fails into rescue)
         - name: Apt full-upgrade
           ansible.builtin.apt:
             update_cache: true
             upgrade: full
             autoremove: true
+          ignore_unreachable: true
+          register: update_apt
+
+        - name: Reconnect after a dropped link
+          ansible.builtin.wait_for_connection:
+            timeout: 300
+          when: update_apt.unreachable | default(false)
+
+        # Finishes an upgrade cut off by the drop; an interrupted dpkg fails here, into rescue
+        - name: Apt full-upgrade (after reconnect)
+          ansible.builtin.apt:
+            upgrade: full
+            autoremove: true
+          when: update_apt.unreachable | default(false)
 
         - name: Service update
           ansible.builtin.include_role:
