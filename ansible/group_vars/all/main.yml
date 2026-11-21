@@ -10,6 +10,11 @@ pve_firewall_enabled: true
 dns_search: ixphat.xyz
 dns_servers: [1.1.1.1, 1.0.0.1]
 
+# B-33 retention values as code (docs/data-inventory.md). Off until the rollout visit: turning it on
+# restarts journald (every host), restarts dockerd and every container (VM 120), recreates both Immich
+# servers (config file) and sets Pi-hole's query history to 30 days
+retention_enforce: false
+
 # Photos + backups disk: mount only, NEVER format
 data_disk_uuid: 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e
 data_disk_path: /mnt/data1tb

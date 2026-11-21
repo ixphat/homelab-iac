@@ -13,3 +13,7 @@ pihole_settings:
   dns.upstreams: "{{ pihole_upstreams | to_json }}"
   dns.hosts: "{{ pihole_local_hosts | to_json }}"
   dhcp.active: "false" # router does DHCP (automatic fallback)
+
+# B-33 (owner, 2026-11-21): DNS query history (Personal data) 30 days instead of FTL's default 91;
+# empty unless retention_enforce. Setting: docs.pi-hole.net/ftldns/configfile/#maxdbdays
+pihole_retention_settings: "{{ {'database.maxDBdays': '30'} if retention_enforce | bool else {} }}"

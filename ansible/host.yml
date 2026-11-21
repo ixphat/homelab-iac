@@ -78,6 +78,12 @@
         name: base
         tasks_from: idle-timeout
 
+    # B-33: journald age limit, only with retention_enforce
+    - name: Log retention
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: retention
+
     # shortcut: pings when apt-daily-upgrade ran, not per-package errors; read /var/log/unattended-upgrades if it goes quiet
     - name: Drop-in folder for apt-daily-upgrade
       ansible.builtin.file:

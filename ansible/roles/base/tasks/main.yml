@@ -5,6 +5,9 @@
 - name: Time zone
   ansible.builtin.import_tasks: timezone.yml
 
+- name: Log retention (B-33)
+  ansible.builtin.import_tasks: retention.yml
+
 # Tag ssh: rolls out with the SSH drop-in (runbook 4d)
 - name: Idle shell timeout
   ansible.builtin.import_tasks: idle-timeout.yml

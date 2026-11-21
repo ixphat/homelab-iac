@@ -64,8 +64,8 @@ Supported: `unknown` unless the repo proves it.
 | docker-ce-cli (download.docker.com) | newest in repo | unpinned | `ansible/roles/docker/tasks/main.yml:37` | docker | unknown |
 | containerd.io (download.docker.com) | newest in repo | unpinned | `ansible/roles/docker/tasks/main.yml:37` | docker | unknown |
 | docker-compose-plugin (download.docker.com) | newest in repo | unpinned | `ansible/roles/docker/tasks/main.yml:37` | docker | unknown |
-| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:104` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:104` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:102` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:102` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | authelia, caddy, gatus, monitoring, pihole, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:3` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:3` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
@@ -82,8 +82,8 @@ Supported: `unknown` unless the repo proves it.
 | bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:31` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:372` | pve | yes: Debian 13 security updates (unattended-upgrades) |
-| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:486` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:378` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:492` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
 ## pip packages
 
@@ -147,9 +147,9 @@ Supported: `unknown` unless the repo proves it.
 | python | 3.12 | version | `.github/workflows/security.yml:60` | CI | unknown |
 | checkov (PyPI, deps unpinned) | 3.4.5 | version | `.github/workflows/security.yml:61` | CI | unknown |
 | ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:76` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:90` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:105` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:120` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:91` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:106` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:121` | CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.docker | 5.4.0 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

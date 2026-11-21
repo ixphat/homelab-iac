@@ -512,7 +512,7 @@ Signed: Phat (owner), 2026-11-15
 **Server disks are not encrypted at rest**
 - **Asset**: pve's system disk (local-lvm: VM 120 with the Vaultwarden DB and `rsa_key.pem`, ezBookkeeping, Immich Postgres; every CT incl. the Authelia DB and rendered secrets) and `/mnt/data1tb` (both photo libraries, every vzdump) ([data-inventory.md](data-inventory.md))
 - **Threat**: pve or one of its disks is stolen, or a disk leaves the house without being wiped; photos, finances and host secrets are read offline
-- **Weakness**: no LUKS on either disk; `/mnt/data1tb` is plain ext4 (`ansible/host.yml:133-137`)
+- **Weakness**: no LUKS on either disk; `/mnt/data1tb` is plain ext4 (`ansible/host.yml:139-143`)
 - **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
 - **Controls**: Vaultwarden items are encrypted client-side with each master password, so a stolen DB does not reveal passwords (`rsa_key.pem` rotation steps in R-017); the off-site copy is restic-encrypted and its key is not stored at the destination (ADR-006, B-29); physical access is home-only; a disk that leaves is wiped first ([data-disposal.md](data-disposal.md)); host secrets can be rotated from ansible-vault
 - **Out of scope**: encrypting `/mnt/data1tb` would require reformatting it, which the "never format or wipe /mnt/data1tb" rule forbids. LUKS is possible only on a future new disk, as a planned migration with its own approval (data-disposal.md, hard rule)

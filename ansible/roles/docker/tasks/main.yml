@@ -39,14 +39,12 @@
     update_cache: true
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
-# "local" driver rotates logs by default (json-file default never rotates)
+# "local" driver rotates logs by default (json-file default never rotates). B-33 writes its
+# defaults (20m x 5) explicitly; a change restarts dockerd, which restarts every container
 - name: Docker log rotation
-  ansible.builtin.copy:
+  ansible.builtin.template:
+    src: daemon.json.j2
     dest: /etc/docker/daemon.json
-    content: |
-      {
-        "log-driver": "local"
-      }
     mode: "0644"
   notify: Restart docker
   ignore_errors: "{{ ansible_check_mode }}" # /etc/docker comes with the package

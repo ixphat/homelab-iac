@@ -1,0 +1,67 @@
+# B-33 retention test, no host or vault needed. From ansible/:
+#   ansible-playbook -i localhost, roles/base/tests/retention.yml
+# Flag off must leave every managed file exactly as before; flag on must add the limits.
+- name: Retention changes render only with retention_enforce
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../../pihole/defaults/main.yml # pihole_retention_settings
+  vars:
+    roles_dir: "{{ playbook_dir }}/../.."
+    daemon_json_before: | # inline content before B-33
+      {
+        "log-driver": "local"
+      }
+    immich_vars: # dummies for the Immich template
+      inst: {name: family}
+      proxy_domain: example.test
+      vault_immich_oidc_client_secrets: {family: dummy}
+      immich_password_login: false
+  tasks:
+    - name: Render with the flag off and on
+      ansible.builtin.set_fact:
+        "{{ item.name }}": "{{ lookup('ansible.builtin.template', roles_dir ~ item.src, template_vars=test_vars) }}"
+      vars:
+        test_vars: "{{ immich_vars | combine({'retention_enforce': item.flag}) }}"
+      loop:
+        - {name: daemon_off, src: /docker/templates/daemon.json.j2, flag: false}
+        - {name: daemon_on, src: /docker/templates/daemon.json.j2, flag: true}
+        - {name: immich_off, src: /immich/templates/immich-config.json.j2, flag: false}
+        - {name: immich_on, src: /immich/templates/immich-config.json.j2, flag: true}
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Flag off changes nothing, flag on adds the limits
+      ansible.builtin.assert:
+        that:
+          - daemon_off == daemon_json_before
+          - "(daemon_on | from_json)['log-opts'] == {'max-size': '20m', 'max-file': '5'}"
+          - "'backup' not in (immich_off | from_json)"
+          - "(immich_on | from_json).backup.database == {'enabled': true, 'cronExpression': '0 02 * * *', 'keepLastAmount': 14}"
+          - (immich_on | from_json | dict2items | rejectattr('key', 'equalto', 'backup') | items2dict) == (immich_off | from_json)
+
+    - name: Pi-hole gets maxDBdays only with the flag
+      ansible.builtin.assert:
+        that: pihole_retention_settings == {}
+      vars:
+        retention_enforce: false
+
+    - name: Pi-hole 30 days with the flag
+      ansible.builtin.assert:
+        that: "pihole_retention_settings == {'database.maxDBdays': '30'}"
+      vars:
+        retention_enforce: true
+
+    - name: Journald drop-in sets only the age limit
+      ansible.builtin.assert:
+        that:
+          - "'MaxRetentionSec=90day' in journald_conf"
+          - "'SystemMaxUse' not in journald_conf" # size cap stays the default
+      vars:
+        journald_conf: "{{ lookup('ansible.builtin.template', roles_dir ~ '/base/templates/journald-retention.conf.j2') }}"
+
+    # Runs as a normal user: an ungated task would fail writing to /etc
+    - name: Journald tasks do nothing with the flag off
+      ansible.builtin.include_tasks: ../tasks/retention.yml
+      vars:
+        retention_enforce: false

@@ -1,4 +1,5 @@
-{# Managed by Ansible. Immich reads only this file (IMMICH_CONFIG_FILE): admin UI settings are read-only, keys left out use Immich defaults #}
+{# Managed by Ansible. Immich reads only this file (IMMICH_CONFIG_FILE): admin UI settings are read-only, keys left out use Immich defaults.
+   B-33: backup = Immich v3.4.1's documented default (docs/docs/install/config-file.md), written out only with retention_enforce #}
 {{ {
   "map": {"enabled": false},
   "passkey": {"enabled": false},
@@ -17,4 +18,6 @@
     "autoRegister": false,
     "autoLaunch": false
   }
-} | to_nice_json }}
+} | combine({
+  "backup": {"database": {"enabled": true, "cronExpression": "0 02 * * *", "keepLastAmount": 14}}
+} if retention_enforce | bool else {}) | to_nice_json }}

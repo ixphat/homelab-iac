@@ -65,7 +65,7 @@
     [ "$before" = "$(pihole-FTL --config {{ item.key }})" ] || echo changed
   register: pihole_set
   changed_when: "'changed' in pihole_set.stdout"
-  loop: "{{ pihole_settings | dict2items }}"
+  loop: "{{ pihole_settings | combine(pihole_retention_settings) | dict2items }}"
   notify: Restart pihole-FTL
 
 # Salted hash, so it can't detect changes; re-applied every run

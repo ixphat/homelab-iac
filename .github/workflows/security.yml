@@ -85,6 +85,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
+      - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - name: Install lokitool 3.7.10 (checksum from the release's SHA256SUMS)
         run: |
           curl -sSLo lt.zip https://github.com/grafana/loki/releases/download/v3.7.10/lokitool-linux-amd64.zip
