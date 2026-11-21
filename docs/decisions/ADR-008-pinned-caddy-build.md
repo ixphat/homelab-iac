@@ -27,6 +27,8 @@
 
 ## Rollout (owner, next home visit after Thu 2026-11-26)
 
+Same visit: **B-34** (strip query values from the Caddy access log) also changes CT 115; deploy it in this window under the same `pre-adr008` snapshot, after step 5 passes, then repeat step 5.
+
 Not while off-site: Caddy fronts every web service, Vaultwarden included, so a failed flip means no rbw sync and no web UIs until it is fixed. pve and SSH stay reachable over the tailnet without Caddy, so the rollback below works from the home LAN or the tailnet.
 
 1. **Before**: CI `caddy-build` green on the commit to deploy. `scripts/build-caddy.sh` locally prints "matches pinned caddy_sha256" (or take the run's `caddy` artifact into `build/` and check `sha256sum build/caddy`).

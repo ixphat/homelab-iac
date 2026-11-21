@@ -68,11 +68,11 @@ The owner's other files on the PCs are outside the homelab scope. Homelab data o
 
 ## Findings
 
-Proposals only; no backlog IDs are opened until the owner approves.
+Opened 2026-11-21 after owner review: B-33, B-34, B-35, R-043, R-044.
 
-1. **Server disks not encrypted at rest.** pve's system disk (VM 120: Vaultwarden, ezBookkeeping, Immich Postgres; every CT's secrets) and `/mnt/data1tb` (photos, every vzdump) are plain. A stolen pve or data disk exposes Secret and Personal data, incl. `rsa_key.pem` (R-017 covers this only for the PCs). No risk entry covers it. Proposal: new risk (accept while pve stays at home; LUKS only on a future new disk, since the data disk must never be reformatted).
-2. **Log retention not set in the repo.** journald (every host) has no age limit, Pi-hole keeps 91 days by default, Docker and Alertmanager use defaults. Retention works, but by default, not as code. Proposal: one backlog item to set explicit values (journald `MaxRetentionSec=90day` drop-in in `roles/base`, Pi-hole `database.maxDBdays`, Docker `log-opts`). It changes hosts, so it is planned for a home visit.
-3. **Secrets and browsing history in logs.** The Caddy access log keeps full query strings (Immich share-link keys); the Pi-hole DB is the owner's full browsing history for 91 days. Proposal: Caddy log filter that drops query values; decide whether 91 days of DNS history is needed (30 days may be enough).
-4. **App retention left to app defaults.** Immich DB dumps and Authelia login history are kept per the app's defaults, which the repo does not state. Proposal: set them in `immich-config.json.j2` / Authelia config together with finding 2.
+1. **Server disks not encrypted at rest.** pve's system disk (VM 120: Vaultwarden, ezBookkeeping, Immich Postgres; every CT's secrets) and `/mnt/data1tb` (photos, every vzdump) are plain. A stolen pve or data disk exposes Secret and Personal data, incl. `rsa_key.pem` (R-017 covers this only for the PCs). Accepted as [R-043](risk-register.md#r-043).
+2. **Log retention not set in the repo.** journald (every host) has no age limit, Pi-hole keeps 91 days by default, Docker and Alertmanager use defaults. Retention works, but by default, not as code. → B-33 (journald `MaxRetentionSec=90day`, Pi-hole `database.maxDBdays`, Docker `log-opts`; host part at the next home visit). CIS 3.4 is 🟡 until then.
+3. **Secrets and browsing history in logs.** The Caddy access log keeps full query strings (Immich share-link keys); the Pi-hole DB is the owner's full browsing history for 91 days. → B-34 (Caddy log filter, same home visit as the ADR-008 rollout); the Pi-hole period is decided in B-33.
+4. **App retention left to app defaults.** Immich DB dumps and Authelia login history are kept per the app's defaults, which the repo does not state. → B-33.
 5. **Off-site prune policy not defined** (ADR-006). Proposal: decide it inside B-29 (no new ID).
 6. **PC-side Syncthing settings unverified** (receive-only, ignoreDelete, 365-day versioning). Proposal: record them as evidence at the admin PC session (B-02 run), no new ID.
