@@ -355,6 +355,95 @@
         daemon_reload: true
       ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
+    # --- Step 4c: weekly off-site copy (B-29, ADR-006); off until the Fedora PC side exists ---
+    - name: Off-site copy
+      when: offsite_copy_enabled
+      block:
+        # systemd's EnvironmentFile mangles quotes, $ and backslashes
+        - name: Off-site passwords are plain alphanumeric
+          ansible.builtin.assert:
+            that:
+              - vault_offsite_restic_password is match('^[A-Za-z0-9]{32,}$')
+              - vault_offsite_rest_password is match('^[A-Za-z0-9]{32,}$')
+            quiet: true
+          no_log: true
+
+        - name: Install restic
+          ansible.builtin.apt:
+            name: restic
+
+        - name: Off-site repo and logins (root only)
+          ansible.builtin.copy:
+            dest: /etc/offsite-copy.env
+            mode: "0600"
+            content: |
+              RESTIC_REPOSITORY={{ offsite_repo }}
+              RESTIC_PASSWORD={{ vault_offsite_restic_password }}
+              RESTIC_REST_USERNAME=pve
+              RESTIC_REST_PASSWORD={{ vault_offsite_rest_password }}
+          no_log: true
+
+        - name: Off-site copy script (newest vzdump of every guest)
+          ansible.builtin.copy:
+            dest: /usr/local/sbin/offsite-copy
+            mode: "0755"
+            content: |
+              #!/bin/bash
+              # Pushes the newest vzdump of every guest to the append-only rest-server on the Fedora PC (ADR-006).
+              # A guest without a dump is copied as far as possible, then the run fails (no healthchecks ping).
+              set -euo pipefail
+              pct_list=$(pct list)
+              qm_list=$(qm list)
+              files=() missing=()
+              for id in $(awk '$1 ~ /^[0-9]+$/ {print $1}' <<<"$pct_list"$'\n'"$qm_list"); do
+                # names hold the date (vzdump-<type>-<id>-YYYY_MM_DD-HH_MM_SS), so the last sorted one is the newest
+                f=$(find {{ backup_path }}/dump -maxdepth 1 -name "vzdump-*-${id}-*.zst" | sort | tail -1)
+                if [[ -n $f ]]; then files+=("$f"); else missing+=("$id"); fi
+              done
+              [[ -n ${files[*]:-} ]] && restic backup --host pve --tag vzdump "${files[@]}"
+              [[ -z ${missing[*]:-} ]] || { echo "No vzdump for guest(s): ${missing[*]}" >&2; exit 1; }
+
+        - name: Off-site copy service and weekly timer
+          ansible.builtin.copy:
+            dest: /etc/systemd/system/{{ item.name }}
+            mode: "0644"
+            content: "{{ item.content }}"
+          loop:
+            - name: offsite-copy.service
+              content: |
+                [Unit]
+                Description=Off-site copy of the newest vzdumps (ADR-006)
+                [Service]
+                Type=oneshot
+                EnvironmentFile=/etc/offsite-copy.env
+                EnvironmentFile=/etc/healthchecks.env
+                Environment=RESTIC_CACHE_DIR=/var/cache/offsite-copy
+                CacheDirectory=offsite-copy
+                # guests share this disk
+                Nice=10
+                IOSchedulingClass=idle
+                ExecStart=/usr/local/sbin/offsite-copy
+                ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/offsite-copy
+            - name: offsite-copy.timer
+              content: |
+                [Unit]
+                Description=Weekly off-site copy (clear of the 02:00-03:30 backups)
+                [Timer]
+                OnCalendar=Sun 12:00
+                Persistent=true
+                [Install]
+                WantedBy=timers.target
+          loop_control:
+            label: "{{ item.name }}"
+
+        - name: Enable off-site copy timer
+          ansible.builtin.systemd_service:
+            name: offsite-copy.timer
+            enabled: true
+            state: started
+            daemon_reload: true
+          ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
+
     - name: Read notification endpoints and matchers
       ansible.builtin.command: pvesh get /cluster/notifications/{{ item }} --output-format json
       loop: [endpoints/webhook, matchers]

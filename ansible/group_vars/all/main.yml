@@ -23,6 +23,11 @@ backup_job_opts: >-
   --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3
   --script /usr/local/sbin/vzdump-hook
 
+# Weekly off-site copy to the Fedora PC (ADR-006, B-29): true once its rest-server and vault keys exist
+offsite_copy_enabled: false
+# Fedora PC's tailnet IP (docs/tailscale-policy.hujson); pve has accept-dns off, so no MagicDNS name
+offsite_repo: rest:http://100.106.181.19:8000/pve/
+
 # Admin user; one public key per workstation
 phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMYgBKsOOcD3VtpGcgp1y0pJvCB1a0atS2F1MO/8/cG8 phat@expertbook-wsl"
