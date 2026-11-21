@@ -1,16 +1,15 @@
 # B-33: journald age limit, only with retention_enforce (group_vars). Also on pve via tasks_from
-- name: Journald retention drop-in
+- name: Drop-in folder for journald
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
   when: retention_enforce | bool
-  block:
-    - name: Drop-in folder for journald
-      ansible.builtin.file:
-        path: /etc/systemd/journald.conf.d
-        state: directory
-        mode: "0755"
 
-    - name: Journald keeps at most 90 days
-      ansible.builtin.template:
-        src: journald-retention.conf.j2
-        dest: /etc/systemd/journald.conf.d/90-retention.conf
-        mode: "0644"
-      notify: Restart journald
+- name: Journald keeps at most 90 days
+  ansible.builtin.template:
+    src: journald-retention.conf.j2
+    dest: /etc/systemd/journald.conf.d/90-retention.conf
+    mode: "0644"
+  when: retention_enforce | bool
+  notify: Restart journald
