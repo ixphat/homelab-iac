@@ -7,6 +7,22 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 - **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
 - **Hands at home**: a family member may power-cycle pve and report the LED code or screen when I ask, using the [home-helper card](runbooks/home-helper.md); no credentials, no decisions (R-036).
 - **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household only uses Pi-hole DNS.
+- **Roles**: the owner is incident lead, handler, scribe and approver in one person. External parties are named by role only (provider support, ISP, bank; table in 17.2), never by person.
+
+### Severity levels
+
+| Level | Meaning | Examples | Start within | Write-up |
+|---|---|---|---|---|
+| SEV1 | Confirmed compromise of a crown jewel, or data lost | pve, Vaultwarden, an admin PC, GitHub/Tailscale/Cloudflare account taken over; photos or finances lost | At once (same hour), drop everything | INC file + evidence |
+| SEV2 | Suspected compromise, leaked secret, or a core service down > 1 h | Secret in chat or git (INC-002), vault password lost (INC-001), pve down at POST (INC-003) | Same day | INC file + evidence |
+| SEV3 | One non-core service down, a failed backup or check | `vzdump/fail`, SiteDown for one app, JobFailed | Within 2 days | Evidence entry |
+| SEV4 | Near miss or process slip, no impact | Unreviewed `upgrade` tag run (E-086) | Next review | Evidence entry |
+
+Start at the higher level when unsure; lower it once facts are in. Core services: Pi-hole DNS (CTs 113/114), Vaultwarden, Authelia, Caddy.
+
+### Yearly tabletop exercise
+
+Once a year (first by 2027-02-15, with the quarterly review), walk one playbook below on paper against a made-up scenario, without touching hosts: does each step still match the code, are the named credentials and consoles where the doc says? Rotate the playbook each year. Log it as an evidence entry (scenario, playbook, steps that were wrong, fixes committed); fix the playbook in the same round.
 
 ## 17.2 Contacts
 
@@ -15,6 +31,7 @@ No personal data here; account details are in Vaultwarden.
 | Who | When | How |
 |---|---|---|
 | Alerts to me | Any alert | Discord (PVE, Alertmanager, daily checks), email + ntfy (healthchecks.io dead man's switch) |
+| Household members | Their data (family photos) exposed, or DNS/internet affected | In person or by phone; the household never depends on pve for internet (router DHCP DNS) |
 | Cloudflare | DNS or API token misuse | dash.cloudflare.com → support; revoke the token there |
 | Tailscale | Unknown device or login on the tailnet | login.tailscale.com admin console; support form |
 | GitHub | Repo, CI or login misuse | github.com/settings/security-log; support form |
@@ -29,12 +46,38 @@ No personal data here; account details are in Vaultwarden.
 4. **Recover**: restore data per the [backup policy](backup-policy.md) and run `update.yml` health checks.
 5. **Learn**: add or change the risk in the [risk register](risk-register.md); add an evidence entry if a control changed.
 
+Notify: alerts reach the owner by Discord and healthchecks.io (17.2). The homelab holds only the owner's and the household's own data, no third-party customer data, so no regulator report is expected; if household data is exposed, tell the people it belongs to. Provider support is contacted for account takeovers (17.2).
+
+### Incident write-up template
+
+SEV1 and SEV2 get a file `incidents/INC-<nnn>-<slug>.md` (next free number: grep `INC-` in docs/), blameless, same headings as INC-001..003:
+
+```markdown
+# INC-nnn: <title>
+
+Blameless postmortem. Date: YYYY-MM-DD. Severity: SEVn. Handler: owner. Evidence: E-xxx in the [evidence log](../evidence-log.md).
+
+## Summary
+## Timeline (YYYY-MM-DD, Asia/Bangkok)
+## Impact
+## Detection
+## Containment, eradication, recovery
+## Root cause
+## Corrective actions (R-/B-/E- IDs)
+## What went well
+```
+
+Plus one evidence-log row: `| E-xxx | date | safeguards, INC-nnn | what | how it was observed | result |`.
+
 ## Incidents
 
 | ID | Date | Title |
 |---|---|---|
 | [INC-001](incidents/INC-001-vault-password-loss.md) | 2026-11-15 | Ansible vault password lost (first real use of this process) |
 | [INC-002](incidents/INC-002-immich-db-passwords-in-chat.md) | 2026-11-16 | Immich DB passwords pasted into an AI chat, rotated the same day |
+| [INC-003](incidents/INC-003-pve-post-failure-ram.md) | 2026-11-19 | pve stopped at POST after a headless reboot (memory stage), 76 min outage |
+
+Worked examples: INC-001 (SEV2, recovery of a lost secret, led to R-030), INC-002 (SEV2, leaked secret: rotate first, same day; the pattern for the leaked-secret playbook below), INC-003 (SEV2, availability, hands-on recovery at home, led to R-036).
 
 ## Playbooks
 
@@ -57,14 +100,50 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
 
-### Lost or stolen ExpertBook
+### Lost or stolen admin PC (ExpertBook or Fedora PC)
+
+SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md), R-038): an SSH key, a PVE token, a Tailscale node, an rbw cache of the `ops` items, the repo with the encrypted vault and state, and Syncthing backup copies (both disk-encrypted, E-071, E-050). Work from the other PC.
 
 1. Tailscale admin console: remove the device.
-2. Remove its key from `phat_ssh_keys`, run `services.yml` and `host.yml` so `roles/base` drops it everywhere.
+2. Remove its key from `phat_ssh_keys`, run `services.yml` and `host.yml` so `roles/base` drops it everywhere. Delete its PVE token (`tofu@pve!expertbook` or `tofu@pve!fedora`; remove it from `tofu_token_ids`).
 3. Rotate the Vaultwarden server key (R-017 steps) and sign out other sessions in GitHub, Cloudflare and Vaultwarden.
 4. The PC held the ansible-vault and tfstate passphrases and app backups: rekey the vault with a new random passphrase, change `TF_VAR_state_passphrase`, rotate the vault secrets (tokens, webhook, admin hashes).
 5. Remove the PC from Syncthing's devices on VM 120 (GUI via SSH tunnel; devices are not managed by Ansible).
 6. Either admin PC (R-038): its rbw copy holds every `ops` item, its SSH passphrase included, behind the master password only. Change the `ops` master, delete the PC's PVE token, change phat's sudo password on pve and update every `homelab-*` item that step 4 changed.
+7. Fedora PC only, once B-29 is built: it also holds the off-site restic repo. The data is restic-encrypted and the repo password is not stored there (ADR-006), so the copy is only lost, not exposed: start a new repo on a new disk and run the first copy.
+
+### pve compromise or ransomware
+
+SEV1. Assume everything pve can write is untrusted: every guest, `backup-hdd` on `/mnt/data1tb`, the Syncthing copies newer than the first sign of compromise.
+
+1. Contain: at home, unplug pve's network cable (keep power on, the RAM is evidence). Off-site: remove pve and CT 113 from the tailnet in the admin console (cuts every remote path, the owner's included). The [home-helper card](runbooks/home-helper.md) forbids touching cables and covers only power actions, so if encryption is still running guide the helper on the phone to one short press of the power button while pve is on (clean shutdown; not a step on the card; RAM evidence is lost, data is kept).
+2. Rotate from a clean admin PC, before rebuilding: ansible-vault rekey with a new random password, every `vault_*` value, PVE tokens, Cloudflare token, Discord webhook, healthchecks ping key, Tailscale auth keys; Vaultwarden server key and master passwords (Vaultwarden playbook above).
+3. Rebuild: fresh PVE install from the official ISO on the system disk only. **Never format or wipe `/mnt/data1tb`** (hard rule): leave it unplugged, decide its fate later on a new disk. Then `host.yml`, `tofu apply`, `services.yml` from git (the code is not on pve, so it is trusted if GitHub and the PCs are).
+4. Restore data from outside pve: the off-site restic copy on the Fedora PC ([ADR-006](decisions/ADR-006-offsite-backup.md), append-only, so pve could not delete or change it; steps in [restore-test.md](runbooks/restore-test.md)), picking a snapshot from **before** the first sign of compromise; app backups and photos from the PCs' Syncthing copies (receive-only, versioned). Until B-29 is built, only the PC copies exist (R-009).
+5. Learn: how they got in; INC file; risk register.
+
+### Leaked secret in git
+
+SEV2. Found by the `gitleaks` CI job (full history on every push), the local gitleaks run before a push, or by eye. Rotation comes first: the repo is cloned on GitHub and on both PCs, so removing it from history does not un-leak it.
+
+1. Identify which secret, without printing it: `gitleaks git --redact --verbose .` (shows file, line, rule, commit).
+2. Rotate it now, at its source (Vaultwarden, provider console or a new random value), store the new value in ansible-vault, run the playbook that uses it (`--check --diff` first). Same pattern as INC-002.
+3. Check use of the old value while it was valid (provider audit log, app logs).
+4. Remove it from the tree in a normal commit. Rewrite history only if the owner decides to (force push, both PCs re-clone); the rotation already made it worthless.
+5. False positive only: add the fingerprint to `.gitleaksignore` with a reason in the commit.
+
+### Cloud account takeover (GitHub, Tailscale, Cloudflare, healthchecks.io, Discord)
+
+SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recovery codes are on paper (E-083), passwords in the main vault.
+
+1. Recover the account (password reset, recovery code or provider support, 17.2), then sign out every other session and replace 2FA.
+2. Per provider, check and undo:
+   - **GitHub**: security log; new SSH/deploy keys, tokens, OAuth apps; commits and workflow changes on `main` compared with a PC clone (`git log origin/main` vs local); the Tailscale login goes through GitHub, so do Tailscale next.
+   - **Tailscale**: unknown devices (remove), ACL changes (compare with [tailscale-policy.hujson](tailscale-policy.hujson)), Funnel/serve, DNS settings (Pi-hole global nameserver, ADR-001), auth keys (revoke all, new `vault_tailscale_*`).
+   - **Cloudflare**: DNS records (a changed A record could send names to an attacker), new API tokens (revoke `vault_cloudflare_api_token` and make a new one), certificates issued for the zone (crt.sh, baseline E-036).
+   - **healthchecks.io**: checks deleted or paused (the dead man's switch would go silent), new ping key.
+   - **Discord**: webhook deleted or changed; new webhook URL into ansible-vault.
+3. Rotate any secret the account could see, run the playbooks that use them, write the INC file.
 
 ### Compromised or corrupted guest → restore
 
