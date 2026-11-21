@@ -3,7 +3,7 @@
 # homelab-iac
 OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with repo, tofu and Ansible in ~/homelab-iac (ADR-002, R-028):
 - ExpertBook: Fedora WSL, bash, Windows interop off
-- Fedora PC (off-site, dorm): native Fedora, niri + DMS, fish shell: commands the owner runs there must work in fish or be wrapped in `bash -c '...'`; no interop wall, so the agent has the owner's full user
+- Fedora PC (off-site): native Fedora, niri + DMS, fish shell: commands the owner runs there must work in fish or be wrapped in `bash -c '...'`; no interop wall, so the agent has the owner's full user
 - Each PC has its own SSH key (passphrase), PVE token and Tailscale node, revocable on their own; no tfvars or token files: `PROXMOX_VE_API_TOKEN` and `TF_VAR_state_passphrase` come from rbw per command (`scripts/rbw-tofu`), or are typed with `read -s` as fallback; never put in shell config
 - rbw (Vaultwarden account `ops`, only the seven `homelab-*` items; docs/runbooks/rbw.md): pinentry-curses, lock_timeout 300. The owner unlocks it only while the agent is idle (no Claude Code task running) and locks it right after (`rbw unlock && …; rbw lock`): rbw's socket is open to any process of the owner's user (R-028). Per-PC item names in `HOMELAB_RBW_TOKEN_ITEM` and `HOMELAB_RBW_SSH_ITEM` (not secrets); the helpers fail closed when rbw is locked or one is unset. Only the rbw master is typed in normal work (ADR-005, R-038); admin-PC sudo, fallbacks and the paper test stay typed
 - pve: 192.168.1.42 (`pve_lan_ip`), node "pve", one unprivileged LXC per service

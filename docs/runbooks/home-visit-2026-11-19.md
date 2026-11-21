@@ -1,10 +1,10 @@
 # Home visit 2026-11-19 (Thursday, physical access)
 
-Checklist for the jobs that need someone at home: BIOS, power-cut test, pve upgrade with reboot, router password, clients in the static range. Backlog B-18. Never do the pve upgrade or the power-cut test from the dorm.
+Checklist for the jobs that need someone at home: BIOS, power-cut test, pve upgrade with reboot, router password, clients in the static range. Backlog B-18. Never do the pve upgrade or the power-cut test from off-site.
 
 Log each part as its own evidence entry (next free E-number). pve commands run from an admin PC as `ssh -t phat@pve.<tailnet>.ts.net 'sudo …'`; keep a monitor and keyboard on pve for the BIOS and in case the tailnet doesn't come back.
 
-## 0. Before leaving the dorm
+## 0. Before leaving for the home visit
 
 - [ ] Nothing on pve still uncommitted or half-applied (`git status` clean, last check run shows no changes except the PVE upgrade)
 - [ ] Gatus all green, healthchecks.io all up

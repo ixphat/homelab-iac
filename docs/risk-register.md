@@ -312,7 +312,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 ### R-028
 **An AI coding agent (Claude Code) proposes or runs a harmful change; admin credentials on two PCs, one off-site**
 - **Asset**: every host and guest, the repo, the secrets in the vault; `/mnt/data1tb`
-- **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself. Since ADR-002 also: the off-site Fedora PC (dorm, shared Wi-Fi) is stolen or attacked while it holds an SSH key and tailnet access to pve
+- **Threat**: the agent writes a wrong or destructive change (wipes a disk, opens a port, deletes a guest, leaks a secret into a commit) and it is applied; or it runs a command on a host itself. Since ADR-002 also: the off-site Fedora PC (shared Wi-Fi) is stolen or attacked while it holds an SSH key and tailnet access to pve
 - **Weakness**: on both admin PCs the agent runs as the owner, with the owner's files and network, and the owner's SSH key is on disk. Access to hosts is limited by permission rules and key passphrases, not by isolation. `--check` and `tofu plan` need host and API access too. The Fedora PC has no interop wall and sits on an untrusted network
 - **Score**: inherent L3 × I5 = 15; residual L1 × I5 = 5 (was 10 from E-050 until G1, G3 and G4 were closed and G2 accepted, E-054)
 - **Likelihood**: agents make confident mistakes, and approving prompts can become routine. L1 because every real change still needs the owner to run it, no key is usable without its passphrase, and the E-050 gaps are closed or accepted (E-054)

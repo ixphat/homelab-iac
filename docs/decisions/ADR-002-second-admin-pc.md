@@ -8,7 +8,7 @@
 
 ## Context
 
-- The ExpertBook (Fedora WSL) has been the only admin PC. The Fedora desktop is off-site (dorm). Until now it was kept unable to reach hosts, so the AI agent there could not apply anything (E-048).
+- The ExpertBook (Fedora WSL) has been the only admin PC. The Fedora desktop is off-site. Until now it was kept unable to reach hosts, so the AI agent there could not apply anything (E-048).
 - Real work happens at the Fedora PC too: needing the ExpertBook for every plan, check and run makes changes slow and splits work across two machines.
 - The OpenTofu state is local, encrypted (`encryption` block in `terraform/versions.tf`, enforced for state and plans) and committed to git. Any PC with the repo and the passphrase gets the same state.
 
