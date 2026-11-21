@@ -1,0 +1,80 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Prepared, not enabled (ADR-009). PRs only, never automerge; one grouped PR a week, Monday after the image scan. Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the owner pastes the new value (intended).",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "custom.regex"],
+  "timezone": "Asia/Bangkok",
+  "schedule": ["after 9am and before 5pm on monday"],
+  "automerge": false,
+  "platformAutomerge": false,
+  "semanticCommits": "enabled",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "postUpdateOptions": ["gomodTidy"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey)",
+      "managerFilePatterns": ["/^ansible/roles/[^/]+/defaults/main\\.yml$/"],
+      "matchStrings": ["_image: (?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Immich version only: the owner pastes the server/ML digests that update.yml --check prints (roles/immich/defaults)",
+      "managerFilePatterns": ["/^ansible/roles/immich/defaults/main\\.yml$/"],
+      "matchStrings": ["immich_version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "immich-app/immich",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Go toolchain for the Caddy and Gatus builds; the go.dev SHA-256 next to it is updated by hand",
+      "managerFilePatterns": ["/^ansible/roles/(caddy|gatus)/defaults/main\\.yml$/"],
+      "matchStrings": ["_go_version: go(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "go",
+      "datasourceTemplate": "golang-version"
+    },
+    {
+      "customType": "regex",
+      "description": "CI tools downloaded from GitHub releases (gitleaks, grype, lokitool); the sha256sum line is updated by hand",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": ["https://github\\.com/(?<depName>[\\w-]+/[\\w-]+)/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/\\S+"],
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "CI Python tools pinned with ==",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
+      "matchStrings": ["pip install (?<depName>[\\w-]+)==(?<currentValue>[\\w.]+)"],
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "OpenTofu required_version; CI tofu_version and tflint_version come from the github-actions manager, same weekly PR",
+      "managerFilePatterns": ["/^terraform/versions\\.tf$/"],
+      "matchStrings": ["required_version = \"= (?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "opentofu/opentofu",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One weekly PR for everything; majors get their own PR (config:recommended)",
+      "matchPackageNames": ["*"],
+      "groupName": "weekly pin updates"
+    },
+    {
+      "description": "Immich's Postgres and Valkey are copied from Immich's release compose, never bumped on their own",
+      "matchPackageNames": ["ghcr.io/immich-app/postgres", "docker.io/valkey/valkey"],
+      "enabled": false
+    },
+    {
+      "description": "lokitool must match monitoring_loki_version on CT 116; both are bumped by hand together",
+      "matchPackageNames": ["grafana/loki"],
+      "enabled": false
+    }
+  ]
+}
