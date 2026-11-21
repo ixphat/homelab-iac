@@ -1,0 +1,19 @@
+{
+  "comment": "software-inventory.py --eol: [regex, endoflife.date product]. The regex runs on '<component> <version>' of each inventory row; group 1 is the release cycle. First match wins; no match = unknown. Product list: https://endoflife.date/api/v1/products",
+  "map": [
+    ["^Proxmox VE .* (\\d+)\\.x", "proxmox-ve"],
+    ["\\(Debian (\\d+) archive\\)", "debian"],
+    ["^image debian-(\\d+)-", "debian"],
+    ["^ghcr\\.io/immich-app/postgres (\\d+)-", "postgresql"],
+    ["^docker\\.io/valkey/valkey (\\d+(?:\\.\\d+)?)\\b", "valkey"],
+    ["^grafana \\(apt\\.grafana\\.com\\) (\\d+\\.\\d+)\\.", "grafana"],
+    ["^loki \\(apt\\.grafana\\.com\\) (\\d+\\.\\d+)\\.", "grafana-loki"],
+    ["^Go toolchain .* go(\\d+\\.\\d+)\\.", "go"],
+    ["^Go module github\\.com/caddyserver/caddy/v2 v(\\d+)\\.", "caddy"],
+    ["^OpenTofu CLI .*?(\\d+\\.\\d+)\\.\\d+", "opentofu"],
+    ["^tofu (\\d+\\.\\d+)\\.", "opentofu"],
+    ["^python (\\d+\\.\\d+)$", "python"],
+    ["^GitHub runner image ubuntu-(\\d+\\.\\d+)", "ubuntu"],
+    ["^ansible-core (\\d+\\.\\d+)\\.", "ansible-core"]
+  ]
+}

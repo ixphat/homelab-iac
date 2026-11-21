@@ -77,6 +77,11 @@ jobs:
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
+      # CIS 2.2: report-only, runs on push and the Monday schedule; API failure reads "unknown"
+      - name: End-of-life check (endoflife.date)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 ../scripts/software-inventory.py --eol | tee -a "$GITHUB_STEP_SUMMARY"
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase

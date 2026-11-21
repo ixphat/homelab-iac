@@ -4,11 +4,15 @@
   scripts/software-inventory.py           write the file
   scripts/software-inventory.py --check   fail if the committed file differs (CI)
   scripts/software-inventory.py --images  print the full image refs (CI image scan)
+  scripts/software-inventory.py --eol     print an end-of-life table from endoflife.date (network; always exits 0)
 
 Stdlib only, line-based: it reads the repo's own pins, it does not run Ansible or Jinja.
+Only --eol uses the network; the default and --check modes stay offline.
 """
+import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -264,7 +268,74 @@ def scan_ci():
                 "version" if ver[0].isdigit() else "unpinned", f"{rel(req)}:{n}", "admin PCs, CI")
 
 
+EOL_API = "https://endoflife.date/api/v1/products/"  # the only host --eol talks to
+EOL_WARN_DAYS = 90
+
+
+def eol_status(release, today):
+    """endoflife.date release -> (flagged, supported?, EOL date). Flagged = past EOL or within 90 days."""
+    eol = release.get("eolFrom")
+    if release.get("isEol"):
+        return True, "**no**: past EOL", eol or "-"
+    if not eol:
+        return False, "yes (no EOL date announced)", "-"
+    days = (date.fromisoformat(eol) - today).days
+    if days <= EOL_WARN_DAYS:
+        return True, f"**yes, {days} days left**", eol
+    return False, "yes", eol
+
+
+def eol_fetch(product, cycle):
+    """Release dict, or an error string. Report-only: never raises."""
+    import urllib.parse
+    import urllib.request
+    url = EOL_API + urllib.parse.quote(product) + "/releases/" + urllib.parse.quote(cycle)
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return json.load(r)["result"]
+    except Exception as e:  # any API/network failure reads "unknown", never red
+        return f"{type(e).__name__}: {e}"
+
+
+def eol_report():
+    today = date.today()
+    items = [(r["component"], r["version"], r["source"]) for r in rows]
+    from importlib import metadata
+    try:
+        items.append(("ansible-core", metadata.version("ansible-core"), "installed with ansible-lint (CI) or on this PC"))
+    except metadata.PackageNotFoundError:
+        items.append(("ansible-core", "not installed here", "-"))
+    rules = [(re.compile(rx), p) for rx, p in json.loads((ROOT / "scripts/eol-map.json").read_text())["map"]]
+    found, unmapped = {}, []
+    for comp, ver, src in items:
+        hit = next(((p, m.group(1)) for rx, p in rules if (m := rx.search(f"{comp} {ver}"))), None)
+        if hit:
+            found.setdefault(hit, [comp, ver, src, 0])[3] += 1  # one row per product+cycle, first source wins
+        else:
+            unmapped.append(comp)
+    table = []
+    for (product, cycle), (comp, ver, src, n) in found.items():
+        comp += f" (+{n - 1} more)" if n > 1 else ""
+        res = eol_fetch(product, cycle)
+        flag, sup, eol = (False, f"unknown ({re.sub(r'[<>|]', '', res)[:60]})", "-") if isinstance(res, str) else eol_status(res, today)
+        table.append((flag, f"{product} {cycle}", comp, ver, f"`{src}`", sup, eol))
+    table.sort(key=lambda t: not t[0])  # flagged rows first
+    flagged = sum(1 for t in table if t[0])
+    out = [f"## End-of-life check ({today}, endoflife.date)", "",
+           f"Flagged (past EOL or within {EOL_WARN_DAYS} days): **{flagged}**. Report-only.", "",
+           "| Product cycle | Component | Version | Source | Supported? | EOL |", "|---|---|---|---|---|---|"]
+    out += ["| " + " | ".join(t[1:]) + " |" for t in table]
+    out += ["", f"<details><summary>Not on endoflife.date or not mapped: {len(unmapped)} rows (unknown)</summary>", "",
+            ", ".join(sorted(set(unmapped))), "", "</details>"]
+    return "\n".join(out) + "\n"
+
+
 def self_check():
+    d = date(2026, 11, 21)
+    assert eol_status({"isEol": True, "eolFrom": "2026-11-12"}, d) == (True, "**no**: past EOL", "2026-11-12")
+    assert eol_status({"isEol": False, "eolFrom": "2027-01-09"}, d)[0] is True  # 49 days left
+    assert eol_status({"isEol": False, "eolFrom": "2030-06-30"}, d) == (False, "yes", "2030-06-30")
+    assert eol_status({"isEol": False, "eolFrom": None}, d)[0] is False
     assert parse_ref("ghcr.io/a/b:v1@sha256:ab") == ("ghcr.io/a/b", "v1", "sha256:ab")
     assert parse_ref("localhost:5000/x") == ("localhost:5000/x", "", "")
     assert parse_ref("docker.io/x/y:9") == ("docker.io/x/y", "9", "")
@@ -318,6 +389,9 @@ def main():
     scan_ci()
     if "--images" in sys.argv:
         print("\n".join(images))
+        return 0
+    if "--eol" in sys.argv:
+        print(eol_report(), end="")
         return 0
     text = render()
     if "--check" in sys.argv:
