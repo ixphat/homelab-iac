@@ -100,7 +100,7 @@ jobs:
           curl -sSLo grype.tgz https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz
           echo "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  grype.tgz" | sha256sum -c -
           tar xzf grype.tgz grype
-      - run: scripts/scan-images.sh ./grype >>"$GITHUB_STEP_SUMMARY"
+      - run: scripts/scan-images.sh ./grype | tee -a "$GITHUB_STEP_SUMMARY" # log too: the API does not serve summaries
 
   # ADR-008 (R-004): build Caddy from caddy/go.sum with the pinned Go and compare its SHA-256 with caddy_sha256.
   # Report-only until two runner builds match the pin (ADR-008); then drop continue-on-error
