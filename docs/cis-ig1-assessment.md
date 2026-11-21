@@ -49,6 +49,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-21 | Inventory from code and vulnerability process (E-090): 7.1 🟡→✅; 2.1, 2.2 stay 🟡 (B-31, PCs); 7.2 stays 🟡 until the Grype baseline is triaged (B-32) | 22 | 24 | 1 | 9 | 47% |
 | 2026-11-21 | B-32 Grype baseline triaged (E-091): 7.2 🟡→✅ (SLAs, dated triage, KEV check, exceptions R-040–R-042 expiring 2026-12-21) | 23 | 23 | 1 | 9 | 49% |
 | 2026-11-21 | Data management process and data inventory ([data-management.md](data-management.md), [data-inventory.md](data-inventory.md)): 3.1, 3.2 🟡→✅; 3.4 ✅→🟡 (retention of several stores left to defaults, B-33). EOL check in CI (`software-inventory.py --eol`): 2.2 stays 🟡 (PostgreSQL 14 past EOL, R-044, B-35) | 24 | 22 | 1 | 9 | 51% |
+| 2026-11-21 | 2.3 ❌→🟡: monthly unauthorized-software review and read-only drift check written ([inventory.md](inventory.md#23-unauthorized-software-monthly), `ansible/software-drift.yml`); ✅ after the first real run | 24 | 23 | 0 | 9 | 51% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -132,7 +133,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 2.1 | Software inventory | 🟡 | [software-inventory.md](software-inventory.md), generated from the code by `scripts/software-inventory.py`; CI fails if it drifts (E-090). Images with digest, apt/pip versions, downloads with checksum, self-built Gatus and Caddy (R-031, ADR-008), OpenTofu lock, CI tools | PC software not inventoried; packages that come with base images not listed; findings in B-31 |
 | 2.2 | Authorized software is supported | 🟡 | `ansible/host.yml` asserts PVE 9; Debian 13 guests and packages on Debian security updates (`distro` rows in [software-inventory.md](software-inventory.md)); image bumps deliberate; ExpertBook Windows 11 26H2 (E-009); EOL check `scripts/software-inventory.py --eol` against endoflife.date in CI on every push and the Monday schedule (report-only, job summary) | PostgreSQL 14 in Immich past EOL since 2026-11-12 (R-044, B-35); rolling-release apps (Immich, Vaultwarden, Authelia, Pi-hole …) not on endoflife.date, so `unknown`; Fedora PC pending → B-02 |
-| 2.3 | Address unauthorized software | ❌ | — | Only declared services are deployed, but nothing detects others |
+| 2.3 | Address unauthorized software | 🟡 | Monthly review process in [inventory.md](inventory.md#23-unauthorized-software-monthly); read-only drift check `ansible/software-drift.yml` (apt manual packages, running services, VM 120 containers) against `ansible/software-baseline/`, logic tested locally 2026-11-21 | Never run against the hosts, so no baseline and no evidence yet; admin PCs not compared. ✅ after the first real run is logged |
 
 ### 3 Data protection
 
