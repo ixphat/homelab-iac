@@ -156,7 +156,7 @@ Supported: `unknown` unless the repo proves it.
 | ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:76` | CI | unknown |
 | lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:85` | CI | unknown |
 | grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:100` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:117` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:115` | CI | unknown |
 | Ansible collection ansible.posix | >=2.2.2 | unpinned | `ansible/requirements.yml:3` | admin PCs, CI | unknown |
 | Ansible collection community.docker | >=5.4.0 | unpinned | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.general | >=13.5.0 | unpinned | `ansible/requirements.yml:7` | admin PCs, CI | unknown |

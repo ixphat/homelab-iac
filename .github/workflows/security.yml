@@ -102,8 +102,7 @@ jobs:
           tar xzf grype.tgz grype
       - run: scripts/scan-images.sh ./grype | tee -a "$GITHUB_STEP_SUMMARY" # log too: the API does not serve summaries
 
-  # ADR-008 (R-004): build Caddy from caddy/go.sum with the pinned Go and compare its SHA-256 with caddy_sha256.
-  # Report-only until two runner builds match the pin (ADR-008); then drop continue-on-error
+  # ADR-008 (R-004): build Caddy from caddy/go.sum with the pinned Go; fails if the SHA-256 differs from caddy_sha256
   caddy-build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -113,7 +112,6 @@ jobs:
           persist-credentials: false
       - run: scripts/build-caddy.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash # -o pipefail: a hash mismatch fails the step through tee
-        continue-on-error: true # report-only: a mismatch shows as a failed step, the job stays green
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: caddy
