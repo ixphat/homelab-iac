@@ -50,6 +50,16 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 - Expect: `PLAY RECAP` for gatus with `unreachable=0 failed=0` (`changed` should be 0; anything else: stop and show the diff in the chat).
 - Stop if: the vault password is refused (`homelab-ansible-vault` stale: `rbw sync`).
 
+### 3b. Optional (added 2026-11-21, B-31): tool versions on this PC
+
+Read-only. `terraform/versions.tf` now requires exactly `= 1.13.9`, so any other tofu refuses to run; `ansible/requirements.yml` pins the versions CI tested.
+
+```fish
+cd ~/homelab-iac && tofu version | head -1; ansible-galaxy collection list 2>/dev/null | grep -E '^(ansible\.posix|community\.(docker|general)) '
+```
+
+- Expect: `OpenTofu v1.13.9`; ansible.posix 2.2.2, community.docker 5.4.0, community.general 14.0.1. Anything else: note it in the chat. Nothing in this session needs tofu, so don't change it today.
+
 ## 4. Evidence
 
 Append a line to E-087 in docs/evidence-log.md (append-only): date, Fedora PC (fish), steps 1–3, fingerprint prefix `SHA256:k/kx3ZL8…`, 8/8 OK, `id -u` = `0`, the gatus recap. Remove "Fedora PC test pending" only by appending "Fedora PC tested 2026-11-24", never by editing the old text.
