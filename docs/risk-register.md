@@ -527,7 +527,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4
 - **Controls**: internal only: the `database` service publishes no port (`ansible/roles/immich/templates/compose.yml.j2:42-54`; the only `ports:` in the file is immich-server's, `:16`), so only the containers of the same compose project reach it; VM 120's DOCKER-USER lets only Caddy reach published ports; the DB password is in ansible-vault; nightly Immich dumps + vzdump; `--data-checksums`
 - **Treatment**: accept as an exception (owner, 2026-11-21), **expires 2027-02-21 or when B-35 closes, whichever is first**; reviewed at every monthly check ([vulnerability-management.md](vulnerability-management.md#exceptions))
-- **Exit**: B-35 done (Postgres on a supported major per Immich's upgrade path), or re-decide at expiry
+- **Exit**: B-35 done (Postgres on a supported major per Immich's upgrade path), or re-decide at expiry; steps and watch list in [runbooks/immich-postgres-upgrade.md](runbooks/immich-postgres-upgrade.md)
 
 ### R-045
 **No idle timeout for non-shell SSH sessions (CIS 4.3)**
