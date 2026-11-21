@@ -313,10 +313,13 @@
   register: monitoring_loki_cert
   ignore_errors: "{{ ansible_check_mode }}" # not created in --check
 
-- name: Grafana OIDC client secret is set
+# Both go into a systemd EnvironmentFile, which mangles quotes, $ and backslashes
+- name: Grafana OIDC client secret and admin password are plain alphanumeric
   ansible.builtin.assert:
-    that: vault_grafana_oidc_client_secret is match('^[A-Za-z0-9]{64,}$')
-    fail_msg: Set vault_grafana_oidc_client_secret (64+ alphanumeric, from Vaultwarden)
+    that:
+      - vault_grafana_oidc_client_secret is match('^[A-Za-z0-9]{64,}$')
+      - vault_grafana_admin_password is match('^[A-Za-z0-9]{32,}$')
+    fail_msg: Set vault_grafana_oidc_client_secret (64+) and vault_grafana_admin_password (32+), alphanumeric, from Vaultwarden
     quiet: true
   no_log: true
 
