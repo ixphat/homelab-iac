@@ -1,6 +1,7 @@
 # ADR-002: Fedora PC becomes a second admin PC
 
 - Status: accepted, built 2026-11-17 (E-054 SSH key, E-058 first `tofu plan` from the Fedora PC)
+- Update 2026-11-21: the secrets part (typed `read -s`, `--ask-vault-pass`) is superseded by E-069 and [ADR-005](ADR-005-ssh-and-pve-sudo-from-rbw.md) (rbw); typing is now the fallback
 - Date: 2026-11-17
 - Supersedes: the "no key, no tooling" stance of E-048
 - Related: R-028, R-029, E-048, E-049, E-050
