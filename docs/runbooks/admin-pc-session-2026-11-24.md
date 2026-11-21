@@ -186,3 +186,36 @@ cd ~/homelab-iac && sudo -u rest-server restic snapshots --no-cache --repo $HOME
 - Before it prunes, read the snapshot list: only host `pve`, tag `vzdump` (plus the one-off delete-test snapshot). An unexpected snapshot means someone with pve root added it: stop, keep everything, report (an attacker can add snapshots, never remove them).
 - Expect: `restic forget` keeps at most 7 snapshots and prints the space freed.
 
+## B-30. Narrow the LAN → PCs Tailscale grant (Syncthing only)
+
+The grant `192.168.1.0/24 → expertbook, fedora` allows every port, so any home LAN device reaches the PCs through CT 113, including rest-server's :8000 (ADR-006 update, threat model gap 5). It exists for Syncthing from VM 120. Do this after B29.9; the console comes first, then the repo file.
+
+### B30.1 Before: the path works (agent asks, owner runs)
+
+```fish
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh phat@192.168.1.20 "curl -s -m 5 -o /dev/null -w %{http_code} http://100.106.181.19:8000/pve/config; echo"'; rbw lock
+```
+
+- Expect: `401`. If it times out now, VM 120 has no route to the tailnet IP and the after-test below proves nothing: stop and report.
+
+### B30.2 Policy (admin console)
+
+Open https://login.tailscale.com/admin/acls/file, change the grant, Save.
+
+```diff
+ 		// LAN back to the PCs, e.g. Syncthing from VM 120 when a PC is away
+-		{"src": ["192.168.1.0/24"], "dst": ["expertbook", "fedora"], "ip": ["*"]},
++		// LAN back to the PCs: Syncthing sync only (B-30)
++		{"src": ["192.168.1.0/24"], "dst": ["expertbook", "fedora"], "ip": ["tcp:22000", "udp:22000"]},
+```
+
+- No policy test for this: test `src` must be a user, group, tag or host alias, and tests take no CIDR, so a LAN source can't be expressed (Tailscale policy syntax docs, Tests). B30.1 and B30.3 are the test.
+
+### B30.3 After: only Syncthing gets through
+
+Same command as B30.1.
+
+- Expect: `000` after about 5 s (timeout). Then in the Syncthing GUI on both PCs (or `syncthing-check` the next morning) VM 120 is still `Connected` and up to date.
+- Stop if: still `401` (policy not saved), or Syncthing lost VM 120: put `"ip": ["*"]` back in the console and report.
+- Then Claude Code copies the change into docs/tailscale-policy.hujson and commits it; record B30.1/B30.3 results as evidence.
+
