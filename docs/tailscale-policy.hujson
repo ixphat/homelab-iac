@@ -17,8 +17,8 @@
 		{"src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"]},
 		// Own devices reach the home LAN via CT 113; pve's own firewall drops 22/8006 from .13 (B-10 step 5)
 		{"src": ["autogroup:member"], "dst": ["192.168.1.0/24"], "ip": ["*"]},
-		// LAN back to the PCs, e.g. Syncthing from VM 120 when a PC is away
-		{"src": ["192.168.1.0/24"], "dst": ["expertbook", "fedora"], "ip": ["*"]},
+		// LAN back to the PCs: Syncthing sync only (B-30); policy tests can't take a LAN source, tested by hand
+		{"src": ["192.168.1.0/24"], "dst": ["expertbook", "fedora"], "ip": ["tcp:22000", "udp:22000"]},
 		// Only the two PCs reach pve: SSH, serve (GUI), GUI fallback
 		{"src": ["expertbook", "fedora"], "dst": ["tag:pve"], "ip": ["tcp:22", "tcp:443", "tcp:8006"]},
 	],

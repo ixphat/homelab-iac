@@ -198,6 +198,8 @@ cd ~/homelab-iac && sudo -u rest-server restic snapshots --no-cache --repo $HOME
 
 ## B-30. Narrow the LAN → PCs Tailscale grant (Syncthing only)
 
+**Done 2026-11-23 from the ExpertBook (E-102); skip this section.** B30.1 timed out (124) to every PC tailnet IP before the change, so VM 120 has no route to the tailnet and this from-the-LAN test can't prove the deny.
+
 The grant `192.168.1.0/24 → expertbook, fedora` allows every port, so any home LAN device reaches the PCs through CT 113, including rest-server's :8000 (ADR-006 update, threat model gap 5). It exists for Syncthing from VM 120. Do this after B29.9; the console comes first, then the repo file.
 
 ### B30.1 Before: the path works (agent asks, owner runs)
