@@ -195,3 +195,5 @@ Run from the ExpertBook with the rbw command forms from CLAUDE.md, owner at home
 Extra (read-only, about 22:05): B-31 versions of Docker CE, Caddy, Tailscale and Pi-hole read on the hosts with an Ansible ad-hoc `dpkg-query`/`caddy version`/`pihole -v`; recorded in the B-31 row, nothing pinned yet.
 
 Extra (task 9, 23:24–23:38): B-31 digest pins for vaultwarden and syncthing deployed to VM 120 (`services.yml --limit docker`); same images, only those two containers recreated; Vaultwarden login, `rbw sync` and `syncthing-check` OK; Syncthing GUI login not shown (B-37). E-098.
+
+Extra (B-37, 23:41–23:55): Syncthing GUI password on VM 120 rotated (none of the saved passwords belonged to it), only syncthing restarted, login proven. E-099.
