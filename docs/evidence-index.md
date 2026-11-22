@@ -4,15 +4,15 @@
 
 One row per IG1 safeguard: where the control is written down, where the code is, the dated evidence and the risks and open work behind any gap. Ratings and their reasons are in the [self-assessment](cis-ig1-assessment.md); E-IDs in the [evidence log](evidence-log.md); R-IDs in the [risk register](risk-register.md); B-IDs in the [backlog](cis-ig1-assessment.md#prioritized-backlog).
 
-**24 implemented, 23 partial, 0 not implemented, 9 N/A: 51% of 47 applicable.**
+**25 implemented, 22 partial, 0 not implemented, 9 N/A: 53% of 47 applicable.**
 
 | ID | Safeguard | Status | Policy / process | Code | Evidence | Risks | Open backlog |
 |---|---|---|---|---|---|---|---|
 | 1.1 | Detailed asset inventory | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079 | — | — |
 | 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079 | — | — |
-| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098 | R-031 | B-12, B-31 |
+| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101 | R-031 | B-12, B-31 |
 | 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044 | B-02, B-31, B-35 |
-| 2.3 | Address unauthorized software | 🟡 | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | — | — | — |
+| 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | — | — | B-34 |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |
 | 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | — | R-008 | — |

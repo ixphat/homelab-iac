@@ -26,7 +26,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 ## 1.2 Unauthorized devices (quarterly)
 
-1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, purge). Then router → DHCP client list: every lease must be a device above or a known family device.
+1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, then `apt-get purge -y nmap nmap-common`: purging nmap alone left nmap-common, 2026-11-23). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
 3. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
 
@@ -38,7 +38,7 @@ Authorized software = what the code declares ([software-inventory.md](software-i
 2. Each difference is either explained by a commit since the last review (then refresh the baseline: same command without `--check` and with `-e software_baseline_write=true`, which writes only on the admin PC, review `git diff ansible/software-baseline`, commit) or is unauthorized: remove it (as code where possible), or record a time-boxed exception in the [risk register](risk-register.md). Unknown and suspicious = [incident-response.md](incident-response.md).
 3. Log the result as one evidence entry (hosts checked, differences, action).
 
-Not covered yet (why 2.3 is 🟡): the two admin PCs (installed apps are listed only by `scripts/pc-evidence.*`, not compared), and the first run, which writes the baseline, has not happened.
+Not covered: the two admin PCs (installed apps are listed only by `scripts/pc-evidence.*`, not compared). First run and baseline: 2026-11-23 (E-101).
 
 ## 5.1 Accounts
 
