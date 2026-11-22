@@ -176,3 +176,18 @@ If done: one change per boot, monitor and keyboard attached, after step 2 is gre
 
 - Evidence: E-089 for the VM 120 restart (QEMU before/after equality, outage time); the next free E-number for Alloy on CT 117 (step 3), then the step 4 entries (4e); Loki probe confirm as a follow-up sentence on E-088.
 - Fill an Outcome table below like the 2026-11-19 runbook.
+
+## Outcome (2026-11-22)
+
+Run from the ExpertBook with the rbw command forms from CLAUDE.md, owner at home with monitor and keyboard on pve.
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1. Pre-check | Green 21:10–21:12: main up to date, `rbw sync` OK, VM 120 and CT 113–118 running, Gatus all green | E-089 |
+| 2. VM 120 full stop/start | Clean shutdown and start 21:14:25–21:14:39 (14 s), no hard stop; exe no longer ` (deleted)`, `running-qemu` equal to the installed upstream version; no alert, Gatus green, vault loads, `rbw sync` OK | E-089 |
+| 3. Alloy on CT 117 | Monday 2026-11-23 | |
+| 4. After Alloy | Monday 2026-11-23 | |
+| 5. Loki probe | Monday 2026-11-23 | |
+| 6. RAM | Monday 2026-11-23, only if bought | |
+
+Extra (read-only, about 22:05): B-31 versions of Docker CE, Caddy, Tailscale and Pi-hole read on the hosts with an Ansible ad-hoc `dpkg-query`/`caddy version`/`pihole -v`; recorded in the B-31 row, nothing pinned yet.
