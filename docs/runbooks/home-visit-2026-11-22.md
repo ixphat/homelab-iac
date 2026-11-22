@@ -94,9 +94,10 @@ In this order, each part only after the one before is green. Keep the no-go wind
 ### 4a. Loki ruler (B-23 stage 3)
 
 ```bash
-cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit monitoring --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit monitoring --skip-tags ssh --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
 ```
 
+- `--skip-tags ssh`: without it the guest baseline play also deploys 4d's SSH drop-in and TMOUT to CT 116, out of order (seen in the 2026-11-22 check).
 - Expect: `failed=0`; diff shows `/etc/loki/rules/fake/homelab.yml` (three rules) and the ruler block in `loki.yml` (the owner's 2026-11-20 check: ok=55 changed=4). Stop if anything outside Loki changes.
 - Then the same line without `--check --diff`. Loki restarts: wait for `probe_success{job="blackbox-loki"}` = 1 in Grafana → Explore → Prometheus, up to 20 min. `LokiNotReady` may fire meanwhile (20 min `for`); it must resolve.
 - Rule errors:
