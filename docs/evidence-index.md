@@ -21,7 +21,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071 | — | B-08 |
 | 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077 | — | B-36 |
 | 4.2 | Secure config for network infrastructure | 🟡 | [router-baseline](router-baseline.md) | [`ansible/roles/pihole`](../ansible/roles/pihole), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053 | R-032, R-034 | B-25 |
-| 4.3 | Automatic session locking | 🟡 | — | — | E-009, E-050, E-095 | R-045 | B-02 |
+| 4.3 | Automatic session locking | 🟡 | — | — | E-009, E-050, E-095, E-097 | R-045 | B-02 |
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080 | R-027 | B-20, B-21, B-30 |
 | 4.5 | Firewall on end-user devices | 🟡 | — | — | E-009, E-022, E-024, E-050, E-054 | — | B-02, B-30 |
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
