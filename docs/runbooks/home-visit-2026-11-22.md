@@ -189,7 +189,7 @@ Run from the ExpertBook with the rbw command forms from CLAUDE.md, owner at home
 | 2. VM 120 full stop/start | Clean shutdown and start 21:14:25–21:14:39 (14 s), no hard stop; exe no longer ` (deleted)`, `running-qemu` equal to the installed upstream version; no alert, Gatus green, vault loads, `rbw sync` OK | E-089 |
 | 3. Alloy on CT 117 | Done 2026-11-22 22:22 (moved up from Monday): memory 0.125, Alloy 1.21.3-1 active, groups alloy + systemd-journal, UI 127.0.0.1 only, Gatus lines in Loki with the planned labels, probe 1 | E-093 |
 | 4. After Alloy | Done 2026-11-22: 4a Loki ruler 22:32 (first check also showed 4d's ssh tasks on CT 116: stopped, runbook now `--skip-tags ssh`), 3 rules evaluated, probe down 15 s; 4b host.yml 22:39, `sshd -T` and TMOUT on pve OK, homelab-check quiet; 4c SudoUnexpected fired 22:45, resolved 22:50; 4d all 7 guests 22:54–23:18, CT 117 reload broke sshd (socket activation), restarted by hand, handler fixed (9aa222f) | E-094, E-095, E-096, E-097 |
-| 5. Loki probe | Monday 2026-11-23 | |
-| 6. RAM | Monday 2026-11-23, only if bought | |
+| 5. Loki probe | Done 2026-11-22 about 23:21: probe 1, no LokiNotReady since the VM 120 restart | E-088 (follow-up) |
+| 6. RAM | INC-003 action 5 skipped, no RAM bought | |
 
 Extra (read-only, about 22:05): B-31 versions of Docker CE, Caddy, Tailscale and Pi-hole read on the hosts with an Ansible ad-hoc `dpkg-query`/`caddy version`/`pihole -v`; recorded in the B-31 row, nothing pinned yet.
