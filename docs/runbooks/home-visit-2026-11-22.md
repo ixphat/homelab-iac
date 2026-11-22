@@ -154,7 +154,8 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 6. Only then close the second session and repeat with `--limit` authelia, monitoring, pihole, caddy, docker, tailscale.
 
 - Stop the chain at the first failure; fix or roll back that host before the next one.
-- Locked out of a CT: from pve, `pct exec <id> -- rm /etc/ssh/sshd_config.d/10-hardening.conf` then `pct exec <id> -- systemctl reload ssh`. VM 120: the VM's console in the PVE GUI, same two commands with `sudo`.
+- Locked out of a CT: from pve, `pct exec <id> -- rm /etc/ssh/sshd_config.d/10-hardening.conf` then `pct exec <id> -- systemctl restart ssh`. VM 120: the VM's console in the PVE GUI, same two commands with `sudo`.
+- Restart, never reload, sshd on the CTs: it is socket-activated there and a reload (SIGHUP) kills it (CT 117, 2026-11-22, E-097).
 
 ### 4e. Evidence
 
@@ -186,8 +187,8 @@ Run from the ExpertBook with the rbw command forms from CLAUDE.md, owner at home
 |---|---|---|
 | 1. Pre-check | Green 21:10–21:12: main up to date, `rbw sync` OK, VM 120 and CT 113–118 running, Gatus all green | E-089 |
 | 2. VM 120 full stop/start | Clean shutdown and start 21:14:25–21:14:39 (14 s), no hard stop; exe no longer ` (deleted)`, `running-qemu` equal to the installed upstream version; no alert, Gatus green, vault loads, `rbw sync` OK | E-089 |
-| 3. Alloy on CT 117 | Monday 2026-11-23 | |
-| 4. After Alloy | Monday 2026-11-23 | |
+| 3. Alloy on CT 117 | Done 2026-11-22 22:22 (moved up from Monday): memory 0.125, Alloy 1.21.3-1 active, groups alloy + systemd-journal, UI 127.0.0.1 only, Gatus lines in Loki with the planned labels, probe 1 | E-093 |
+| 4. After Alloy | Done 2026-11-22: 4a Loki ruler 22:32 (first check also showed 4d's ssh tasks on CT 116: stopped, runbook now `--skip-tags ssh`), 3 rules evaluated, probe down 15 s; 4b host.yml 22:39, `sshd -T` and TMOUT on pve OK, homelab-check quiet; 4c SudoUnexpected fired 22:45, resolved 22:50; 4d all 7 guests 22:54–23:18, CT 117 reload broke sshd (socket activation), restarted by hand, handler fixed (9aa222f) | E-094, E-095, E-096, E-097 |
 | 5. Loki probe | Monday 2026-11-23 | |
 | 6. RAM | Monday 2026-11-23, only if bought | |
 
