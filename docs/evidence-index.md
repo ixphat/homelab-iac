@@ -27,7 +27,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011 | R-026, R-034 | B-25, B-28 |
 | 5.1 | Inventory of accounts | ✅ | [inventory](inventory.md) | — | E-016, E-035 | — | — |
-| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087 | R-037, R-038 | B-22 |
+| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087 | R-037, R-038 | B-22, B-37 |
 | 5.3 | Disable dormant accounts | ✅ | [inventory](inventory.md) | — | E-016 | — | — |
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085 | R-024 | B-13, B-28 |
 | 6.1 | Access granting process | ✅ | [inventory](inventory.md) | — | E-016 | — | — |
