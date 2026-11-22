@@ -45,5 +45,5 @@
       ClientAliveInterval 60
       ClientAliveCountMax 3
     validate: sshd -t -f %s
-  notify: Reload ssh
+  notify: Restart ssh
   tags: ssh
