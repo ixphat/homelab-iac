@@ -55,7 +55,7 @@ The owner's other files on the PCs are outside the homelab scope. Homelab data o
 
 | Store | Class | Where (proof) | At rest | Retention |
 |---|---|---|---|---|
-| Syncthing receive copies: camellia, `backups` (Vaultwarden + ezBookkeeping) | Secret | ExpertBook (path in [backup-policy.md](backup-policy.md)), Fedora PC (**unverified**) | BitLocker (E-071), LUKS2 (E-050, E-070) | All (ignoreDelete) + versions up to 365 days (set by hand, **unverified**), R-016 |
+| Syncthing receive copies: camellia, `backups` (Vaultwarden + ezBookkeeping) | Secret | ExpertBook (path in [backup-policy.md](backup-policy.md)); Fedora PC: none, it is not a device on VM 120 (E-100, 2026-11-23) | BitLocker (E-071), LUKS2 (E-050, E-070) | All (ignoreDelete) + versions up to 365 days (set by hand, **unverified**), R-016 |
 | rbw local cache (`ops` account, seven `homelab-*` items) | Secret | Both PCs ([runbooks/rbw.md](runbooks/rbw.md)) | Encrypted with the `ops` master password + disk encryption | Until the items are rotated |
 | SSH private keys (one per PC) | Secret | Both PCs, `~/.ssh` (not read by the agent) | Passphrase + disk encryption | Until rotated |
 | Repo clones (with the encrypted vault and state) | Secret | Both PCs, `~/homelab-iac` | Disk encryption | Same as git |
