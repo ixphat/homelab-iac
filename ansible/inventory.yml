@@ -6,7 +6,6 @@ all:
       ansible_python_interpreter: /usr/bin/python3
       # root SSH is disabled; phat's sudo password via --become-password-file ../scripts/rbw-become-pass (fallback -K)
       ansible_user: phat
-      retention_enforce: true # B-33 done here (E-106); group default false until VM 120
       # B-38(2): pveproxy access log (GUI/API logins); read by an ACL for user alloy, no group (roles/alloy)
       alloy_files:
         - { path: /var/log/pveproxy/access.log, job: pveproxy }
@@ -19,23 +18,19 @@ all:
       hosts:
         pihole:
           ansible_host: 192.168.1.14
-          retention_enforce: true # B-33 done (E-106)
           firewall_rules: # roles/firewall; SSH from the LAN is in the template
             - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
             - tcp dport 80 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy
         tailscale:
           ansible_host: 192.168.1.13
-          retention_enforce: true # B-33 done (E-106)
           firewall_rules:
             - udp dport 41641 accept # direct WireGuard; tailnet SSH arrives on lo (userspace mode)
         caddy:
           ansible_host: 192.168.1.15
-          retention_enforce: true # B-33 done (E-106)
           firewall_rules:
             - tcp dport { 80, 443 } ip saddr {{ firewall_lan }} accept
         monitoring:
           ansible_host: 192.168.1.16
-          retention_enforce: true # B-33 done (E-106)
           # Loki push (ADR-004): pve and every other guest; .13 also carries every tailnet client (R-035)
           loki_senders: "{{ [pve_lan_ip] + (groups.containers + groups.vms) | difference(['monitoring']) | map('extract', hostvars, 'ansible_host') | sort }}"
           firewall_rules:
@@ -43,13 +38,11 @@ all:
             - tcp dport 3100 ip saddr { {{ loki_senders | join(', ') }} } accept # Loki push
         gatus: # status page (roles/gatus)
           ansible_host: 192.168.1.17
-          retention_enforce: true # B-33 done (E-106)
           base_sudo_user: true # B-28 phase 1 (ADR-007)
           firewall_rules:
             - tcp dport 8080 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # only via Caddy
         authelia: # SSO portal (roles/authelia)
           ansible_host: 192.168.1.18
-          retention_enforce: true # B-33 done (E-106)
           firewall_rules:
             - tcp dport 9091 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # portal + forward_auth, only via Caddy
             - tcp dport 9959 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # metrics, only Prometheus
@@ -63,7 +56,7 @@ all:
         monitoring:
         authelia:
         pve: # host.yml (become), not services.yml
-        docker: # B-38(1): first run with -e retention_enforce=true, so B-33 lands in the same dockerd restart
+        docker: # B-38(1), deployed with B-33 (E-113)
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
