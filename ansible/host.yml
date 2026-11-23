@@ -285,7 +285,7 @@
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
-          [[ ${1:-} == --test ]] && msgs+=("Test message from homelab-check on $(hostname)")
+          [[ ${1:-} == --test ]] && msgs+=("Test message: if you can read this, alerts work")
           use=$(df --output=pcent {{ data_disk_path }} | tail -1 | tr -dc 0-9)
           (( use > 85 )) && msgs+=("{{ data_disk_path }} is ${use}% full")
           # local-lvm thin pool: full data or metadata = I/O errors in every guest
@@ -327,9 +327,35 @@
           fi
           {% endfor %}
           [[ -z ${msgs[*]:-} ]] && exit 0
-          text=$(printf '%s\n' "${msgs[@]}")
-          payload=$(python3 -c 'import json,sys; print(json.dumps({"content": sys.argv[1]}))' "$text")
-          curl -fsS -H 'Content-Type: application/json' -d "$payload" "$(cat /etc/homelab-discord-webhook)"
+          # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
+          kind="check"
+          [[ ${1:-} == --test && -z ${msgs[1]:-} ]] && kind="test" # test line only
+          python3 - "$kind" "${msgs[@]}" <<'PY'
+          import json, sys, urllib.error, urllib.request
+          from datetime import datetime, timezone
+          kind, *msgs = sys.argv[1:]
+          one = len(msgs) == 1
+          title = "🧪 Test message" if kind == "test" else "🟡 " + (msgs[0] if one else f"{len(msgs)} things need a look")
+          rows = [("📋 Message" if kind == "test" else "📋 Problem", m) for m in msgs] + [("🔎 Found by", "homelab-check, daily 08:00")]
+          todo = [("👉 Next", "nothing, alerts work" if kind == "test" else "fix each problem above"),
+                  ("🔁 Recheck", "sudo homelab-check on {{ inventory_hostname }}")]
+          sec = lambda h, r: f"__**{h}**__\n" + "".join(f"> **{k}:** ` {str(v).replace('`', chr(39))} `\n" for k, v in r)
+          embed = {"author": {"name": "Homelab Alerts - {{ inventory_hostname }}"}, "title": title[:256],
+                   "color": 0x95A5A6 if kind == "test" else 0xF1C40F,
+                   "description": (sec("Details", rows) + sec("What to do", todo))[:4000],
+                   "timestamp": datetime.now(timezone.utc).isoformat()}
+          button = {"type": 1, "components": [{"type": 2, "style": 5, "label": "Open Proxmox", "url": "https://{{ ansible_host }}"}]}
+          url = open("/etc/homelab-discord-webhook").read().strip()
+          # Link button needs with_components; if Discord refuses it, send without, never lose the alert
+          for u, body in ((url + "?with_components=true", {"embeds": [embed], "components": [button]}), (url, {"embeds": [embed]})):
+              req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "homelab-check"})
+              try:
+                  urllib.request.urlopen(req, timeout=30)
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code != 400 or "with_components" not in u:
+                      raise
+          PY
 
     - name: Homelab-check service and daily timer
       ansible.builtin.copy:
@@ -463,27 +489,55 @@
       changed_when: false
       check_mode: false
 
-    # shortcut: create-only; to change url/body later, delete the endpoint in the GUI and rerun
     # lint: !unsafe vars hold Proxmox Handlebars, never rendered as Jinja
-    - name: PVE webhook target "discord" (body/header/secret values are base64 per pvesh usage)  # noqa: jinja[invalid]
-      ansible.builtin.command:
-        argv:
-          - pvesh
-          - create
-          - /cluster/notifications/endpoints/webhook
-          - --name=discord
-          - --method=post
-          - "--url={{ pve_discord_url }}"
-          - "--header=name=Content-Type,value={{ 'application/json' | b64encode }}"
-          - "--body={{ pve_discord_body | b64encode }}"
-          - "--secret=name=token,value={{ vault_discord_webhook_url | regex_replace('^https://discord\\.com/api/webhooks/', '') | b64encode }}"
+    - name: PVE webhook target "discord"
       vars:
-        # Proxmox Handlebars, not Jinja; short so it stays under Discord's 2000-char limit
-        pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}"
-        pve_discord_body: !unsafe '{"content": "[{{ severity }}] {{ escape title }} (details: pve Tasks / backup log)"}'
-      when: "'discord' not in (pve_notif.results[0].stdout | from_json | map(attribute='name'))"
-      changed_when: true
-      no_log: true
+        # Proxmox Handlebars, not Jinja; with_components lets a plain webhook send the link button (preview v3, 2026-11-23)
+        pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}?with_components=true"
+        # v3 look (docs/incident-response.md#alert-format)
+        pve_discord_body: !unsafe >-
+          {"embeds": [{"author": {"name": "Homelab Alerts - pve"},
+          "title": "{{#if (eq severity "error")}}🔴{{else}}🟡{{/if}} {{ escape title }}",
+          "description": "__**Details**__\n> **📋 Problem:** ` {{ escape title }} `\n> **⚠️ Severity:** ` {{ severity }} `\n> **🔎 Found by:**
+          ` Proxmox notification `\n__**What to do**__\n> **👉 Next:**
+          ` read the task log in pve → Tasks `\n> **🔗 Open:**
+          https://pve.tail35e118.ts.net",
+          "color": {{#if (eq severity "error")}}10038562{{else}}15844367{{/if}}}],
+          "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Open Proxmox", "url": "https://pve.tail35e118.ts.net"}]}]}
+        pve_endpoints: "{{ pve_notif.results[0].stdout | from_json }}"
+      block:
+        # shortcut: the secret is create-only; to change it, delete the endpoint in the GUI and rerun
+        - name: Create it (body/header/secret values are base64 per pvesh usage)  # noqa: jinja[invalid]
+          ansible.builtin.command:
+            argv:
+              - pvesh
+              - create
+              - /cluster/notifications/endpoints/webhook
+              - --name=discord
+              - --method=post
+              - "--url={{ pve_discord_url }}"
+              - "--header=name=Content-Type,value={{ 'application/json' | b64encode }}"
+              - "--body={{ pve_discord_body | b64encode }}"
+              - "--secret=name=token,value={{ vault_discord_webhook_url | regex_replace('^https://discord\\.com/api/webhooks/', '') | b64encode }}"
+          when: "'discord' not in (pve_endpoints | map(attribute='name'))"
+          changed_when: true
+          no_log: true
+
+        # Look changes reach an existing endpoint (url and body hold no secret; the token stays in secrets)
+        - name: Keep its url and body current  # noqa: jinja[invalid]
+          ansible.builtin.command:
+            argv:
+              - pvesh
+              - set
+              - /cluster/notifications/endpoints/webhook/discord
+              - "--url={{ pve_discord_url }}"
+              - "--body={{ pve_discord_body | b64encode }}"
+          vars:
+            pve_current: "{{ pve_endpoints | selectattr('name', 'equalto', 'discord') | first | default({}) }}"
+          when: >-
+            'discord' in (pve_endpoints | map(attribute='name'))
+            and (pve_current.url | default('') != pve_discord_url or pve_current.body | default('') != (pve_discord_body | b64encode))
+          changed_when: true
 
     # Backup failures are type=vzdump, severity error
     - name: PVE matcher "discord-alerts" (warnings and errors)

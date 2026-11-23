@@ -8,15 +8,25 @@ groups:
         expr: |
           sum by (user, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_fail }}`
             | regexp `{{ re.authelia_user }}` | regexp `{{ re.remote_ip }}` [10m])) >= {{ monitoring_loki_auth_failures }}
+        labels:
+          host: authelia
         annotations:
-          summary: "{% raw %}{{ $value }}{% endraw %} failed Authelia logins for '{% raw %}{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %} in 10 min"
+          title: "Failed logins for one user"
+          summary: "{% raw %}{{ $value }}{% endraw %} failed logins for '{% raw %}{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %} in 10 min"
+          action: "not you? Grafana Explore, host authelia; then incident-response.md"
+          link: "https://grafana.ixphat.xyz"
 
       - alert: PveSshNotFromTailnet # pve's firewall allows 22 only on tailscale0
         expr: |
           sum by (src) (count_over_time({host="pve", identifier=~"sshd|sshd-session"} |= "Accepted "
             | regexp `{{ re.ssh_src }}` | src !~ `{{ re.tailnet }}` [5m])) > 0
+        labels:
+          host: pve
         annotations:
-          summary: "SSH login on pve from {% raw %}{{ $labels.src }}{% endraw %}, not a tailnet address"
+          title: "SSH to pve from outside the tailnet"
+          summary: "SSH login from {% raw %}{{ $labels.src }}{% endraw %}, not a tailnet address"
+          action: "not you? treat it as an incident (incident-response.md)"
+          link: "https://grafana.ixphat.xyz"
 
       # Any sudo by a host/user pair outside monitoring_loki_sudo_allowed, or any failed sudo anywhere
       - alert: SudoUnexpected
@@ -30,4 +40,7 @@ groups:
           or
           (sum by (host) (count_over_time({identifier="sudo"} |~ `{{ re.sudo_fail }}` [5m])) > 0)
         annotations:
-          summary: "Unexpected sudo on {% raw %}{{ $labels.host }} {{ $labels.sudo_user }}{% endraw %} (journalctl -t sudo there)"
+          title: "Unexpected sudo"
+          summary: "unexpected sudo{% raw %}{{ with $labels.sudo_user }} by {{ . }}{{ end }}{% endraw %}"
+          action: "journalctl -t sudo there; not you? incident-response.md"
+          link: "https://grafana.ixphat.xyz"

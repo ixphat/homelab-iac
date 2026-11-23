@@ -38,6 +38,16 @@ No personal data here; account details are in Vaultwarden.
 | ISP | Router or line compromise (R-025, R-026) | Support hotline from the contract |
 | Bank | ezBookkeeping data leaked or account misuse | Hotline on the card |
 
+### Alert format
+
+All four Discord senders (Alertmanager `alertmanager-discord.tmpl`, `homelab-check` in host.yml, `syncthing-check`, the PVE webhook target) send one embed of the same shape (owner-approved preview v3, 2026-11-23); never secrets or personal content:
+
+- **Author** `Homelab Alerts - <host>`; **title** `<emoji> <what happened>`: 🔴 problem (red `0x992D22`), 🟡 check today (yellow `0xF1C40F`), ✅ back to normal (green `0x2ECC71`), 🧪 test (grey `0x95A5A6`); **timestamp**
+- **Description**: `__**Details**__` then `__**What to do**__`, each line `> **<emoji> <Label>:** `` <value> ``` (Problem/Was, Host, Found by; Next, Recheck, Open)
+- **Link button** (`Open Proxmox`, `Open status page`), sent with `?with_components=true`; the scripts resend without it if Discord answers 400, so an alert is never lost
+- Limits: Alertmanager's Discord integration has only title, message and its own colour (no author, button or timestamp, so its link is a `🔗 Open` line). PVE can't resend without the button (it showed fine in the v3 preview) and has no timestamp (PVE gives Unix seconds)
+- Prometheus and Loki rules carry `title`, `summary` (what, no host), `action` and `link`; the host comes from label `host`, else `id`, else `instance` without scheme and port
+
 ## 17.3 Process
 
 1. **Detect**: an alert, a log entry or something odd. Write the time and what I saw.

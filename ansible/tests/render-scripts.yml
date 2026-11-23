@@ -23,6 +23,8 @@
       backup_dir: "{{ inv.all.children.vms.hosts.docker.backup_dir }}"
       backup_keep: "{{ inv.all.children.vms.hosts.docker.backup_keep }}"
       backup_gid: 1102 # inventory computes it from immich_instances (camellia's uid)
+      inventory_hostname: pve # homelab-check runs on pve (alert text)
+      ansible_host: "{{ inv.all.hosts.pve.ansible_host }}"
   tasks:
     - name: Output folder
       ansible.builtin.file:

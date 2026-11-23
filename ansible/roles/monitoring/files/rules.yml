@@ -10,54 +10,91 @@ groups:
         expr: probe_success{job="blackbox"} == 0
         for: 5m
         annotations:
-          summary: "{{ $labels.instance }} is not answering through Caddy"
+          title: "Site down"
+          summary: "not answering through Caddy"
+          action: "check Gatus, then the backend's logs"
+          link: "https://status.ixphat.xyz"
 
       - alert: DnsDown
         expr: probe_success{job="blackbox-dns"} == 0
         for: 5m
+        labels:
+          host: pihole
         annotations:
-          summary: "Pi-hole does not answer local DNS records correctly"
+          title: "Local DNS broken"
+          summary: "local DNS answers are wrong or missing"
+          action: "systemctl status pihole-FTL on CT 114; break-glass in incident-response.md"
+          link: "https://status.ixphat.xyz"
 
       - alert: LokiNotReady # 20m: Loki needs ~14-16 min after a cold boot (E-076, E-082)
         expr: probe_success{job="blackbox-loki"} == 0
         for: 20m
+        labels:
+          host: monitoring
         annotations:
-          summary: "Loki /ready fails on CT 116 (journalctl -u loki)"
+          title: "Loki not ready"
+          summary: "Loki /ready fails for 20 min"
+          action: "journalctl -u loki on CT 116"
+          link: "https://grafana.ixphat.xyz"
 
       - alert: CertExpiringSoon # Caddy renews at 30 days left, so this means renewal is broken
         expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
         for: 1h
+        labels:
+          severity: warning
         annotations:
-          summary: "{{ $labels.instance }} certificate expires in under 14 days"
+          title: "Certificate expires soon"
+          summary: "certificate expires in under 14 days"
+          action: "Caddy renewal is broken: journalctl -u caddy on CT 115"
+          link: "https://status.ixphat.xyz"
 
       - alert: GuestDown
         expr: pve_up == 0
         for: 5m
         annotations:
-          summary: "{{ $labels.id }} is not running"
+          title: "Guest stopped"
+          summary: "is not running"
+          action: "start it in pve, then find out why it stopped"
+          link: "https://pve.tail35e118.ts.net"
 
       - alert: TargetDown
         expr: up == 0
         for: 5m
         annotations:
-          summary: "Prometheus cannot scrape {{ $labels.job }} on {{ $labels.instance }}"
+          title: "Metrics target down"
+          summary: "Prometheus cannot scrape {{ $labels.job }}"
+          action: "is the host up and its exporter running?"
+          link: "https://grafana.ixphat.xyz"
 
       - alert: JobFailed # oneshot units stay failed until the next good run
         expr: node_systemd_unit_state{state="failed"} == 1
         annotations:
-          summary: "{{ $labels.name }} failed on {{ $labels.instance }} (journalctl -u {{ $labels.name }})"
+          title: "Job failed"
+          summary: "{{ $labels.name }} failed"
+          action: "journalctl -u <unit> there; after the fix: systemctl reset-failed <unit>"
+          link: "https://grafana.ixphat.xyz"
 
       # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined
       - alert: AuthFailures
         expr: >-
           (sum(increase(authelia_authn{success="false"}[15m])) or vector(0))
           + (sum(increase(authelia_authn_second_factor{success="false"}[15m])) or vector(0)) >= 3
+        labels:
+          host: authelia
         annotations:
-          summary: "Failed Authelia logins in the last 15 min: {{ $value }} (journalctl -u authelia on CT 118)"
+          title: "Failed logins"
+          summary: "{{ $value }} failed logins in 15 min"
+          action: "not you? journalctl -u authelia on CT 118, then incident-response.md"
+          link: "https://grafana.ixphat.xyz"
 
       - alert: AuthBanned # regulation ban hit (5 failures in 15 min bans the user for 1h)
         expr: >-
           (sum(increase(authelia_authn{banned="true"}[15m])) or vector(0))
           + (sum(increase(authelia_authn_second_factor{banned="true"}[15m])) or vector(0)) > 0
+        labels:
+          host: authelia
         annotations:
-          summary: "Login attempt by a banned Authelia user; list and lift bans with authelia storage bans on CT 118"
+          title: "Banned user tried to log in"
+          summary: "a banned user tried to log in"
+          action: "authelia storage bans on CT 118 lists and lifts bans"
+          link: "https://grafana.ixphat.xyz"

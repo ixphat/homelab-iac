@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but still not fully synced after a 10 min re-check,
 # a folder has errors, / is >{{ syncthing_disk_limit }}% full, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
-import json, re, shutil, subprocess, sys, time, urllib.request
+import json, re, shutil, subprocess, sys, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
@@ -21,11 +21,12 @@ def last_seen(ts):
 
 
 def completion_msg(dev, f, c):
-    return (f"Syncthing: {dev['name']} folder {f['id']} is {c['completion']:.1f}% synced, "
+    return (f"{dev['name']}: folder {f['id']} is {c['completion']:.1f}% synced, "
             f"remote state {c['remoteState']}, {c['needItems']} items behind")
 
 
-msgs = ["Test message from syncthing-check on docker"] if "--test" in sys.argv else []
+TEST = "Test message: if you can read this, alerts work"
+msgs = [TEST] if "--test" in sys.argv else []
 try:
     me = get("/rest/system/status")["myID"]
     conns = get("/rest/system/connections")["connections"]
@@ -40,7 +41,7 @@ try:
         if not conns.get(id_, {}).get("connected"):
             seen = last_seen(stats.get(id_, {}).get("lastSeen", "1970-01-01T00:00:00Z"))
             if now - seen > timedelta(days={{ syncthing_alert_days }}):
-                msgs.append(f"Syncthing: {dev['name']} not seen since {seen:%Y-%m-%d} (PC off or broken?)")
+                msgs.append(f"{dev['name']} not seen since {seen:%Y-%m-%d} (PC off or Syncthing stopped?)")
             continue
         # Connected but not up to date: PC disk full, folder paused, errors on the PC side.
         # Backups end at 02:35 and this runs at 08:00, so a connected PC should be at 100%
@@ -62,7 +63,7 @@ try:
         state = get(f"/rest/db/status?folder={f['id']}")["state"]
         errors = get(f"/rest/folder/errors?folder={f['id']}").get("errors") or []
         if state == "error" or errors:
-            msgs.append(f"Syncthing folder {f['id']}: state {state}, {len(errors)} file errors")
+            msgs.append(f"folder {f['id']}: state {state}, {len(errors)} file errors")
 except Exception as e:  # a broken check must not stay silent
     msgs.append(f"syncthing-check could not read the Syncthing API: {e}")
 
@@ -70,15 +71,33 @@ except Exception as e:  # a broken check must not stay silent
 d = shutil.disk_usage("/")
 pct = 100 * d.used / (d.used + d.free)
 if pct > {{ syncthing_disk_limit }}:
-    msgs.append(f"Disk on docker: / is {pct:.0f}% full (images, Immich Postgres, /opt/backups)")
+    msgs.append(f"/ is {pct:.0f}% full (images, Immich Postgres, /opt/backups)")
 
 out = subprocess.run(["systemctl", "--failed", "--plain", "--no-legend"], capture_output=True, text=True).stdout
 failed = [line.split()[0] for line in out.splitlines() if line.strip()]
-msgs += [f"Failed unit on docker: {u} (journalctl -u {u})" for u in failed]
+msgs += [f"{u} failed (journalctl -u {u})" for u in failed]
 
 if msgs:
+    # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
+    test = msgs == [TEST]
+    title = "🧪 Test message" if test else "🟡 " + (msgs[0] if len(msgs) == 1 else f"{len(msgs)} things need a look")
+    rows = [("📋 Message" if test else "📋 Problem", m) for m in msgs] + [("🔎 Found by", "syncthing-check, daily 08:00")]
+    todo = [("👉 Next", "nothing, alerts work" if test else "fix each problem above"),
+            ("🔑 Syncthing GUI", "SSH tunnel first (CLAUDE.md), then 127.0.0.1:8384")]
+    sec = lambda h, r: f"__**{h}**__\n" + "".join(f"> **{k}:** ` {str(v).replace('`', chr(39))} `\n" for k, v in r)
+    embed = {"author": {"name": "Homelab Alerts - {{ inventory_hostname }}"}, "title": title[:256],
+             "color": 0x95A5A6 if test else 0xF1C40F,
+             "description": (sec("Details", rows) + sec("What to do", todo))[:4000],
+             "timestamp": datetime.now(timezone.utc).isoformat()}
+    button = {"type": 1, "components": [{"type": 2, "style": 5, "label": "Open status page", "url": "https://status.{{ proxy_domain }}"}]}
     url = open("/etc/homelab-discord-webhook").read().strip()
-    body = json.dumps({"content": "\n".join(msgs)[:1900]}).encode()
-    # Discord rejects Python's default User-Agent
-    req = urllib.request.Request(url, body, {"Content-Type": "application/json", "User-Agent": "homelab-check"})
-    urllib.request.urlopen(req, timeout=30)
+    # Link button needs with_components; if Discord refuses it, send without, never lose the alert
+    for u, body in ((url + "?with_components=true", {"embeds": [embed], "components": [button]}), (url, {"embeds": [embed]})):
+        # Discord rejects Python's default User-Agent
+        req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "homelab-check"})
+        try:
+            urllib.request.urlopen(req, timeout=30)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 400 or "with_components" not in u:
+                raise

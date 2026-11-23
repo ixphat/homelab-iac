@@ -141,6 +141,14 @@
     mode: "0640"
   diff: false
 
+# Before the config: amtool check-config loads it
+- name: Alertmanager Discord message template
+  ansible.builtin.copy:
+    src: alertmanager-discord.tmpl
+    dest: /etc/prometheus/alertmanager-discord.tmpl
+    mode: "0644"
+  notify: Restart prometheus-alertmanager
+
 - name: Alertmanager config
   ansible.builtin.copy:
     src: alertmanager.yml
