@@ -27,7 +27,7 @@
 
 ## Rollout (owner, next home visit after Thu 2026-11-26)
 
-Same visit: **B-34** (strip query values from the Caddy access log) also changes CT 115; deploy it in this window under the same `pre-adr008` snapshot, after step 5 passes, then repeat step 5.
+~~Same visit: **B-34** (strip query values from the Caddy access log) also changes CT 115; deploy it in this window under the same `pre-adr008` snapshot, after step 5 passes, then repeat step 5.~~ Update 2026-11-23: B-34 was deployed on its own (E-107), so it is no longer part of this rollout; the step 3 check should show no Caddyfile change.
 
 Not while off-site: Caddy fronts every web service, Vaultwarden included, so a failed flip means no rbw sync and no web UIs until it is fixed. pve and SSH stay reachable over the tailnet without Caddy, so the rollback below works from the home LAN or the tailnet.
 
