@@ -552,7 +552,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-047
 **Third-party apt repo apt.grafana.com on pve and the CTs (CIS 2.2, 16.x supply chain)**
-- **Asset**: pve (hypervisor) and every CT with Alloy; CT 116 also has Grafana and Loki from the same repo
+- **Asset**: pve (hypervisor), every CT and VM 120 (since 2026-11-23, E-113) with Alloy; CT 116 also has Grafana and Loki from the same repo
 - **Threat**: a compromised Grafana Labs signing key or repo serves a malicious package; its maintainer scripts run as root at install (the Alloy postinst already adds `adm` on every install, E-104)
 - **Weakness**: the repo's key signs all Grafana packages; on pve a root-level package compromise means every guest and the data disk
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
@@ -629,3 +629,9 @@ Signed: Phat (owner), 2026-11-20
 R-039 (main has no branch protection and CI runs only after push, residual L2 × I3 = 6) was added 2026-11-20. Branch protection and rulesets are not available for this private repo on GitHub's free plan. I have reviewed it with its controls (single committer, OK before every push, CI on every push, `git pull --ff-only` before apply, a full clone on each PC) and its gaps (red CI is seen only after the commit is on main; nothing blocks a force push on GitHub), and I accept its residual risk.
 
 Signed: Phat (owner), 2026-11-21
+
+### Addendum 2026-11-23 (Grafana apt repo and journald rate limit, R-047, R-048)
+
+R-047 (third-party apt repo apt.grafana.com on pve and the guests, residual L1 × I5 = 5) was added with advisor decision D8 and now also covers VM 120, where Alloy was installed on 2026-11-23 (E-113). R-048 (journald rate limit can drop container log bursts on VM 120, residual L2 × I2 = 4) was added with B-38 (E-113). I have reviewed both with their controls and their gaps (one signing key for every Grafana package and root maintainer scripts on pve; one shared, untuned rate limit for every container on VM 120) and their review dates (R-047 2027-11-23, R-048 2027-02-15), and I accept their residual risks.
+
+Signed: Phat (owner), 2026-11-23
