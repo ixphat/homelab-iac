@@ -46,6 +46,11 @@ all:
     alloy:
       hosts:
         gatus:
+        pihole:
+        tailscale:
+        caddy:
+        monitoring:
+        authelia:
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
