@@ -84,7 +84,7 @@
         name: base
         tasks_from: retention
 
-    # B-23: log shipper, once pve is in inventory group alloy (journald only; pveproxy access log not yet)
+    # B-23: log shipper, once pve is in inventory group alloy (journald + alloy_files, B-38(2))
     - name: Log shipping (Alloy)
       ansible.builtin.include_role:
         name: alloy

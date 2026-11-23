@@ -48,6 +48,32 @@
   notify: Restart alloy
   ignore_errors: "{{ ansible_check_mode }}" # user alloy comes with the package
 
+# B-38(2): read access per file by ACL. pve's /var/log/pveproxy is 0700 www-data, so the folder needs x too;
+# its default ACL covers the file logrotate creates next
+- name: ACL tool for alloy_files
+  ansible.builtin.apt:
+    name: acl
+  when: alloy_files | length > 0
+
+- name: User alloy may read alloy_files
+  ansible.posix.acl:
+    path: "{{ item[0] | dirname if item[1].dir else item[0] }}"
+    default: "{{ item[1].default }}"
+    entity: alloy
+    etype: user
+    permissions: "{{ item[1].perms }}"
+    state: present
+  loop: "{{ alloy_files | map(attribute='path') | product(alloy_acl_steps) | list }}"
+  loop_control:
+    label: "{{ item[0] | dirname if item[1].dir else item[0] }} {{ 'default:' if item[1].default else '' }}{{ item[1].perms }}"
+  vars:
+    alloy_acl_steps: # file r; folder x to reach it; folder default r for the next file
+      - {dir: false, default: false, perms: r}
+      - {dir: true, default: false, perms: x}
+      - {dir: true, default: true, perms: r}
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: user alloy or setfacl not there yet
+
 # The package makes /etc/alloy 0770 (group-writable): Alloy must not change its own config
 - name: Config folder read-only for alloy
   ansible.builtin.file:

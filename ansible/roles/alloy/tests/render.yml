@@ -31,6 +31,22 @@
           - alloy_test_cfg is not search('[{][{]|[{][%]') # no Jinja left
           - alloy_test_cfg.count('stage.replace') == alloy_redact | length
 
+    - name: Render with a log file (B-38(2), as pve)
+      ansible.builtin.set_fact:
+        alloy_test_files_cfg: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/config.alloy.j2') }}"
+      vars:
+        alloy_host_label: pve
+        alloy_loki_url: https://192.168.1.16:3100/loki/api/v1/push
+        alloy_files: [{path: /var/log/pveproxy/access.log, job: pveproxy}]
+
+    - name: File source only when alloy_files is set, and it goes through redaction
+      ansible.builtin.assert:
+        that:
+          - "'loki.source.file' not in alloy_test_cfg"
+          - "'{__path__ = \"/var/log/pveproxy/access.log\", host = \"pve\", job = \"pveproxy\"},' in alloy_test_files_cfg"
+          - alloy_test_files_cfg | regex_findall('forward_to += [[]loki[.]process[.]redact[.]receiver[]]') | length == 2
+          - alloy_test_files_cfg is not search('[{][{]|[{][%]')
+
     - name: Each pattern captures exactly the secret
       ansible.builtin.assert:
         that: item[0] | regex_search(alloy_redact[item[1]], '\\1') == [item[2]]

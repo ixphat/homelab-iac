@@ -17,7 +17,7 @@ Supported: `unknown` unless the repo proves it.
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 5 |
-| distro | 22 |
+| distro | 23 |
 | unpinned | 5 |
 | version | 20 |
 | version (label; image updated by GitHub) | 1 |
@@ -48,6 +48,7 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, pve | unknown |
+| acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:54` | alloy:!pve, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | authelia (apt.authelia.com) | 4.39.28-1 | version | `ansible/roles/authelia/tasks/main.yml:41` | authelia | unknown |
 | openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/authelia/tasks/main.yml:41` | authelia | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/base/tasks/sudo-user.yml:3` | containers:vms, pve | yes: Debian 13 security updates (unattended-upgrades) |
@@ -59,8 +60,8 @@ Supported: `unknown` unless the repo proves it.
 | docker-ce-cli (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:55` | docker | unknown |
 | containerd.io (download.docker.com) | 2.4.2-4~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:55` | docker | unknown |
 | docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:55` | docker | unknown |
-| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:124` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:124` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:129` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:129` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | authelia, caddy, gatus, monitoring, pihole, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:3` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:3` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
@@ -75,10 +76,10 @@ Supported: `unknown` unless the repo proves it.
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
 | ca-certificates (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
 | bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:31` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:410` | pve | yes: Debian 13 security updates (unattended-upgrades) |
-| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:552` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:413` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:555` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
 ## pip packages
 

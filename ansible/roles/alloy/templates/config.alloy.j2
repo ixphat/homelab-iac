@@ -29,6 +29,18 @@ loki.source.journal "journal" {
   }
 }
 
+{% if alloy_files %}
+// Log files (B-38(2)); user alloy reads them by ACL, not by group
+loki.source.file "files" {
+  targets    = [
+{% for f in alloy_files %}
+    {__path__ = {{ f.path | to_json }}, host = {{ alloy_host_label | to_json }}, job = {{ f.job | to_json }}},
+{% endfor %}
+  ]
+  forward_to = [loki.process.redact.receiver]
+}
+
+{% endif %}
 loki.process "redact" {
   forward_to = [loki.write.loki.receiver]
 {% for re in alloy_redact %}

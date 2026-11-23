@@ -6,6 +6,9 @@ all:
       ansible_python_interpreter: /usr/bin/python3
       # root SSH is disabled; phat's sudo password via --become-password-file ../scripts/rbw-become-pass (fallback -K)
       ansible_user: phat
+      # B-38(2): pveproxy access log (GUI/API logins); read by an ACL for user alloy, no group (roles/alloy)
+      alloy_files:
+        - { path: /var/log/pveproxy/access.log, job: pveproxy }
   children:
     # LXCs: root login with phat's keys (seeded by OpenTofu, kept in sync by roles/base)
     containers:
