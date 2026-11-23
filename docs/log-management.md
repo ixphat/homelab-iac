@@ -27,7 +27,7 @@ Logs are only readable by root or the service user (journal: root and `adm`; pve
 
 ## Central shipping (B-23 stage 2)
 
-Planned per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); not deployed yet, so the table above still holds. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
+Per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md). **Deployed 2026-11-23** on CTs 113–118 (E-093, E-104) and pve (E-108); VM 120 and the pveproxy access log are B-38. The table above still holds on each host; Loki keeps a 30-day copy. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
 
 - **Hosts, in order**: CT 117 (first, home visit 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
 - **Source**: journald only (`loki.source.journal`, 12 h back-fill on first start). Container logs arrive through journald once VM 120's log driver changes; no docker.sock
@@ -40,7 +40,7 @@ Planned per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md); not deploye
 
 ## Alert rules (B-23 stage 3)
 
-Stage 3 rules written and tested 2026-11-20, not deployed; deploy after senders exist (CT 117 first; PveSshNotFromTailnet and SudoUnexpected only fire once pve ships logs).
+Stage 3 rules written and tested 2026-11-20, deployed 2026-11-22 (E-094, E-096); PveSshNotFromTailnet and SudoUnexpected have pve input since 2026-11-23 (E-108).
 
 - **Where**: `roles/monitoring/templates/loki-rules.yml.j2` → `/etc/loki/rules/fake/homelab.yml` on CT 116 (root-owned, read-only for loki; `fake` is the tenant when auth is off). Loki's ruler (`loki.yml.j2`) sends to Alertmanager on 127.0.0.1:9093, existing route to Discord
 - **Rules** (sketches in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md#detections)):
@@ -50,8 +50,8 @@ Stage 3 rules written and tested 2026-11-20, not deployed; deploy after senders 
 - **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. CI then runs `lokitool rules lint` (Loki 3.7.10, checksum pinned) on the rendered file, which parses the LogQL as Loki does; it does not query any logs, so after deploy still check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
 - **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
 
-- No host ships to the central store yet: a compromised host can delete its own logs (accepted for a single-operator homelab; central logs planned in [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md), B-23, residual R-035)
-- pveproxy access log only 7 days; changing it means editing a PVE-owned logrotate file
-- Caddy access logs include query strings, e.g. Immich share-link keys; Caddy redacts the `Authorization` and `Cookie` headers
+- VM 120 does not ship to the central store yet (B-38); pve and the CTs do since 2026-11-23, but Loki and its vzdump copy sit on the same pve host (residual R-035)
+- pveproxy access log only 7 days and not shipped (B-38); changing it means editing a PVE-owned logrotate file
+- Caddy access logs keep query names but hide their values, also in `Referer` (B-34, since 2026-11-23, E-107); Caddy redacts the `Authorization` and `Cookie` headers
 - Tailnet clients all show as 192.168.1.13 (R-006)
 - PCs: Windows/Fedora defaults, not reviewed
