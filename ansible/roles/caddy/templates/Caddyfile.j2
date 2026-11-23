@@ -21,8 +21,12 @@
 }
 
 {{ proxy_domain }}, *.{{ proxy_domain }} {
-	# Access log to journald (docs/log-management.md)
-	log
+	# Access log to journald (docs/log-management.md); query values hidden, keys kept (share-link keys, B-34)
+	log {
+		format filter {
+			request>uri regexp "([?&][^=&]*)=[^&]*" "${1}=REDACTED"
+		}
+	}
 {% for p in caddy_proxies %}
 	@{{ p.name }} host {{ p.name }}.{{ proxy_domain }}
 	handle @{{ p.name }} {
