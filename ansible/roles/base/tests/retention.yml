@@ -40,6 +40,15 @@
           - "(immich_on | from_json).backup.database == {'enabled': true, 'cronExpression': '0 02 * * *', 'keepLastAmount': 14}"
           - (immich_on | from_json | dict2items | rejectattr('key', 'equalto', 'backup') | items2dict) == (immich_off | from_json)
 
+    # B-38(1): journald driver takes no max-size/max-file (dockerd would not start), same with either flag
+    - name: In group alloy, Docker logs to journald
+      ansible.builtin.assert:
+        that: "(lookup('ansible.builtin.template', roles_dir ~ '/docker/templates/daemon.json.j2', template_vars=item) | from_json)
+          == {'log-driver': 'journald', 'log-opts': {'tag': '{' ~ '{.Name}' ~ '}'}}"
+      loop:
+        - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: false}
+        - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: true}
+
     - name: Pi-hole gets maxDBdays only with the flag
       ansible.builtin.assert:
         that: pihole_retention_settings == {}

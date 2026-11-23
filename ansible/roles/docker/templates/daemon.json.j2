@@ -1,3 +1,12 @@
+{% if inventory_hostname in groups['alloy'] | default([]) %}
+{# B-38(1): container logs go to the journal (Alloy ships it, B-33 caps its age); tag = container name #}
+{
+  "log-driver": "journald",
+  "log-opts": {
+    "tag": "{{ '{{.Name}}' }}"
+  }
+}
+{% else %}
 {
   "log-driver": "local"{% if retention_enforce | bool %},
   "log-opts": {
@@ -6,3 +15,4 @@
   }{% endif %}
 
 }
+{% endif %}

@@ -60,6 +60,7 @@
   community.docker.docker_compose_v2:
     project_src: "{{ ezbookkeeping_dir }}"
     pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new log driver (B-38)
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
 # 02:35, after Vaultwarden (02:30), before vzdump (03:00)

@@ -66,5 +66,5 @@
   community.docker.docker_compose_v2:
     project_src: /opt/immich-{{ inst.name }}
     pull: missing
-    recreate: "{{ 'always' if immich_config_file is changed else 'auto' }}" # config file is only read at start
+    recreate: "{{ 'always' if immich_config_file is changed or docker_daemon_json | default({}) is changed else 'auto' }}" # config file is only read at start
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check

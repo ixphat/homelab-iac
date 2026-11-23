@@ -29,6 +29,7 @@
   community.docker.docker_compose_v2:
     project_src: "{{ vaultwarden_dir }}"
     pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new log driver (B-38)
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
 # --- Nightly backup at 02:30 (after Immich dumps 02:00, before vzdump 03:00). Wiki: Backing up your vault ---

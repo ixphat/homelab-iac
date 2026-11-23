@@ -62,14 +62,19 @@
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
 # "local" driver rotates logs by default (json-file default never rotates). B-33 writes its
-# defaults (20m x 5) explicitly; a change restarts dockerd, which restarts every container
-- name: Docker log rotation
+# defaults (20m x 5) explicitly; in group alloy: journald (B-38). A change restarts dockerd here
+- name: Docker log driver
   ansible.builtin.template:
     src: daemon.json.j2
     dest: /etc/docker/daemon.json
     mode: "0644"
   notify: Restart docker
+  register: docker_daemon_json
   ignore_errors: "{{ ansible_check_mode }}" # /etc/docker comes with the package
+
+# Restart before the apps run: they recreate their containers when daemon.json changed (new log driver)
+- name: Restart dockerd now if daemon.json changed
+  ansible.builtin.meta: flush_handlers
 
 # Re-applied by systemd on every Docker (re)start
 - name: DOCKER-USER firewall unit
