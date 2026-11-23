@@ -100,6 +100,7 @@ cd ~/homelab-iac && rbw unlock && rbw sync && ssh-agent bash -c 'scripts/rbw-ssh
 - Note the time. Watch the console: boot menu, kernel, no POST halt. pve answers SSH after ~2 min; guests start by `onboot`; expect GuestDown/SiteDown in Discord, resolving by themselves.
 - Wait for Loki: it needs ~14–16 min after a cold boot (LokiNotReady fires only after 20 min). *Agent* polls `/ready` and Gatus until 18/18.
 - If pve does not come back: console. `journalctl -b -p err`, `systemctl --failed`, `findmnt /mnt/data1tb` (never format, partition or wipe it). Locked out of SSH/GUI: `pve-firewall stop` at the console (break-glass, CLAUDE.md), then section 4c.
+- Optional, not part of B-42: a vsock device for VM 120 would stop the `systemd-ssh-generator` "AF_VSOCK CID" errors (~11/day, accepted in E-115). It needs a full VM stop/start, which this reboot gives; decide and prepare it as its own change before step 3, otherwise skip.
 
 ## 4. Post-checks
 
