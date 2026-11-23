@@ -11,6 +11,13 @@
     state: started
   ignore_errors: "{{ ansible_check_mode }}" # package isn't really installed in --check
 
+# B-41: cloud image sets console=ttyS0 but the VM has no serial port, so agetty restarts in a loop
+- name: Mask serial getty on ttyS0
+  ansible.builtin.systemd_service:
+    name: serial-getty@ttyS0.service
+    masked: true
+    state: stopped
+
 # Recipe: https://docs.docker.com/engine/install/debian/
 - name: Add Docker signing key
   ansible.builtin.get_url:
