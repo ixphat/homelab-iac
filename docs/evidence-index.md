@@ -11,7 +11,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 1.1 | Detailed asset inventory | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079 | — | — |
 | 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079 | — | — |
 | 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101 | R-031 | B-12, B-31 |
-| 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044 | B-02, B-31, B-35 |
+| 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044, R-047 | B-02, B-31, B-35 |
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |

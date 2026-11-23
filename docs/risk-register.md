@@ -68,6 +68,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
 | [R-045](#r-045) | No idle timeout for non-shell SSH sessions (tunnels, Ansible) | 6 | 3 | Accept (review 2027-11-21) |
 | [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | 5 | Mitigate (target 2026-11-30) |
+| [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -547,6 +548,15 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: ExpertBook copy is receive-only, ignoreDelete, versioned and disk-encrypted (E-071); `syncthing-check` alerts after 3 days unseen or out of sync; Vaultwarden and ezBookkeeping are also in the nightly vzdump; family photos have an offline hard copy (R-009)
 - **Treatment**: mitigate (owner, 2026-11-23). (1) Add the Fedora PC as a second Syncthing receiver, [admin-pc-session-2026-11-24](runbooks/admin-pc-session-2026-11-24.md#1b-syncthing-fedora-pc-as-second-receiver-r-046) step 1b, evidence = the E-100 API dump showing both devices at 100%; (2) B-29 restic rest-server per [ADR-006](decisions/ADR-006-offsite-backup.md). **Target 2026-11-30** for (1); the Fedora PC is kept off-site, so (1) also gives camellia and the app backups their first off-site copy ([R-009](#r-009)). Close after (1) is evidenced
+
+### R-047
+**Third-party apt repo apt.grafana.com on pve and the CTs (CIS 2.2, 16.x supply chain)**
+- **Asset**: pve (hypervisor) and every CT with Alloy; CT 116 also has Grafana and Loki from the same repo
+- **Threat**: a compromised Grafana Labs signing key or repo serves a malicious package; its maintainer scripts run as root at install (the Alloy postinst already adds `adm` on every install, E-104)
+- **Weakness**: the repo's key signs all Grafana packages; on pve a root-level package compromise means every guest and the data disk
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Controls**: key pinned by sha256 (`roles/alloy`, `roles/monitoring`) and scoped to this repo only (`Signed-By`); exact versions held with `Pin-Priority: 1001` (`/etc/apt/preferences.d/alloy`, `grafana`, `loki`), so only a deliberate version bump in the repo installs a new build (ADR-004: newest patch, never a fresh .0); unattended-upgrades takes only Debian-Security and Tailscale, never this origin; Alloy runs as user `alloy` (only `systemd-journal`, homelab-check alerts on drift) with `ProtectSystem=strict`
+- **Treatment**: accept (advisor decision D8, 2026-11-23; same controls on pve as on the CTs). **Review 2027-11-23**, or at once on a Grafana Labs security advisory about their repo or key
 
 ### Addendum 2026-11-15
 
