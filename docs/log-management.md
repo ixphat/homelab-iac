@@ -27,7 +27,7 @@ Logs are only readable by root or the service user (journal: root and `adm`; pve
 
 ## Central shipping (B-23 stage 2)
 
-Per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md). **Deployed 2026-11-23** on CTs 113–118 (E-093, E-104) and pve (E-108); VM 120 and the pveproxy access log are B-38. The table above still holds on each host; Loki keeps a 30-day copy. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
+Per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md). **Deployed 2026-11-23** on CTs 113–118 (E-093, E-104) and pve (E-108); VM 120 and the pveproxy access log too (B-38, E-113). The table above still holds on each host; Loki keeps a 30-day copy. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
 
 - **Hosts, in order**: CT 117 (first, home visit 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
 - **Source**: journald only (`loki.source.journal`, 12 h back-fill on first start). Container logs arrive through journald once VM 120's log driver changes; no docker.sock
@@ -48,10 +48,11 @@ Stage 3 rules written and tested 2026-11-20, deployed 2026-11-22 (E-094, E-096);
   - PveSshNotFromTailnet: any sshd `Accepted` on host `pve` from outside 100.64.0.0/10 or Tailscale IPv6 (fd7a:115c:a1e0::/48), 5 min
   - SudoUnexpected: any sudo `COMMAND=` by a host/user pair not in `monitoring_loki_sudo_allowed` (pve and docker: phat), or any failed sudo on any host, 5 min
 - **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. CI then runs `lokitool rules lint` (Loki 3.7.10, checksum pinned) on the rendered file, which parses the LogQL as Loki does; it does not query any logs, so after deploy still check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
-- **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
+- **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); VM 120 has input since 2026-11-23 (E-113)
+- **Rate limit**: journald's default (10,000 lines per 30 s per unit) also applies to `docker.service`, so a burst from one container (Immich imports) can drop lines in the journal and in Loki; journald logs `Suppressed N messages` when it does. Accepted as R-048 (E-113), not tuned
 
-- VM 120 does not ship to the central store yet (B-38; repo part written 2026-11-23: journald driver + group `alloy`, waits for the owner's run); pve and the CTs do since 2026-11-23, but Loki and its vzdump copy sit on the same pve host (residual R-035)
-- pveproxy access log only 7 days and not shipped (B-38; repo part written 2026-11-23: Alloy file source on pve, `alloy_files`, read by ACL, not deployed); changing its 7 days means editing a PVE-owned logrotate file
+- Every server ships to the central store since 2026-11-23 (VM 120 last, B-38, E-113), but Loki and its vzdump copy sit on the same pve host (residual R-035)
+- pveproxy access log only 7 days on pve, shipped to Loki (30 days) since 2026-11-23 (B-38, E-113; Alloy file source `alloy_files`, read by ACL); changing its 7 days means editing a PVE-owned logrotate file
 - Caddy access logs keep query names but hide their values, also in `Referer` (B-34, since 2026-11-23, E-107); Caddy redacts the `Authorization` and `Cookie` headers
 - Tailnet clients all show as 192.168.1.13 (R-006)
 - PCs: Windows/Fedora defaults, not reviewed

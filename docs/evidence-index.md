@@ -4,7 +4,7 @@
 
 One row per IG1 safeguard: where the control is written down, where the code is, the dated evidence and the risks and open work behind any gap. Ratings and their reasons are in the [self-assessment](cis-ig1-assessment.md); E-IDs in the [evidence log](evidence-log.md); R-IDs in the [risk register](risk-register.md); B-IDs in the [backlog](cis-ig1-assessment.md#prioritized-backlog).
 
-**25 implemented, 22 partial, 0 not implemented, 9 N/A: 53% of 47 applicable.**
+**28 implemented, 19 partial, 0 not implemented, 9 N/A: 60% of 47 applicable.**
 
 | ID | Safeguard | Status | Policy / process | Code | Evidence | Risks | Open backlog |
 |---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |
 | 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | — | R-008 | — |
-| 3.4 | Enforce data retention | 🟡 | [data-inventory](data-inventory.md), [backup-policy](backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106 | R-013, R-016 | B-33 |
+| 3.4 | Enforce data retention | ✅ | [data-inventory](data-inventory.md), [backup-policy](backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
 | 3.5 | Securely dispose of data | 🟡 | [data-disposal](data-disposal.md) | — | E-029, E-030 | — | B-08 |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071 | — | B-08 |
 | 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077 | — | B-36 |
@@ -39,9 +39,9 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 7.2 | Remediation process | ✅ | [vulnerability-management](vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091 | R-040, R-041, R-042 | — |
 | 7.3 | Automated OS patching | 🟡 | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089 | — | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075 | R-004, R-005 | B-35 |
-| 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | B-33 |
-| 8.2 | Collect audit logs | 🟡 | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108 | R-006, R-048 | B-38 |
-| 8.3 | Adequate log storage | 🟡 | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112 | — | B-33, B-38 |
+| 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
+| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113 | R-006, R-048 | — |
+| 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113 | R-035 | — |
 | 9.1 | Supported browsers and email clients | 🟡 | — | — | E-009 | — | B-02 |
 | 9.2 | DNS filtering | 🟡 | [ADR-001-pihole-tailscale-dns](decisions/ADR-001-pihole-tailscale-dns.md) | [`ansible/roles/pihole`](../ansible/roles/pihole) | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | — |
 | 10.1 | Anti-malware software | 🟡 | — | — | E-009 | — | B-02 |
