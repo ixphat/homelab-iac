@@ -13,6 +13,16 @@ cd ~/homelab-iac && git pull --ff-only && rbw purge && rbw login && rbw sync && 
 - Expect: fast-forward to the latest main; `rbw login` accepts the new password; the count prints `7`.
 - Stop if: login fails (check `rbw config show` points at the Vaultwarden URL and the `ops` account; never paste either into the chat), or the count is not 7 (compare names with docs/runbooks/rbw.md, item names only).
 
+## 1b. Syncthing: Fedora PC as second receiver (R-046)
+
+Added 2026-11-23: VM 120 has only `expertbook` as a device (E-100), so the ExpertBook holds the only off-pve copy. VM 120 has no route to the tailnet, so this PC always dials VM 120, never the other way.
+
+1. On this PC, in its Syncthing GUI (http://127.0.0.1:8384): note the device ID; add device VM 120 with address `tcp://192.168.1.20:22000` (not `dynamic`: discovery is off on VM 120).
+2. Tunnel to VM 120's GUI (runs until Ctrl-C): `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 8385:127.0.0.1:8384 phat@192.168.1.20'`, then open http://127.0.0.1:8385 (8385: this PC's own GUI uses 8384). Add the Fedora PC's device ID, name `fedora`, address `dynamic`; share `camellia` and `backups` with it. Close the tunnel.
+3. Back on this PC: accept both folders as **Receive Only**, set **Staggered** versioning (365 days) and, under Advanced, **Ignore Delete**, before the first sync starts; paths outside the repo, on the LUKS disk.
+- Expect: both folders reach 100% (camellia is large: the first copy runs over Tailscale for hours). The agent then reruns the E-100 read-only dump and logs the evidence; R-046 closes.
+- Stop if: a folder shows Send & Receive, or VM 120 shows the folder as anything but Send Only.
+
 ## 2. SSH passphrase from rbw, access test
 
 ### 2a. Item names and key fingerprint

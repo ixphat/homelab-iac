@@ -67,6 +67,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
 | [R-045](#r-045) | No idle timeout for non-shell SSH sessions (tunnels, Ansible) | 6 | 3 | Accept (review 2027-11-21) |
+| [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | 5 | Mitigate (target 2026-11-30) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -537,6 +538,15 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
 - **Controls**: tunnels are started per use from a one-shot command and end with it; the ssh-agent lives only for that command (R-028); the PCs lock after 5 min (ExpertBook, E-009) and 15 min (Fedora PC, E-050) and are disk-encrypted; the UIs behind tunnels still need their own login (Syncthing bcrypt password, R-023)
 - **Treatment**: accept (owner, 2026-11-21). **Review 2027-11-21**, or earlier if a tool needs a long-lived tunnel. CIS 4.3 stays 🟡 until the TMOUT deploy and the Fedora PC baseline (B-02) are evidenced
+
+### R-046
+**One off-pve copy of camellia and the app backups (ExpertBook only)**
+- **Asset**: camellia originals (not in vzdump: virtiofs, R-008) and the `backups` folder (Vaultwarden, ezBookkeeping)
+- **Threat**: the ExpertBook is lost, stolen or its disk fails while pve's data disk also fails or is wiped; or the ExpertBook stays away from home and its copy goes stale
+- **Weakness**: VM 120's Syncthing has one remote device, `expertbook` (E-100, 2026-11-23); the Fedora PC was assumed to be a receiver but is not configured, so `syncthing-check` (configured devices only) never watched it
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Controls**: ExpertBook copy is receive-only, ignoreDelete, versioned and disk-encrypted (E-071); `syncthing-check` alerts after 3 days unseen or out of sync; Vaultwarden and ezBookkeeping are also in the nightly vzdump; family photos have an offline hard copy (R-009)
+- **Treatment**: mitigate (owner, 2026-11-23). (1) Add the Fedora PC as a second Syncthing receiver, [admin-pc-session-2026-11-24](runbooks/admin-pc-session-2026-11-24.md#1b-syncthing-fedora-pc-as-second-receiver-r-046) step 1b, evidence = the E-100 API dump showing both devices at 100%; (2) B-29 restic rest-server per [ADR-006](decisions/ADR-006-offsite-backup.md). **Target 2026-11-30** for (1); the Fedora PC is kept off-site, so (1) also gives camellia and the app backups their first off-site copy ([R-009](#r-009)). Close after (1) is evidenced
 
 ### Addendum 2026-11-15
 
