@@ -15,9 +15,20 @@
       deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.asc] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main
     mode: "0644"
 
+- name: Hold the caddy package at {{ caddy_apt_version }}
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/caddy
+    content: |
+      Package: caddy
+      Pin: version {{ caddy_apt_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
 - name: Install Caddy
   ansible.builtin.apt:
-    name: [caddy, curl] # curl: local health check
+    name: # curl: local health check
+      - caddy={{ caddy_apt_version }}
+      - curl
     update_cache: true
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 

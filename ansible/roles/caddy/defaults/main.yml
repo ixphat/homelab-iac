@@ -1,6 +1,8 @@
 # Pinned Caddy build (ADR-008, R-004): source in caddy/ (go.mod + go.sum pin Caddy, the plugin and every
 # dependency), built by scripts/build-caddy.sh locally and in CI. Off: the role still uses add-package/caddy upgrade
 caddy_pinned_build: false
+# apt package (systemd unit + fallback binary caddy.default), held by /etc/apt/preferences.d/caddy (B-31, read 2026-11-22)
+caddy_apt_version: 2.11.9
 # Update: bump versions in caddy/go.mod, `go mod tidy`, rebuild, put the printed SHA-256 here, check CI shows the same
 caddy_sha256: b3d20b74c6dd551e742e3a69c982a29ced325e38cfa8306c9e0c621b0c444607 # SHA-256 of build/caddy; Ansible refuses any other binary
 caddy_go_version: go1.27.4 # checked against go.dev's published SHA-256

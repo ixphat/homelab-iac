@@ -33,9 +33,31 @@
     mode: "0644"
 
 # no buildx: we only pull images
+# B-31: update.yml's full-upgrade keeps these until the versions in defaults are bumped
+- name: Hold Docker at the pinned versions
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/docker
+    content: |
+      Package: docker-ce docker-ce-cli
+      Pin: version {{ docker_ce_version }}
+      Pin-Priority: 1001
+
+      Package: containerd.io
+      Pin: version {{ docker_containerd_version }}
+      Pin-Priority: 1001
+
+      Package: docker-compose-plugin
+      Pin: version {{ docker_compose_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
 - name: Install Docker Engine + compose plugin
   ansible.builtin.apt:
-    name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+    name:
+      - docker-ce={{ docker_ce_version }}
+      - docker-ce-cli={{ docker_ce_version }}
+      - containerd.io={{ docker_containerd_version }}
+      - docker-compose-plugin={{ docker_compose_version }}
     update_cache: true
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
