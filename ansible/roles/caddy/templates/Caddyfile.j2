@@ -21,10 +21,12 @@
 }
 
 {{ proxy_domain }}, *.{{ proxy_domain }} {
-	# Access log to journald (docs/log-management.md); query values hidden, keys kept (share-link keys, B-34)
+	# Access log to journald (docs/log-management.md); query values hidden, keys kept (share-link keys, B-34),
+	# also in Referer: it carries the previous page's full URL
 	log {
 		format filter {
 			request>uri regexp "([?&][^=&]*)=[^&]*" "${1}=REDACTED"
+			request>headers>Referer regexp "([?&][^=&]*)=[^&]*" "${1}=REDACTED"
 		}
 	}
 {% for p in caddy_proxies %}
