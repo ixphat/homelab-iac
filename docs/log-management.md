@@ -50,8 +50,8 @@ Stage 3 rules written and tested 2026-11-20, deployed 2026-11-22 (E-094, E-096);
 - **Test**: `roles/monitoring/tests/loki-rules.yml` (CI) renders the rules and proves each regex against lines that must and must not fire. CI then runs `lokitool rules lint` (Loki 3.7.10, checksum pinned) on the rendered file, which parses the LogQL as Loki does; it does not query any logs, so after deploy still check `journalctl -u loki` on CT 116 for rule errors, then run each safe trigger from ADR-004 and confirm the line in Grafana Explore against a real one first
 - **Known limits**: an unknown Authelia user may log two lines per attempt (counts double); no VM checks until VM 120 ships logs
 
-- VM 120 does not ship to the central store yet (B-38); pve and the CTs do since 2026-11-23, but Loki and its vzdump copy sit on the same pve host (residual R-035)
-- pveproxy access log only 7 days and not shipped (B-38); changing it means editing a PVE-owned logrotate file
+- VM 120 does not ship to the central store yet (B-38; repo part written 2026-11-23: journald driver + group `alloy`, waits for the owner's run); pve and the CTs do since 2026-11-23, but Loki and its vzdump copy sit on the same pve host (residual R-035)
+- pveproxy access log only 7 days and not shipped (B-38; repo part written 2026-11-23: Alloy file source on pve, `alloy_files`, read by ACL, not deployed); changing its 7 days means editing a PVE-owned logrotate file
 - Caddy access logs keep query names but hide their values, also in `Referer` (B-34, since 2026-11-23, E-107); Caddy redacts the `Authorization` and `Cookie` headers
 - Tailnet clients all show as 192.168.1.13 (R-006)
 - PCs: Windows/Fedora defaults, not reviewed
