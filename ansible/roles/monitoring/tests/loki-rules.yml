@@ -29,6 +29,7 @@
       - ["Accepted publickey for phat from fd7a:115c:a1e0::1234 port 40000 ssh2", false]
     sudo: # host, line, fires
       - [gatus, "alerttest : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/true", true] # ADR-004 safe trigger
+      - [gatus, "phat : PWD=/home/phat ; USER=root ; COMMAND=/bin/true", false] # B-28 1a (ADR-007)
       - [pve, "    phat : TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/sh -c echo BECOME-SUCCESS-x", false]
       - [docker, "phat : PWD=/home/phat ; USER=root ; COMMAND=/usr/bin/docker ps", false]
       - [pve, "alerttest : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", true]

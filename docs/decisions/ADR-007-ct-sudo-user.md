@@ -29,8 +29,8 @@
 
 | Step | inventory.yml, host vars of the CT | What changes on the CT | Done when |
 |---|---|---|---|
-| 1a (as root) | `base_sudo_user: true` | `sudo` package, user `phat` (password `*`), `/etc/sudoers.d/90-phat`, phat's authorized_keys. Root login and root's keys unchanged | `ssh phat@<ip> sudo -n true` exits 0 |
-| 1b (as phat) | add `ansible_user: phat`, `ansible_become: true`, `base_root_login: true`; same commit: `<ct>: [phat]` in `monitoring_loki_sudo_allowed` | Nothing (keys for phat and root still managed; `PermitRootLogin prohibit-password`) | a full services.yml run on that CT as phat, `changed=0 failed=0` |
+| 1a (as root) | `base_sudo_user: true`; same commit: `<ct>: [phat]` in `monitoring_loki_sudo_allowed`, monitoring role deployed before the CT's 1a run | `sudo` package, user `phat` (password `*`), `/etc/sudoers.d/90-phat`, phat's authorized_keys. Root login and root's keys unchanged | `ssh phat@<ip> sudo -n true` exits 0 |
+| 1b (as phat) | add `ansible_user: phat`, `ansible_become: true`, `base_root_login: true` | Nothing (keys for phat and root still managed; `PermitRootLogin prohibit-password`) | a full services.yml run on that CT as phat, `changed=0 failed=0` |
 | 2 | remove `base_root_login: true` | `PermitRootLogin no` (sshd -t validated, restart: socket-activated sshd, E-097). Root's authorized_keys are left as they are, unmanaged, to keep rollback simple | `ssh root@<ip>` refused, `ssh phat@<ip> sudo -n true` works |
 | After the last CT | move the three vars to `containers: vars`, drop the host vars | Nothing | services.yml `--check` shows no change |
 
@@ -45,5 +45,5 @@ The assert "Root login stays on while Ansible uses root" in roles/base stops a r
 
 - **TMOUT** (roles/base idle-timeout.sh): phat's interactive shells and `sudo -i` get the 15 min timeout, as root's do today; Ansible's non-interactive shells skip it. No change needed.
 - **Alloy**: phat gets no extra groups (not `adm`, not `systemd-journal`). homelab-check's group drift check covers only user `alloy`, so it is unaffected.
-- **SudoUnexpected** (Loki ruler, ADR-004): today CTs have no sudo at all, so any `phat : … COMMAND=` line from a CT fires it. Each step 1b commit must add the CT to `monitoring_loki_sudo_allowed` and deploy the monitoring role before the first run as phat, or one expected alert reaches Discord. With NOPASSWD there are no "incorrect password" lines. "NOT in sudoers" still fires, for any user.
+- **SudoUnexpected** (Loki ruler, ADR-004): today CTs have no sudo at all, so any `phat : … COMMAND=` line from a CT fires it. Each step 1a commit must add the CT to `monitoring_loki_sudo_allowed`, and the monitoring role (`services.yml --limit monitoring`) must be deployed before that CT's 1a run: 1a's own done check (`sudo -n true`) is already a sudo by phat, so waiting for 1b lets one expected alert reach Discord. Amended 2026-11-23 from step 1b after CT 117's 1a fired SudoUnexpected (E-111). With NOPASSWD there are no "incorrect password" lines. "NOT in sudoers" still fires, for any user.
 - **CIS**: 4.7 (default accounts) and 5.4 (admin privileges on dedicated accounts) are rerated only after step 2 on every CT, not now.
