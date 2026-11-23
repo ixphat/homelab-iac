@@ -306,7 +306,7 @@
       "id": 5,
       "type": "bargauge",
       "title": "RAM %",
-      "description": "RAM use per host, share of its RAM (pve-exporter).",
+      "description": "RAM use per host, share of its RAM: CTs and pve from pve-exporter, VM 120 from its node_exporter (pve sees only ~0.2 GiB of the VM's RAM).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -323,7 +323,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "100 * pve_memory_usage_bytes{id=~\"lxc/.*|qemu/.*\"} / pve_memory_size_bytes * on(id) group_left(name) pve_guest_info{name=~\"$host\"}",
+          "expr": "100 * pve_memory_usage_bytes{id=~\"lxc/.*\"} / pve_memory_size_bytes * on(id) group_left(name) pve_guest_info{name=~\"$host\"}",
           "legendFormat": "{{name}}",
           "refId": "A"
         },
@@ -335,6 +335,15 @@
           "expr": "label_replace(100 * pve_memory_usage_bytes{id=~\"node/${host:regex}\"} / pve_memory_size_bytes, \"name\", \"pve\", \"\", \"\")",
           "legendFormat": "{{name}}",
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * (1 - node_memory_MemAvailable_bytes{instance=~\"$host\", instance!=\"pve\"} / node_memory_MemTotal_bytes)",
+          "legendFormat": "{{instance}}",
+          "refId": "C"
         }
       ],
       "fieldConfig": {
