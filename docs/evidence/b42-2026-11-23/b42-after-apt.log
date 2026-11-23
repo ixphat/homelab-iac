@@ -1,0 +1,90 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+22:26:47
+AUDIT-START
+AUDIT-END
+
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Listing...
+
+Start-Date: 2026-11-23  22:25:01
+Commandline: /usr/bin/apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold -o DPkg::Lock::Timeout=60 dist-upgrade
+Requested-By: phat (1000)
+Upgrade: libnet-dns-perl:amd64 (1.56-0+deb13u1, 1.57-0+deb13u1), dhcpcd-base:amd64 (1:10.1.0-11+deb13u4, 1:10.1.0-11+deb13u5), libnghttp2-14:amd64 (1.64.0-1.1+deb13u1, 1.64.0-1.1+deb13u2), libtemplate-perl:amd64 (2.27-1+b8, 2.27-1+deb13u1), libwww-perl:amd64 (6.78-1, 6.78-1+deb13u1), rrdcached:amd64 (1.7.2-4.2+pve4, 1.7.2-4.2+pve5), pve-qemu-kvm:amd64 (11.1.3-3, 11.1.3-4), swtpm-libs:amd64 (0.10.2+pve2, 0.10.2+pve3), swtpm-tools:amd64 (0.10.2+pve2, 0.10.2+pve3), libisns0t64:amd64 (0.101-1+b1, 0.101-1+deb13u1), librrds-perl:amd64 (1.7.2-4.2+pve4, 1.7.2-4.2+pve5), openssl-provider-legacy:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1), libfreetype6:amd64 (2.13.3+dfsg-1+deb13u1, 2.13.3+dfsg-1+deb13u2), swtpm:amd64 (0.10.2+pve2, 0.10.2+pve3), libefivar1t64:amd64 (38-3.1+b1, 38-3.1+deb13u1), libc6:amd64 (2.41-12+deb13u4, 2.41-12+deb13u5), locales:amd64 (2.41-12+deb13u4, 2.41-12+deb13u5), libefiboot1t64:amd64 (38-3.1+b1, 38-3.1+deb13u1), base-files:amd64 (13.8+deb13u7, 13.8+deb13u8), rsync:amd64 (3.5.0+ds1-0+deb13u1, 3.5.0+ds1-0+deb13u2), proxmox-firewall:amd64 (1.2.5, 1.2.6), libc-l10n:amd64 (2.41-12+deb13u4, 2.41-12+deb13u5), sudo:amd64 (1.9.16p2-3+deb13u2, 1.9.16p2-3+deb13u5), libc-bin:amd64 (2.41-12+deb13u4, 2.41-12+deb13u5), libssl3t64:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1), librrd8t64:amd64 (1.7.2-4.2+pve4, 1.7.2-4.2+pve5), intel-microcode:amd64 (3.20251111.1~deb13u1, 3.20260925.1~deb13u1), openssl:amd64 (3.5.7-1~deb13u3, 3.5.9-1~deb13u1)
+End-Date: 2026-11-23  22:25:30
+intel-microcode	3.20260925.1~deb13u1
+libc6:amd64	2.41-12+deb13u5
+libssl3t64:amd64	3.5.9-1~deb13u1
+openssl	3.5.9-1~deb13u1
+proxmox-firewall	1.2.6
+pve-firewall	6.0.8
+pve-qemu-kvm	11.1.3-4
+sudo	1.9.16p2-3+deb13u5
+Status: enabled/running
+active
+running-qemu: 11.1.3
+/usr/bin/qemu-system-x86_64 (deleted)
+proxmox-ve: 9.2.0 (running kernel: 7.0.14-30-pve)
+pve-manager: 9.2.32 (running version: 9.2.32/60a22e26e411402f)
+proxmox-kernel-helper: 9.2.1
+proxmox-kernel-7.0: 7.0.14-30
+proxmox-kernel-7.0.14-30-pve-signed: 7.0.14-30
+proxmox-kernel-7.0.14-29-pve-signed: 7.0.14-29
+proxmox-kernel-7.0.2-6-pve-signed: 7.0.2-6
+ceph-fuse: 19.2.6-pve4
+corosync: 3.2.0-pve1
+criu: 4.1.1-1
+frr-pythontools: 10.6.1-1+pve3
+ifupdown2: 3.3.0-1+pmx14
+intel-microcode: 3.20260925.1~deb13u1
+ksm-control-daemon: 1.5-1
+libjs-extjs: 7.0.0-9
+libproxmox-acme-perl: 1.7.3
+libproxmox-backup-qemu0: 2.0.4
+libproxmox-rs-perl: 0.4.3
+libpve-access-control: 9.2.2
+libpve-apiclient-perl: 3.4.3
+libpve-cluster-api-perl: 9.1.12
+libpve-cluster-perl: 9.1.12
+libpve-common-perl: 9.2.12
+libpve-guest-common-perl: 6.0.11
+libpve-http-server-perl: 6.0.7
+libpve-network-perl: 1.6.10
+libpve-notify-perl: 9.1.12
+libpve-rs-perl: 0.16.3
+libpve-storage-perl: 9.1.18
+libspice-server1: 0.15.2-1+b1
+lvm2: 2.03.31-2+pmx1
+lxc-pve: 7.0.0-2
+lxcfs: 7.0.0-pve1
+novnc-pve: 1.7.0-3
+proxmox-backup-client: 4.2.14-1
+proxmox-backup-file-restore: 4.2.14-1
+proxmox-backup-restore-image: 1.1.0
+proxmox-enterprise-support-keyring: 1.1
+proxmox-firewall: 1.2.6
+proxmox-kernel-helper: 9.2.1
+proxmox-mail-forward: 1.2.0
+proxmox-mini-journalreader: 1.7
+proxmox-offline-mirror-helper: 0.8.0
+proxmox-widget-toolkit: 5.2.15
+pve-cluster: 9.1.12
+pve-container: 6.1.24
+pve-docs: 9.2.15
+pve-edk2-firmware: 4.2026.08-1
+pve-esxi-import-tools: 1.0.1
+pve-firewall: 6.0.8
+pve-firmware: 3.18-9
+pve-ha-manager: 5.2.6
+pve-i18n: 3.11.0
+pve-notify-worker: 1.2.0
+pve-qemu-kvm: 11.1.3-4
+pve-xtermjs: 6.0.0-3
+qemu-server: 9.2.20
+smartmontools: 7.5-pve2
+spiceterm: 3.4.2
+swtpm: 0.10.2+pve3
+vncterm: 1.9.2
+zfsutils-linux: 2.4.4-pve1
+22:26:49

@@ -1,0 +1,41 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+22:22:47
+Status: enabled/running
+active
+enabled
+no-nftables-line
+local hostname: pve
+local IP address: 192.168.1.42
+network auto detect: 192.168.1.0/24
+using user defined local_network: 192.168.1.42
+-N PVEFW-HOST-IN
+-A PVEFW-HOST-IN -i lo -j ACCEPT
+-A PVEFW-HOST-IN -m conntrack --ctstate INVALID -j DROP
+-A PVEFW-HOST-IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A PVEFW-HOST-IN -m conntrack --ctstate INVALID,NEW -j PVEFW-smurfs
+-A PVEFW-HOST-IN -p 2 -j RETURN
+-A PVEFW-HOST-IN -i tailscale0 -p tcp -m multiport --dports 22,443,8006 -j RETURN
+-A PVEFW-HOST-IN -p udp -m udp --dport 41641 -j RETURN
+-A PVEFW-HOST-IN -s 192.168.1.16/32 -p tcp -m multiport --dports 8006,9100 -j RETURN
+-A PVEFW-HOST-IN -p icmp -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 8006 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 5900:5999 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 3128 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 22 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 60000:60050 -j RETURN
+-A PVEFW-HOST-IN -j PVEFW-Drop
+-A PVEFW-HOST-IN -j DROP
+-A PVEFW-HOST-IN -m comment --comment "PVESIG:58YEZNQr7t1j6gcqNEAKI2tAWRg"
+[OPTIONS]
+enable: 1
+
+[RULES]
+# Owner's PCs via the tailnet (Tailscale policy limits who), GUI via serve on 443
+IN ACCEPT -i tailscale0 -p tcp -dport 22,443,8006
+# Tailscale direct connections (else it falls back to relays)
+IN ACCEPT -p udp -dport 41641
+# Monitoring: pve-exporter (API), node_exporter
+IN ACCEPT -source 192.168.1.16 -p tcp -dport 8006,9100
+IN ACCEPT -p icmp
+22:22:48

@@ -1,0 +1,71 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+22:37:55
+ 22:37:55 up 9 min,  1 user,  load average: 0.15, 0.38, 0.33
+7.0.14-30-pve
+      VMID NAME                 STATUS     MEM(MiB)   BOOTDISK(GiB) PID       
+       120 docker               running    12288             64.00 2052      
+VMID       Status     Lock         Name                
+113        running                 tailscale           
+114        running                 pihole              
+115        running                 caddy               
+116        running                 monitoring          
+117        running                 gatus               
+118        running                 authelia            
+intel-microcode	3.20260925.1~deb13u1
+libc6:amd64	2.41-12+deb13u5
+libssl3t64:amd64	3.5.9-1~deb13u1
+openssl	3.5.9-1~deb13u1
+proxmox-firewall	1.2.6
+pve-firewall	6.0.8
+pve-qemu-kvm	11.1.3-4
+sudo	1.9.16p2-3+deb13u5
+Nov 23 22:28:44 pve kernel: SRBDS: Mitigation: Microcode
+Nov 23 22:28:44 pve kernel: microcode: Current revision: 0x000000fa
+Nov 23 22:28:44 pve kernel: microcode: Updated early from: 0x000000f4
+microcode	: 0xfa
+running-qemu: 11.1.3
+/usr/bin/qemu-system-x86_64
+TARGET       SOURCE    FSTYPE OPTIONS
+/mnt/data1tb /dev/sdb1 ext4   rw,relatime
+Status: enabled/running
+active
+enabled
+no-nftables-line
+local hostname: pve
+local IP address: 192.168.1.42
+network auto detect: 192.168.1.0/24
+using user defined local_network: 192.168.1.42
+-N PVEFW-HOST-IN
+-A PVEFW-HOST-IN -i lo -j ACCEPT
+-A PVEFW-HOST-IN -m conntrack --ctstate INVALID -j DROP
+-A PVEFW-HOST-IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A PVEFW-HOST-IN -m conntrack --ctstate INVALID,NEW -j PVEFW-smurfs
+-A PVEFW-HOST-IN -p 2 -j RETURN
+-A PVEFW-HOST-IN -i tailscale0 -p tcp -m multiport --dports 22,443,8006 -j RETURN
+-A PVEFW-HOST-IN -p udp -m udp --dport 41641 -j RETURN
+-A PVEFW-HOST-IN -s 192.168.1.16/32 -p tcp -m multiport --dports 8006,9100 -j RETURN
+-A PVEFW-HOST-IN -p icmp -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 8006 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 5900:5999 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 3128 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 22 -j RETURN
+-A PVEFW-HOST-IN -p tcp -m set --match-set PVEFW-0-management-v4 src -m tcp --dport 60000:60050 -j RETURN
+-A PVEFW-HOST-IN -j PVEFW-Drop
+-A PVEFW-HOST-IN -j DROP
+-A PVEFW-HOST-IN -m comment --comment "PVESIG:58YEZNQr7t1j6gcqNEAKI2tAWRg"
+[OPTIONS]
+enable: 1
+
+[RULES]
+# Owner's PCs via the tailnet (Tailscale policy limits who), GUI via serve on 443
+IN ACCEPT -i tailscale0 -p tcp -dport 22,443,8006
+# Tailscale direct connections (else it falls back to relays)
+IN ACCEPT -p udp -dport 41641
+# Monitoring: pve-exporter (API), node_exporter
+IN ACCEPT -source 192.168.1.16 -p tcp -dport 8006,9100
+IN ACCEPT -p icmp
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1795448279.672,"16"]}]}}
+{"status":"success","data":{"resultType":"vector","result":[]}}
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"alertname":"Watchdog","alertstate":"firing"},"value":[1795448280.955,"1"]}]}}
+22:38:00

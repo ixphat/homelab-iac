@@ -1,0 +1,28 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+
+PLAY [Proxmox host baseline] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [pve]
+
+TASK [Apt full-upgrade] ********************************************************
+Calculating upgrade...
+The following packages will be upgraded:
+  base-files dhcpcd-base intel-microcode libc-bin libc-l10n libc6
+  libefiboot1t64 libefivar1t64 libfreetype6 libisns0t64 libnet-dns-perl
+  libnghttp2-14 librrd8t64 librrds-perl libssl3t64 libtemplate-perl
+  libwww-perl locales openssl openssl-provider-legacy proxmox-firewall
+  pve-qemu-kvm rrdcached rsync sudo swtpm swtpm-libs swtpm-tools
+28 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+changed: [pve]
+
+TASK [Find newest installed kernel] ********************************************
+ok: [pve]
+
+TASK [Warn if a reboot is needed (never reboots by itself)] ********************
+skipping: [pve]
+
+PLAY RECAP *********************************************************************
+pve                        : ok=3    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
