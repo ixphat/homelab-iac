@@ -1,0 +1,38 @@
+# ADR-010: Authelia, not Authentik, for SSO
+
+- Status: accepted (owner and advisor, 2026-11-23). Records a choice made when Authelia was built (B-17b, E-063); nothing changes
+- Date: 2026-11-23
+- Related: CT 118 (`roles/authelia`), B-17b, E-063, E-066, E-068, E-110, R-023, CIS 5.4, 6.3, 6.5
+
+## Context
+
+- One user (the owner) signs in to every app; the household uses none of them.
+- What the lab needs from an identity provider: forward-auth for apps without their own login (Caddy `forward_auth`, `auth: true` in `caddy_proxies`) and OIDC for apps that have one (Grafana, both Immich instances, ezBookkeeping), each with two factors.
+- One pve host with 24 GB RAM runs every service, Immich's two instances and their ML containers included.
+- Everything else here is configuration as code: reviewed as a git diff, applied with `--check --diff` first (ADR-002, portfolio goal).
+
+## Options
+
+| | Authelia | Authentik |
+|---|---|---|
+| Parts | One Go binary (Debian package, pinned) | Server + worker + PostgreSQL (Redis too in older releases) |
+| Memory | Tens of MB | Vendor minimum 2 GB RAM, 2 CPU cores for the stack |
+| Config | One YAML file + secret files, rendered by Ansible (`roles/authelia/templates/configuration.yml.j2`), every change a reviewable diff | Mostly in its database via the admin UI; blueprints (YAML) exist but the running state lives in PostgreSQL |
+| Backup of state | Small SQLite DB (2FA devices, consent), vzdump | PostgreSQL dump + media |
+| Features | Forward-auth, OIDC provider, TOTP/WebAuthn, file or LDAP user backend | All of that plus SAML, LDAP/RADIUS outposts, enrollment and recovery flows, multi-tenant UI |
+
+## Decision
+
+**Authelia.** It covers both needs (forward-auth and OIDC with two factors), costs tens of MB instead of about 2 GB, and its whole config is in git where a change is reviewed as a diff. Authentik's extra features (SAML, LDAP outposts, self-service enrollment, user management in a UI) serve many users; this lab has one.
+
+## Consequences
+
+- Users live in `users.yml`, rendered from ansible-vault; password reset in the portal is off, so a password change is a vault edit and a `--limit authelia` run (done this way in E-110).
+- No admin UI: every setting is a commit. The audit trail is git history plus the evidence log.
+- File backend and SQLite tie Authelia to one instance; fine for one user, not for high availability.
+
+## Revisit when
+
+- A second real user needs their own account, groups or self-service password reset;
+- An app needs SAML or LDAP that Authelia can't provide;
+- Authelia stops shipping security fixes for the pinned major version.
