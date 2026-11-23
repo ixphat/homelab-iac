@@ -1105,8 +1105,8 @@
     {
       "id": 18,
       "type": "stat",
-      "title": "smartd messages (pve, 24 h)",
-      "description": "smartd's own log lines, by level. No SMART exporter is installed, so this is the only disk-health signal: anything above info needs a look (journalctl -u smartmontools on pve).",
+      "title": "smartd warnings (pve, 24 h)",
+      "description": "smartd log lines at warning or worse. No SMART exporter is installed, so this is the only disk-health signal: above 0, run journalctl -u smartmontools on pve.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -1123,9 +1123,10 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (level) (count_over_time({host=\"pve\", unit=\"smartmontools.service\"}[24h]))",
-          "legendFormat": "{{level}}",
-          "queryType": "instant",
+          "expr": "sum(count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=~\"warning|error|crit\"}[24h]))",
+          "legendFormat": "warnings and worse",
+          "queryType": "range",
+          "step": "1h",
           "refId": "A"
         }
       ],
@@ -1135,8 +1136,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "blue",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
               }
             ]
           },
@@ -1145,38 +1150,7 @@
           },
           "noValue": "0"
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "warning|error|crit"
-            },
-            "properties": [
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "green",
-                      "value": null
-                    },
-                    {
-                      "color": "red",
-                      "value": 1
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "mode": "thresholds"
-                }
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "reduceOptions": {
@@ -1186,7 +1160,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "none",
         "textMode": "value_and_name",
         "justifyMode": "auto"
@@ -1311,8 +1285,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(probe_ssl_earliest_cert_expiry{job=\"blackbox\"} - time()) / 86400",
-          "legendFormat": "{{instance}}",
+          "expr": "label_replace((probe_ssl_earliest_cert_expiry{job=\"blackbox\"} - time()) / 86400, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
+          "legendFormat": "{{site}}",
           "refId": "A"
         }
       ],
@@ -1396,7 +1370,7 @@
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "orange",
                 "value": 99
               },
               {
@@ -1409,22 +1383,18 @@
             "mode": "thresholds"
           },
           "decimals": 2,
-          "min": 90,
+          "min": 95,
           "max": 100
         },
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
         "orientation": "horizontal",
+        "displayMode": "basic",
         "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 16
       }
     },
     {
@@ -1479,7 +1449,7 @@
                 "value": null
               },
               {
-                "color": "yellow",
+                "color": "orange",
                 "value": 99
               },
               {
@@ -1498,16 +1468,12 @@
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
         "orientation": "horizontal",
+        "displayMode": "basic",
         "showUnfilled": true,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 16
       }
     },
     {
@@ -1817,8 +1783,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
               }
             ]
           },
@@ -1876,8 +1846,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
               }
             ]
           },
@@ -1935,8 +1909,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
               }
             ]
           },
@@ -2027,7 +2005,8 @@
           },
           "expr": "sum by (host, level) (count_over_time({host=~\"$host\", level=~\"crit|error|warning\"}[24h]))",
           "legendFormat": "{{host}} {{level}}",
-          "queryType": "instant",
+          "queryType": "range",
+          "step": "1h",
           "refId": "A"
         }
       ],
@@ -2116,7 +2095,7 @@
               "Time": true
             },
             "renameByName": {
-              "Value": "logins"
+              "Value #A": "logins"
             }
           }
         }
@@ -2169,7 +2148,7 @@
               "Time": true
             },
             "renameByName": {
-              "Value": "commands"
+              "Value #A": "commands"
             }
           }
         }
@@ -2222,7 +2201,7 @@
               "Time": true
             },
             "renameByName": {
-              "Value": "requests"
+              "Value #A": "requests"
             }
           }
         }
