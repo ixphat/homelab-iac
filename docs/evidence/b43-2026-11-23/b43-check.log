@@ -1,0 +1,415 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+
+PLAY [Proxmox host baseline] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [pve]
+
+TASK [Read PVE version] ********************************************************
+ok: [pve]
+
+TASK [Require PVE 9 (repo config below is for trixie)] *************************
+ok: [pve] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Disable enterprise repos] ************************************************
+ok: [pve] => (item=pve-enterprise)
+ok: [pve] => (item=ceph)
+
+TASK [Enable no-subscription repo] *********************************************
+ok: [pve]
+
+TASK [Unattended-upgrades (Debian-Security only)] ******************************
+included: base for pve
+
+TASK [base : Install unattended-upgrades] **************************************
+ok: [pve]
+
+TASK [base : Security updates only, never reboot] ******************************
+ok: [pve]
+
+TASK [base : Run it daily] *****************************************************
+ok: [pve]
+
+TASK [Remove the old inline policy file] ***************************************
+ok: [pve]
+
+TASK [Time zone] ***************************************************************
+included: base for pve
+
+TASK [base : Time zone] ********************************************************
+ok: [pve]
+
+TASK [Idle shell timeout] ******************************************************
+included: base for pve
+
+TASK [base : Idle shell timeout (TMOUT)] ***************************************
+ok: [pve]
+
+TASK [Log retention] ***********************************************************
+included: base for pve
+
+TASK [base : Drop-in folder for journald] **************************************
+ok: [pve]
+
+TASK [base : Journald keeps at most 90 days] ***********************************
+ok: [pve]
+
+TASK [Log shipping (Alloy)] ****************************************************
+included: alloy for pve
+
+TASK [alloy : Grafana signing key] *********************************************
+ok: [pve]
+
+TASK [alloy : Grafana repo] ****************************************************
+ok: [pve]
+
+TASK [alloy : Pin Alloy 1.21.3-1] **********************************************
+ok: [pve]
+
+TASK [alloy : Install Alloy] ***************************************************
+ok: [pve]
+
+TASK [alloy : Alloy reads only the journal] ************************************
+ok: [pve]
+
+TASK [alloy : ACL tool for alloy_files] ****************************************
+ok: [pve]
+
+TASK [alloy : User alloy may read alloy_files] *********************************
+ok: [pve] => (item=/var/log/pveproxy/access.log r)
+ok: [pve] => (item=/var/log/pveproxy x)
+ok: [pve] => (item=/var/log/pveproxy default:r)
+
+TASK [alloy : Config folder read-only for alloy] *******************************
+ok: [pve]
+
+TASK [alloy : Read Loki cert] **************************************************
+ok: [pve -> monitoring(192.168.1.16)]
+
+TASK [alloy : Pinned Loki cert] ************************************************
+ok: [pve]
+
+TASK [alloy : Alloy flags] *****************************************************
+ok: [pve]
+
+TASK [alloy : Alloy config] ****************************************************
+ok: [pve]
+
+TASK [alloy : Alloy drop-in folder] ********************************************
+ok: [pve]
+
+TASK [alloy : Alloy drop-in (sandbox)] *****************************************
+ok: [pve]
+
+TASK [alloy : Enable Alloy] ****************************************************
+ok: [pve]
+
+TASK [Drop-in folder for apt-daily-upgrade] ************************************
+ok: [pve]
+
+TASK [Ping healthchecks.io (ntfy) after the daily upgrade run] *****************
+ok: [pve]
+
+TASK [Enable apt-daily-upgrade timer] ******************************************
+ok: [pve]
+
+TASK [Read apt-daily-upgrade timer state] **************************************
+ok: [pve]
+
+TASK [Apt-daily-upgrade timer is active] ***************************************
+ok: [pve] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Set host DNS] ************************************************************
+ok: [pve]
+
+TASK [Read data disk filesystem info] ******************************************
+ok: [pve]
+
+TASK [Require the expected ext4 "data1tb" disk] ********************************
+ok: [pve] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Mount data disk via fstab (mount only)] **********************************
+ok: [pve]
+
+TASK [Check for backup-hdd storage] ********************************************
+ok: [pve]
+
+TASK [Add backup-hdd storage] **************************************************
+skipping: [pve]
+
+TASK [Read local storage content types] ****************************************
+ok: [pve]
+
+TASK [Allow import content on local] *******************************************
+skipping: [pve]
+
+TASK [Folders for virtiofs mappings] *******************************************
+ok: [pve] => (item=/mnt/data1tb/immich-family)
+ok: [pve] => (item=/mnt/data1tb/immich-camellia)
+
+TASK [Read directory mappings] *************************************************
+ok: [pve]
+
+TASK [Create directory mappings] ***********************************************
+skipping: [pve] => (item={'key': 'immich-family', 'value': '/mnt/data1tb/immich-family'}) 
+skipping: [pve] => (item={'key': 'immich-camellia', 'value': '/mnt/data1tb/immich-camellia'}) 
+skipping: [pve]
+
+TASK [Existing directory mappings point to the right path] *********************
+ok: [pve] => (item=immich-camellia)
+ok: [pve] => (item=immich-family)
+
+TASK [Vzdump hook (pings healthchecks.io "vzdump" only when every guest succeeded)] ***
+ok: [pve]
+
+TASK [Check for nightly backup job] ********************************************
+ok: [pve]
+
+TASK [Create nightly backup job] ***********************************************
+skipping: [pve]
+
+TASK [Update nightly backup job] ***********************************************
+skipping: [pve]
+
+TASK [Discord webhook URL looks right] *****************************************
+ok: [pve]
+
+TASK [Discord webhook URL for homelab-check (root only)] ***********************
+ok: [pve]
+
+TASK [Healthchecks.io ping URL] ************************************************
+ok: [pve]
+
+TASK [Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry, nftables drift)] ***
+--- before: /usr/local/sbin/homelab-check
++++ after: /usr/local/sbin/homelab-check
+@@ -1,7 +1,8 @@
+ #!/bin/bash
+ # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
+ # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
+-# user alloy on a log shipper is in any group besides systemd-journal, or a known token expires within 30 days.
++# user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
++# or proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43).
+ # --test sends one message regardless. Silent when all is fine.
+ set -euo pipefail
+ msgs=()
+@@ -88,6 +89,17 @@
+ else
+   msgs+=("docker: could not read user alloy's groups (Alloy not installed?)")
+ fi
++# B-43: proxmox-firewall is active but idle; it applies rules only with "nftables: 1" in host.fw, and the B-10 rules are pve-firewall's (iptables)
++if ! fw=$(cat /etc/pve/nodes/pve/host.fw); then
++  msgs+=("homelab-check could not read /etc/pve/nodes/pve/host.fw (B-10 firewall rules)")
++elif grep -qE '^[[:space:]]*nftables[[:space:]]*:' <<<"$fw"; then
++  msgs+=("host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43)")
++fi
++if tables=$(nft list tables); then
++  [[ -n $tables ]] && msgs+=("nft tables on pve, expected none: $(xargs <<<"$tables") (B-43)")
++else
++  msgs+=("homelab-check could not run nft list tables")
++fi
+ [[ -z ${msgs[*]:-} ]] && exit 0
+ # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
+ kind="check"
+
+changed: [pve]
+
+TASK [Homelab-check service and daily timer] ***********************************
+ok: [pve] => (item=homelab-check.service)
+ok: [pve] => (item=homelab-check.timer)
+
+TASK [Enable homelab-check timer] **********************************************
+ok: [pve]
+
+TASK [Off-site passwords are plain alphanumeric] *******************************
+skipping: [pve]
+
+TASK [Install restic] **********************************************************
+skipping: [pve]
+
+TASK [Off-site repo and logins (root only)] ************************************
+skipping: [pve]
+
+TASK [Off-site copy script (newest vzdump of every guest)] *********************
+skipping: [pve]
+
+TASK [Off-site copy service and weekly timer] **********************************
+skipping: [pve] => (item=offsite-copy.service) 
+skipping: [pve] => (item=offsite-copy.timer) 
+skipping: [pve]
+
+TASK [Enable off-site copy timer] **********************************************
+skipping: [pve]
+
+TASK [Read notification endpoints and matchers] ********************************
+ok: [pve] => (item=endpoints/webhook)
+ok: [pve] => (item=matchers)
+
+TASK [Create it (body/header/secret values are base64 per pvesh usage)] ********
+skipping: [pve]
+
+TASK [Keep its url and body current] *******************************************
+skipping: [pve]
+
+TASK [PVE matcher "discord-alerts" (warnings and errors)] **********************
+skipping: [pve]
+
+TASK [Install sudo] ************************************************************
+ok: [pve]
+
+TASK [Create user phat] ********************************************************
+ok: [pve]
+
+TASK [Deploy phat's SSH keys] **************************************************
+ok: [pve]
+
+TASK [Check for phat@pam in Proxmox] *******************************************
+ok: [pve]
+
+TASK [Add phat@pam to Proxmox] *************************************************
+skipping: [pve]
+
+TASK [Give phat@pam Administrator role] ****************************************
+skipping: [pve]
+
+TASK [Check for TofuLXC role] **************************************************
+ok: [pve]
+
+TASK [Create or update TofuLXC role] *******************************************
+skipping: [pve]
+
+TASK [Add tofu@pve user (no password, token only)] *****************************
+skipping: [pve]
+
+TASK [Give tofu@pve the TofuLXC role] ******************************************
+skipping: [pve]
+
+TASK [Create or update TofuVM role] ********************************************
+skipping: [pve]
+
+TASK [Give tofu@pve the TofuVM role on its VMs] ********************************
+skipping: [pve] => (item=120) 
+skipping: [pve]
+
+TASK [Let tofu@pve use the directory mappings] *********************************
+skipping: [pve] => (item=immich-family) 
+skipping: [pve] => (item=immich-camellia) 
+skipping: [pve]
+
+TASK [Check for tofu@pve API token] ********************************************
+ok: [pve]
+
+TASK [Create tofu@pve tokens] **************************************************
+skipping: [pve] => (item=expertbook) 
+skipping: [pve] => (item=fedora) 
+skipping: [pve]
+
+TASK [Show token secret (SAVE IT NOW, shown only once)] ************************
+skipping: [pve] => (item=expertbook) 
+skipping: [pve] => (item=fedora) 
+skipping: [pve]
+
+TASK [Add prometheus@pve user (no password, token only)] ***********************
+skipping: [pve]
+
+TASK [Check for prometheus@pve API token] **************************************
+ok: [pve]
+
+TASK [Create prometheus@pve!exporter token] ************************************
+skipping: [pve]
+
+TASK [Give prometheus@pve and its token PVEAuditor] ****************************
+skipping: [pve] => (item=users prometheus@pve) 
+skipping: [pve] => (item=tokens prometheus@pve!exporter) 
+skipping: [pve]
+
+TASK [Show exporter token secret (SAVE IT NOW in vault as vault_pve_exporter_token, shown only once)] ***
+skipping: [pve]
+
+TASK [Host metrics for Prometheus] *********************************************
+included: node_exporter for pve
+
+TASK [node_exporter : Install node_exporter] ***********************************
+ok: [pve]
+
+TASK [node_exporter : Flags for node_exporter] *********************************
+ok: [pve]
+
+TASK [node_exporter : Drop-in folder] ******************************************
+ok: [pve]
+
+TASK [node_exporter : Allow only the monitoring LXC] ***************************
+ok: [pve]
+
+TASK [node_exporter : Enable node_exporter] ************************************
+ok: [pve]
+
+TASK [Tailscale on pve] ********************************************************
+included: tailscale for pve
+
+TASK [tailscale : Add Tailscale signing key] ***********************************
+ok: [pve]
+
+TASK [tailscale : Add Tailscale repo] ******************************************
+ok: [pve]
+
+TASK [tailscale : Unattended-upgrades also take Tailscale] *********************
+ok: [pve]
+
+TASK [tailscale : Install Tailscale] *******************************************
+ok: [pve]
+
+TASK [tailscale : Use userspace networking] ************************************
+skipping: [pve]
+
+TASK [tailscale : Apply tailscaled flags now] **********************************
+
+TASK [tailscale : Read Tailscale state] ****************************************
+ok: [pve]
+
+TASK [tailscale : Join tailnet] ************************************************
+skipping: [pve]
+
+TASK [tailscale : Keep hostname and routes in sync] ****************************
+skipping: [pve]
+
+TASK [tailscale : Publish local URL on the tailnet] ****************************
+skipping: [pve]
+
+TASK [tailscale : Read serve/funnel config] ************************************
+ok: [pve]
+
+TASK [tailscale : Funnel is off] ***********************************************
+ok: [pve] => {
+    "changed": false,
+    "msg": "All assertions passed"
+}
+
+TASK [Firewall config staging folder] ******************************************
+ok: [pve]
+
+TASK [Firewall config (staged)] ************************************************
+ok: [pve] => (item=cluster.fw)
+ok: [pve] => (item=host.fw)
+
+TASK [Firewall config (install into /etc/pve when it differs)] *****************
+skipping: [pve] => (item=cluster.fw) 
+skipping: [pve] => (item=host.fw) 
+skipping: [pve]
+
+TASK [SSH key-only, no root login] *********************************************
+ok: [pve]
+
+PLAY RECAP *********************************************************************
+pve                        : ok=80   changed=1    unreachable=0    failed=0    skipped=33   rescued=0    ignored=0   
+

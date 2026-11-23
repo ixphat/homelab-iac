@@ -1,0 +1,12 @@
+Identity added: /home/phat/.ssh/id_ed25519 (phat@expertbook-wsl)
+Lifetime set to 00:30:00
+23:08:37
+exit=0
+exit=0
+NEXT                        LEFT LAST                        PASSED UNIT                ACTIVATES
+Tue 2026-11-24 08:00:00 +07   8h Mon 2026-11-23 08:00:06 +07      - homelab-check.timer homelab-check.service
+
+1 timers listed.
+Pass --all to see loaded but inactive timers, too.
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"Watchdog"},"annotations":{},"state":"firing","activeAt":"2026-11-23T15:29:31.845254589Z","value":"1e+00"}]}}
+23:08:53
