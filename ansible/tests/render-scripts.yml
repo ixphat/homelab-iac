@@ -56,6 +56,7 @@
           - script is not search('[{][{]|[{][%]')
           - "'mon=116' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'pct exec 117 -- id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'vm_exec 120 id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/app-backup')"
       vars:
         script: "{{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup') }}"

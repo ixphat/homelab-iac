@@ -317,9 +317,12 @@
           # B-13: Grafana's homepage token expires 2027-11-16; after renewing it, put the new date here
           (( $(date +%s) >= $(date -d '2027-11-16 -30 days' +%s) )) && msgs+=("Grafana homepage token expires 2027-11-16: renew it (B-13)")
           # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
-          # shortcut: VMs are skipped (no pct exec); add a check before VM 120 joins group alloy
-          {% for h in groups['alloy'] | default([]) if h == 'pve' or h in groups['containers'] %}
-          if g=$({{ '' if h == 'pve' else 'pct exec ' ~ (100 + (hostvars[h]['ansible_host'].split('.')[-1] | int)) ~ ' -- ' }}id -nG alloy); then
+          # VMs via the guest agent: qm guest exec prints JSON with out-data and exitcode
+          vm_out='import json, sys; d = json.load(sys.stdin); print(d.get("out-data", ""), end=""); sys.exit(d.get("exitcode", 1))'
+          vm_exec() { qm guest exec "$1" -- "${@:2}" | python3 -c "$vm_out"; }
+          {% for h in groups['alloy'] | default([]) %}
+          {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
+          if g=$({{ '' if h == 'pve' else ('pct exec ' ~ vmid ~ ' -- ') if h in groups['containers'] else ('vm_exec ' ~ vmid ~ ' ') }}id -nG alloy); then
             extra=$(tr ' ' '\n' <<<"$g" | grep -vxE 'alloy|systemd-journal' | xargs || true)
             [[ -n $extra ]] && msgs+=("{{ h }}: user alloy is also in: ${extra} (expected only systemd-journal; rerun roles/alloy)")
           else
