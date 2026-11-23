@@ -62,6 +62,7 @@ cd ~/homelab-iac && git pull --ff-only && git status -sb && rbw unlock && rbw sy
 - *Agent:* Gatus API 18/18 green; Loki `/ready`; `count(ALERTS{alertstate="firing", alertname!="Watchdog"})` = 0.
 - Backup point: the nightly vzdump of all 7 guests (job `nightly`, storage `backup-hdd`) is the restore point, as in E-075. A pve upgrade does not touch guest disks, so no extra guest snapshots are taken. pve itself has no snapshot: rollback is per package (section 5).
 - Stop if: pull is not a fast-forward, `rbw sync` fails (rbw must have a fresh cache: Vaultwarden is down during the reboot), last vzdump not OK, a vzdump is running, anything in Gatus is red, an alert is firing, thin pool data ≥ 85 % or metadata ≥ 80 %, or the package list has a stop-class package (above).
+- Gate: the real run (2b) starts only after the agent says GO, once every pre-check answer is in (incl. the owner's healthchecks.io and Discord answers); on 2026-11-23 that answer came after the real run had started (deviation, E-118).
 
 ### 1b. Firewall baseline (read-only)
 
@@ -108,6 +109,7 @@ cd ~/homelab-iac && rbw unlock && rbw sync && ssh-agent bash -c 'scripts/rbw-ssh
 
 - Note the time. Watch the console: boot menu, kernel, no POST halt. pve answers SSH after ~2 min; guests start by `onboot`; expect GuestDown/SiteDown in Discord, resolving by themselves.
 - Wait for Loki: it needed ~14–16 min after earlier cold boots (LokiNotReady fires only after 20 min); on 2026-11-23 it was ready about 1 min after pve booted (E-118). *Agent* polls `/ready` and Gatus until 18/18.
+- Tailnet rule: no tailnet to pve 10 min after the reboot → owner starts the console checks below; 20 min → STOP and report to the advisor.
 - If pve does not come back: console. `journalctl -b -p err`, `systemctl --failed`, `findmnt /mnt/data1tb` (never format, partition or wipe it). Locked out of SSH/GUI: `pve-firewall stop` at the console (break-glass, CLAUDE.md), then section 4c.
 - Optional, not part of B-42: a vsock device for VM 120 would stop the `systemd-ssh-generator` "AF_VSOCK CID" errors (~11/day, accepted in E-115). It needs a full VM stop/start, which this reboot gives; decide and prepare it as its own change before step 3, otherwise skip. **Skipped 2026-11-23, decided by advisor** (B-42 kept to the 28 packages).
 
@@ -154,7 +156,7 @@ Any rollback = incident entry (next INC number) and an evidence line.
 - Before step 2: anything listed under 1.
 - Check run: removal, unexpected package, or a change outside `Apt full-upgrade`.
 - After apt: `dpkg --audit` not empty.
-- After the reboot: pve not back in 10 min, a guest not running after 10 min, `/mnt/data1tb` not mounted, Loki not ready after 25 min, Gatus not 18/18 after 25 min, any firewall deviation in 4c.
+- After the reboot: pve not back on the tailnet in 20 min (console checks from 10 min, section 3), a guest not running after 10 min, `/mnt/data1tb` not mounted, Loki not ready after 25 min, Gatus not 18/18 after 25 min, any firewall deviation in 4c.
 - Clock: it is past 01:00 before step 2b, or a step would run inside 02:00–03:30.
 
 ## 7. Evidence
