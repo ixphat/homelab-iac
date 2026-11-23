@@ -40,7 +40,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 7.3 | Automated OS patching | 🟡 | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089 | — | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075 | R-004, R-005 | B-35 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
-| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113 | R-006, R-048 | — |
+| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113 | R-006, R-048 | B-40 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113 | R-035 | — |
 | 9.1 | Supported browsers and email clients | 🟡 | — | — | E-009 | — | B-02 |
 | 9.2 | DNS filtering | 🟡 | [ADR-001-pihole-tailscale-dns](decisions/ADR-001-pihole-tailscale-dns.md) | [`ansible/roles/pihole`](../ansible/roles/pihole) | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | — |

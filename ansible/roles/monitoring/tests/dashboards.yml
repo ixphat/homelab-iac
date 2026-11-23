@@ -1,0 +1,46 @@
+# Dashboard checks, no host or vault needed (B-40). From ansible/:
+#   ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml
+# Every panel and query uses a provisioned datasource uid; the alert panels run the deployed rule query
+- name: Check the provisioned Grafana dashboards
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../defaults/main.yml # rule thresholds and regexes as deployed
+  vars:
+    re: "{{ monitoring_loki_re }}"
+    files: "{{ query('ansible.builtin.fileglob', playbook_dir ~ '/../files/dashboards/*.json') }}"
+    # uids in the "Grafana datasource" task (lookup text is never templated)
+    provisioned: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | regex_findall('\\n +uid: (\\S+)') }}"
+    rules: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2') | from_yaml).groups[0].rules }}"
+  tasks:
+    - name: One dashboard, its datasources exist
+      ansible.builtin.assert:
+        that:
+          - files | map('basename') | list == ['overview.json']
+          - provisioned | sort == ['loki', 'prometheus']
+      vars:
+        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
+
+    - name: Every panel, query and variable uses a provisioned datasource
+      ansible.builtin.assert:
+        that: item.uid in provisioned
+        quiet: true
+      loop: "{{ (dash.panels | selectattr('datasource', 'defined') | map(attribute='datasource') | list)
+        + (dash.panels | selectattr('targets', 'defined') | map(attribute='targets') | flatten | map(attribute='datasource') | list)
+        + (dash.templating.list | map(attribute='datasource') | list) }}"
+      vars:
+        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
+
+    - name: Alert panels run exactly the deployed Loki rule
+      ansible.builtin.assert:
+        that: (dash.panels | selectattr('title', 'eq', item.alert ~ ' now') | first).targets[0].expr == item.expr
+        fail_msg: "{{ item.alert }}: panel query differs from loki-rules.yml.j2; copy the rendered rule expr into the panel"
+      loop: "{{ rules }}"
+      loop_control:
+        label: "{{ item.alert }}"
+      vars:
+        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
+
+    - name: No raw URIs from the Caddy access log, counts only
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.file', files[0]) is not search('request[.]uri')

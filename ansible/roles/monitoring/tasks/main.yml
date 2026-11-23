@@ -449,3 +449,8 @@
     src: dashboards/
     dest: /etc/grafana/dashboards/
     mode: "0644"
+
+- name: Storage dashboard is merged into overview.json (B-40)
+  ansible.builtin.file:
+    path: /etc/grafana/dashboards/storage.json
+    state: absent
