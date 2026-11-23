@@ -60,7 +60,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TB1 | D | ISP/SaaS outage | DHCP DNS 1.1.1.1 for the household; healthchecks.io for silence | Alerting depends on Discord + one SaaS (R-019) |
 | TB2 | S | Rogue device joins the tailnet (stolen account, control plane) | Tailscale sign-in via GitHub (R-037); ACL grants; pve only from the two PCs | No Tailnet Lock (B-11); any member device reaches every LAN port (`autogroup:member → 192.168.1.0/24 *`) |
 | TB2 | R | Tailnet clients all appear as .13 | Tailscale logs in the admin console | R-006: per-device attribution lost in app logs |
-| TB2 | E | LAN host reaches an admin PC | Grant `192.168.1.0/24 → expertbook, fedora *` exists for Syncthing | Wider than needed. Fact: a home LAN host reaches every PC port through CT 113 with CT 113's tailnet IP as source, incl. rest-server :8000 (login still needed, ADR-006 update). Fix: [B-30](cis-ig1-assessment.md) (Syncthing ports only) |
+| TB2 | E | LAN host reaches an admin PC | No LAN → PCs grant since B-30 (2026-11-23) | Removed: E-102 showed no LAN host has a route to 100.64.0.0/10 (the router's WAN is in that range), so the grant carried nothing; Syncthing works because the PC dials VM 120 (removed, still 100% synced: E-103). The earlier "fact" that the LAN reached every PC port was not reproduced (E-102). If a LAN route via CT 113 is ever added, a grant would be needed again |
 | TB3 | S/T | IoT device spoofs ARP/DNS, intercepts LAN traffic | Owner's devices use Pi-hole over WireGuard; HTTPS to Caddy | Flat LAN (R-027); plain HTTP on Caddy → backend legs (B-21); router admin default password (R-026) |
 | TB3 | E | LAN device attacks guest SSH | Key-only SSH on all guests (CIS 4.3/4.6); pve 22/8006 tailnet only (B-10); CT nftables default drop | CT/VM SSH open to the whole LAN; root login by key on CTs (B-28, ADR-007); VM 120 has no host INPUT filter (its SSH listens on IPv4 LAN only, B-16) |
 | TB3 | D | LAN flood / rogue DHCP | DHCP pool outside the static range; static guest IPs | Household and servers share one broadcast domain (B-20, B-25) |
@@ -105,7 +105,7 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 | VM 120 | 22000/tcp+udp | Syncthing sync | LAN (`docker_lan_ports`) | inventory |
 | VM 120 | 8384/tcp | Syncthing GUI | localhost (SSH tunnel) | CLAUDE.md, roles/syncthing |
 | VM 120 | 9100/tcp | node_exporter | CT 116 only (systemd IPAddressAllow) | roles/node_exporter |
-| Fedora PC | 8000/tcp | rest-server (after B-29) | tailnet sources only, bound to its tailnet IP; ACL: pve; LAN only on 22000 since B-30 (E-102) | admin-pc/fedora/rest-server |
+| Fedora PC | 8000/tcp | rest-server (after B-29) | tailnet sources only, bound to its tailnet IP; ACL: pve; no LAN grant since B-30 (E-102) | admin-pc/fedora/rest-server |
 | Admin PCs | Syncthing, SSH between PCs | tailnet members + LAN via CT 113 | tailscale-policy.hujson; host firewalls **unverified** (B-02 for the Fedora PC) |
 | Router | admin UI, TR-069 | LAN; ISP | router-baseline.md |
 | Internet | none inbound | — | CGNAT, no forwards (router-baseline.md); IPv6 inbound **unverified** (R-032) |
@@ -120,6 +120,6 @@ Ranked by what an attacker gains and how likely the path is in this lab.
 2. **An admin PC is the root of trust**: the AI agent runs as the owner (R-028), the ExpertBook daily account is a local admin (R-024), one rbw master guards key passphrase and pve sudo (R-038). → R-024, R-028, R-038; hardware keys B-22.
 3. **Flat LAN**: any household or IoT device reaches every guest's SSH, Caddy, DNS and Syncthing, and can try to intercept the plain-HTTP Caddy → backend legs. → R-027, B-20 (internal bridge), B-21 (backend TLS), B-25 (own router); root SSH on CTs B-28 (ADR-007).
 4. **Every guest backup sits on one disk in one place**. → R-009, B-29 (in progress, ADR-006).
-5. **Tailnet trust is wide** (LAN → PCs narrowed to Syncthing 22000 by B-30, 2026-11-23, E-102): no Tailnet Lock, member devices reach all LAN ports, and the LAN reaches every port of both PCs. → B-11; [B-30](cis-ig1-assessment.md) (opened 2026-11-21): narrow `192.168.1.0/24 → expertbook, fedora` from `*` to Syncthing (tcp/udp 22000). Policy tests can't take a LAN source, so it is tested by hand from VM 120 before and after (runbook admin-pc-session-2026-11-24.md, B-30).
+5. **Tailnet trust is wide** (LAN → PCs grant removed by B-30, 2026-11-23, E-102): no Tailnet Lock, member devices reach all LAN ports. → B-11; [B-30](cis-ig1-assessment.md) (opened 2026-11-21): narrow `192.168.1.0/24 → expertbook, fedora` from `*` to Syncthing (tcp/udp 22000). Policy tests can't take a LAN source, so it is tested by hand from VM 120 before and after (runbook admin-pc-session-2026-11-24.md, B-30).
 
 Next in line: central logs from every host (B-23, R-035), Pi-hole installer unpinned as root (R-005).
