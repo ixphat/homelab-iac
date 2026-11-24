@@ -13,7 +13,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101 | R-031 | B-12, B-31 |
 | 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044, R-047 | B-02, B-31, B-35 |
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
-| 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107 | — | — |
+| 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107, E-121 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |
 | 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | — | R-008 | — |
 | 3.4 | Enforce data retention | ✅ | [data-inventory](data-inventory.md), [backup-policy](backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
