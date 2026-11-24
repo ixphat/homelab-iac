@@ -14,7 +14,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
-| Router (ISP fiber ONT, True Gigatex T625Pro since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
+| Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
 

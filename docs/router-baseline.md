@@ -2,7 +2,7 @@
 
 Target configuration of the home router and its current state. The router is ISP-managed and has no API, so this page (plus the evidence log) stands in for config as code. Covers CIS 4.2, 4.7, 12.1; risks [R-026](risk-register.md#r-026), [R-032](risk-register.md#r-032), [R-033](risk-register.md#r-033), [R-034](risk-register.md#r-034).
 
-- **Device**: True Gigatex Fiber "T3 WiFi6 GPON ONU", model T625Pro, HW V2.0, firmware V1.0.12 (ISP-managed, TR-069/ACS). Installed by the ISP 2026-11-17; replaced the Skyworth GN542VF ([R-025](risk-register.md#r-025), closed)
+- **Device**: ISP-managed Wi-Fi 6 GPON ONU (TR-069/ACS: the ISP pushes firmware). Installed by the ISP 2026-11-17; replaced the previous ISP ONT ([R-025](risk-register.md#r-025), closed). Model and firmware version are read at each quarterly re-check and kept off this page
 - **WAN**: CGNAT (address in 100.64.0.0/10), no public IPv4; IPv6 prefix delegated by the ISP
 - **Never record here or in git**: admin password, serial number, LOID/GPON password, Wi-Fi passphrase, public IPv6 prefix
 
@@ -30,7 +30,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | Admin password | Unique, in Vaultwarden, tested by logging in again | Default kept, change deferred until own router (B-25) | Accepted (R-026) |
 | Wi-Fi security | WPA2-AES at least; WPA3 if offered | WPA2-AES (2.4 and 5 GHz) | OK |
 | WPS | Off | Not shown in this firmware's UI | Accepted (R-034) |
-| Firmware | Latest from the ISP | V1.0.12 | Record each quarter (R-034) |
+| Firmware | Latest from the ISP | ISP-pushed, read 2026-11-17 (E-042) | Record each quarter (R-034) |
 | IGMP proxy, ALGs | Left as the ISP set them (IPTV, VoIP) | IGMP proxy on; ALGs on except FTP | Accepted |
 
 ## Quarterly re-check

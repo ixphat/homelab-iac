@@ -285,7 +285,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 ### R-025
 **Closed 2026-11-17**: the ISP replaced this router (E-042); the new device's risks are [R-034](#r-034). Kept for history.
 
-**The router is an ISP-managed fiber ONT (Skyworth GN542VF) with firmware from 2022**
+**The router is an ISP-managed fiber ONT with firmware from 2022**
 - **Asset**: the only internet-facing device; it hands out DHCP and DNS settings for the whole LAN
 - **Threat**: an unpatched router vulnerability, or compromise of the ISP's remote management (TR-069), gives an attacker a foothold on the LAN
 - **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
@@ -302,7 +302,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Treatment**: accept (owner decision 2026-11-15). A changed password was lost to a truncated save and needed an ISP reset (E-011); the owner keeps the default afterwards
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
-- **Update 2026-11-17**: the ISP replaced the router (T625Pro, [R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](router-baseline.md)). Close this risk once the owner has set and tested a unique password
+- **Update 2026-11-17**: the ISP replaced the router ([R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](router-baseline.md)). Close this risk once the owner has set and tested a unique password
 - **Update 2026-11-19 (home visit)**: password change deferred (owner decision). The router is the ISP's CPE (R-034), and the last changed password ended in an ISP reset (E-011). Fix: the owner's own router (GL.iNet, B-25) with a unique password from Vaultwarden; then close this risk. Score unchanged (8), accepted until then
 
 ### R-027
@@ -418,7 +418,7 @@ Signed: Phat (owner), 2026-11-15
 - **Fix**: rejoin Wi-Fi on those devices, or add reservations in .50+; confirm on the next lease list
 
 ### R-034
-**The new router is ISP-managed CPE (True Gigatex T625Pro) the owner can't fully control**
+**The new router is ISP-managed CPE the owner can't fully control**
 - **Asset**: the only internet-facing device; DHCP, DNS and firewall for the whole LAN
 - **Threat**: an unpatched router vulnerability, a bad ISP push (settings reset, new firmware), or compromise of the ISP's remote management (TR-069/ACS) gives an attacker a foothold on the LAN or undoes the baseline
 - **Weakness**: the admin account the ISP hands out exposes no remote-management or WAN settings (E-042, E-051), the CPE is managed by the ISP over TR-069/ACS; firmware updates only from the ISP; WPS not exposed in the UI, so neither checkable nor controllable; IPv6 RA options limited (R-032)

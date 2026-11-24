@@ -233,7 +233,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml`; router firmware recorded (E-010) | New router (2026-11-17) firmware V1.0.12, ISP-managed, no user update path; version recorded each quarter ([router-baseline.md](router-baseline.md), R-034) |
+| 12.1 | Network infrastructure up to date | 🟡 | Pi-hole, Tailscale, Caddy updated via `update.yml`; router firmware recorded (E-010) | New router (2026-11-17) firmware ISP-managed, no user update path; version recorded each quarter ([router-baseline.md](router-baseline.md), R-034) |
 
 ### 14 Security awareness and skills training
 
