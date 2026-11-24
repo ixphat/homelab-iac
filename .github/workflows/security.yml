@@ -89,7 +89,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
-      - run: shellcheck ../scripts/syncthing-receiver.sh # R-046 receiver setup
+      - run: shellcheck ../scripts/syncthing-receiver.sh ../scripts/tree-digest.sh # R-046 receiver setup + copy proof
       - run: ansible-playbook -i tests/unreachable.ini tests/update-unreachable.yml # update.yml: dropped link still ends in rescue
       - name: Install lokitool 3.7.10 (checksum from the release's SHA256SUMS)
         run: |
