@@ -22,6 +22,8 @@ DATE = r"(\d{4}-\d\d-\d\d)"
 DUE = re.compile(r"\b(after|by|before|until|expires?|expiring|target|due|review)\s+(?:on\s+|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+)?\**" + DATE, re.I)
 CADENCE = ["daily", "weekly", "monthly", "quarterly", "yearly"]
 CAD = r"(daily|weekly|monthly|quarterly|yearly|once a year)"
+# An ADR is open while its status says so; "proposed" only as the current status word, not in a history note
+ADR_OPEN = r"(?i)^- Status: proposed|not installed|not built|not deployed|behind `|enable after"
 GENERATED = {"roadmap.md", "evidence-index.md", "software-inventory.md"}
 # What the owner asked to see; missing ones go to "Needs a source" instead of being made up
 EXPECT = [
@@ -122,7 +124,7 @@ def adrs():
     for path in sorted((DOCS / "decisions").glob("ADR-*.md")):
         lines = path.read_text().splitlines()
         status = next(((i, l) for i, l in enumerate(lines, 1) if l.startswith("- Status")), None)
-        if not status or not re.search(r"(?i)proposed|not installed|not built|not deployed|behind `|enable after", status[1]):
+        if not status or not re.search(ADR_OPEN, status[1]):
             continue
         title = plain(lines[0].split(":", 1)[-1], 80)
         found = [(i, *first_due(l)) for i, l in enumerate(lines, 1) if (l.startswith("#") or l.startswith("- Status")) and first_due(l)[0]]
@@ -221,6 +223,8 @@ def main():
     assert first_due("Opened 2026-11-21, expires on 2027-11-16, after Thu 2026-11-26") == ("2026-11-26", "after")
     assert first_due("Done 2026-11-23 (E-119)") == (None, None)
     assert plain("**a** | [b](c.md) `d`") == "a / b d"
+    assert not re.search(ADR_OPEN, "- Status: Accepted 2026-11-24: built. Was Proposed")
+    assert re.search(ADR_OPEN, "- Status: proposed (design only)")
     if "--check" in sys.argv:
         m = re.search(r"As of \*\*" + DATE, OUT.read_text()) if OUT.exists() else None
         if not m or OUT.read_text() != render(dt.date.fromisoformat(m.group(1))):
