@@ -54,7 +54,6 @@ None.
 | B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:113](cis-ig1-assessment.md?plain=1#L113) |
 | B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
 | B-37: Syncthing GUI login on VM 120: on 2026-11-22 none of the owner's saved passwords worked,… | Open | [cis-ig1-assessment.md:121](cis-ig1-assessment.md?plain=1#L121) |
-| B-44: Fedora PC: tailscale0 has no firewalld zone, so it falls into the default zone… | Applied 2026-11-24, reboot persistence not yet verified | [cis-ig1-assessment.md:128](cis-ig1-assessment.md?plain=1#L128) |
 | B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:130](cis-ig1-assessment.md?plain=1#L130) |
 | R-004: Caddy plugin build unsigned, no checksum | Accept (planned fix) | [risk-register.md:28](risk-register.md?plain=1#L28) |
 | R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
@@ -92,4 +91,4 @@ None.
 
 ## Needs a source
 
-None: every expected item has a source line.
+- B-44 post-reboot check: no line in the repo found by the rules above
