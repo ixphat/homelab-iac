@@ -1,0 +1,32 @@
+== PC baseline evidence, 2026-11-24 23:52 +0700 ==
+
+-- OS and updates (2.2, 7.3) --
+OS                                 Fedora Linux 44 (Forty Four)
+Kernel                             7.3.4-200.fc44.x86_64
+dnf-automatic timer                n/a
+GNOME Software auto-updates        true
+Last dnf transaction               2026-11-19 06:11
+Updates pending (count)            42
+
+-- Anti-malware (10.1, 10.2) --
+ClamAV installed                   no
+SELinux                            Enforcing
+
+-- Firewall (4.5) --
+firewalld                          active
+Default zone                       FedoraWorkstation
+
+-- Screen lock (4.3) --
+Blank screen after (s)             uint32 300
+Lock enabled                       true
+Lock delay after blank (s)         uint32 0
+
+-- Autorun (10.3) --
+Never prompt/run on media          true
+Automount-open                     true
+
+-- Browsers (9.1) --
+
+-- Accounts and encryption (5.4, 3.6) --
+Daily account in wheel (sudo)      yes
+Encrypted volume (LUKS)            yes
