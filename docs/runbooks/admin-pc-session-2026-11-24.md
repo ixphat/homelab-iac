@@ -132,6 +132,8 @@ cd ~/homelab-iac && sudo systemctl enable --now rest-server && systemctl is-acti
 
 ### B29.6 Checks by the agent (read-only), firewalld only if needed
 
+Since B-44 (E-125) `tailscale0` sits in its own zone `tailnet` (target default = reject, nothing open), so expect the ExpertBook timeout and the firewalld step below; `tailnet` holds no LAN interface.
+
 Tell Claude Code (here and on ExpertBook) to run: `curl -s -o /dev/null -w '%{http_code}\n' http://100.106.181.19:8000/pve/config` (expect `401`, no login sent) and, on this PC only, the same against `127.0.0.1:8000` (expect connection refused: not bound there). A timeout from ExpertBook (while the Fedora PC's own check gives `401`) means firewalld drops 8000/tcp on `tailscale0`. Find that interface's zone and open the port in **that zone only**, permanently; never in `public` (if `tailscale0` falls in `public`, stop and report instead):
 
 ```fish
