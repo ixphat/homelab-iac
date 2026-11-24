@@ -6,7 +6,7 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 
 | Data | Primary location | Backup | Notes |
 |---|---|---|---|
-| Immich **camellia** (phone photos, grows) | /mnt/data1tb/immich-camellia (sdb) | Syncthing to both admin PCs, one-way (off-site: Fedora PC only, R-009) | Originals (`library/`, `upload/`, `profile/`) + daily DB dumps (`backups/`). `thumbs/`, `encoded-video/` excluded (regenerated) |
+| Immich **camellia** (phone photos, grows) | /mnt/data1tb/immich-camellia (sdb) | Syncthing to both admin PCs, one-way (off-site: Fedora PC only, R-009) | Originals (`library/`, `upload/`, `profile/`) + daily DB dumps (`backups/`). `thumbs/`, `encoded-video/` excluded (regenerated): camellia's `.stignore` = `/thumbs`, `/encoded-video` on each PC; Fedora PC set by `scripts/syncthing-receiver.sh` (B-45, E-124), ExpertBook set by hand (E-123) |
 | **Vaultwarden** (passwords) | /opt/vaultwarden/data (VM disk) | Nightly 02:30 to /opt/backups/vaultwarden, 14 days on the VM; Syncthing to both admin PCs, one-way | SQLite `.backup` (online, consistent) + `PRAGMA integrity_check`, `rsa_key*`, attachments/sends/config.json if present. Also in vzdump |
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
