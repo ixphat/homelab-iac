@@ -241,7 +241,8 @@
 
 # The package makes user loki in nogroup (adduser --system, no --group), so nothing here uses a loki group
 # Self-signed cert for senders and Grafana; they trust exactly this cert.
-# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (monitoring, then the senders) to replace it, then refresh files/loki-tls.crt (repo copy for API reads)
+# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (monitoring, then the senders) to replace it,
+# then refresh files/loki-tls.crt (repo copy for API reads)
 - name: Loki TLS key and cert
   ansible.builtin.command: >-
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650
