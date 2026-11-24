@@ -16,7 +16,6 @@ None.
 | after 2026-11-26 | ADR-009: Dependency updates with Renovate (prepared, not enabled) | accepted 2026-11-21 (owner), enable after 2026-11-26 (deploy-heavy… | [decisions/ADR-009-dependency-updates.md:3](decisions/ADR-009-dependency-updates.md?plain=1#L3) |
 | after 2026-11-26 | B-31: Fix the software inventory findings: digest pins for vaultwarden and syncthing (tag only… | Open | [cis-ig1-assessment.md:115](cis-ig1-assessment.md?plain=1#L115) |
 | after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:120](cis-ig1-assessment.md?plain=1#L120) |
-| target 2026-11-30 | R-046: One off-pve copy of camellia and the app backups (ExpertBook only) | Mitigate (target 2026-11-30) | [risk-register.md:70](risk-register.md?plain=1#L70) |
 
 ## Later
 

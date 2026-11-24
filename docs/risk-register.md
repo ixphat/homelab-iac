@@ -67,7 +67,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
 | [R-045](#r-045) | No idle timeout for non-shell SSH sessions (tunnels, Ansible) | 6 | 3 | Accept (review 2027-11-21) |
-| [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | 5 | Mitigate (target 2026-11-30) |
+| [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | — | Closed 2026-11-24 (E-120) |
 | [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
 
@@ -543,6 +543,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-046
 **One off-pve copy of camellia and the app backups (ExpertBook only)**
+**Closed 2026-11-24** (owner, E-120): the Fedora PC (off-site) is a second receiver, 100% on both folders in the E-100 dump with VM 120 send-only, and its copy matches VM 120 by file count, bytes and content digest. "Both devices at 100%" in the treatment is read as the device that (1) added: the ExpertBook was not connected that night (backups 90.4%, camellia 99.7%) and catches up when it next connects; `syncthing-check` alerts after 3 days unseen. (2) stays with B-29. Kept for history.
 - **Asset**: camellia originals (not in vzdump: virtiofs, R-008) and the `backups` folder (Vaultwarden, ezBookkeeping)
 - **Threat**: the ExpertBook is lost, stolen or its disk fails while pve's data disk also fails or is wiped; or the ExpertBook stays away from home and its copy goes stale
 - **Weakness**: VM 120's Syncthing has one remote device, `expertbook` (E-100, 2026-11-23); the Fedora PC was assumed to be a receiver but is not configured, so `syncthing-check` (configured devices only) never watched it
