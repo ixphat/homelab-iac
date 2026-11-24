@@ -55,6 +55,8 @@ The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw 
 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
+After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 7). Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+
 ## Fallback
 
 `--ask-vault-pass`, `-K`, and `read -s` for the tofu variables, as before. SSH: `ssh-add -t 30m ~/.ssh/id_ed25519` with the passphrase typed (paper section C). pve sudo: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` with the password typed. Admin-PC sudo and the quarterly paper test are always typed (E-057, docs/backup-policy.md).
