@@ -60,7 +60,6 @@ None.
 | R-009: No offsite copy | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
-| ADR-004: Central logs with Loki + Alloy | Proposed (design approved by the owner 2026-11-18; becomes Accepted… | [decisions/ADR-004-central-logs-loki-alloy.md:3](decisions/ADR-004-central-logs-loki-alloy.md?plain=1#L3) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 

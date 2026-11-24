@@ -1,7 +1,7 @@
 # ADR-004: Central logs with Loki + Alloy
 
-- Status: Proposed (design approved by the owner 2026-11-18; becomes Accepted once built, B-23)
-- Progress: stage 1 built 2026-11-18 (Loki 3.7.10 + Grafana datasource on CT 116, E-073); Alloy next
+- Status: Accepted 2026-11-24: built (B-23 done 2026-11-23, VM 120 and the pveproxy log via B-38). Was Proposed (design approved by the owner 2026-11-18)
+- Progress: stage 1 built 2026-11-18 (Loki 3.7.10 + Grafana datasource on CT 116, E-073); stage 2 Alloy on CTs 113–118 and pve (E-093, E-104, E-108), stage 3 rules live (E-094, E-096), VM 120 (E-113), all 2026-11-23
 - Date: 2026-11-18
 - Related: CIS 8.1–8.3, B-07, B-23, R-035, R-028, B-21, docs/log-management.md
 
