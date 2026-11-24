@@ -13,7 +13,14 @@ show 'Kernel' "$(uname -r)"
 show 'dnf-automatic timer' "$(systemctl is-enabled dnf-automatic.timer dnf5-automatic.timer 2>/dev/null | grep -m1 -v not-found)"
 show 'GNOME Software auto-updates' "$(gs org.gnome.software download-updates)"
 show 'Last dnf transaction' "$(dnf history list 2>/dev/null | awk 'NR>2 && $1 ~ /^[0-9]+$/ {print $0; exit}' | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9:]{5})?' | head -1)"
-show 'Updates pending (count)' "$(dnf -q check-update 2>/dev/null | grep -cE '^[[:alnum:]]')"
+# dnf can hang on a slow repo or a hidden prompt; exit 0 = none, 100 = updates, else error/timeout (never a fake 0)
+upd=$(timeout 120 dnf -q check-update </dev/null 2>/dev/null); rc=$?
+case $rc in
+  0) show 'Updates pending (count)' 0 ;;
+  100) show 'Updates pending (count)' "$(grep -cE '^[[:alnum:]]' <<<"$upd")" ;;
+  124) show 'Updates pending (count)' 'unknown (dnf timed out after 120 s)' ;;
+  *) show 'Updates pending (count)' "unknown (dnf exit $rc)" ;;
+esac
 
 echo; echo "-- Anti-malware (10.1, 10.2) --"
 show 'ClamAV installed' "$(command -v clamscan >/dev/null && clamscan --version || echo no)"
