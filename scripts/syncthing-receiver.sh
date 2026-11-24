@@ -16,7 +16,7 @@ if ! st config devices list | grep -qx "$vm"; then
   st config devices add-json "{\"deviceID\":\"$vm\",\"name\":\"docker\",\"addresses\":[\"tcp://192.168.1.20:22000\"]}"
 fi
 
-mkdir -p -m 700 "$dest"
+install -d -m 700 "$dest" # mode on dest only; parents get the default
 for f in "${folders[@]}"; do
   if ! st config folders list | grep -qx "$f"; then
     st config folders add-json "{\"id\":\"$f\",\"label\":\"$f\",\"path\":\"$dest/$f\",\"type\":\"receiveonly\",\"ignoreDelete\":true,
