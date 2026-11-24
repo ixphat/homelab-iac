@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs scripts/pre-push-check.sh on each commit being pushed; a failure stops the push.
+# Setup, once per clone: git config core.hooksPath hooks
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # branch delete: nothing to check
+  if [ "$remote_sha" = "$zero" ]; then
+    range="$local_sha --not --remotes" # new branch: commits no remote has yet
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  scripts/pre-push-check.sh "$local_sha" "$range" </dev/null || exit 1
+done

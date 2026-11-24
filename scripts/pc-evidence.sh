@@ -7,6 +7,7 @@ gs() { gsettings get "$1" "$2" 2>/dev/null; }
 echo "== PC baseline evidence, $(date '+%Y-%m-%d %H:%M %z') =="
 
 echo; echo "-- OS and updates (2.2, 7.3) --"
+# shellcheck source=/dev/null # system file, read at run time
 . /etc/os-release; show OS "$PRETTY_NAME"
 show 'Kernel' "$(uname -r)"
 show 'dnf-automatic timer' "$(systemctl is-enabled dnf-automatic.timer dnf5-automatic.timer 2>/dev/null | grep -m1 -v not-found)"

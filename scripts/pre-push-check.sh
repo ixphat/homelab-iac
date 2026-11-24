@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Checks one commit before it is pushed (run by hooks/pre-push); any failure stops the push.
+# Runs in a temporary worktree of that commit, so uncommitted files can't hide or cause a failure.
+# Manual run: scripts/pre-push-check.sh HEAD origin/main..HEAD
+set -euo pipefail
+commit=$1
+range=${2:-$1} # commits for gitleaks (git log syntax)
+
+for tool in python3 ansible-lint shellcheck gitleaks; do
+  command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
+done
+
+root=$(git rev-parse --show-toplevel)
+wt=$(mktemp -d)
+trap 'git -C "$root" worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"' EXIT
+git -C "$root" worktree add -q --detach "$wt" "$commit"
+cd "$wt"
+
+step() { echo "pre-push: $*" >&2; }
+step "vault.yml header"
+# shellcheck disable=SC2016 # the literal header text, not a variable
+[ "$(head -c 14 ansible/group_vars/all/vault.yml)" = '$ANSIBLE_VAULT' ] || { echo "vault.yml is not encrypted" >&2; exit 1; }
+step "generators --check"
+for gen in software-inventory evidence-index roadmap; do python3 "scripts/$gen.py" --check; done
+step "shellcheck"
+shellcheck scripts/*.sh hooks/pre-push
+step "ansible-lint (production)"
+(cd ansible && ansible-lint --profile production -q)
+step "gitleaks on $range"
+gitleaks git --redact --no-banner --log-opts="$range" .
+step "all checks passed for $(git rev-parse --short HEAD)"
