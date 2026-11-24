@@ -48,9 +48,9 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.2 | Automatic signature updates | 🟡 | — | — | E-009 | — | B-02 |
 | 10.3 | Autorun/autoplay off | 🟡 | — | — | E-009 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](backup-policy.md) | — | E-078, E-081, E-082 | — | — |
-| 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120 | — | — |
+| 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123 | — | — |
 | 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080 | R-017 | B-08 |
-| 11.4 | Isolated recovery data | 🟡 | — | — | E-100, E-120 | R-009 | B-09, B-29 |
+| 11.4 | Isolated recovery data | 🟡 | — | — | E-100, E-120, E-123 | R-009 | B-09, B-29 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | B-25 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
