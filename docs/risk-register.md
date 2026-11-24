@@ -30,7 +30,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
-| [R-009](#r-009) | No offsite copy | 5 | 5 | Accept (fix planned) |
+| [R-009](#r-009) | No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | 5 | 5 | Accept (fix planned) |
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
 | [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
@@ -146,12 +146,13 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Controls**: only the two Immich folders are mapped, never all of /mnt/data1tb (pve-backup stays unreachable); `pve_dir_mappings` is the single source and `ansible/host.yml` asserts each mapping's path; Syncthing mounts camellia `:ro`; ecd1eab
 
 ### R-009
-**No offsite copy**
+**No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)**
 - **Asset**: all data (photos, passwords, finances)
 - **Threat**: fire or theft at home destroys the server and the PCs together
 - **Score**: inherent L1 × I5 = 5, residual L1 × I5 = 5
 - **Treatment**: accept
-- **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients
+- **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients; camellia (originals + Immich DB dumps) and the app backups (Vaultwarden, ezBookkeeping) have one off-site copy, on the Fedora PC (E-120: receive-only, ignoreDelete, versioned, LUKS2). The ExpertBook's copy (E-123) is a second copy, not an off-site one: the laptop travels with the owner, so a fire or theft at home can take it with pve
+- **Update 2026-11-24** (E-120): stays open. Off-site: only the Fedora PC copy above. None: every vzdump (all guests, e.g. Authelia, monitoring history) and Immich family's DB dumps, until B-29; Immich family has only the offline hard copy. Rating unchanged: no restore from an off-site copy yet (Design line)
 - **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
 - **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
 
@@ -373,7 +374,7 @@ Signed: Phat (owner), 2026-11-15
   - Quarterly [secrets recovery test](backup-policy.md#secrets-recovery-test): both copies found, tested where safe, result logged; baseline for the vault password 2026-11-16 (both copies OK)
   - Authelia passkey is stored in Vaultwarden, so it syncs to every device with Vaultwarden and is in its backups; it is not tied to one device. If Vaultwarden is down: Authelia TOTP (seed in Ente Auth, a separate app), then break-glass (`authelia_forward_auth=false`, Grafana local `admin`)
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password from rbw (`scripts/rbw-vault-pass`, E-069), `--ask-vault-pass` as fallback; no password file
-- **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and Vaultwarden (VM 120 and its backups on the PCs) are all at home, so fire or theft can take every copy ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
+- **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and VM 120 are at home, so fire or theft there takes them; the Vaultwarden app backups also sit on the off-site Fedora PC (E-120), but they open only with a master password kept on paper ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
 
 ### R-031
 **Gatus binary is built from source on the admin PC (no upstream package or release binary)**
@@ -543,7 +544,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-046
 **One off-pve copy of camellia and the app backups (ExpertBook only)**
-**Closed 2026-11-24** (owner, E-120): the Fedora PC (off-site) is a second receiver, 100% on both folders in the E-100 dump with VM 120 send-only, and its copy matches VM 120 by file count, bytes and content digest. "Both devices at 100%" in the treatment is read as the device that (1) added: the ExpertBook was not connected that night (backups 90.4%, camellia 99.7%) and catches up when it next connects; `syncthing-check` alerts after 3 days unseen. (2) stays with B-29. Kept for history. **Update 2026-11-24 (E-123)**: the ExpertBook caught up the same evening; `homelab-backups` and the synced camellia subfolders (`library`, `upload`, `profile`, `backups`; `thumbs` and `encoded-video` ignored on that PC) match VM 120 by count, bytes and digest, so both receivers now hold a current copy.
+**Closed 2026-11-24** (owner, E-120): the Fedora PC (off-site) is a second receiver, 100% on both folders in the E-100 dump with VM 120 send-only, and its copy matches VM 120 by file count, bytes and content digest. "Both devices at 100%" in the treatment is read as the device that (1) added: the ExpertBook was not connected that night (backups 90.4%, camellia 99.7%) and catches up when it next connects; `syncthing-check` alerts after 3 days unseen. (2) stays with B-29. Kept for history. **Update 2026-11-24 (E-123)**: the ExpertBook caught up the same evening; `homelab-backups` and the synced camellia subfolders (`library`, `upload`, `profile`, `backups`; `thumbs` and `encoded-video` ignored on that PC) match VM 120 by count, bytes and digest, so both receivers now hold a current copy. Only the Fedora PC counts as off-site ([R-009](#r-009)): the ExpertBook travels with the owner, so it can be at home with pve when fire or theft strikes.
 - **Asset**: camellia originals (not in vzdump: virtiofs, R-008) and the `backups` folder (Vaultwarden, ezBookkeeping)
 - **Threat**: the ExpertBook is lost, stolen or its disk fails while pve's data disk also fails or is wiped; or the ExpertBook stays away from home and its copy goes stale
 - **Weakness**: VM 120's Syncthing has one remote device, `expertbook` (E-100, 2026-11-23); the Fedora PC was assumed to be a receiver but is not configured, so `syncthing-check` (configured devices only) never watched it

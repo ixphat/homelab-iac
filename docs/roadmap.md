@@ -56,7 +56,7 @@ None.
 | B-37: Syncthing GUI login on VM 120: on 2026-11-22 none of the owner's saved passwords worked,… | Open | [cis-ig1-assessment.md:121](cis-ig1-assessment.md?plain=1#L121) |
 | B-44: Fedora PC: tailscale0 has no firewalld zone, so it falls into the default zone… | Applied 2026-11-24, reboot persistence not yet verified | [cis-ig1-assessment.md:128](cis-ig1-assessment.md?plain=1#L128) |
 | R-004: Caddy plugin build unsigned, no checksum | Accept (planned fix) | [risk-register.md:28](risk-register.md?plain=1#L28) |
-| R-009: No offsite copy | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
+| R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |

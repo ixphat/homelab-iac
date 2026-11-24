@@ -227,7 +227,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
 | 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
 | 11.3 | Protect recovery data | ✅ | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`); both PCs that hold copies ([inventory.md](inventory.md)) are disk-encrypted: ExpertBook BitLocker (E-071, its sync proven E-080), Fedora PC LUKS2 (E-050, E-070); R-017 mitigated | — |
-| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos | No offsite copy yet (R-009); planned: B-29 per ADR-006 (append-only off-site copy, 2026-11-21); PCs are online |
+| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos; camellia and the app backups off-site on the Fedora PC (E-120) | No off-site copy of the vzdumps (R-009); planned: B-29 per ADR-006 (append-only off-site copy, 2026-11-21); only the Fedora PC counts as off-site (the ExpertBook travels with the owner); PCs are online; no restore from the off-site copy yet |
 
 ### 12 Network infrastructure management
 
