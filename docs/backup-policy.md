@@ -18,7 +18,7 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 
 - Syncthing in the Docker VM, **send-only**, camellia mounted **read-only**; runs as the folder owner (uid 1102), nothing else
 - PCs: **receive-only**, **staggered versioning** (up to 365 days), **ignoreDelete** (server deletions never remove the backup; deliberate, Syncthing docs discourage it for normal sync)
-- LAN only: global/local discovery, relays and NAT traversal off; static address `tcp://192.168.1.20:22000`; devices authenticate with mutual TLS device IDs
+- LAN or tailnet only: global/local discovery, relays and NAT traversal off; static address `tcp://192.168.1.20:22000`, which the Fedora PC (off-site) dials over Tailscale through the subnet router CT 113 (E-120); devices authenticate with mutual TLS device IDs
 - Admin GUI not on the network: SSH tunnel only, plus a bcrypt-hashed password
 - Settings enforced by Ansible (`roles/syncthing`): drift such as switching the folder to send-receive is reverted on the next run
 
