@@ -17,6 +17,17 @@ if ! st config devices list | grep -qx "$vm"; then
 fi
 
 install -d -m 700 "$dest" # mode on dest only; parents get the default
+
+# camellia: skip what backup-policy.md excludes (Immich regenerates it); written before the folder
+# is added, so a new receiver never pulls it. An existing, different .stignore is only reported.
+ign=$'/thumbs\n/encoded-video'
+install -d -m 700 "$dest/camellia"
+if [[ ! -e $dest/camellia/.stignore ]]; then
+  printf '%s\n' "$ign" >"$dest/camellia/.stignore"
+elif [[ $(<"$dest/camellia/.stignore") != "$ign" ]]; then
+  echo "camellia: .stignore differs from backup-policy.md (/thumbs, /encoded-video), fix by hand" >&2; exit 1
+fi
+
 for f in "${folders[@]}"; do
   if ! st config folders list | grep -qx "$f"; then
     st config folders add-json "{\"id\":\"$f\",\"label\":\"$f\",\"path\":\"$dest/$f\",\"type\":\"receiveonly\",\"ignoreDelete\":true,
