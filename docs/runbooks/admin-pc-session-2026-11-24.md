@@ -17,9 +17,9 @@ cd ~/homelab-iac && git pull --ff-only && rbw purge && rbw login && rbw sync && 
 
 Added 2026-11-23: VM 120 has only `expertbook` as a device (E-100), so the ExpertBook holds the only off-pve copy. VM 120 has no route to the tailnet, so this PC always dials VM 120, never the other way.
 
-1. On this PC, in its Syncthing GUI (http://127.0.0.1:8384): note the device ID; add device VM 120 with address `tcp://192.168.1.20:22000` (not `dynamic`: discovery is off on VM 120).
-2. Tunnel to VM 120's GUI (runs until Ctrl-C): `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 8385:127.0.0.1:8384 phat@192.168.1.20'`, then open http://127.0.0.1:8385 (8385: this PC's own GUI uses 8384). Add the Fedora PC's device ID, name `fedora`, address `dynamic`; share `camellia` and `backups` with it. Close the tunnel.
-3. Back on this PC: accept both folders as **Receive Only**, set **Staggered** versioning (365 days) and, under Advanced, **Ignore Delete**, before the first sync starts; paths outside the repo, on the LUKS disk.
+1. On this PC, in its Syncthing GUI (http://127.0.0.1:8384): Actions → Show ID, keep it at hand.
+2. Tunnel to VM 120's GUI (runs until Ctrl-C): `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 8385:127.0.0.1:8384 phat@192.168.1.20'`, then open http://127.0.0.1:8385 (8385: this PC's own GUI uses 8384). Note `camellia`'s Global State size (must fit this PC's free space in /home). Add the Fedora PC's device ID, name `fedora`, address `dynamic`; share `camellia` and `backups` with it. Copy VM 120's own ID (Actions → Show ID), then close the tunnel.
+3. Back on this PC (changed 2026-11-24): `scripts/syncthing-receiver.sh <VM 120 ID>` adds device `docker` with the static address `tcp://192.168.1.20:22000` (discovery is off on VM 120, so not `dynamic`) and both folders in `~/homelab-sync` (LUKS disk, outside the repo): **Receive Only**, **Ignore Delete**, **Staggered** versioning 365 days, each created in one call with these settings, so no sync starts without them. Re-running it changes nothing; it refuses a folder that already exists with other settings. Do not accept the folder offers in the GUI: the script's folders answer them.
 - Expect: both folders reach 100% (camellia is large: the first copy runs over Tailscale for hours). The agent then reruns the E-100 read-only dump and logs the evidence; R-046 closes.
 - Stop if: a folder shows Send & Receive, or VM 120 shows the folder as anything but Send Only.
 
