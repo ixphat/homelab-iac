@@ -1,6 +1,6 @@
 # NIST CSF 2.0 profile (from the CIS IG1 self-assessment)
 
-Owner and assessor: Phat. Date: 2026-11-23. Snapshot of the [CIS IG1 self-assessment](../cis-ig1-assessment.md) and the [evidence index](../evidence-index.md) at commit `4a00990`; nothing here is rated on its own. Re-derive it when the assessment changes; next review 2027-02-15.
+Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assessment](../cis-ig1-assessment.md) and the [evidence index](../evidence-index.md) at commit `32c5193`; nothing here is rated on its own. Re-derive it when the assessment changes; next review 2027-02-15.
 
 ## Method
 
@@ -26,12 +26,12 @@ Owner and assessor: Phat. Date: 2026-11-23. Snapshot of the [CIS IG1 self-assess
 | Govern (GV) | 31 | 0 | 0 | 2 | 1 | 28 | 0/31 | 0/3 |
 | Identify (ID) | 21 | 5 | 2 | 1 | 0 | 13 | 5/21 | 5/8 |
 | Protect (PR) | 22 | 1 | 2 | 4 | 1 | 14 | 1/22 | 1/8 |
-| Detect (DE) | 11 | 0 | 1 | 0 | 0 | 10 | 0/11 | 0/1 |
+| Detect (DE) | 11 | 0 | 0 | 1 | 0 | 10 | 0/11 | 0/1 |
 | Respond (RS) | 13 | 0 | 0 | 2 | 0 | 11 | 0/13 | 0/2 |
 | Recover (RC) | 8 | 0 | 0 | 1 | 0 | 7 | 0/8 | 0/1 |
-| **Total** | **106** | **6** | **5** | **10** | **2** | **83** | **6/106** | **6/23** |
+| **Total** | **106** | **6** | **4** | **11** | **2** | **83** | **6/106** | **6/23** |
 
-**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, ten are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
+**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, eleven are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
 
 ## Current Profile
 
@@ -100,8 +100,8 @@ Owner and assessor: Phat. Date: 2026-11-23. Snapshot of the [CIS IG1 self-assess
 | Protect | PR.DS Data Security | **PR.DS-01** The confidentiality, integrity, and availability of data-at-rest are protected | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.11 |
 | Protect | PR.DS Data Security | **PR.DS-02** The confidentiality, integrity, and availability of data-in-transit are protected | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.10 |
 | Protect | PR.DS Data Security | **PR.DS-10** The confidentiality, integrity, and availability of data-in-use are protected | — | — | — | — | CIS maps no safeguard to this Subcategory |
-| Protect | PR.DS Data Security | **PR.DS-11** Backups of data are created, protected, maintained, and tested | 11.2 (Subset), 11.3 (Subset) | 11.2 ✅, 11.3 ✅ | E-050, E-070, E-071, E-080, E-100 | R-017 | CIS links are Subset only: the safeguards cover part of this outcome |
-| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 🟡 | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077 | R-032, R-034 | 4.2: Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](../router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
+| Protect | PR.DS Data Security | **PR.DS-11** Backups of data are created, protected, maintained, and tested | 11.2 (Subset), 11.3 (Subset) | 11.2 ✅, 11.3 ✅ | E-050, E-070, E-071, E-080, E-100, E-120, E-123, E-124 | R-017 | CIS links are Subset only: the safeguards cover part of this outcome |
+| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 🟡 | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077, E-122 | R-032, R-034 | 4.2: Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](../router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
 | Protect | PR.PS Platform Security | **PR.PS-02** Software is maintained, replaced, and removed commensurate with risk | 2.2 (Subset), 2.3 (Subset) | 2.2 🟡, 2.3 ✅ | E-009, E-101 | R-044, R-047 | 2.2: PostgreSQL 14 in Immich past EOL since 2026-11-12 (R-044, B-35); rolling-release apps (Immich, Vaultwarden, Authelia, Pi-hole …) not on endoflife.date, so `unknown`; Fedora PC pending → B-02; 2.3: Admin PCs not compared (their apps are only listed by `scripts/pc-evidence.*`, B-02) |
 | Protect | PR.PS Platform Security | **PR.PS-03** Hardware is maintained, replaced, and removed commensurate with risk | 1.2 (Subset) | 1.2 ✅ | E-016, E-017, E-042, E-044, E-079 | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Protect | PR.PS Platform Security | **PR.PS-04** Log records are generated and made available for continuous monitoring | 8.2 (Equivalent) | 8.2 ✅ | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | 8.2: tailnet clients all show as .13 (R-006); PCs not reviewed. Was 🟡 until B-38 (decision 2026-11-23); ✅ since it was deployed: all 8 in-scope servers ship to Loki (E-113) |
@@ -115,7 +115,7 @@ Owner and assessor: Phat. Date: 2026-11-23. Snapshot of the [CIS IG1 self-assess
 | Detect | DE.CM Continuous Monitoring | **DE.CM-02** The physical environment is monitored to find potentially adverse events | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Detect | DE.CM Continuous Monitoring | **DE.CM-03** Personnel activity and technology usage are monitored to find potentially adverse events | — | — | — | — | CIS maps only IG2/IG3 safeguards: 10.7 |
 | Detect | DE.CM Continuous Monitoring | **DE.CM-06** External service provider activities and services are monitored to find potentially adverse events | — | — | — | — | CIS maps only IG2/IG3 safeguards: 15.2, 15.6 |
-| Detect | DE.CM Continuous Monitoring | **DE.CM-09** Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events | 10.1 (Subset) | 10.1 🟡 | E-009 | — | 10.1: Fedora PC pending → B-02 |
+| Detect | DE.CM Continuous Monitoring | **DE.CM-09** Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events | 10.1 (Subset) | 10.1 ✅ | E-009, E-126, E-129, E-131 | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Detect | DE.AE Adverse Event Analysis | **DE.AE-02** Potentially adverse events are analyzed to better understand associated activities | — | — | — | — | CIS maps only IG2/IG3 safeguards: 8.11 |
 | Detect | DE.AE Adverse Event Analysis | **DE.AE-03** Information is correlated from multiple sources | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Detect | DE.AE Adverse Event Analysis | **DE.AE-04** The estimated impact and scope of adverse events are understood | — | — | — | — | CIS maps no safeguard to this Subcategory |
@@ -148,8 +148,8 @@ Owner and assessor: Phat. Date: 2026-11-23. Snapshot of the [CIS IG1 self-assess
 
 What a one-person homelab realistically aims for in this view:
 
-- **The 5 Partial Subcategories → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31), ID.AM-08 (3.5: B-08), PR.PS-01 (4.2: B-25), PR.PS-02 (2.2: B-02, B-31, B-35; 2.3: B-02), DE.CM-09 (10.1: B-02). Re-rated at the next review (2027-02-15).
-- **The 10 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
+- **The 4 Partial Subcategories → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31), ID.AM-08 (3.5: B-08), PR.PS-01 (4.2: B-25), PR.PS-02 (2.2: B-02, B-31, B-35; 2.3: B-02). Re-rated at the next review (2027-02-15).
+- **The 11 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
 - **The 2 N/A stay N/A** while the owner is the only user and admin.
 - **The 83 No evidence are not targeted here.** Many describe an organisation with staff, suppliers and leadership (most of GV, RS, RC). If wanted later, a CSF-native self-assessment of the few that the lab's documents already speak to (GV.RM risk strategy, GV.PO policy, GV.OV oversight) is the realistic next step; it would be rated on its own evidence, not through CIS.
 
@@ -184,9 +184,9 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 3.3 Data access control lists | 🟡 | — | R-008 | One uid and 0700 folder per app, `:ro` mounts, signups off; virtiofs has no uid mapping (R-008) |
 | 3.4 Enforce data retention | ✅ | E-029, E-030, E-106, E-113 | R-013, R-016 | Retention as code: journald 90 days, Pi-hole 30 days, app backups keep 14, vzdump 7/4/3 |
 | 3.6 Encrypt data on end-user devices | ✅ | E-050, E-054, E-070, E-071 | — | Both admin PCs disk-encrypted: BitLocker (ExpertBook), LUKS2 (Fedora PC) |
-| 4.3 Automatic session locking | 🟡 | E-009, E-050, E-095, E-097 | R-045 | Screen locks on both PCs; non-shell SSH sessions have no idle timeout (R-045) |
+| 4.3 Automatic session locking | ✅ | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | Screen locks on both PCs (Fedora PC: DMS lock after 15 min, observed in E-130); non-shell SSH sessions have no idle timeout, accepted (R-045) |
 | 4.4 Firewall on servers | ✅ | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103 | R-027 | Host firewalls: pve admin ports only via the tailnet and from CT 116, CTs default-drop nftables, DOCKER-USER on VM 120 |
-| 4.5 Firewall on end-user devices | 🟡 | E-009, E-022, E-024, E-050, E-054, E-102, E-103 | — | Windows Firewall on, inbound blocked (ExpertBook); Fedora PC baseline evidence pending |
+| 4.5 Firewall on end-user devices | ✅ | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | Windows Firewall on, inbound blocked (ExpertBook); firewalld on the Fedora PC, every interface in a reject/drop zone, default zone `drop` |
 | 4.6 Securely manage assets and software | ✅ | — | — | SSH key-only, root login off; admin UIs only over HTTPS or an SSH tunnel |
 | 4.7 Manage default accounts | 🟡 | E-002, E-010, E-011, E-111 | R-026, R-034 | pve root SSH off, root GUI with TOTP; router admin still on its default password (R-026) |
 | 5.2 Unique passwords | ✅ | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110 | R-037, R-038 | Unique passwords in Vaultwarden; every service secret separate in ansible-vault |
@@ -195,14 +195,14 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 6.3 MFA for externally-exposed apps | ➖ | E-010, E-066, E-068 | — | N/A: no app is exposed to the internet; remote use only through Tailscale |
 | 6.4 MFA for remote network access | ✅ | E-006, E-007 | — | Tailscale is the only remote path; its login needs passkey + TOTP |
 | 6.5 MFA for administrative access | 🟡 | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112 | R-023, R-026 | Admin MFA on pve, Vaultwarden, GitHub, Cloudflare, Authelia; break-glass UIs without MFA (R-023) |
-| 7.3 Automated OS patching | 🟡 | E-009, E-013, E-041, E-075, E-076, E-086, E-089 | — | Unattended security updates on pve and every guest; Windows Update on the ExpertBook |
+| 7.3 Automated OS patching | ✅ | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131 | — | Unattended security updates on pve and every guest; Windows Update on the ExpertBook; Fedora PC: dnf5-automatic security-only plus daily browser-repo updates |
 | 7.4 Automated application patching | 🟡 | E-041, E-075 | R-004, R-005 | Apps updated by one playbook, versions pinned, image digests checked; manual on purpose |
 | 8.1 Audit log management process | ✅ | E-018 | — | Written log management process ([log-management.md](../log-management.md)) |
 | 8.3 Adequate log storage | ✅ | E-018, E-073, E-106, E-112, E-113 | R-035 | Retention measured per source; 30-day central copy in Loki |
-| 9.1 Supported browsers and email clients | 🟡 | E-009 | — | Supported browsers on the ExpertBook |
+| 9.1 Supported browsers and email clients | ✅ | E-009, E-126, E-127 | — | Supported browsers on both PCs; no email client |
 | 9.2 DNS filtering | 🟡 | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | Pi-hole DNS filtering for the owner's devices through Tailscale; DoH in browsers bypasses it |
-| 10.2 Automatic signature updates | 🟡 | E-009 | — | Malware signatures 0 days old on the ExpertBook |
-| 10.3 Autorun/autoplay off | 🟡 | E-009 | — | AutoPlay off on the ExpertBook |
+| 10.2 Automatic signature updates | ✅ | E-009, E-126, E-129 | — | Malware signatures 0 days old on the ExpertBook; daily freshclam on the Fedora PC |
+| 10.3 Autorun/autoplay off | ✅ | E-009, E-126, E-129 | — | AutoPlay off on the ExpertBook; autorun off and no automounter on the Fedora PC |
 | 11.1 Data recovery process | ✅ | E-078, E-081, E-082 | — | Backup policy with scope, RPO/RTO and restore methods ([backup-policy.md](../backup-policy.md)) |
 | 11.4 Isolated recovery data | 🟡 | E-100, E-120 | R-009 | Receive-only, versioned PC copies the server cannot delete; camellia and the app backups off-site on the Fedora PC only (E-120); no off-site copy of the vzdumps yet (R-009) |
 | 12.1 Network infrastructure up to date | 🟡 | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | Network services updated by playbook; ISP router firmware only recorded (R-034) |
