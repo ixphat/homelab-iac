@@ -40,10 +40,10 @@ show 'Never prompt/run on media' "$(gs org.gnome.desktop.media-handling autorun-
 show 'Automount-open' "$(gs org.gnome.desktop.media-handling automount-open)"
 
 echo; echo "-- Browsers (9.1) --"
-for b in firefox google-chrome brave-browser chromium-browser; do
+for b in firefox google-chrome brave-browser brave-origin chromium-browser helium; do
   command -v "$b" >/dev/null && show "$b" "$("$b" --version 2>/dev/null | head -1)"
 done
-flatpak list --app --columns=application,version 2>/dev/null | grep -iE 'firefox|chrome|brave|chromium' | while read -r app ver; do show "flatpak $app" "$ver"; done
+flatpak list --app --columns=application,version 2>/dev/null | grep -iE 'firefox|chrome|brave|chromium|helium' | while read -r app ver; do show "flatpak $app" "$ver"; done
 
 echo; echo "-- Accounts and encryption (5.4, 3.6) --"
 show 'Daily account in wheel (sudo)' "$(id -nG | grep -qw wheel && echo yes || echo no)"
