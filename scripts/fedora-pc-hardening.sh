@@ -129,6 +129,9 @@ if [[ $DRY_RUN != 1 ]]; then
   chown root:root /etc/healthchecks.env; chmod 0600 /etc/healthchecks.env
 fi
 
+# SELinux: clamscan started by systemd runs as antivirus_t, which may read home files only with this boolean.
+if [[ $(getsebool antivirus_can_scan_system 2>/dev/null) == *off ]]; then run setsebool -P antivirus_can_scan_system on; fi
+
 run systemctl daemon-reload
 run systemctl enable --now dnf5-automatic.timer fedora-browser-updates.timer clamav-freshclam-once.timer clamscan-downloads.timer
 # First signature download now, so 10.2 holds from day one.
