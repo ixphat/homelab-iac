@@ -99,8 +99,10 @@ After=clamav-freshclam-once.service
 [Service]
 Type=oneshot
 User=$user
+# Size limit accepted (E-131): files over it are skipped; log only their count, never names.
+ExecStartPre=/bin/sh -c 'echo "Files over 100M, skipped (not scanned): \$\$(find "\$\$1" -type f -size +100M | wc -l)"' _ $downloads
 # exit 1 = malware found: the unit fails and shows in systemctl --failed
-ExecStart=/usr/bin/clamscan -r -i --no-summary $downloads
+ExecStart=/usr/bin/clamscan -r -i --no-summary --max-filesize=100M $downloads
 Nice=19
 IOSchedulingClass=idle
 NoNewPrivileges=yes
