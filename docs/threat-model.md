@@ -112,6 +112,8 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 
 Guest IPv6: CT rulesets are `table inet` (IPv4 and IPv6 drop alike); VM 120 has no IPv6 address (B-16).
 
+Fedora PC anti-malware: SELinux boolean `antivirus_can_scan_system` is on, so the scanner's domain (`antivirus_t`) may read all files; any AV needs that, accepted 2026-11-25 (E-131).
+
 ## 6. Top 5 gaps
 
 Ranked by what an attacker gains and how likely the path is in this lab.
