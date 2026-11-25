@@ -54,6 +54,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-23 | B-33 and B-38 deployed on VM 120 and pve (E-113): 3.4, 8.2, 8.3 🟡→✅ (every in-scope server ships to Loki; admin PCs not part of central logging) | 28 | 19 | 0 | 9 | 60% |
 | 2026-11-24 | B-02 Fedora PC baseline (E-126, with E-054, E-125): 4.5 🟡→✅; 4.3, 7.3, 9.1, 10.1–10.3 stay 🟡 (Fedora PC gaps in E-126) | 29 | 18 | 0 | 9 | 62% |
 | 2026-11-25 | B-02 Fedora PC browsers (E-127): 9.1 🟡→✅; 7.3 stays 🟡 (manual upgrade only) | 30 | 17 | 0 | 9 | 64% |
+| 2026-11-25 | B-02 Fedora PC hardening (E-129): 7.3, 10.1, 10.2, 10.3 🟡→✅; 4.3 stays 🟡 (idle-lock screenshot pending) | 34 | 13 | 0 | 9 | 72% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -86,7 +87,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 |---|---|---|---|
 | ~~B-16~~ | **Done 2026-11-17** (E-059, E-060): VM 120 has no IPv6 address and LLMNR is off (roles/docker: drop-in for netplan's `10-netplan-eth0.network` with `IPv6AcceptRA=no`, `LinkLocalAddressing=no`, `LLMNR=no`, resolved `LLMNR=no`). Outside reachability test not possible before or after (phone carrier and the off-site network have no IPv6). Left: test the router's inbound IPv6 filtering from an IPv6-capable outside network when one is available (R-032) | 4.4, 12.1, R-032 | — |
 | ~~B-01~~ | **Done 2026-11-15** (E-001–E-008). Left over: admin web UIs without MFA (R-023); Vaultwarden `/admin` now off by default (E-014) | 6.4, 6.5 | — |
-| B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). **Fedora PC run 2026-11-24** (E-126): 4.5 ✅. **Fedora PC 2026-11-25** (E-127): upgraded by hand and rebooted, 9.1 ✅ (script now finds `brave-origin`, `helium`). Left on the Fedora PC: automatic updates (no dnf-automatic; a manual upgrade does not count), anti-malware decision (no ClamAV; SELinux enforcing), autorun and idle lock as DMS sets them (the script reads GNOME settings, which DMS does not use) | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
+| B-02 | PC baseline evidence. **ExpertBook done 2026-11-15** (E-009). **Fedora PC run 2026-11-24** (E-126): 4.5 ✅. **Fedora PC 2026-11-25** (E-127): upgraded by hand and rebooted, 9.1 ✅ (script now finds `brave-origin`, `helium`). **2026-11-25** (E-129): 7.3, 10.1–10.3 ✅ (dnf5-automatic security-only, ClamAV). Left: 4.3 idle-lock screenshot (DMS); first dnf5-automatic run to be read after 2026-11-26 06:14 | 4.3, 4.5, 7.3, 9.1, 10.1–10.3 | Turns these 🟡 into ✅ |
 | ~~B-03~~ | **Done 2026-11-15** (E-010, E-011). Router replaced by the ISP 2026-11-17 and re-reviewed (E-042–E-045, [router-baseline.md](router-baseline.md)). Left: set and test a unique admin password (R-026). User remote management is not exposed to this account (ISP-managed, accepted in R-034) | 4.2, 4.7, 6.3, 12.1 | — |
 | ~~B-04~~ | **Done 2026-11-15** ([inventory.md](inventory.md), E-016). Router lease table read 2026-11-17 (E-044); left: B-15 | 1.1, 1.2, 5.1, 5.3, 6.1, 6.2 | — |
 | ~~B-05~~ | **Done 2026-11-15** (E-013). PVE packages stay manual (`host.yml`, tag `upgrade`) | 7.3 | — |
@@ -199,7 +200,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 |---|---|---|---|---|
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management.md](vulnerability-management.md): sources, cadence, SLAs, exceptions, evidence pattern; security auto-updates (`roles/base`); `update.yml` with snapshot, health check and rollback; Grype image scan in CI weekly and per push (E-090) | — |
 | 7.2 | Remediation process | ✅ | SLAs by severity and exposure, exceptions as risk-register entries ([vulnerability-management.md](vulnerability-management.md)); first dated triage with KEV check ([vuln-triage/2026-11-21.md](vuln-triage/2026-11-21.md), E-091); time-boxed exceptions R-040–R-042 (expire 2026-12-21) | — |
-| 7.3 | Automated OS patching | 🟡 | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); pve: same, no PVE repo, no reboot (`ansible/host.yml`, E-013; point release + PVE packages upgraded with a reboot by runbook, E-118); ExpertBook: Windows Update searched today, installed yesterday (E-009) | Fedora PC pending (B-02) |
+| 7.3 | Automated OS patching | ✅ | Guests: unattended-upgrades, Debian security, daily (`roles/base/files/52homelab-security`); pve: same, no PVE repo, no reboot (`ansible/host.yml`, E-013; point release + PVE packages upgraded with a reboot by runbook, E-118); ExpertBook: Windows Update searched today, installed yesterday (E-009); Fedora PC: dnf5-automatic applies security updates daily, no reboot (E-129; security-advisory filter only) | — |
 | 7.4 | Automated application patching | 🟡 | `update.yml` updates apps in one command, with digest checks (`roles/immich/tasks/update.yml`); pve's QEMU, firewall and RRD packages upgraded by runbook (E-118) | Manual on purpose (versions pinned); Caddy/Pi-hole supply chain R-004, R-005 |
 
 ### 8 Audit log management
@@ -221,9 +222,9 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 
 | ID | Safeguard | Status | Evidence | Gap / link |
 |---|---|---|---|---|
-| 10.1 | Anti-malware software | 🟡 | ExpertBook: Defender on, real-time + tamper protection on (E-009) | Fedora PC pending → B-02 |
-| 10.2 | Automatic signature updates | 🟡 | ExpertBook: signatures 0 days old (E-009) | Fedora PC pending → B-02 |
-| 10.3 | Autorun/autoplay off | 🟡 | ExpertBook: AutoPlay turned off 2026-11-15 (E-009) | Fedora PC pending → B-02 |
+| 10.1 | Anti-malware software | ✅ | ExpertBook: Defender on, real-time + tamper protection on (E-009); Fedora PC: ClamAV, weekly scan of Downloads, EICAR detected (E-129) | — |
+| 10.2 | Automatic signature updates | ✅ | ExpertBook: signatures 0 days old (E-009); Fedora PC: freshclam daily timer, first update 2026-11-25 (E-129) | — |
+| 10.3 | Autorun/autoplay off | ✅ | ExpertBook: AutoPlay turned off 2026-11-15 (E-009); Fedora PC: `autorun-never` true, no automounter (E-129) | — |
 
 ### 11 Data recovery
 
