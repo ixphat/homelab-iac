@@ -130,6 +130,7 @@
     src: syncthing-check.py.j2
     dest: /usr/local/sbin/syncthing-check
     mode: "0700"
+    validate: /usr/bin/python3 -m py_compile %s # a broken script would silence every alert
 
 - name: Run syncthing-check daily at 08:00
   ansible.builtin.include_role:

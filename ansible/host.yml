@@ -219,6 +219,7 @@
       ansible.builtin.copy:
         dest: /usr/local/sbin/vzdump-hook
         mode: "0755"
+        validate: bash -n %s # a broken hook would abort the whole backup
         content: |
           #!/bin/bash
           # Called by vzdump with the phase as $1. job-end also runs when single guests failed, hence the flag.
@@ -440,6 +441,7 @@
           ansible.builtin.copy:
             dest: /usr/local/sbin/offsite-copy
             mode: "0755"
+            validate: bash -n %s
             content: |
               #!/bin/bash
               # Pushes the newest vzdump of every guest to the append-only rest-server on the Fedora PC (ADR-006).
