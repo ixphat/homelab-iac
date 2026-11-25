@@ -79,6 +79,7 @@ jobs:
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
       - run: python3 ../scripts/evidence-index.py --check # docs/evidence-index.md matches the assessment and logs
       - run: python3 ../scripts/roadmap.py --check # docs/roadmap.md matches the backlog, risks, ADRs and runbooks
+      - run: python3 ../scripts/compliance-sync.py --check # NIST profile and ISO SoA quote the current CIS statuses; summaries match their tables (check-only)
       # CIS 2.2: report-only, runs on push and the Monday schedule; API failure reads "unknown"
       - name: End-of-life check (endoflife.date)
         if: ${{ !cancelled() }}

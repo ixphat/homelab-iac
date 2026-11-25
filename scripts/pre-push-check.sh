@@ -21,7 +21,7 @@ step "vault.yml header"
 # shellcheck disable=SC2016 # the literal header text, not a variable
 [ "$(head -c 14 ansible/group_vars/all/vault.yml)" = '$ANSIBLE_VAULT' ] || { echo "vault.yml is not encrypted" >&2; exit 1; }
 step "generators --check"
-for gen in software-inventory evidence-index roadmap; do python3 "scripts/$gen.py" --check; done
+for gen in software-inventory evidence-index roadmap compliance-sync; do python3 "scripts/$gen.py" --check; done
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
 step "fish -n"
