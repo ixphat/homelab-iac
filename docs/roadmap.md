@@ -55,7 +55,6 @@ None.
 | B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:121](cis-ig1-assessment.md?plain=1#L121) |
 | B-37: Syncthing GUI login on VM 120: on 2026-11-22 none of the owner's saved passwords worked,… | Open | [cis-ig1-assessment.md:123](cis-ig1-assessment.md?plain=1#L123) |
 | B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:132](cis-ig1-assessment.md?plain=1#L132) |
-| B-47: Fedora PC: firewalld default zone is FedoraWorkstation (ssh, samba-client, tcp/udp… | Open | [cis-ig1-assessment.md:133](cis-ig1-assessment.md?plain=1#L133) |
 | R-004: Caddy plugin build unsigned, no checksum | Accept (planned fix) | [risk-register.md:28](risk-register.md?plain=1#L28) |
 | R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
