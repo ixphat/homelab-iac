@@ -26,6 +26,18 @@ echo; echo "-- Anti-malware (10.1, 10.2) --"
 show 'ClamAV installed' "$(command -v clamscan >/dev/null && clamscan --version || echo no)"
 show 'SELinux' "$(getenforce 2>/dev/null)"
 
+echo; echo "-- PC jobs from fedora-pc-hardening.sh (7.3, 10.1) --"
+show 'dnf5-automatic upgrade_type' "$(sed -n 's/^upgrade_type *= *//p' /etc/dnf/automatic.conf 2>/dev/null)"
+for j in dnf5-automatic fedora-browser-updates clamscan-downloads; do
+  en=$(systemctl is-enabled "$j.timer" 2>/dev/null)
+  [[ -z $en || $en == not-found ]] && { show "$j.timer" missing; continue; }
+  last=$(systemctl show "$j.service" -p ExecMainExitTimestamp --value 2>/dev/null)
+  show "$j.timer" "$en; last run: ${last:-never}, result $(systemctl show "$j.service" -p Result --value 2>/dev/null)"
+done
+show 'SELinux antivirus_can_scan_system' "$(getsebool antivirus_can_scan_system 2>/dev/null | awk '{print $NF}')"
+# owner and mode only: the file holds the healthchecks ping key
+show '/etc/healthchecks.env' "$(stat -c '%U:%G %a' /etc/healthchecks.env 2>/dev/null || echo missing)"
+
 echo; echo "-- Firewall (4.5) --"
 show 'firewalld' "$(systemctl is-active firewalld 2>/dev/null)"
 show 'Default zone' "$(firewall-cmd --get-default-zone 2>/dev/null)"
