@@ -24,6 +24,13 @@ step "generators --check"
 for gen in software-inventory evidence-index roadmap; do python3 "scripts/$gen.py" --check; done
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
+step "fish -n"
+# fish is optional on an admin PC (ExpertBook has none); CI always runs this step
+if command -v fish >/dev/null; then
+  for f in scripts/fish/*.fish; do fish -n "$f"; done
+else
+  echo "pre-push: WARN fish not found, fish -n skipped (CI still checks)" >&2
+fi
 step "ansible-lint (production)"
 (cd ansible && ansible-lint --profile production -q)
 step "gitleaks on $range"
