@@ -70,6 +70,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | — | Closed 2026-11-24 (E-120) |
 | [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
+| [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich) | 6 | 3 | Accept (review 2027-02-15) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -570,6 +571,15 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: journald logs `Suppressed N messages from docker.service` when it drops lines, and that line ships to Loki too, so a gap is visible (0 in the first hour, E-113); the apps' own data and backups are unaffected; auth events of the admin path (Authelia, sshd, sudo) come from other units with their own limit
 - **Treatment**: accept (recorded 2026-11-23, not tuned). **Review 2027-02-15** with the register, or earlier if Loki shows any `Suppressed` line from `docker.service`; then raise the limit for that unit only (journald drop-in), measured first
 
+### R-050
+**App sessions outlive the Authelia account (CIS 6.2)**
+- **Asset**: ezBookkeeping (finance records) and Immich family and camellia (photos), all logging in through Authelia OIDC
+- **Threat**: a device with an open app session (phone app, PWA, browser) is lost or stolen, or the Authelia account is disabled after a compromise, and the app session keeps working
+- **Weakness**: after the OIDC login each app issues its own session; disabling the Authelia user or its 5 min / 1 h SSO session does not end it. ezBookkeeping's token lasts 30 days; Immich sessions last until logout. Found in ITGC-AM-01 (AM-02-E2, E-134)
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
+- **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
+- **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -637,3 +647,9 @@ Signed: Phat (owner), 2026-11-21
 R-047 (third-party apt repo apt.grafana.com on pve and the guests, residual L1 × I5 = 5) was added with advisor decision D8 and now also covers VM 120, where Alloy was installed on 2026-11-23 (E-113). R-048 (journald rate limit can drop container log bursts on VM 120, residual L2 × I2 = 4) was added with B-38 (E-113). I have reviewed both with their controls and their gaps (one signing key for every Grafana package and root maintainer scripts on pve; one shared, untuned rate limit for every container on VM 120) and their review dates (R-047 2027-11-23, R-048 2027-02-15), and I accept their residual risks.
 
 Signed: Phat (owner), 2026-11-23
+
+### Addendum 2026-11-27 (app sessions, R-050)
+
+R-050 (app sessions outlive the Authelia account, residual L1 × I3 = 3) was added with advisor decision 4 after the ITGC access workpaper ITGC-AM-01 (AM-02-E2, E-134). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-11-27

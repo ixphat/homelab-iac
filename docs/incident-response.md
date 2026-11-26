@@ -121,6 +121,7 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 5. Remove the PC from Syncthing's devices on VM 120 (GUI via SSH tunnel; devices are not managed by Ansible).
 6. Either admin PC (R-038): its rbw copy holds every `ops` item, its SSH passphrase included, behind the master password only. Change the `ops` master, delete the PC's PVE token, change phat's sudo password on pve and update every `homelab-*` item that step 4 changed.
 7. Fedora PC only, once B-29 is built: it also holds the off-site restic repo. The data is restic-encrypted and the repo password is not stored there (ADR-006), so the copy is only lost, not exposed: start a new repo on a new disk and run the first copy.
+8. Sign out every app session the PC held in Immich (both instances), ezBookkeeping and Grafana, from each app's own session list: they outlive the Authelia login (R-050).
 
 ### pve compromise or ransomware
 

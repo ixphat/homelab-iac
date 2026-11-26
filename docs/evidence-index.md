@@ -31,7 +31,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 5.3 | Disable dormant accounts | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | B-51, B-52 |
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134 | R-024 | B-13, B-28, B-50 |
 | 6.1 | Access granting process | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | — |
-| 6.2 | Access revoking process | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | — | B-50, B-52 |
+| 6.2 | Access revoking process | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | R-050 | B-50, B-52 |
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | — |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134 | — | B-11 |
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134 | R-023, R-026 | B-22, B-25 |

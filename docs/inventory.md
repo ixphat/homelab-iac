@@ -86,7 +86,7 @@ Self-signup is off everywhere (Vaultwarden, ezBookkeeping, Immich). Only the own
 
 ## 6.2 Revoking access
 
-Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. A lost device follows [incident-response.md](incident-response.md).
+Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping and Grafana. A lost device follows [incident-response.md](incident-response.md).
 
 ## 5.3 Dormant accounts (quarterly)
 
