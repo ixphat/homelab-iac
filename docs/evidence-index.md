@@ -26,12 +26,12 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.5 | Firewall on end-user devices | ✅ | — | — | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | B-02 |
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111 | R-026, R-034 | B-25, B-28 |
-| 5.1 | Inventory of accounts | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | — | — |
+| 5.1 | Inventory of accounts | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | — | B-51 |
 | 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110 | R-037, R-038 | B-22, B-37 |
-| 5.3 | Disable dormant accounts | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | — |
-| 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134 | R-024 | B-13, B-28 |
+| 5.3 | Disable dormant accounts | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | B-51, B-52 |
+| 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134 | R-024 | B-13, B-28, B-50 |
 | 6.1 | Access granting process | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | — |
-| 6.2 | Access revoking process | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | — | — |
+| 6.2 | Access revoking process | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134 | — | B-50, B-52 |
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | — |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134 | — | B-11 |
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134 | R-023, R-026 | B-22, B-25 |
@@ -40,7 +40,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131 | — | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075, E-118 | R-004, R-005 | B-35 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
-| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | — |
+| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | B-52 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113 | R-035 | — |
 | 9.1 | Supported browsers and email clients | ✅ | — | — | E-009, E-126, E-127 | — | B-02 |
 | 9.2 | DNS filtering | 🟡 | [ADR-001-pihole-tailscale-dns](decisions/ADR-001-pihole-tailscale-dns.md) | [`ansible/roles/pihole`](../ansible/roles/pihole) | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | — |
