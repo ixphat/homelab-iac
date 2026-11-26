@@ -32,6 +32,13 @@
     exclusive: true
   loop: "{{ base_login_users }}"
 
+# Root login off = root needs no key; drops keys cloud-init seeded at creation (B-50)
+- name: No root SSH keys when root login is off
+  ansible.builtin.file:
+    path: /root/.ssh/authorized_keys
+    state: absent
+  when: not base_root_login | bool
+
 # Key-only SSH (CIS 4.3/4.6). CTs keep root by key until B-28 phase 2; VMs use phat.
 # ClientAlive* drops dead connections after ~3 min; it does not end a live idle session
 - name: SSH hardening drop-in
