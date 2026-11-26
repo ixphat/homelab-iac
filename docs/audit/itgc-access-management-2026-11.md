@@ -118,3 +118,21 @@ Within the limits in section 2, logical access controls over the homelab were **
 |---|---|---|---|
 | Prepared by | Phat | 2026-11-27 | |
 | Reviewed by | | | |
+
+## 9. Follow-up (2026-11-27, after advisor review)
+
+Appended 2026-11-27; sections 1–8 are unchanged. Decisions by the advisor, recorded by the owner.
+
+| Exception | Treatment |
+|---|---|
+| AM-02-E1 revoked key on VM 120 | B-50 opened ([CIS backlog](../cis-ig1-assessment.md#prioritized-backlog)): remove the key, manage root's `authorized_keys` on VM 120 in code |
+| AM-03-E1 review coverage | B-51 opened: revoke unused GitHub grants; quarterly review adds GitHub grants, every `authorized_keys` file and the PVE token list, output kept under `docs/evidence/`. PVE tokens without expiry are accepted and reviewed there |
+| AM-10-E1 no alert on access changes | B-52 opened (backlog only): daily access-drift check with a Discord alert |
+| AM-02-E2 app sessions outlive the SSO account | Risk accepted as **R-050** (section 6 proposed it as R-049; that ID is reserved for another risk), review 2027-02-15; revoke step added to inventory 6.2 and the lost-PC playbook |
+
+Other decisions:
+- VM 120 passwordless sudo (cloud-init) stays an observation, no risk entry; revisit at the 2027-02-15 review.
+- Screenshots stay out of the repo (owner-observed only).
+- App-internal user lists (Immich, ezBookkeeping, Vaultwarden, Grafana) and the CT 116 → pve exception are re-tested at the 2027-02-15 review.
+- healthchecks.io and Discord MFA marked verified in [inventory.md](../inventory.md#51-accounts) 5.1 (E-134).
+

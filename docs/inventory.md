@@ -71,8 +71,8 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | GitHub | owner | Admin (repo, CI; also the Tailscale identity) | Passkey | Passkey + TOTP (E-007) | Main vault (unverified); recovery codes on paper (E-083) | No collaborators besides the owner (`gh api …/collaborators`, 2026-11-21); revoke = settings → sessions, SSH keys, tokens |
 | Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
 | Cloudflare | owner; API token | Admin; scoped API token | Password; token | TOTP (E-008); n/a (token) | Main vault (unverified); `vault_cloudflare_api_token` | Revoke the token in the dashboard, new one into ansible-vault |
-| healthchecks.io | owner; ping key | Admin; ping-only key | Password; key | Unverified | Main vault (unverified); `vault_healthchecks_ping_key` | Rotate the ping key in the project settings |
-| Discord | owner; webhook | Admin of the alert server; post-only webhook | Password; URL | Unverified | Main vault (unverified); `vault_discord_webhook_url` | Delete the webhook in the channel settings, new URL into ansible-vault |
+| healthchecks.io | owner; ping key | Admin; ping-only key | Password; key | Security key + TOTP (E-134); n/a (key) | Main vault (unverified); `vault_healthchecks_ping_key` | Rotate the ping key in the project settings |
+| Discord | owner; webhook | Admin of the alert server; post-only webhook | Password; URL | Security key + TOTP (E-134); n/a (URL) | Main vault (unverified); `vault_discord_webhook_url` | Delete the webhook in the channel settings, new URL into ansible-vault |
 
 Single user: the owner is the only user of every app and of Pi-hole (via Tailscale DNS, ADR-001); the household uses the router's DNS (1.1.1.1, 1.0.0.1).
 
