@@ -1,0 +1,78 @@
+# Access population, live, 2026-11-27 (E-134, ITGC-AM-01)
+# Owner ran one read-only command from the ExpertBook (rbw-pve-sudo on pve, ssh to VM 120), 00:15:34-00:15:49.
+# Printed: names, uids, shells, groups, ACLs, 2FA types, SSH key fingerprints. Never printed: hashes, emails, secrets.
+# Fingerprints are cut to 8 characters; key names come from the repo (phat_ssh_keys) and E-085.
+#   EB  = SHA256:gCVK3SJm... phat@expertbook-wsl (repo key 1)
+#   FED = SHA256:k/kx3ZL8... phat@fedora         (repo key 2)
+#   OLD = SHA256:zpQHLp5n... old phat@expertbook, revoked 2026-11-20 (E-085)
+#   NODE = SHA256:Pc/O3byL... (pve root; E-085 says root keeps only root@pve (RSA))
+
+== pve users (pveum user list)
+phat@pam        enable 1  expire 0
+prometheus@pve  enable 1  expire 0
+root@pam        enable 1  expire 0
+tofu@pve        enable 1  expire 0
+(tokens: see the follow-up below)
+
+== pve ACL (pveum acl list)
+/                             Administrator   user   phat@pam
+/                             PVEAuditor      user   prometheus@pve
+/                             TofuLXC         user   tofu@pve
+/                             PVEAuditor      token  prometheus@pve!exporter
+/mapping/dir/immich-camellia  PVEMappingUser  user   tofu@pve
+/mapping/dir/immich-family    PVEMappingUser  user   tofu@pve
+/vms/120                      TofuLXC         user   tofu@pve
+/vms/120                      TofuVM          user   tofu@pve
+(all propagate 1)
+
+== pve 2FA (pvesh get /access/tfa; types only)
+phat@pam  totp, recovery
+root@pam  totp, recovery
+
+== pve Linux logins (shell not nologin/false/sync: user:uid:shell)
+root:0:/bin/bash
+phat:1000:/bin/bash
+sudo group: phat
+/etc/sudoers.d: README, zfs
+sshd -T: permitrootlogin no, passwordauthentication no
+/home/phat/.ssh/authorized_keys: FED, EB
+/root/.ssh/authorized_keys: NODE
+
+== CT 113, 114, 115, 116, 118 (same result on each)
+root:0:/bin/bash
+sudo group: (empty)
+/root/.ssh/authorized_keys: FED, EB
+
+== CT 117
+root:0:/bin/bash
+phat:1000:/bin/bash
+sudo group: (empty; phat's sudo comes from /etc/sudoers.d, E-111)
+/root/.ssh/authorized_keys: FED, EB
+/home/phat/.ssh/authorized_keys: EB, FED
+
+== CT 118 Authelia users (users.yml without password, email, displayname)
+users:
+  phat:
+    groups: [admins]
+
+== VM 120 (00:15:49)
+root:0:/bin/bash
+phat:1000:/bin/bash
+sudo group: phat
+/etc/sudoers.d: 90-cloud-init-users, README
+phat's and root's authorized_keys printed together: FED, EB, OLD (split in the follow-up below)
+
+== Follow-up F1, 00:37:09-00:37:11 (same method)
+pve tokens (pveum user token list; tokenid, expire, privsep):
+  phat@pam        none
+  root@pam        none
+  tofu@pve        expertbook 0 0; fedora 0 0
+  prometheus@pve  exporter 0 1
+pve /root/.ssh/id_rsa.pub = NODE (the one key in root's authorized_keys is pve's own)
+VM 120 /home/phat/.ssh/authorized_keys: FED, EB
+VM 120 /root/.ssh/authorized_keys: OLD (1 line, with a forced command)
+VM 120 sshd -T: permitrootlogin no, passwordauthentication no
+
+== Tailscale policy, owner screenshots 00:22 and 00:37 (console lines 1-54)
+Every rule, the ssh block and all tests equal docs/tailscale-policy.hujson; the console
+lacks the repo's B-30 comment line and spreads two tests over several lines.
