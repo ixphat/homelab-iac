@@ -66,7 +66,7 @@ None.
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:141](cis-ig1-assessment.md?plain=1#L141) |
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | B-56: Files-only B2 key for VM 120 (R-054, ADR-012 amendment): list the current key's… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
-| B-57: Tailnet grants per device (zero trust assessment, tenets 3–4, Medium): the phone may… | Open | [cis-ig1-assessment.md:146](cis-ig1-assessment.md?plain=1#L146) |
+| B-57: In progress 2026-11-28: repo policy narrowed (phone and iPad: .15:443, .14:53 only; PCs… | In progress 2026-11-28 | [cis-ig1-assessment.md:146](cis-ig1-assessment.md?plain=1#L146) |
 | B-58: Guest SSH only from the admin path (zero trust assessment, tenet 3, Medium): CT nftables… | Open | [cis-ig1-assessment.md:147](cis-ig1-assessment.md?plain=1#L147) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:148](cis-ig1-assessment.md?plain=1#L148) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
@@ -86,7 +86,7 @@ None.
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [vulnerability-management.md:29](vulnerability-management.md?plain=1#L29) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [vulnerability-management.md:30](vulnerability-management.md?plain=1#L30) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [backup-policy.md:42](backup-policy.md?plain=1#L42) |
-| monthly | 2.3 Unauthorized software (monthly) | [inventory.md:33](inventory.md?plain=1#L33) |
+| monthly | 2.3 Unauthorized software (monthly) | [inventory.md:34](inventory.md?plain=1#L34) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [vulnerability-management.md:31](vulnerability-management.md?plain=1#L31) |
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [backup-policy.md:3](backup-policy.md?plain=1#L3) |
@@ -94,9 +94,9 @@ None.
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [data-inventory.md:3](data-inventory.md?plain=1#L3) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [data-management.md:3](data-management.md?plain=1#L3) |
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventory.md:27](inventory.md?plain=1#L27) |
-| quarterly | Certificate Transparency (quarterly) | [inventory.md:80](inventory.md?plain=1#L80) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventory.md:92](inventory.md?plain=1#L92) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:98](inventory.md?plain=1#L98) |
+| quarterly | Certificate Transparency (quarterly) | [inventory.md:81](inventory.md?plain=1#L81) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventory.md:93](inventory.md?plain=1#L93) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:99](inventory.md?plain=1#L99) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:24](log-management.md?plain=1#L24) |
 | quarterly | Quarterly re-check | [router-baseline.md:36](router-baseline.md?plain=1#L36) |
 | quarterly | Quarterly restore test (one CT + Vaultwarden) | [runbooks/restore-test.md:1](runbooks/restore-test.md?plain=1#L1) |

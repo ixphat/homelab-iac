@@ -28,7 +28,8 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, then `apt-get purge -y nmap nmap-common`: purging nmap alone left nmap-common, 2026-11-23). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
-3. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
+3. Tailscale policy (B-57): https://login.tailscale.com/admin/acls/file must equal [tailscale-policy.hujson](tailscale-policy.hujson); copy the console text into a file and `diff` it with the repo copy. Keep the diff output (empty or not) under `docs/evidence/` as `tailscale-policy-<date>.txt`; any difference is a console-only change: put it back as code or revert it.
+4. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
 
 ## 2.3 Unauthorized software (monthly)
 
