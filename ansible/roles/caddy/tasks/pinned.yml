@@ -21,4 +21,5 @@
     src: "{{ caddy_build }}"
     dest: /usr/bin/caddy.custom
     mode: "0755"
+    backup: true # old binary kept as /usr/bin/caddy.custom.<pid>.<date>~ for a quick rollback
   notify: Restart caddy
