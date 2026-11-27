@@ -1,6 +1,6 @@
 # ADR-013: Offline copy of the B2 backup on a USB drive
 
-- Status: accepted 2026-11-27 (advisor decisions); first copy pending (E-143)
+- Status: accepted 2026-11-27 (advisor decisions; LUKS2 + ext4 by owner decision the same day); first copy pending (E-143)
 - Date: 2026-11-27
 - Related: ADR-012, R-054, R-009, CIS 11.3, 11.4, [backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013), `scripts/usb-offline-copy.sh`
 
@@ -8,7 +8,7 @@
 
 - ADR-012 puts the data that can't be rebuilt (app backups, camellia originals and Immich DB dumps, about 5 GiB) in a restic repo on Backblaze B2, written daily by VM 120.
 - Its known gap ([R-054](../risk-register.md#r-054)): root on VM 120 holds a B2 key with delete rights, so an attacker there can delete the B2 copy, prior versions included. The local copies (VM 120, Syncthing on the PCs) don't help if the same attacker also deletes or encrypts the source and Syncthing then carries bad versions.
-- The owner has a 256 GB USB flash drive.
+- The owner has a 32 GB USB flash drive (a 256 GB one was the first plan; 32 GB chosen by the owner 2026-11-27 after the size estimate below).
 
 ## Decision
 
@@ -16,9 +16,9 @@
 
 - **Pull, read-only**: the ExpertBook reads B2 with a **separate application key, restricted to the same bucket, "Read Only"** (no write or delete capability), and writes only to the USB repo. Nothing on VM 120 changes, and nothing on VM 120 can reach the drive or the ExpertBook's key.
 - **Own password**: the USB repo has its own password (6-word passphrase generated in Vaultwarden, also on paper B). Created with `restic init --copy-chunker-params --from-repo <B2>`, so `restic copy` deduplicates: each month moves only new data.
-- **All snapshots**: `restic copy` copies every B2 snapshot not yet on the USB. The USB keeps them: no `forget` on the drive, so a snapshot an attacker forgets on B2 stays offline. About 5 GiB today; 256 GB lasts years at camellia's growth. Revisit when the drive is half full.
+- **All snapshots**: `restic copy` copies every B2 snapshot not yet on the USB. The USB keeps them: no `forget` on the drive, so a snapshot an attacker forgets on B2 stays offline. Size: about 5 GiB today (B2 stores 5.044 GiB, E-142); a 32 GB stick holds about 28 GiB after LUKS and ext4. Growth, estimated: Immich camellia DB dumps are about 18 MB each (12 = 218 MB, E-123) and gzip, so they don't deduplicate; kept forever on the USB that is about 0.5 GB a month, 6–7 GB a year; app backups add little; photos add whatever camellia grows, not yet measured. So roughly 2–3 years before the stick fills. The log line prints `used=`: at **70%** the owner decides between a `forget --keep-monthly` policy on the USB (drops old dumps, keeps monthly history) and a bigger drive.
 - **Verified each run**: `restic check --read-data-subset 10%` on the USB repo after every copy.
-- **Script**: `scripts/usb-offline-copy.sh`, run by the owner only. It refuses a path that is not on a removable ~256 GB drive (drvfs letter D: or later, or a removable/USB block device; filesystem 230–260 GB), a folder without a restic `config` (unless `--init`, which needs an empty or missing folder), any restic other than 0.20.0, and a locked rbw. Secrets come from rbw at run time, live only in shell variables and per-command environment, and are never printed or written to disk.
+- **Script**: `scripts/usb-offline-copy.sh`, run by the owner only. It refuses a path that is not on a LUKS volume on a removable/USB disk of ~32 GB (filesystem 25–34 GB), a folder without a restic `config` (unless `--init`, which needs an empty or missing folder), any restic other than 0.20.0, and a locked rbw. Secrets come from rbw at run time, live only in shell variables and per-command environment, and are never printed or written to disk.
 - **Pinned restic** on the ExpertBook: the same release and SHA-256 as VM 120 (`offsite_backup_restic_version`, `offsite_backup_restic_sha256`), installed by the owner into `~/.local/bin` (no sudo).
 
 ### Research: can `restic copy` read B2 with a read-only key? (restic 0.20.0 source, 2026-11-27)
@@ -29,9 +29,14 @@
 - What remains is `ListObjectsV2` (`listFiles`) and `GetObject`/`HeadObject` (`readFiles`), per Backblaze's S3 capability table. A bucket-restricted "Read Only" key covers them; it has no `writeFiles` or `deleteFiles`.
 - Local proof: init, copy, a second copy and a restore all succeeded from a source repo made read-only on disk (`chmod -R a-w`), so they write nothing to the source.
 
-### Where the drive appears
+### The drive: LUKS2 + ext4, attached to WSL with usbipd (owner decision 2026-11-27)
 
-WSL mounts Windows drives as drvfs (9p) under `/mnt/<letter>`. A drive plugged in after WSL started needs `sudo mkdir -p /mnt/<x> && sudo mount -t drvfs <X>: /mnt/<x>` (owner). restic on drvfs was tested on `C:` (NTFS) on 2026-11-27: init, copy, check, `forget --prune` and deleting restic's read-only files all worked. The drive's own filesystem (exFAT as shipped, most likely) is proven only by the first real run (E-143). If exFAT fails, the fallback is usbipd-win + ext4 (the script's block-device branch); formatting is the owner's step, never the agent's.
+- The whole stick is one LUKS2 volume (cryptsetup defaults: AES-XTS, Argon2id) with ext4 inside, label without secrets. The LUKS passphrase is a 6-word passphrase in the **main** Vaultwarden account + paper B, typed at each open. It is **not** in `ops`, so a leaked rbw item alone can't open the drive.
+- Windows can't read the stick; WSL gets it as a USB device through **usbipd-win** (`usbipd bind` once as admin, `usbipd attach --wsl` each time). The WSL kernel ships `dm-crypt`, `usb-storage` and `vhci-hcd` as modules (checked on 6.18.58.1, 2026-11-27). `wsl --mount` does not take USB flash drives.
+- Restore needs any Linux: the ExpertBook's WSL, the Fedora PC, or a live USB. Not Windows.
+- Why over exFAT on drvfs (the first plan): file names, sizes and dates of the repo are hidden too; a second, independent secret; the script can check the kernel's removable/USB flag and the dm-crypt layer, which drvfs hides (Windows interop is off); no exFAT unknowns. Cost: more monthly steps and Linux-only reads.
+- restic on drvfs was also tested on `C:` (NTFS) on 2026-11-27 (init, copy, check, `forget --prune` all worked); not used.
+- Formatting is the owner's step, never the agent's: the agent shows the device's size, model and USB flag first and the owner confirms it is the 32 GB stick.
 
 ## Threat covered
 
@@ -58,4 +63,4 @@ WSL mounts Windows drives as drvfs (9p) under `/mnt/<letter>`. A drive plugged i
 
 ## Rollback
 
-Delete the read-only key in B2 (App Keys), delete the three `ops` items, wipe the drive by the owner's choice (ciphertext only).
+Delete the read-only key in B2 (App Keys), delete the three `ops` items and the LUKS passphrase item, wipe the drive by the owner's choice (ciphertext only).
