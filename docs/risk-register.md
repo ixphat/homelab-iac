@@ -163,6 +163,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
 - **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
 - **Update 2026-11-27** ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)): treatment adds a daily restic backup from VM 120 to Backblaze B2 of the data that can't be rebuilt (app backups, camellia originals + Immich DB dumps), independent of the Fedora PC; new third-party risk [R-054](#r-054). Not covered by it: vzdumps and Immich family (media, offline hard copy). Code only; rating unchanged until the first B2 restore is evidenced (E-142 planned)
+- **Update 2026-11-27** (E-142): deployed; first backup and a first restore from B2 proven (SHA-256 match). camellia and the app backups now stay off-site when the Fedora PC is at home. Still not off-site: vzdumps (Authelia DB, monitoring history, Immich Postgres) and Immich family's DB dumps. Rating unchanged pending owner review: the residual left is mostly rebuildable state
 
 ### R-010
 **Backup RPO depends on a PC being switched on**
@@ -633,7 +634,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: client-side encryption (AES-256), B2 sees ciphertext only; key restricted to one private bucket; SSE-B2; 30-day prior versions; env file root `0600`, backup user has only `CAP_DAC_READ_SEARCH` under `ProtectSystem=strict`; restic pinned by version + SHA-256 (signed SHA256SUMS); local copies on VM 120 and on both PCs are unaffected by anything at B2; password in Vaultwarden + paper, in the quarterly secrets recovery test; failure alerts through JobFailed, `syncthing-check`, healthchecks.io and a 48 h check in `homelab-check`; B2 account with its own unique password and 2FA (owner, at signup)
 - **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is at home ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
-- **Treatment**: mitigate, then accept. **Sign-off pending** (owner). **Review 2027-02-15** with the register
+- **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Sign-off pending** (owner). **Review 2027-02-15** with the register
 
 ### Addendum 2026-11-15
 
