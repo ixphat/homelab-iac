@@ -12,7 +12,6 @@ None.
 
 | Date | Item | Status | Source |
 |---|---|---|---|
-| after 2026-11-26 | ADR-008: Caddy with the Cloudflare plugin, built in CI from pinned modules | proposed 2026-11-21. Code is in the repo behind caddy_pinned_build… | [decisions/ADR-008-pinned-caddy-build.md:28](decisions/ADR-008-pinned-caddy-build.md?plain=1#L28) |
 | after 2026-11-26 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:91](cis-ig1-assessment.md?plain=1#L91) |
 | after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:124](cis-ig1-assessment.md?plain=1#L124) |
 
@@ -61,14 +60,13 @@ None.
 | B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:140](cis-ig1-assessment.md?plain=1#L140) |
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:142](cis-ig1-assessment.md?plain=1#L142) |
-| R-004: Caddy plugin build unsigned, no checksum | Accept (planned fix) | [risk-register.md:28](risk-register.md?plain=1#L28) |
 | R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 
-31 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

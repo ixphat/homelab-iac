@@ -1,6 +1,6 @@
 # ADR-008: Caddy with the Cloudflare plugin, built in CI from pinned modules
 
-- Status: proposed 2026-11-21. Code is in the repo behind `caddy_pinned_build` (off), CI builds it on every push. Not deployed
+- Status: accepted and rolled out to CT 115 on 2026-11-27 (E-141); proposed 2026-11-21 (history below)
 - Date: 2026-11-21
 - Related: R-004, B-12, R-031 (Gatus, same pattern), CIS 2.1, 2.2, 16.x
 
@@ -48,3 +48,11 @@ Not while off-site: Caddy fronts every web service, Vaultwarden included, so a f
 - R-004 drops in likelihood once deployed: the binary is built from public, hash-pinned source, the same on two machines, and Ansible won't install anything else. That is rated at deploy time, not now.
 - Caddy updates become deliberate pin bumps, like everything else. A Caddy security release then needs a bump within the SLA in [vulnerability-management.md](../vulnerability-management.md).
 - CI is about 1–2 min longer, in a parallel job.
+
+## Rollout result (2026-11-27)
+
+- Status before this date: proposed 2026-11-21, code in the repo with `caddy_pinned_build` off, CI building it on every push
+- Hash cross-checked the same day from three sources: clean-cache rebuild on the ExpertBook, CI artifact of run 45976763366, and sum.golang.org for the two direct modules (all match `caddy_sha256`; `go mod verify` clean)
+- Two safety additions before the run: a `Validate caddy config` handler runs `caddy validate` before every restart, and the binary copy keeps the old one (`backup: true`)
+- Steps 1–5 done from the ExpertBook at home, 17:04–17:07: snapshot `pre-adr008`, check run, real run, health checks all passed; rollback not needed (E-141)
+- Step 7: `caddy_pinned_build: true` in defaults, CLAUDE.md's Caddy line updated, R-004 rescored with the owner's sign-off, snapshot `pre-adr008` deleted 17:10:49

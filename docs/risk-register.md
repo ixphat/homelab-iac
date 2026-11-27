@@ -25,7 +25,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-001](#r-001) | pve fallback URL uses a self-signed cert | 10 | 3 | Accept |
 | [R-002](#r-002) | Caddy → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
 | [R-003](#r-003) | OpenTofu → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
-| [R-004](#r-004) | Caddy plugin build unsigned, no checksum | 10 | 10 | Accept (planned fix) |
+| [R-004](#r-004) | Caddy plugin build unsigned, no checksum | 10 | 5 | Mitigated (ADR-008, 2026-11-27) |
 | [R-005](#r-005) | Pi-hole install/update unpinned, as root | 8 | 8 | Accept |
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
@@ -75,7 +75,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 
-No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
+No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
 ## Risks
 
@@ -110,11 +110,12 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 **Caddy plugin build comes from caddyserver.com with no checksum or signature**
 - **Asset**: the Caddy binary, which sees all TLS traffic (Vaultwarden included)
 - **Threat**: a compromised build service swaps in a malicious proxy
-- **Score**: inherent L2 × I5 = 10, residual L2 × I5 = 10
-- **Treatment**: accept, with a planned fix. Owner's reason: the build service is run by the Caddy project and is downloaded over HTTPS
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5 (was L2 × I5 = 10 until 2026-11-27)
+- **Treatment**: mitigated by ADR-008 on 2026-11-27, residual accepted by the owner (addendum below). Before: accept, with a planned fix; owner's reason: the build service is run by the Caddy project and is downloaded over HTTPS
 - **Controls**: HTTPS download; snapshot before every update (`ansible/update.yml`); c89e8c3
 - **Planned fix**: build with xcaddy in CI and pin the binary's hash (backlog B-12, next quarter)
 - **Design 2026-11-21**: [ADR-008](decisions/ADR-008-pinned-caddy-build.md): Caddy + plugin built from hash-pinned `caddy/go.sum` (no xcaddy), CI rebuild-and-compare against `caddy_sha256`, Ansible installs only that hash behind `caddy_pinned_build` (off). Rating unchanged until deployed
+- **Deployed 2026-11-27** (E-141): CT 115 runs the pinned build (v2.11.9 + caddy-dns/cloudflare v0.2.4, `caddy_sha256`), `caddy_pinned_build: true`. Controls now: public source pinned by go.sum and sum.golang.org; same SHA-256 on the ExpertBook and on GitHub runners (CI `caddy-build` fails on a mismatch); Ansible refuses any other binary; `caddy validate` before every restart; snapshot before every update. Left: a malicious upstream release that the owner pins on purpose (bumps are deliberate, ADR-009)
 
 ### R-005
 **Pi-hole installs from `basic-install.sh` on GitHub master and updates with `pihole -up`, both unpinned and as root**
@@ -711,5 +712,11 @@ Signed: Phat (owner), 2026-11-27
 ### Addendum 2026-11-27 (Tailscale unpinned, R-053)
 
 R-053 (Tailscale apt package unpinned on pve and CT 113, residual L1 × I5 = 5) records my decision of 2026-11-23 from B-31 (audit 2026-11-27 A-11/F-11, E-139). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-11-27 (pinned Caddy build, R-004)
+
+R-004 (Caddy binary from the caddyserver.com build service, no checksum) is mitigated by [ADR-008](decisions/ADR-008-pinned-caddy-build.md), rolled out to CT 115 today (E-141). I have reviewed the new controls and lower the residual score from L2 × I5 = 10 to L1 × I5 = 5. Impact stays 5 because Caddy terminates TLS for every site, Vaultwarden included. I accept the residual risk.
 
 Signed: Phat (owner), 2026-11-27

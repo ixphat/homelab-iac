@@ -32,7 +32,6 @@ EXPECT = [
     ("R-044 exception expiry / B-35 decision", r"R-044"),
     ("Quarterly review", r"risk-register\.md.*review|review.*risk-register"),
     ("Yearly tabletop", r"(?i)tabletop"),
-    ("ADR-008 pinned Caddy rollout", r"ADR-008"),
     ("ADR-009 Renovate install", r"ADR-009"),
     ("Daily homelab-check", r"homelab-check"),
     ("Monthly vulnerability check", r"(?i)monthly.*vulnerab|vulnerab.*monthly"),
