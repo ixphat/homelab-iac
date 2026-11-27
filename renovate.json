@@ -61,6 +61,15 @@
     },
     {
       "customType": "regex",
+      "description": "restic release binary on VM 120 (roles/offsite_backup, ADR-012); offsite_backup_restic_sha256 is updated by hand from the signed SHA256SUMS",
+      "managerFilePatterns": ["/^ansible/roles/offsite_backup/defaults/main\\.yml$/"],
+      "matchStrings": ["offsite_backup_restic_version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "restic/restic",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "OpenTofu required_version; CI tofu_version and tflint_version come from the github-actions manager, same weekly PR",
       "managerFilePatterns": ["/^terraform/versions\\.tf$/"],
       "matchStrings": ["required_version = \"= (?<currentValue>\\d+\\.\\d+\\.\\d+)\""],

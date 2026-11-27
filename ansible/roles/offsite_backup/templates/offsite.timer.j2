@@ -1,0 +1,10 @@
+[Unit]
+Description={{ unit.description }}
+
+[Timer]
+OnCalendar={{ unit.schedule }}
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

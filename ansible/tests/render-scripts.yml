@@ -1,4 +1,4 @@
-# Render test for homelab-check (host.yml) and app-backup (roles/docker), no host or vault needed. From ansible/:
+# Render test for homelab-check (host.yml), app-backup (roles/docker) and offsite-backup, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, tests/render-scripts.yml
 # Renders both with the real inventory and group_vars, then runs bash -n and shellcheck.
 # Shellcheck: warnings and errors fail; info notes (SC2013/SC2012 on digit-only IDs, dated names) do not.
@@ -6,8 +6,11 @@
   hosts: localhost
   connection: local
   gather_facts: false
-  vars_files: ../group_vars/all/main.yml # not vault.yml: neither script reads a secret
+  vars_files: # not vault.yml: no script reads a secret
+    - ../group_vars/all/main.yml
+    - ../roles/offsite_backup/defaults/main.yml
   vars:
+    backup_dir: "{{ test_vars.backup_dir }}" # offsite_backup defaults use it
     inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../inventory.yml') | from_yaml }}"
     # from_yaml can't read host.yml (its !unsafe tags), so the block text is cut out by regex and de-indented
     hc_pattern: '(?s)name: Homelab-check script.*?content: [|]\n(.*?)\n\n    - name:'
@@ -39,14 +42,17 @@
         content: "{{ hc_block | regex_replace('(?m)^ {10}', '') }}\n"
         mode: "0600"
 
-    - name: Render both scripts
+    - name: Render the scripts
       ansible.builtin.copy:
         dest: "{{ out }}/{{ item.name }}"
-        content: "{{ lookup('ansible.builtin.template', item.src, template_vars=test_vars) }}"
+        content: "{{ lookup('ansible.builtin.template', item.src, template_vars=test_vars | combine(item.vars | default({}))) }}"
         mode: "0700"
       loop:
         - {name: homelab-check, src: "{{ out }}/homelab-check.j2"}
         - {name: app-backup, src: "{{ playbook_dir }}/../roles/docker/templates/app-backup.sh.j2"}
+        - name: offsite-backup
+          src: "{{ playbook_dir }}/../roles/offsite_backup/templates/offsite-backup.sh.j2"
+          vars: {inventory_hostname: docker}
       loop_control:
         label: "{{ item.name }}"
 
@@ -59,10 +65,14 @@
           - "'vm_exec 120 id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'nft list tables' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/app-backup')"
+          - "\"--exclude '/opt/backups/*/*.tmp'\" in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
+          - "'/opt/backups /mnt/immich-camellia' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
       vars:
-        script: "{{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup') }}"
+        script: >-
+          {{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup')
+          ~ lookup('ansible.builtin.file', out ~ '/offsite-backup') }}
 
     - name: Bash syntax and shellcheck
       ansible.builtin.command: "{{ item[0] }} {{ out }}/{{ item[1] }}"
-      loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup']) }}"
+      loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup', 'offsite-backup']) }}"
       changed_when: false

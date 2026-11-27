@@ -1,0 +1,39 @@
+#!/bin/bash
+# Managed by Ansible. Off-site restic backup to Backblaze B2 (ADR-012)
+# Usage: offsite-backup backup | check | window
+#   backup: create the repo if missing, back up, apply retention (no prune)
+#   check:  prune, then read back 5% of the data
+#   window: exit 1 inside the 02:00-03:30 backup window (systemd ExecCondition: skip, not fail)
+set -euo pipefail
+
+case ${1:-} in
+  window)
+    now=$(date +%H%M)
+    # 10# reads 0130 as decimal, not octal
+    (( 10#$now < 200 || 10#$now >= 330 ))
+    ;;
+  backup)
+    # Exit code 10 = no repo yet (restic >= 0.17); anything else (network, wrong password) fails the run
+    rc=0
+    restic cat config >/dev/null || rc=$?
+    if (( rc == 10 )); then
+      restic init
+    elif (( rc != 0 )); then
+      exit "$rc"
+    fi
+    restic backup --host {{ inventory_hostname }} --tag daily \
+{% for e in offsite_backup_excludes %}
+      --exclude '{{ e }}' \
+{% endfor %}
+      {{ offsite_backup_paths | join(' ') }}
+    restic forget --host {{ inventory_hostname }} {{ offsite_backup_keep }}
+    ;;
+  check)
+    restic prune
+    restic check --read-data-subset 5%
+    ;;
+  *)
+    echo "usage: offsite-backup backup|check|window" >&2
+    exit 2
+    ;;
+esac

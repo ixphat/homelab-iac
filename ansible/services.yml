@@ -45,6 +45,8 @@
   roles:
     - docker
     - node_exporter
+    # ADR-012 off-site backup; after docker (healthchecks.env, backup_dir)
+    - offsite_backup
   tasks:
     - name: Compose apps
       ansible.builtin.include_role:

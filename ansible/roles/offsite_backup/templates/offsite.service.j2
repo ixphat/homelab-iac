@@ -1,0 +1,36 @@
+[Unit]
+Description={{ unit.description }}
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Own user: reads every source through CAP_DAC_READ_SEARCH (camellia is 0700 uid 1102), can write none of them
+User=offsite-backup
+Group=offsite-backup
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+CacheDirectory=offsite-backup
+StateDirectory=offsite-backup
+Environment=RESTIC_CACHE_DIR=/var/cache/offsite-backup
+# Read by systemd (root); the user can't read the files themselves
+EnvironmentFile=/etc/offsite-backup.env
+EnvironmentFile=/etc/healthchecks.env
+Nice=10
+IOSchedulingClass=idle
+# Never runs in the 02:00-03:30 backup window, not even as a Persistent catch-up
+ExecCondition=/usr/local/sbin/offsite-backup window
+ExecStart=/usr/local/sbin/offsite-backup {{ unit.mode }}
+# Ends a hung run before the next window (04:30 + 20 h + 15 min delay < 02:00)
+TimeoutStartSec=20h
+{% if unit.mode == 'backup' %}
+# Read by homelab-check on pve (alert when older than 48 h)
+ExecStartPost=/usr/bin/touch /var/lib/offsite-backup/last-ok
+{% endif %}
+# Dead man's switch: ping only after success; "-" so a healthchecks.io outage doesn't fail the job
+ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/{{ unit.name }}

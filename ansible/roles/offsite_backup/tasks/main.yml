@@ -1,0 +1,113 @@
+# Off-site restic backup to Backblaze B2 (ADR-012). Fails closed until the four vault keys exist
+# systemd's EnvironmentFile mangles quotes and backslashes; B2 keys are base64-like
+- name: Off-site vault values are set and safe for an EnvironmentFile
+  ansible.builtin.assert:
+    that:
+      - vault_offsite_backup_repository is match('^s3:https://s3[.][a-z0-9-]+[.]backblazeb2[.]com/[A-Za-z0-9-]{6,63}$')
+      - vault_offsite_backup_key_id is match('^[A-Za-z0-9]{12,}$')
+      - vault_offsite_backup_key is match('^[A-Za-z0-9+/]{20,}$')
+      - vault_offsite_backup_password is match('^[A-Za-z0-9]{32,}$')
+    fail_msg: Set the four vault_offsite_backup_* keys in vault.yml (ADR-012); values are not shown
+    quiet: true
+  no_log: true
+
+- name: Bzip2 (restic releases are .bz2)
+  ansible.builtin.apt:
+    name: bzip2
+
+- name: Restic folder
+  ansible.builtin.file:
+    path: /usr/local/lib/restic
+    state: directory
+    mode: "0755"
+
+- name: Restic release (pinned, checksum from the signed SHA256SUMS)
+  ansible.builtin.get_url:
+    url: https://github.com/restic/restic/releases/download/v{{ offsite_backup_restic_version }}/restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
+    dest: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
+    checksum: sha256:{{ offsite_backup_restic_sha256 }}
+    mode: "0644"
+
+- name: Unpack restic
+  ansible.builtin.command:
+    cmd: bunzip2 -k restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
+    chdir: /usr/local/lib/restic
+    creates: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64
+
+- name: Restic on the PATH
+  ansible.builtin.file:
+    src: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64
+    dest: /usr/local/bin/restic
+    state: link
+    mode: "0755"
+    follow: false
+  ignore_errors: "{{ ansible_check_mode }}" # binary isn't really unpacked in --check
+
+- name: Restic is executable
+  ansible.builtin.file:
+    path: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64
+    mode: "0755"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Backup user (no login, no home)
+  ansible.builtin.user:
+    name: offsite-backup
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+    home: /var/lib/offsite-backup
+
+# Root-only; systemd reads it for the units
+- name: Repository and credentials
+  ansible.builtin.copy:
+    dest: /etc/offsite-backup.env
+    owner: root
+    group: root
+    mode: "0600"
+    content: |
+      RESTIC_REPOSITORY={{ vault_offsite_backup_repository }}
+      RESTIC_PASSWORD={{ vault_offsite_backup_password }}
+      AWS_ACCESS_KEY_ID={{ vault_offsite_backup_key_id }}
+      AWS_SECRET_ACCESS_KEY={{ vault_offsite_backup_key }}
+  no_log: true
+  diff: false
+
+- name: Backup script
+  ansible.builtin.template:
+    src: offsite-backup.sh.j2
+    dest: /usr/local/sbin/offsite-backup
+    mode: "0755"
+    validate: bash -n %s
+
+# Names end in -backup/-check: node_exporter's JobFailed alert and syncthing-check's failed-unit check cover them
+- name: Services and timers
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: /etc/systemd/system/{{ item.dest }}
+    mode: "0644"
+  loop:
+    - src: offsite.service.j2
+      dest: offsite-backup.service
+      unit: { name: offsite-backup, mode: backup, description: Off-site backup to B2 (ADR-012) }
+    - src: offsite.service.j2
+      dest: offsite-check.service
+      unit: { name: offsite-check, mode: check, description: Off-site prune and integrity check (ADR-012) }
+    - src: offsite.timer.j2
+      dest: offsite-backup.timer
+      unit: { schedule: "{{ offsite_backup_schedule }}", description: Daily off-site backup }
+    - src: offsite.timer.j2
+      dest: offsite-check.timer
+      unit: { schedule: "{{ offsite_backup_check_schedule }}", description: Weekly off-site prune and check }
+  vars:
+    unit: "{{ item.unit }}"
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Enable timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: [offsite-backup.timer, offsite-check.timer]
+  ignore_errors: "{{ ansible_check_mode }}" # units aren't really written in --check
