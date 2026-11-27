@@ -30,6 +30,7 @@ None.
 | first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [backup-policy.md:40](backup-policy.md?plain=1#L40) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md:55](incidents/INC-001-vault-password-loss.md?plain=1#L55) |
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md:25](incident-response.md?plain=1#L25) |
+| next by 2026-12-27 | USB offline copy refresh (monthly, ADR-013) | Due | [backup-policy.md:44](backup-policy.md?plain=1#L44) |
 | review 2027-02-15 | R-048: journald rate limit can drop container log bursts on VM 120 | Accept (review 2027-02-15) | [risk-register.md:72](risk-register.md?plain=1#L72) |
 | review 2027-02-15 | R-050: App sessions outlive the Authelia account (ezBookkeeping, Immich) | Accept (review 2027-02-15) | [risk-register.md:73](risk-register.md?plain=1#L73) |
 | review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md:74](risk-register.md?plain=1#L74) |
@@ -76,8 +77,8 @@ None.
 
 | Cadence | Checkup | Source |
 |---|---|---|
-| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:107](backup-policy.md?plain=1#L107) |
-| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:110](backup-policy.md?plain=1#L110) |
+| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:108](backup-policy.md?plain=1#L108) |
+| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:111](backup-policy.md?plain=1#L111) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [vulnerability-management.md:29](vulnerability-management.md?plain=1#L29) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [vulnerability-management.md:30](vulnerability-management.md?plain=1#L30) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [backup-policy.md:42](backup-policy.md?plain=1#L42) |
@@ -85,7 +86,7 @@ None.
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [vulnerability-management.md:31](vulnerability-management.md?plain=1#L31) |
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [backup-policy.md:3](backup-policy.md?plain=1#L3) |
-| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [backup-policy.md:65](backup-policy.md?plain=1#L65) |
+| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [backup-policy.md:66](backup-policy.md?plain=1#L66) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [data-inventory.md:3](data-inventory.md?plain=1#L3) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [data-management.md:3](data-management.md?plain=1#L3) |
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventory.md:27](inventory.md?plain=1#L27) |

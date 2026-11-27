@@ -106,17 +106,18 @@ def reviews():
 
 
 def first_runs():
-    """'first by <date>' / 'first run due <date>' in policy docs and incident reports (not the compliance mappings)."""
+    """'first by <date>' / 'first run due <date>' / 'next <thing> by <date>' in policy docs and incident reports (not the compliance mappings)."""
     for path in sorted(DOCS.rglob("*.md")):
         if path.name in GENERATED or "compliance" in path.parts or "evidence" in path.parts:
             continue
         lines = path.read_text().splitlines()
         for i, line in enumerate(lines, 1):
-            m = re.search(r"(?i)first (?:run due|by) " + DATE, line)
+            m = re.search(r"(?i)\b(first (?:run due|by)|next [\w ]{1,30}? by) \**" + DATE, line)
             if m:
+                nxt = m.group(1).lower().startswith("next")
                 head = next((plain(h) for h in reversed(lines[:i]) if h.startswith("#")), path.stem)
                 label = plain(cells(line)[1]) if line.startswith("|") else head
-                yield m.group(1), "first by", label, "Not yet run", src(path, i)
+                yield m.group(2), "next by" if nxt else "first by", label, "Due" if nxt else "Not yet run", src(path, i)
 
 
 def adrs():
