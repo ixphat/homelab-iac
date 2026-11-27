@@ -36,3 +36,14 @@
 - A second real user needs their own account, groups or self-service password reset;
 - An app needs SAML or LDAP that Authelia can't provide;
 - Authelia stops shipping security fixes for the pinned major version.
+
+## Alternatives also considered (2026-11-27)
+
+| Option | What it is | Why not here |
+|---|---|---|
+| Keycloak | Full IAM server (Java) | Needs GB-level RAM; config lives in its database, so it is hard to keep as code |
+| Ory Kratos | Headless identity API | No login UI and no forward-auth on its own; needs Oathkeeper and Hydra next to it |
+| SuperTokens | Auth SDK for apps you write | Not SSO in front of existing apps like Immich or Grafana |
+| Zitadel | Go identity server with OIDC, SAML and passkeys | Needs Postgres, built for multi-tenant use, and forward-auth to Caddy needs a helper |
+
+Decision unchanged: Authelia. Caddy's forward_auth works with it natively, its file config is managed by Ansible, and it is small.
