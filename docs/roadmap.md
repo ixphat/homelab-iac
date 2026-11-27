@@ -35,7 +35,7 @@ None.
 | review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md:74](risk-register.md?plain=1#L74) |
 | review 2027-02-15 | R-052: pve-exporter's Python dependencies are not pinned (CT 116) | Accept (review 2027-02-15) | [risk-register.md:75](risk-register.md?plain=1#L75) |
 | review 2027-02-15 | R-053: Tailscale apt package unpinned on pve and CT 113 (owner decision) | Accept (review 2027-02-15) | [risk-register.md:76](risk-register.md?plain=1#L76) |
-| review 2027-02-15 | R-054: Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | Mitigate + accept (sign-off pending, review 2027-02-15) | [risk-register.md:77](risk-register.md?plain=1#L77) |
+| review 2027-02-15 | R-054: Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | Mitigate + accept (signed 2026-11-27, review 2027-02-15) | [risk-register.md:77](risk-register.md?plain=1#L77) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, inventory, risk-register | Scheduled | [cis-ig1-assessment.md:3](cis-ig1-assessment.md?plain=1#L3), [compliance/iso27001-soa.md:3](compliance/iso27001-soa.md?plain=1#L3), [compliance/nist-csf-2.0-profile.md:3](compliance/nist-csf-2.0-profile.md?plain=1#L3), [incident-response.md:3](incident-response.md?plain=1#L3), [inventory.md:3](inventory.md?plain=1#L3), [risk-register.md:4](risk-register.md?plain=1#L4) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md:67](risk-register.md?plain=1#L67) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md:69](risk-register.md?plain=1#L69) |
@@ -65,13 +65,12 @@ None.
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:141](cis-ig1-assessment.md?plain=1#L141) |
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | B-56: Files-only B2 key for VM 120 (R-054, ADR-012 amendment): list the current key's… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
-| R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 
-32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

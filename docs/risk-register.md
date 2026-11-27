@@ -30,7 +30,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
-| [R-009](#r-009) | No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | 5 | 5 | Accept (fix planned) |
+| [R-009](#r-009) | No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | 5 | 3 | Accept (signed 2026-11-27) |
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
 | [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
@@ -74,7 +74,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (review 2027-02-15) |
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
-| [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (sign-off pending, review 2027-02-15) |
+| [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -156,7 +156,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 **No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)**
 - **Asset**: all data (photos, passwords, finances)
 - **Threat**: fire or theft at home destroys the server and the PCs together
-- **Score**: inherent L1 × I5 = 5, residual L1 × I5 = 5
+- **Score**: inherent L1 × I5 = 5, residual L1 × I3 = 3 (was 5; owner signed 2026-11-27, see the proposed rating below)
 - **Treatment**: accept
 - **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients; camellia (originals + Immich DB dumps) and the app backups (Vaultwarden, ezBookkeeping) have one off-site copy, on the Fedora PC (E-120: receive-only, ignoreDelete, versioned, LUKS2). The ExpertBook's copy (E-123) is a second copy, not an off-site one: the laptop travels with the owner, so a fire or theft at home can take it with pve
 - **Update 2026-11-24** (E-120): stays open. Off-site: only the Fedora PC copy above. None: every vzdump (all guests, e.g. Authelia, monitoring history) and Immich family's DB dumps, until B-29; Immich family has only the offline hard copy. Rating unchanged: no restore from an off-site copy yet (Design line)
@@ -635,7 +635,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: client-side encryption (AES-256), B2 sees ciphertext only; key restricted to one private bucket; SSE-B2; 30-day prior versions; env file root `0600`, backup user has only `CAP_DAC_READ_SEARCH` under `ProtectSystem=strict`; restic pinned by version + SHA-256 (signed SHA256SUMS); local copies on VM 120 and on both PCs are unaffected by anything at B2; password in Vaultwarden + paper, in the quarterly secrets recovery test; failure alerts through JobFailed, `syncthing-check`, healthchecks.io and a 48 h check in `homelab-check`; B2 account with its own unique password and 2FA (owner, at signup)
 - **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is at home ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
-- **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Sign-off pending** (owner). **Review 2027-02-15** with the register
+- **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Signed** by the owner 2026-11-27 (addendum at the end). **Review 2027-02-15** with the register
 - **Update 2026-11-27** ([ADR-013](decisions/ADR-013-usb-offline-copy.md)): the deletion gap gets an offline copy: monthly `restic copy` from B2 to a USB drive by the owner on the ExpertBook, with a separate read-only B2 key; the drive stays unplugged and VM 120 never reaches it. Code only; first copy and restore check pending (E-143). Residual unchanged at 5
 - **Update 2026-11-27** (E-143): first USB copy done (snapshot `0feda9e6`, 5.1 GB, 10% read-back clean) and restore-tested against B2 (match). B2 download cap raised to $0.10 a day (ADR-012 amendment). Files-only key for VM 120 opened as B-56. Residual unchanged at 5
 
@@ -739,6 +739,6 @@ Signed: Phat (owner), 2026-11-27
 
 ### Addendum 2026-11-27 (B2 off-site copy and USB offline copy, R-054, R-009)
 
-R-054 (Backblaze B2 holds the encrypted off-site backup, residual L1 × I5 = 5) was added with [ADR-012](decisions/ADR-012-offsite-backup-b2.md), deployed with a first restore from B2 (E-142); its deletion gap gets the offline USB copy of [ADR-013](decisions/ADR-013-usb-offline-copy.md). I have reviewed R-054 with its controls and gaps and accept its residual risk until the 2027-02-15 review.
+R-054 (Backblaze B2 holds the encrypted off-site backup, residual L1 × I5 = 5) was added with [ADR-012](decisions/ADR-012-offsite-backup-b2.md), deployed with a first restore from B2 (E-142); its deletion gap gets the offline USB copy of [ADR-013](decisions/ADR-013-usb-offline-copy.md). I have reviewed R-054 with its controls and gaps and accept its residual risk until the 2027-02-15 review. The first USB copy and its restore test against B2 are done (E-143). With B2 and the USB copy, both restore-tested, I also sign R-009's new rating, residual L1 × I3 = 3.
 
-Signed: _pending (owner, in chat)_
+Signed: Phat (owner), 2026-11-27
