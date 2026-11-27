@@ -124,6 +124,7 @@ No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned
 - **Treatment**: accept
 - **Controls**: an unprivileged LXC (no root on the host); snapshot before every update (`ansible/update.yml`); the router hands out 1.1.1.1 as fallback DNS; f5ccd2e
 - **Fix if needed**: pin a release tag and check the script's hash
+- **Note 2026-11-27** (audit F-07, E-139): the web password (`pihole setpassword`, every play) and the TOTP secret (only when empty) are passed as arguments in `roles/pihole`, so they are readable in `/proc/<pid>/cmdline` by any process on CT 114 while the command runs; `no_log` only hides Ansible's output. Stdin does not help: Pi-hole v6.6's `pihole setpassword` can read it from stdin but then runs `pihole-FTL --config webserver.api.password <value>` itself, and FTL v6.9 takes the value only from its arguments (upstream source read 2026-11-27). Accepted under this risk, no new risk
 
 ### R-006
 **Tailnet clients show up as 192.168.1.13 in app logs**
