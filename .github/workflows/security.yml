@@ -99,6 +99,18 @@ jobs:
           # dnf, clamscan and hc-ping exist only on the Fedora PC; any other verify message fails
           out=$(systemd-analyze verify --man=no "$d"/etc/systemd/system/*.service "$d"/etc/systemd/system/*.timer 2>&1 || true)
           if grep -v 'is not executable' <<<"$out" | grep .; then exit 1; fi
+      # F-09: the drive guard must stop a folder on the runner's disk before any rbw call (copy and --init)
+      - name: USB offline copy refuses a folder that is not on the LUKS USB stick
+        run: |
+          d=$(mktemp -d); b=$(mktemp -d)
+          printf '#!/bin/sh\ntouch "%s/rbw-called"\nexit 1\n' "$b" > "$b/rbw"; chmod +x "$b/rbw"
+          for mode in copy init; do
+            args=("$d"); [ "$mode" = init ] && args=(--init "$d/repo")
+            if out=$(PATH="$b:$PATH" bash ../scripts/usb-offline-copy.sh "${args[@]}" 2>&1); then echo "accepted: $mode"; exit 1; fi
+            echo "$mode: $out"
+            grep -qE 'is not on a USB drive|is not on a LUKS volume|is not on removable media|not a ~32 GB drive|no mount found|no disk found' <<<"$out"
+            [ ! -e "$b/rbw-called" ]
+          done
       - name: fish -n on the fish functions (pre-push skips it when fish is missing, CI never does)
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fish
