@@ -49,6 +49,7 @@ VM 120 is the one host that reads both sources: `/opt/backups` is on VM 120's ow
 | `offsite-check` | Sunday 10:00 + up to 15 min | `prune`, then `check --read-data-subset 5%` |
 
 - Both refuse to start inside 02:00–03:30 (`ExecCondition`: skipped, not failed), so a `Persistent` catch-up after a reboot can't run in the backup window. `TimeoutStartSec=20h` ends a hung run before 02:00.
+- Correction 2026-11-27 (audit part 12, F-01): 20 h held only for the 04:30 backup; a hung Sunday 10:00 check would have run to Monday 06:00 and blocked Monday's backup with its lock. The check now has `TimeoutStartSec=14h` (ends by 00:15), the backup keeps 20 h (E-144).
 - restic pinned by version and SHA-256 (release binary; `SHA256SUMS` signature checked good against restic's key CF8F18F2844575973F79D4E191A6868BD3F7A907 on 2026-11-27). Renovate tracks the version; the hash is updated by hand.
 
 ### Alerts (existing paths only, B-48)

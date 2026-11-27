@@ -26,8 +26,8 @@ IOSchedulingClass=idle
 # Never runs in the 02:00-03:30 backup window, not even as a Persistent catch-up
 ExecCondition=/usr/local/sbin/offsite-backup window
 ExecStart=/usr/local/sbin/offsite-backup {{ unit.mode }}
-# Ends a hung run before the next window (04:30 + 20 h + 15 min delay < 02:00)
-TimeoutStartSec=20h
+# Ends a hung run before 02:00: backup 04:30 + 20 h + 15 min; check Sun 10:00 + 14 h + 15 min (also frees the lock for Monday's backup)
+TimeoutStartSec={{ '20h' if unit.mode == 'backup' else '14h' }}
 {% if unit.mode == 'backup' %}
 # Read by homelab-check on pve (alert when older than 48 h)
 ExecStartPost=/usr/bin/touch /var/lib/offsite-backup/last-ok
