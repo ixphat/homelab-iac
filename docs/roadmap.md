@@ -87,6 +87,7 @@ None.
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventory.md:27](inventory.md?plain=1#L27) |
 | quarterly | Certificate Transparency (quarterly) | [inventory.md:79](inventory.md?plain=1#L79) |
 | quarterly | 5.3 Dormant accounts (quarterly) | [inventory.md:91](inventory.md?plain=1#L91) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:97](inventory.md?plain=1#L97) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:24](log-management.md?plain=1#L24) |
 | quarterly | Quarterly re-check | [router-baseline.md:36](router-baseline.md?plain=1#L36) |
 | quarterly | Quarterly restore test (one CT + Vaultwarden) | [runbooks/restore-test.md:1](runbooks/restore-test.md?plain=1#L1) |

@@ -92,6 +92,24 @@ Same day the need ends: disable or delete the app account; remove SSH keys from 
 
 Check every row of 5.1 and each app's user list: an account unused for 45 days or not needed any more is disabled or removed. Record the review below.
 
+### GitHub third-party access review
+
+Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat. Scope and where to look, each signed in to GitHub:
+
+| What | URL | Keep only |
+|---|---|---|
+| OAuth apps authorized | https://github.com/settings/applications | Used in the last quarter and still needed |
+| GitHub Apps authorized | https://github.com/settings/apps/authorizations | Same |
+| GitHub App installations | https://github.com/settings/installations | Same; note any with all-repository access (R-028) |
+| Personal access tokens (fine-grained and classic) | https://github.com/settings/tokens | Same, with an expiry |
+| SSH and signing keys on the account | https://github.com/settings/keys | One per admin PC |
+| Deploy keys on the repo | `gh api repos/ixphat/homelab-iac/keys --jq length` (agent) | None expected |
+
+Same review, outside GitHub: every `authorized_keys` file (all users, all hosts) and the PVE token list (`pveum user token list`), compared with `phat_ssh_keys` and `host.yml`. PVE tokens have no expiry (accepted, ITGC-AM-01); this list is their control.
+
+1. Revoke anything not needed; never used in the quarter = not needed.
+2. Record counts before → after per row, no app names, no e-mail addresses: one line in the review log below and one evidence entry; keep the output under `docs/evidence/`.
+
 ## Review log
 
 | Date | 1.2 devices | 5.3 accounts | Result |
