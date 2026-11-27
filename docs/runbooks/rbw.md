@@ -1,6 +1,6 @@
 # rbw: admin secrets from Vaultwarden without copy-paste
 
-rbw (unofficial Bitwarden CLI) reads seven items from the dedicated Vaultwarden account `ops`, so playbook, tofu, SSH and pve sudo runs need no pasted or typed secret except the rbw master password (clipboard history, R-028 G2; ADR-005, R-038). The SSH key still lives in the agent for at most 30 min (`ssh-add -t 30m`).
+rbw (unofficial Bitwarden CLI) reads ten items from the dedicated Vaultwarden account `ops`, so playbook, tofu, SSH and pve sudo runs need no pasted or typed secret except the rbw master password (clipboard history, R-028 G2; ADR-005, R-038). The SSH key still lives in the agent for at most 30 min (`ssh-add -t 30m`).
 
 | Item | Used by |
 |---|---|
@@ -10,6 +10,7 @@ rbw (unofficial Bitwarden CLI) reads seven items from the dedicated Vaultwarden 
 | `homelab-pve-token-fedora`, `homelab-pve-token-expertbook` | `scripts/rbw-tofu` (`PROXMOX_VE_API_TOKEN`), picked by `HOMELAB_RBW_TOKEN_ITEM` |
 | `homelab-ssh-fedora`, `homelab-ssh-expertbook` | `scripts/rbw-ssh-add` (this PC's SSH key passphrase, via `SSH_ASKPASS`), picked by `HOMELAB_RBW_SSH_ITEM` |
 | `homelab-pve-sudo` | also `scripts/rbw-pve-sudo` (one command as root on pve, `sudo -S` on stdin) |
+| `homelab-b2-readonly` (username = B2 key ID, password = application key, custom field `repository` = the restic repo URL), `homelab-restic-b2`, `homelab-restic-usb` | `scripts/usb-offline-copy.sh` (ADR-013): read-only B2 key, B2 and USB restic repo passwords; ExpertBook only |
 
 Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM` is unset. `rbw-ssh-add` also exits 1 outside an ssh-agent and gives up after one wrong passphrase.
 
@@ -55,7 +56,7 @@ The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw 
 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
-After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 7). Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 10). Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
 
 ## Fallback
 
