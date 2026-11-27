@@ -14,3 +14,13 @@ SSH keys on the account       not counted in this first review
 authorized_keys files and PVE tokens: reviewed in E-134
 (access-population-2026-11-27.txt), all match the code.
 Next review: 2027-02-15.
+
+Addendum 2026-11-27 12:14 (E-137): rows not counted above
+GitHub App installations            2   both now "Only select repositories"
+                                        (ixphat/homelab-iac, ixphat/claude-memory),
+                                        0 with all-repository access (R-028)
+Personal access tokens, classic     0
+Personal access tokens, fine-grained 0  (none without expiry, none revoked)
+SSH authentication keys             0   agent, gh api users/ixphat/keys
+SSH signing keys                    0   agent, gh api users/ixphat/ssh_signing_keys
+GPG keys                            0   agent, gh api users/ixphat/gpg_keys
