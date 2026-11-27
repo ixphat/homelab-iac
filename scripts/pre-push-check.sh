@@ -6,7 +6,7 @@ set -euo pipefail
 commit=$1
 range=${2:-$1} # commits for gitleaks (git log syntax)
 
-for tool in python3 ansible-lint shellcheck gitleaks; do
+for tool in python3 ansible-lint shellcheck gitleaks tofu; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
 done
 
@@ -31,6 +31,8 @@ if command -v fish >/dev/null; then
 else
   echo "pre-push: WARN fish not found, fish -n skipped (CI still checks)" >&2
 fi
+step "tofu fmt"
+tofu -chdir=terraform fmt -check -recursive
 step "ansible-lint (production)"
 (cd ansible && ansible-lint --profile production -q)
 step "gitleaks on $range"
