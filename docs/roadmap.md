@@ -13,7 +13,6 @@ None.
 | Date | Item | Status | Source |
 |---|---|---|---|
 | after 2026-11-26 | ADR-008: Caddy with the Cloudflare plugin, built in CI from pinned modules | proposed 2026-11-21. Code is in the repo behind caddy_pinned_build… | [decisions/ADR-008-pinned-caddy-build.md:28](decisions/ADR-008-pinned-caddy-build.md?plain=1#L28) |
-| after 2026-11-26 | ADR-009: Dependency updates with Renovate (prepared, not enabled) | accepted 2026-11-21 (owner), enable after 2026-11-26 (deploy-heavy… | [decisions/ADR-009-dependency-updates.md:3](decisions/ADR-009-dependency-updates.md?plain=1#L3) |
 | after 2026-11-26 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:91](cis-ig1-assessment.md?plain=1#L91) |
 | after 2026-11-26 | B-31: Fix the software inventory findings: digest pins for vaultwarden and syncthing (tag only… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
 | after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:124](cis-ig1-assessment.md?plain=1#L124) |
