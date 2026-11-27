@@ -22,6 +22,8 @@ step "vault.yml header"
 [ "$(head -c 14 ansible/group_vars/all/vault.yml)" = '$ANSIBLE_VAULT' ] || { echo "vault.yml is not encrypted" >&2; exit 1; }
 step "generators --check"
 for gen in software-inventory evidence-index roadmap compliance-sync; do python3 "scripts/$gen.py" --check; done
+step "tailscale policy"
+python3 scripts/tailscale-policy-check.py
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
 step "fish -n"

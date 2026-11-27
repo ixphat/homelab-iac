@@ -92,6 +92,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
+      - run: python3 ../scripts/tailscale-policy-check.py ../docs/tailscale-policy.hujson # B-57: HuJSON parses, tests block kept (no token, no API)
       - name: Fedora PC hardening script, dry run into a temp dir + systemd-analyze verify
         run: |
           d=$(mktemp -d)
