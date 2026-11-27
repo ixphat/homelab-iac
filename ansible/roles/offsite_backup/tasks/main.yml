@@ -6,7 +6,7 @@
       - vault_offsite_backup_repository is match('^s3:https://s3[.][a-z0-9-]+[.]backblazeb2[.]com/[A-Za-z0-9-]{6,63}$')
       - vault_offsite_backup_key_id is match('^[A-Za-z0-9]{12,}$')
       - vault_offsite_backup_key is match('^[A-Za-z0-9+/]{20,}$')
-      - vault_offsite_backup_password is match('^[A-Za-z0-9]{32,}$')
+      - vault_offsite_backup_password is match('^[A-Za-z0-9-]{24,}$') # Vaultwarden passphrase: 6 words, separator -
     fail_msg: Set the four vault_offsite_backup_* keys in vault.yml (ADR-012); values are not shown
     quiet: true
   no_log: true
