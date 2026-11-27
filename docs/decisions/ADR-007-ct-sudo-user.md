@@ -1,6 +1,6 @@
 # ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH
 
-- Status: accepted 2026-11-21 (NOPASSWD, key-only login, no password on the account); code behind `base_sudo_user`, off on every host, not deployed. Pilot on gatus after the Loki ruler deploy
+- Status: accepted 2026-11-21 (NOPASSWD, key-only login, no password on the account); code behind `base_sudo_user`, off on every host, not deployed. Pilot on gatus after the Loki ruler deploy. Update 2026-11-27: phase 1a done on CT 117 (gatus, E-111), root login unchanged there; other CTs not started
 - Date: 2026-11-21
 - Related: B-28, CIS 4.7, 5.4, R-028, ADR-004 (Loki, SudoUnexpected), ADR-005 (rbw)
 

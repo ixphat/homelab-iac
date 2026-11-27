@@ -60,7 +60,7 @@ Notify: alerts reach the owner by Discord and healthchecks.io (17.2). The homela
 
 ### Incident write-up template
 
-SEV1 and SEV2 get a file `incidents/INC-<nnn>-<slug>.md` (next free number: grep `INC-` in docs/), blameless, same headings as INC-001..003:
+SEV1 and SEV2 get a file `incidents/INC-<nnn>-<slug>.md` (next free number: grep `INC-` in docs/), blameless, same headings as INC-001..003. Its links (`../evidence-log.md`) are right once the file sits in docs/incidents/:
 
 ```markdown
 # INC-nnn: <title>

@@ -4,6 +4,8 @@ Dated evidence for the [CIS IG1 self-assessment](cis-ig1-assessment.md) and the 
 
 Rules: no secrets, QR codes, recovery codes, account names or e-mail addresses. "Owner-observed" means the owner checked it in the UI and reported the result. Command output is quoted only after removing anything identifying.
 
+Reserved IDs (never use): E-133 (B-02), R-049, B-27, INC-004.
+
 | ID | Date | Safeguard / risk | Check | Method | Result |
 |---|---|---|---|---|---|
 | E-001 | 2026-11-15 | 6.5 | Proxmox 2FA, admin user (pam realm) | `pvesh get /access/tfa` on pve | TOTP (created 2026-11-13) + recovery keys (2026-11-15) |

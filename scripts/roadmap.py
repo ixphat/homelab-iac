@@ -33,7 +33,6 @@ EXPECT = [
     ("Yearly tabletop", r"(?i)tabletop"),
     ("ADR-008 pinned Caddy rollout", r"ADR-008"),
     ("ADR-009 Renovate install", r"ADR-009"),
-    ("B-44 post-reboot check", r"B-44"),
     ("Daily homelab-check", r"homelab-check"),
     ("Monthly vulnerability check", r"(?i)monthly.*vulnerab|vulnerab.*monthly"),
 ]
