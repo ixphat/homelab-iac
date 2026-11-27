@@ -31,7 +31,7 @@
 |---|---|---|---|
 | 1a (as root) | `base_sudo_user: true`; same commit: `<ct>: [phat]` in `monitoring_loki_sudo_allowed`, monitoring role deployed before the CT's 1a run | `sudo` package, user `phat` (password `*`), `/etc/sudoers.d/90-phat`, phat's authorized_keys. Root login and root's keys unchanged | `ssh phat@<ip> sudo -n true` exits 0 |
 | 1b (as phat) | add `ansible_user: phat`, `ansible_become: true`, `base_root_login: true` | Nothing (keys for phat and root still managed; `PermitRootLogin prohibit-password`) | a full services.yml run on that CT as phat, `changed=0 failed=0` |
-| 2 | remove `base_root_login: true` | `PermitRootLogin no` (sshd -t validated, restart: socket-activated sshd, E-097). Root's authorized_keys are left as they are, unmanaged, to keep rollback simple | `ssh root@<ip>` refused, `ssh phat@<ip> sudo -n true` works |
+| 2 | remove `base_root_login: true` | `PermitRootLogin no` (sshd -t validated, restart: socket-activated sshd, E-097). Root's authorized_keys are deleted (B-50); the rollback puts them back | `ssh root@<ip>` refused, `ssh phat@<ip> sudo -n true` works |
 | After the last CT | move the three vars to `containers: vars`, drop the host vars | Nothing | services.yml `--check` shows no change |
 
 The assert "Root login stays on while Ansible uses root" in roles/base stops a run that would set `PermitRootLogin no` while Ansible still logs in as root. roles/base/tests/phases.yml (CI) checks the login users and the root login for each step.
