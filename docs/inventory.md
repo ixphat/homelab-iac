@@ -100,13 +100,14 @@ Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Ph
 |---|---|---|
 | OAuth apps authorized | https://github.com/settings/applications | Used in the last quarter and still needed |
 | GitHub Apps authorized | https://github.com/settings/apps/authorizations | Same |
-| GitHub App installations | https://github.com/settings/installations | Same; note any with all-repository access (R-028) |
+| GitHub App installations | https://github.com/settings/installations | Same; expected: 2 Claude installs (`homelab-iac`, `claude-memory`) and Renovate (`homelab-iac` only, R-051), all "Only select repositories"; note any with all-repository access (R-028) |
 | Personal access tokens (fine-grained and classic) | https://github.com/settings/tokens | Same, with an expiry |
-| SSH and signing keys on the account | https://github.com/settings/keys | One per admin PC |
+| SSH, signing and GPG keys on the account | https://github.com/settings/keys; agent: `gh api users/ixphat/keys`, `users/ixphat/ssh_signing_keys`, `users/ixphat/gpg_keys` `--jq length` (public endpoints, no token scope needed) | One per admin PC |
 | Deploy keys on the repo | `gh api repos/ixphat/homelab-iac/keys --jq length` (agent) | None expected |
 
 Same review, outside GitHub: every `authorized_keys` file (all users, all hosts) and the PVE token list (`pveum user token list`), compared with `phat_ssh_keys` and `host.yml`. PVE tokens have no expiry (accepted, ITGC-AM-01); this list is their control.
 
+1. Owner screenshots https://github.com/settings/installations, so the installation total is owner-observed, not agent-reported. Screenshots stay out of the repo.
 1. Revoke anything not needed; never used in the quarter = not needed.
 2. Record counts before → after per row, no app names, no e-mail addresses: one line in the review log below and one evidence entry; keep the output under `docs/evidence/`.
 
