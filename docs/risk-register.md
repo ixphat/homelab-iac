@@ -71,7 +71,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
 | [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich) | 6 | 3 | Accept (review 2027-02-15) |
-| [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (sign-off pending; review 2027-02-15) |
+| [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (review 2027-02-15) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -598,7 +598,7 @@ Signed: Phat (owner), 2026-11-15
   - Secrets in the repo are encrypted (ansible-vault, tofu state encryption); their keys are never in the repo
   - Quarterly review of GitHub App installations ([inventory.md](inventory.md#github-third-party-access-review) 5.3)
 - **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
-- **Treatment**: mitigate and accept the rest. **Owner sign-off pending** (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
+- **Treatment**: mitigate and accept the rest; accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
 
 ### Addendum 2026-11-15
 
@@ -678,4 +678,4 @@ Signed: Phat (owner), 2026-11-27
 
 R-051 (Renovate GitHub App with write access to the IaC repo, residual L1 × I5 = 5) was added with the install of the Renovate app under [ADR-009](decisions/ADR-009-dependency-updates.md). I have reviewed it with its controls and its gaps (no branch protection, so the app's write access reaches main; the repo content is cloned by a third party) and accept its residual risk.
 
-Signed: pending (owner)
+Signed: Phat (owner), 2026-11-27

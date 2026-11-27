@@ -30,7 +30,7 @@ None.
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md:25](incident-response.md?plain=1#L25) |
 | review 2027-02-15 | R-048: journald rate limit can drop container log bursts on VM 120 | Accept (review 2027-02-15) | [risk-register.md:72](risk-register.md?plain=1#L72) |
 | review 2027-02-15 | R-050: App sessions outlive the Authelia account (ezBookkeeping, Immich) | Accept (review 2027-02-15) | [risk-register.md:73](risk-register.md?plain=1#L73) |
-| review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (sign-off pending; review 2027-02-15) | [risk-register.md:74](risk-register.md?plain=1#L74) |
+| review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md:74](risk-register.md?plain=1#L74) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, inventory, risk-register | Scheduled | [cis-ig1-assessment.md:3](cis-ig1-assessment.md?plain=1#L3), [compliance/iso27001-soa.md:3](compliance/iso27001-soa.md?plain=1#L3), [compliance/nist-csf-2.0-profile.md:3](compliance/nist-csf-2.0-profile.md?plain=1#L3), [incident-response.md:3](incident-response.md?plain=1#L3), [inventory.md:3](inventory.md?plain=1#L3), [risk-register.md:4](risk-register.md?plain=1#L4) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md:67](risk-register.md?plain=1#L67) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md:69](risk-register.md?plain=1#L69) |
