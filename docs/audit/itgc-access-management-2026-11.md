@@ -135,4 +135,3 @@ Other decisions:
 - Screenshots stay out of the repo (owner-observed only).
 - App-internal user lists (Immich, ezBookkeeping, Vaultwarden, Grafana) and the CT 116 → pve exception are re-tested at the 2027-02-15 review.
 - healthchecks.io and Discord MFA marked verified in [inventory.md](../inventory.md#51-accounts) 5.1 (E-134).
-
