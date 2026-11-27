@@ -11,7 +11,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 1.1 | Detailed asset inventory | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079 | — | — |
 | 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079 | — | — |
 | 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101 | R-031 | B-12, B-31 |
-| 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044, R-047 | B-02, B-31, B-35 |
+| 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009 | R-044, R-047, R-051 | B-02, B-31, B-35 |
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107, E-121 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |
@@ -37,7 +37,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134 | R-023, R-026 | B-22, B-25 |
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090 | — | — |
 | 7.2 | Remediation process | ✅ | [vulnerability-management](vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091 | R-040, R-041, R-042 | — |
-| 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131 | — | B-02 |
+| 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131 | R-051 | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075, E-118 | R-004, R-005 | B-35 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
 | 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | B-52 |

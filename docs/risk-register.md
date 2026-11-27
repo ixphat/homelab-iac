@@ -71,6 +71,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
 | [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich) | 6 | 3 | Accept (review 2027-02-15) |
+| [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (sign-off pending; review 2027-02-15) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -583,6 +584,22 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
 
+### R-051
+**Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
+- **Asset**: the repo (all config, encrypted vault and tofu state, evidence log) and every host it configures
+- **Threat**: Mend's hosted Renovate service or its app credentials are compromised and push a harmful change; or a genuine Renovate PR proposes a malicious upstream release (a hijacked image, action or module) and the owner merges it. Also: Mend clones the private repo, so the repo content (network layout, encrypted secrets) sits with a third party
+- **Weakness**: the app has write access to contents, pull requests, issues and workflows. With no branch protection (R-039) that write access also reaches main, not only Renovate's own branches; a push by the app needs no PR. The impact covers every host because the repo drives them all
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5. Likelihood L1: a harmful change reaches a host only if it gets past the owner's review of the PR and the owner's `--check --diff` or `tofu plan` before a real run. Impact stays I5: nothing in the repo limits what a merged change can do
+- **Controls**:
+  - Installed on **this repo only** ("Only select repositories"), never all repositories; uninstall at once in GitHub → Settings → Applications
+  - `renovate.json`: PRs only, `automerge` and `platformAutomerge` off, one grouped PR a week (Monday 09:00–17:00 Bangkok), at most 3 open PRs; checksums and self-built hashes are never updated by Renovate, so those PRs fail CI until the owner pastes the value
+  - The owner reviews and merges every PR; nothing is deployed by CI (no CD), hosts change only on the owner's next `update.yml` / `services.yml` / `tofu apply` after `--check --diff` or `plan`
+  - CI on every PR and push (gitleaks, tofu validate, tflint, checkov, ansible-lint, image scan, Caddy rebuild-and-compare); the repo has no Actions secrets or variables, the default workflow token is read-only and cannot approve PRs (checked 2026-11-27)
+  - Secrets in the repo are encrypted (ansible-vault, tofu state encryption); their keys are never in the repo
+  - Quarterly review of GitHub App installations ([inventory.md](inventory.md#github-third-party-access-review) 5.3)
+- **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
+- **Treatment**: mitigate and accept the rest. **Owner sign-off pending** (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -656,3 +673,9 @@ Signed: Phat (owner), 2026-11-23
 R-050 (app sessions outlive the Authelia account, residual L1 × I3 = 3) was added with advisor decision 4 after the ITGC access workpaper ITGC-AM-01 (AM-02-E2, E-134). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-11-27 (Renovate app, R-051)
+
+R-051 (Renovate GitHub App with write access to the IaC repo, residual L1 × I5 = 5) was added with the install of the Renovate app under [ADR-009](decisions/ADR-009-dependency-updates.md). I have reviewed it with its controls and its gaps (no branch protection, so the app's write access reaches main; the repo content is cloned by a third party) and accept its residual risk.
+
+Signed: pending (owner)
