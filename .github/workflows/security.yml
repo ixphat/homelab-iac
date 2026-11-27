@@ -1,5 +1,5 @@
 # Secret scan, IaC misconfig scan and linters. Needs no secrets, token or state.
-# Actions pinned by commit SHA, tools by version; Dependabot is not set up, bump by hand.
+# Actions pinned by commit SHA, tools by version; Renovate proposes bumps as PRs (ADR-009), checksums by hand.
 name: security
 
 on:

@@ -1,15 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Prepared, not enabled (ADR-009). PRs only, never automerge; one grouped PR a week, Monday after the image scan. Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the owner pastes the new value (intended).",
+  "description": "ADR-009. PRs only, never automerge; one grouped PR a week, Monday after the image scan. Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the owner pastes the new value (intended).",
   "extends": ["config:recommended"],
-  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "custom.regex"],
+  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "custom.regex"],
   "timezone": "Asia/Bangkok",
   "schedule": ["after 9am and before 5pm on monday"],
   "automerge": false,
   "platformAutomerge": false,
   "semanticCommits": "enabled",
   "labels": ["dependencies"],
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 3,
   "postUpdateOptions": ["gomodTidy"],
   "customManagers": [
     {
@@ -52,6 +52,14 @@
     },
     {
       "customType": "regex",
+      "description": "pve-exporter on CT 116 (pip in a venv); reaches the host only on the owner's next services.yml run",
+      "managerFilePatterns": ["/^ansible/roles/monitoring/defaults/main\\.yml$/"],
+      "matchStrings": ["monitoring_pve_exporter_version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "prometheus-pve-exporter",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
       "description": "OpenTofu required_version; CI tofu_version and tflint_version come from the github-actions manager, same weekly PR",
       "managerFilePatterns": ["/^terraform/versions\\.tf$/"],
       "matchStrings": ["required_version = \"= (?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
@@ -74,6 +82,12 @@
     {
       "description": "lokitool must match monitoring_loki_version on CT 116; both are bumped by hand together",
       "matchPackageNames": ["grafana/loki"],
+      "enabled": false
+    },
+    {
+      "description": "The terraform manager reads required_version as hashicorp/terraform; OpenTofu's pin uses the regex manager above",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
       "enabled": false
     }
   ]
