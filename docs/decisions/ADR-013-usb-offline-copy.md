@@ -20,6 +20,7 @@
 - **Verified each run**: `restic check --read-data-subset 10%` on the USB repo after every copy.
 - **Script**: `scripts/usb-offline-copy.sh`, run by the owner only. It refuses a path that is not on a LUKS volume on a removable/USB disk of ~32 GB (filesystem 25–34 GB), a folder without a restic `config` (unless `--init`, which needs an empty or missing folder), any restic other than 0.20.0, and a locked rbw. Secrets come from rbw at run time, live only in shell variables and per-command environment, and are never printed or written to disk.
 - **Pinned restic** on the ExpertBook: the same release and SHA-256 as VM 120 (`offsite_backup_restic_version`, `offsite_backup_restic_sha256`), installed by the owner into `~/.local/bin` (no sudo).
+- Update 2026-11-27 (audit part 12, F-07, E-144): the pinned SHA-256 is the release's `.bz2`, so it can't be checked on the installed binary. The unpacked restic 0.20.0 linux_amd64 binary is SHA-256 `c109579d3a1a4d26094bef5400ac5645fceb1043414c05f51b8fb48272001c72` (public release; `.bz2` checked against the pin first), kept as `offsite_backup_restic_binary_sha256` in the role defaults; the script refuses any `restic` on PATH with another hash.
 
 ### Research: can `restic copy` read B2 with a read-only key? (restic 0.20.0 source, 2026-11-27)
 

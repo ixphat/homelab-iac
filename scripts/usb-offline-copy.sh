@@ -15,6 +15,10 @@ repo=$1
 [[ $repo == /* ]] || die "the USB repo path must be absolute"
 
 restic version | grep -q '^restic 0\.20\.0 ' || die "restic 0.20.0 required (same pin as VM 120)"
+# The binary itself, not only its version string: it gets both passwords and the B2 key (ADR-013)
+pin=$(grep -oP '^offsite_backup_restic_binary_sha256: \K[0-9a-f]{64}' \
+  "$(dirname "$0")/../ansible/roles/offsite_backup/defaults/main.yml") || die "restic binary pin not found in roles/offsite_backup/defaults"
+[[ $(sha256sum <"$(command -v restic)") == "$pin  -" ]] || die "$(command -v restic) is not the pinned restic 0.20.0 binary"
 
 # The drive: LUKS2 + ext4 on the USB stick, passed to WSL by usbipd (ADR-013). The disk under the
 # dm-crypt (and any partition) must be removable or USB; ~32 GB also rules out the 1 TB WSL disk

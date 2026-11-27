@@ -158,7 +158,9 @@ def scan_tasks():
             add("pip", f"{name} (PyPI, deps unpinned)", ver or "newest", "version" if ver else "unpinned", f"{src}:{n}", w)
         for n, body in module_blocks(f, "get_url"):
             url, ck = resolve(field(body, "url")), field(body, "checksum")
-            add("download", url, "-", "checksum" if ck else "unpinned", f"{src}:{n}", w)
+            # ADR-013: the same restic release also runs on the ExpertBook (USB offline copy)
+            also = ", ExpertBook (USB offline copy)" if "/restic/restic/" in url else ""
+            add("download", url, "-", "checksum" if ck else "unpinned", f"{src}:{n}", w + also)
 
 
 def scan_images():
