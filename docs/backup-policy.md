@@ -30,6 +30,7 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
 | Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](risk-register.md#r-017) (mitigated) |
+| Root on VM 120 deletes the B2 copy, prior versions included (R-054) | Monthly offline USB copy, pulled with a read-only key (ADR-013) |
 | Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](risk-register.md#r-009) |
 
 ## Off-site copy to Backblaze B2 (ADR-012)
@@ -37,6 +38,14 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 - Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](decisions/ADR-012-offsite-backup-b2.md))
 - Alerts: failed unit (JobFailed, `syncthing-check`), missed run (healthchecks.io `offsite-backup`, `offsite-check`), last good run older than 48 h (`homelab-check`)
 - **Off-site restore test, quarterly** with the restore test: restore the newest Vaultwarden app backup from B2 into a temp folder on VM 120 and compare it with the local copy by SHA-256; first by 2027-02-15 (the first single-file restore is E-142, at rollout)
+
+## USB offline copy refresh (monthly, ADR-013)
+
+- Monthly, owner, on the ExpertBook: `restic copy` of every new B2 snapshot into the restic repo `restic-homelab` on the 256 GB USB drive, then `restic check --read-data-subset 10%` on it, then unplug. Read-only B2 key, no lock on B2; the USB repo has its own password (Vaultwarden + paper B). All snapshots are kept on the drive ([ADR-013](decisions/ADR-013-usb-offline-copy.md))
+- The drive: unplugged except during the refresh; encrypted by restic (AES-256), the password is never on the drive or its label; label says only what it is (no names, passwords or hostnames). While the owner is away from home, the drive is away from the server too (with the owner); when the owner is home it is on the same site, and B2 stays the off-site copy
+- restic on the ExpertBook: the release and SHA-256 pinned for VM 120 (`offsite_backup_restic_version`, `offsite_backup_restic_sha256`), as `~/.local/bin/restic`; bump it with the role
+- Steps (agent idle): plug in; if `/mnt/<x>` is missing, `sudo mkdir -p /mnt/<x> && sudo mount -t drvfs <X>: /mnt/<x>`; `cd ~/homelab-iac && rbw unlock && scripts/usb-offline-copy.sh /mnt/<x>/restic-homelab; rbw lock`; `sudo umount /mnt/<x>`, "Safely remove" in Windows, unplug. Paste the printed `usb-offline-copy copy:` line into the [restore test log](#restore-test-log)
+- **Quarterly**, with the B2 restore test: `scripts/usb-offline-copy.sh --restore-test /mnt/<x>/restic-homelab` restores the newest Vaultwarden `db.sqlite3` from the USB and from B2 into a temp folder, prints only `match`/`mismatch` (SHA-256 equality) and deletes the folder
 
 ## App backup design (Vaultwarden, ezBookkeeping)
 
@@ -62,7 +71,8 @@ The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab
 | Vaultwarden `ops` 2FA recovery code | Paper D | None (using it turns 2FA off): check present |
 | Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper C | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
 | Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper B | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |
-| restic off-site repo password (`restic-offsite-password`, ADR-012) | Main Vaultwarden account + paper B; ansible-vault (`vault_offsite_backup_password`) | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_offsite_backup_password \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it the B2 copy can't be read |
+| restic off-site repo password (`restic-offsite-password`, ADR-012) | Main Vaultwarden account + paper B; ansible-vault (`vault_offsite_backup_password`); `ops` item `homelab-restic-b2` (ADR-013) | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_offsite_backup_password \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it the B2 copy can't be read |
+| restic USB repo password (`homelab-restic-usb`, ADR-013) | Vaultwarden (`ops`) + paper B | `scripts/usb-offline-copy.sh --restore-test` with the drive plugged in (opens the repo with the `ops` copy); paper copy: `(read -rs k && printf %s "$k" \| sha256sum)` vs the same for the Vaultwarden copy → same hash. Without it the USB copy can't be read |
 | OpenTofu state passphrase | Vaultwarden (`ops`, `homelab-tofu-state`) + paper B | `(read -rs TF_VAR_state_passphrase && export TF_VAR_state_passphrase && tofu -chdir=terraform show >/dev/null && echo OK)` → `OK` (subshell, so the passphrase doesn't stay set; reads the state only, no API call) |
 | SSH key passphrases (ExpertBook, Fedora PC; one per PC, different since 2026-11-19) | Vaultwarden + paper C | Per key: `ssh-keygen -y -f <key> >/dev/null && echo OK` → `OK` (decrypts the key, connects nowhere) |
 | Proxmox TOTP recovery keys (`phat@pam`, `root@pam`) | Vaultwarden + paper D | None (single use): check count matches what was issued |
