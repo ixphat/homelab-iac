@@ -1,0 +1,16 @@
+GitHub third-party access review, 2026-11-27 (B-51, ITGC-AM-01, E-136)
+Procedure: docs/inventory.md, 5.3 "GitHub third-party access review"
+Reviewer and sign-off: Phat (owner). Counts only: no app names, no e-mail addresses.
+Source: owner, GitHub settings pages, 2026-11-27; deploy keys: agent, gh api.
+
+                               before -> after
+OAuth apps authorized              15 -> 11
+GitHub Apps authorized              9 -> 4
+GitHub App installations            6 -> 2   both left: all-repository access (R-028)
+Deploy keys on the repo             0
+Personal access tokens        not counted in this first review
+SSH keys on the account       not counted in this first review
+
+authorized_keys files and PVE tokens: reviewed in E-134
+(access-population-2026-11-27.txt), all match the code.
+Next review: 2027-02-15.

@@ -58,7 +58,6 @@ None.
 | B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:134](cis-ig1-assessment.md?plain=1#L134) |
 | B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:136](cis-ig1-assessment.md?plain=1#L136) |
 | B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
-| B-51: Access review coverage (ITGC-AM-01, AM-03-E1, E-134): owner revokes unused GitHub… | Open | [cis-ig1-assessment.md:139](cis-ig1-assessment.md?plain=1#L139) |
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:140](cis-ig1-assessment.md?plain=1#L140) |
 | R-004: Caddy plugin build unsigned, no checksum | Accept (planned fix) | [risk-register.md:28](risk-register.md?plain=1#L28) |
 | R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
