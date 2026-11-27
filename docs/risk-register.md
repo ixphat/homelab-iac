@@ -164,6 +164,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
 - **Update 2026-11-27** ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)): treatment adds a daily restic backup from VM 120 to Backblaze B2 of the data that can't be rebuilt (app backups, camellia originals + Immich DB dumps), independent of the Fedora PC; new third-party risk [R-054](#r-054). Not covered by it: vzdumps and Immich family (media, offline hard copy). Code only; rating unchanged until the first B2 restore is evidenced (E-142 planned)
 - **Update 2026-11-27** (E-142): deployed; first backup and a first restore from B2 proven (SHA-256 match). camellia and the app backups now stay off-site when the Fedora PC is at home. Still not off-site: vzdumps (Authelia DB, monitoring history, Immich Postgres) and Immich family's DB dumps. Rating unchanged pending owner review: the residual left is mostly rebuildable state
+- **Proposed rating 2026-11-27** (advisor; owner sign-off required): impact 5 → 3, residual **L1 × I3 = 3**. Everything that can't be rebuilt has an off-site copy with a proven restore (B2, E-142), plus an offline copy from ADR-013. Fire or theft at home would still lose every vzdump: guests are rebuilt from git (OpenTofu + Ansible), Authelia 2FA re-enrolled, monitoring history and Immich family's albums and faces lost (its photos have the offline hard copy). Days of rebuild work, no lost photos, passwords or finances. Summary table changes only after the owner signs
 
 ### R-010
 **Backup RPO depends on a PC being switched on**
@@ -635,6 +636,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: client-side encryption (AES-256), B2 sees ciphertext only; key restricted to one private bucket; SSE-B2; 30-day prior versions; env file root `0600`, backup user has only `CAP_DAC_READ_SEARCH` under `ProtectSystem=strict`; restic pinned by version + SHA-256 (signed SHA256SUMS); local copies on VM 120 and on both PCs are unaffected by anything at B2; password in Vaultwarden + paper, in the quarterly secrets recovery test; failure alerts through JobFailed, `syncthing-check`, healthchecks.io and a 48 h check in `homelab-check`; B2 account with its own unique password and 2FA (owner, at signup)
 - **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is at home ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
 - **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Sign-off pending** (owner). **Review 2027-02-15** with the register
+- **Update 2026-11-27** ([ADR-013](decisions/ADR-013-usb-offline-copy.md)): the deletion gap gets an offline copy: monthly `restic copy` from B2 to a USB drive by the owner on the ExpertBook, with a separate read-only B2 key; the drive stays unplugged and VM 120 never reaches it. Code only; first copy and restore check pending (E-143). Residual unchanged at 5
 
 ### Addendum 2026-11-15
 
@@ -733,3 +735,9 @@ Signed: Phat (owner), 2026-11-27
 R-004 (Caddy binary from the caddyserver.com build service, no checksum) is mitigated by [ADR-008](decisions/ADR-008-pinned-caddy-build.md), rolled out to CT 115 today (E-141). I have reviewed the new controls and lower the residual score from L2 × I5 = 10 to L1 × I5 = 5. Impact stays 5 because Caddy terminates TLS for every site, Vaultwarden included. I accept the residual risk.
 
 Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-11-27 (B2 off-site copy and USB offline copy, R-054, R-009)
+
+R-054 (Backblaze B2 holds the encrypted off-site backup, residual L1 × I5 = 5) was added with [ADR-012](decisions/ADR-012-offsite-backup-b2.md), deployed with a first restore from B2 (E-142); its deletion gap gets the offline USB copy of [ADR-013](decisions/ADR-013-usb-offline-copy.md). I have reviewed R-054 with its controls and gaps and accept its residual risk until the 2027-02-15 review.
+
+Signed: _pending (owner, in chat)_
