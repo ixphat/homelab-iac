@@ -123,18 +123,18 @@
 
 ## 4. Prioritized remediation
 
-Proposed items are **not created**: each needs the owner's OK before it gets its B-ID in the [CIS backlog](cis-ig1-assessment.md#prioritized-backlog).
+Updated 2026-11-27 (advisor decision): the order below is agreed, and B-57 to B-60 are open in the [CIS backlog](cis-ig1-assessment.md#prioritized-backlog) as proposed. B-57 also turns Tailscale device approval on (N-2).
 
 | # | Item | Severity | Effort | Status |
 |---|---|---|---|---|
 | 1 | **B-56**: files-only B2 key for VM 120 | Medium | Small (owner in the B2 console) | Existing |
-| 2 | **Proposed B-57**: narrow the tailnet → LAN grant (phone: `.15:443`, `.14:53` only); add policy `tests` that deny the phone port 22; quarterly live-vs-repo policy compare kept under `docs/evidence/` | Medium | Small (repo + console paste) | Proposed |
-| 3 | **Proposed B-58**: guest SSH only from the admin path; default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (N-4 done, section 6; a lockout risk, so with console recovery ready) | Proposed |
+| 2 | **B-57**: narrow the tailnet → LAN grant (phone: `.15:443`, `.14:53` only); add policy `tests` that deny the phone port 22; device approval on; quarterly live-vs-repo policy compare kept under `docs/evidence/` | Medium | Small (repo + console paste) | Open (2026-11-27) |
+| 3 | **B-58**: guest SSH only from `.13` (N-4); default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (lockout risk: `pct enter` and the VM 120 console ready first) | Open (2026-11-27) |
 | 4 | **B-52**: daily access-drift alert (pve users, tokens, ACLs, key fingerprints) | Medium | Medium | Existing |
 | 5 | **B-21**: TLS on the Caddy → backend legs | Medium | Large | Existing (plan) |
 | 6 | **B-28**: sudo user and no root SSH on the CTs | Medium | Medium | Existing (phase 1 on CT 117) |
-| 7 | **Proposed B-59**: Authelia in front of the status page | Low | Small | Proposed |
-| 8 | **Proposed B-60**: Vaultwarden container as a non-root uid | Low | Small (data folder owner change, restart) | Proposed |
+| 7 | **B-59**: Authelia in front of the status page | Low | Small | Open (2026-11-27) |
+| 8 | **B-60**: Vaultwarden container as a non-root uid | Low | Small (data folder owner change, restart) | Open (2026-11-27) |
 | 9 | **B-22**: FIDO2 SSH keys | Low | Purchase | Existing (plan) |
 | 10 | **B-20 / B-25**: segment the LAN (internal bridge, own router with VLANs); deny logging and egress filtering belong there | Medium | Large, purchase | Existing (plan) |
 
@@ -154,7 +154,7 @@ All read-only. None was run for this document.
 
 ## 6. Owner check results (2026-11-27, appended)
 
-Sections 1–5 are unchanged. Owner-observed in the consoles and on the ExpertBook; screenshots not stored (they show account e-mails).
+Sections 1–3 and 5 are unchanged; section 4 was updated with the advisor decision. Owner-observed in the consoles and on the ExpertBook; screenshots not stored (they show account e-mails).
 
 | ID | Result | Effect |
 |---|---|---|
