@@ -110,6 +110,13 @@ jobs:
           echo "c9bed8adae26a6638b198b7e0c8390bb0f9c8743d37be0af91759d40780d3848  lt.zip" | sha256sum -c -
           unzip -q lt.zip lokitool-linux-amd64
       - run: ./lokitool-linux-amd64 rules lint --dry-run /tmp/loki-rules.yml # parses the LogQL as Loki would
+      # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue
+      - name: Overdue roadmap items
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          python3 ../scripts/roadmap.py
+          sed -n '/^## Overdue/,/^## Next/p' ../docs/roadmap.md | tee -a "$GITHUB_STEP_SUMMARY" | grep -x 'None.' >/dev/null \
+            || { echo "::error::docs/roadmap.md has overdue items (see the job summary)"; exit 1; }
 
   # CIS 7.1: Grype on every image in the software inventory. Report-only (always green); counts go to the job summary
   image-scan:

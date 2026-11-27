@@ -2,6 +2,7 @@
 """Build docs/roadmap.md: every open item with a date, and the recurring checkups, read from the docs.
 
   scripts/roadmap.py           write the file (as of today)
+  scripts/roadmap.py --as-of D write it as of day D (YYYY-MM-DD), to test the Overdue section
   scripts/roadmap.py --check   fail if the committed file differs (CI); re-renders with the file's own
                                "As of" date, so the check only fails when a source changes
 
@@ -230,7 +231,8 @@ def main():
             print("docs/roadmap.md is out of date: run scripts/roadmap.py and commit it", file=sys.stderr)
             return 1
         return 0
-    OUT.write_text(render(dt.date.today()))
+    asof = sys.argv[sys.argv.index("--as-of") + 1] if "--as-of" in sys.argv else None
+    OUT.write_text(render(dt.date.fromisoformat(asof) if asof else dt.date.today()))
     return 0
 
 
