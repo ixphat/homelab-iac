@@ -34,9 +34,9 @@ REPO_WITHOUT_INSTALL = {"ansible/host.yml"}  # pve repo: upgraded as a whole by 
 # (file, regex, component, version, pin, supported)
 RULES = [
     ("ansible/roles/caddy/tasks/main.yml", r"add-package (\S+)",
-     "Caddy custom build with {0} (caddyserver.com build service)", "latest at run time", "unpinned", "unknown (R-004)"),
+     "Caddy custom build with {0} (caddyserver.com build service; fallback, only with caddy_pinned_build false)", "latest at run time", "unpinned", "unknown (R-004)"),
     ("ansible/roles/caddy/tasks/update.yml", r"command: caddy upgrade",
-     "Caddy custom build, `caddy upgrade` (caddyserver.com)", "latest at run time", "unpinned", "unknown (R-004)"),
+     "Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false)", "latest at run time", "unpinned", "unknown (R-004)"),
     ("ansible/roles/pihole/tasks/update.yml", r"command: pihole -up",
      "Pi-hole, `pihole -up`", "latest at run time", "unpinned", "unknown (R-005)"),
     ("ansible/host.yml", r"'pve-manager/(\d+)\.'",
@@ -189,7 +189,7 @@ def scan_built():
     """Binaries built from source: SHA-256 pins in defaults, and the Go modules of caddy/ (ADR-008)."""
     built = {"gatus": ("Gatus binary (scripts/build-gatus.sh)", "gatus"),
              "gatus_go": ("Go toolchain for the Gatus build (go.dev)", "admin PCs"),
-             "caddy": ("Caddy binary (scripts/build-caddy.sh)", "caddy, when caddy_pinned_build"),
+             "caddy": ("Caddy binary (scripts/build-caddy.sh)", "caddy"),
              "caddy_go": ("Go toolchain for the Caddy build (go.dev)", "admin PCs, CI")}
     for k, (label, w) in built.items():
         val, src = VARS[k + "_sha256"]
@@ -198,7 +198,7 @@ def scan_built():
     for n, line in enumerate(gomod.read_text().splitlines(), 1):
         if (m := re.match(r"\t(\S+) (v\S+)$", line)):  # direct requires only (no // indirect)
             add("built", f"Go module {m.group(1)}", m.group(2), "checksum (go.sum)", f"{rel(gomod)}:{n}",
-                "caddy, when caddy_pinned_build")
+                "caddy")
 
 
 def scan_rules():

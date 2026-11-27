@@ -1,6 +1,6 @@
 # Pinned Caddy build (ADR-008, R-004): source in caddy/ (go.mod + go.sum pin Caddy, the plugin and every
-# dependency), built by scripts/build-caddy.sh locally and in CI. Off: the role still uses add-package/caddy upgrade
-caddy_pinned_build: false
+# dependency), built by scripts/build-caddy.sh locally and in CI. On since 2026-11-27 (E-141); false = old add-package/caddy upgrade path
+caddy_pinned_build: true
 # apt package (systemd unit + fallback binary caddy.default), held by /etc/apt/preferences.d/caddy (B-31, read 2026-11-22)
 caddy_apt_version: 2.11.9
 # Update: bump versions in caddy/go.mod, `go mod tidy`, rebuild, put the printed SHA-256 here, check CI shows the same

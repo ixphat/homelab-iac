@@ -26,8 +26,8 @@ Supported: `unknown` unless the repo proves it.
 
 - **unpinned**: https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh (-), `ansible/roles/pihole/tasks/main.yml:43`
 - **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:25`
-- **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
-- **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
+- **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
+- **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
 - **unpinned**: Pi-hole, `pihole -up` (latest at run time), `ansible/roles/pihole/tasks/update.yml:2`
 
 ## Container images
@@ -105,17 +105,17 @@ Supported: `unknown` unless the repo proves it.
 |---|---|---|---|---|---|
 | Gatus binary (scripts/build-gatus.sh) | v5.38.0 | checksum | `ansible/roles/gatus/defaults/main.yml:5` | gatus | unknown |
 | Go toolchain for the Gatus build (go.dev) | go1.27.4 | checksum | `ansible/roles/gatus/defaults/main.yml:8` | admin PCs | unknown |
-| Caddy binary (scripts/build-caddy.sh) | see go.mod | checksum | `ansible/roles/caddy/defaults/main.yml:7` | caddy, when caddy_pinned_build | unknown |
+| Caddy binary (scripts/build-caddy.sh) | see go.mod | checksum | `ansible/roles/caddy/defaults/main.yml:7` | caddy | unknown |
 | Go toolchain for the Caddy build (go.dev) | go1.27.4 | checksum | `ansible/roles/caddy/defaults/main.yml:9` | admin PCs, CI | unknown |
-| Go module github.com/caddy-dns/cloudflare | v0.2.4 | checksum (go.sum) | `caddy/go.mod:6` | caddy, when caddy_pinned_build | unknown |
-| Go module github.com/caddyserver/caddy/v2 | v2.11.9 | checksum (go.sum) | `caddy/go.mod:7` | caddy, when caddy_pinned_build | unknown |
+| Go module github.com/caddy-dns/cloudflare | v0.2.4 | checksum (go.sum) | `caddy/go.mod:6` | caddy | unknown |
+| Go module github.com/caddyserver/caddy/v2 | v2.11.9 | checksum (go.sum) | `caddy/go.mod:7` | caddy | unknown |
 
 ## Other installs and updates
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service) | latest at run time | unpinned | `ansible/roles/caddy/tasks/main.yml:71` | caddy | unknown (R-004) |
-| Caddy custom build, `caddy upgrade` (caddyserver.com) | latest at run time | unpinned | `ansible/roles/caddy/tasks/update.yml:9` | caddy | unknown (R-004) |
+| Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/main.yml:71` | caddy | unknown (R-004) |
+| Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/update.yml:9` | caddy | unknown (R-004) |
 | Pi-hole, `pihole -up` | latest at run time | unpinned | `ansible/roles/pihole/tasks/update.yml:2` | pihole | unknown (R-005) |
 | Proxmox VE (pve-no-subscription repo) | 9.x (asserted) | version | `ansible/host.yml:14` | pve | unknown (host.yml asserts major 9) |
 

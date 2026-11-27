@@ -10,7 +10,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with
 - Pi-hole 192.168.1.14 (CT 114, DNS only) serves only the owner's devices: Tailscale DNS global nameserver .14, override on (ADR-001); service IPs .11–.49, VMID = 100 + last octet
 - Caddy 192.168.1.15 (CT 115): reverse proxy, wildcard cert *.ixphat.xyz via Cloudflare DNS-01 (token in vault)
   - Keep the wildcard cert: never per-name certs (they publish names in Certificate Transparency logs); never reuse the leaked names vaultwarden.ixphat.xyz and uptime.ixphat.xyz (E-036)
-  - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives; updated by `caddy upgrade`, not apt
+  - Custom binary with caddy-dns/cloudflare via dpkg-divert + alternatives: built from caddy/ (go.mod + go.sum), only `caddy_sha256` is installed (ADR-008, live 2026-11-27); update = bump go.mod, `scripts/build-caddy.sh`, new hash, CI match, update.yml; never `caddy upgrade` or apt
   - `caddy_proxies` in group_vars/all/main.yml is the single source for Caddyfile and Pi-hole local DNS; `dns: false` keeps a name out of Pi-hole and needs its own Cloudflare A record (DNS only), else the public wildcard sends it to .15 (browsers with secure DNS skip Pi-hole)
 - Risks: docs/risk-register.md is the single source (R-001…); add or change risks there, never here. Day-to-day note from R-007: disconnect Tailscale on a PC at home before stopping CT 113
 - Docker VM 192.168.1.20 (VM 120, `docker`): Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk
