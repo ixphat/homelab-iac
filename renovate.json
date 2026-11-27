@@ -72,7 +72,20 @@
     {
       "description": "One weekly PR for everything; majors get their own PR (config:recommended)",
       "matchPackageNames": ["*"],
+      "matchDepNames": ["!python", "!ubuntu"],
       "groupName": "weekly pin updates"
+    },
+    {
+      "description": "CI Python and runner image bumps change the whole CI environment: own PRs, opened only after approval on the Dependency Dashboard",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python", "ubuntu"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "setup-opentofu's tofu_version is written without the release tag's v, like the 1.13.9 already there",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["opentofu"],
+      "extractVersion": "^v(?<version>.+)$"
     },
     {
       "description": "Immich's Postgres and Valkey are copied from Immich's release compose, never bumped on their own",
