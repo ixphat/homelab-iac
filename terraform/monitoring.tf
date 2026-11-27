@@ -3,6 +3,7 @@ resource "proxmox_virtual_environment_container" "monitoring" {
   node_name    = "pve"
   vm_id        = 116
   unprivileged = true
+  protection   = true # blocks delete until unset
 
   features {
     nesting = true
