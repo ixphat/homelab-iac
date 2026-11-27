@@ -19,6 +19,7 @@ None.
 
 | Date | Item | Status | Source |
 |---|---|---|---|
+| after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:108](cis-ig1-assessment.md?plain=1#L108) |
 | expires 2026-12-21 | R-040: ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception,… | Accept (expires 2026-12-21) | [risk-register.md:64](risk-register.md?plain=1#L64) |
 | expires 2026-12-21 | R-041: immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | Accept (expires 2026-12-21) | [risk-register.md:65](risk-register.md?plain=1#L65) |
