@@ -49,8 +49,8 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](backup-policy.md) | — | E-078, E-081, E-082 | — | — |
 | 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132 | — | B-46, B-48, B-49 |
-| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080 | R-017 | B-08 |
-| 11.4 | Isolated recovery data | 🟡 | — | — | E-100, E-120, E-123, E-124 | R-009 | B-09, B-29, B-46 |
+| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080 | R-017, R-054 | B-08 |
+| 11.4 | Isolated recovery data | 🟡 | — | — | E-100, E-120, E-123, E-124 | R-009, R-054 | B-09, B-29, B-46 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | B-25 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
@@ -60,7 +60,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 14.6 | Reporting incidents | ➖ | — | — | — | — | — |
 | 14.7 | Missing updates | ➖ | — | — | — | — | — |
 | 14.8 | Insecure networks | ➖ | — | — | — | — | — |
-| 15.1 | Inventory of service providers | ✅ | — | — | — | — | — |
+| 15.1 | Inventory of service providers | ✅ | — | — | — | R-054 | — |
 | 17.1 | Personnel for incident handling | ✅ | [incident-response](incident-response.md) | — | E-015, E-084 | R-012 | — |
 | 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035 | — | — |
 | 17.3 | Process for reporting incidents | ✅ | [incident-response](incident-response.md), [INC-001-vault-password-loss](incidents/INC-001-vault-password-loss.md), [INC-002-immich-db-passwords-in-chat](incidents/INC-002-immich-db-passwords-in-chat.md) | — | E-015, E-034, E-038 | — | — |

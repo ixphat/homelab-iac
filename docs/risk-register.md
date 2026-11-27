@@ -74,6 +74,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (review 2027-02-15) |
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
+| [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (sign-off pending, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -161,6 +162,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Update 2026-11-24** (E-120): stays open. Off-site: only the Fedora PC copy above. None: every vzdump (all guests, e.g. Authelia, monitoring history) and Immich family's DB dumps, until B-29; Immich family has only the offline hard copy. Rating unchanged: no restore from an off-site copy yet (Design line)
 - **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
 - **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
+- **Update 2026-11-27** ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)): treatment adds a daily restic backup from VM 120 to Backblaze B2 of the data that can't be rebuilt (app backups, camellia originals + Immich DB dumps), independent of the Fedora PC; new third-party risk [R-054](#r-054). Not covered by it: vzdumps and Immich family (media, offline hard copy). Code only; rating unchanged until the first B2 restore is evidenced (E-142 planned)
 
 ### R-010
 **Backup RPO depends on a PC being switched on**
@@ -622,6 +624,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: repo key pinned by sha256 and scoped to this repo only (`signed-by`); unattended-upgrades takes only Debian-Security and the Tailscale origin; the software inventory lists tailscale as unpinned on purpose; recovery without the tailnet is hands-on at pve (R-036)
 - **Why accepted**: Tailscale security fixes reach the only admin path the same day instead of waiting for a manual bump
 - **Treatment**: accept (owner decision 2026-11-23, recorded in B-31; risk entry added 2026-11-27 from audit A-11/F-11, E-139; accepted by the owner 2026-11-27, addendum below). **Review 2027-02-15** with the register
+
+### R-054
+**Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012, CIS 11.3, 11.4, 15.1)**
+- **Asset**: the off-site restic repository (Vaultwarden and ezBookkeeping app backups, camellia photos and Immich DB dumps) and the B2 account
+- **Threat**: (1) root on VM 120 is compromised: the attacker reads the repo password and B2 key from `/etc/offsite-backup.env`, reads the backup, or deletes it, including prior versions; (2) the B2 account is taken over or closed; (3) B2 outage or price change; (4) the restic password is lost, so the copy can't be read
+- **Weakness**: restic needs a key with delete rights (lock files, prune), and that right also removes prior versions for good; the 30-day lifecycle only covers plain deletes, `forget` and `prune`. No Object Lock (clashes with restic's prune). The key and password sit on a server disk that is not encrypted (R-043)
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Controls**: client-side encryption (AES-256), B2 sees ciphertext only; key restricted to one private bucket; SSE-B2; 30-day prior versions; env file root `0600`, backup user has only `CAP_DAC_READ_SEARCH` under `ProtectSystem=strict`; restic pinned by version + SHA-256 (signed SHA256SUMS); local copies on VM 120 and on both PCs are unaffected by anything at B2; password in Vaultwarden + paper, in the quarterly secrets recovery test; failure alerts through JobFailed, `syncthing-check`, healthchecks.io and a 48 h check in `homelab-check`; B2 account with its own unique password and 2FA (owner, at signup)
+- **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is at home ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
+- **Treatment**: mitigate, then accept. **Sign-off pending** (owner). **Review 2027-02-15** with the register
 
 ### Addendum 2026-11-15
 
