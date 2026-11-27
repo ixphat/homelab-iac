@@ -358,6 +358,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Watch**: while the owner's one-command ssh-agent runs (at most 30 min), its socket in /tmp is reachable by any process of the owner's user, and the same holds for rbw's socket while unlocked: don't run either while the AI agent is working. Any `tofu apply` starts from a clean, up-to-date `main` and ends with the state committed and pushed (ADR-002)
 - **Note 2026-11-27** (E-136, B-51): two Claude GitHub App installations on the owner's account have all-repository access: another path for an AI agent to reach the IaC repo, outside `.claude/settings.json`. Restricting them to selected repositories is the owner's later choice; scores unchanged
   - 2026-11-27 (E-137): both installations now restricted to selected repositories (`ixphat/homelab-iac`, `ixphat/claude-memory`); none has all-repository access
+- **Update 2026-11-27** (audit part 12, F-05, F-08, E-144): `.claude/settings.json` now also denies `scripts/usb-offline-copy.sh` (it reads five `ops` items), `restic`, `cryptsetup` and `mount`, so the agent can't run the USB copy or open the drive. The three ADR-013 items (`homelab-b2-readonly`, `homelab-restic-b2`, `homelab-restic-usb`) are used only on the ExpertBook but rbw syncs the whole `ops` account, so the Fedora PC's rbw holds them too: either PC's unlocked rbw can read the B2 and USB backups, not delete them (read-only key, drive unplugged). No rating change
 
 ## Risk acceptance
 
