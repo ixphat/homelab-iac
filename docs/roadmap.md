@@ -25,6 +25,7 @@ None.
 | expires 2026-12-21 | R-042: syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception,… | Accept (expires 2026-12-21) | [risk-register.md:66](risk-register.md?plain=1#L66) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
 | expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
+| first by 2027-01-15 | Follow-up: first DNS-01 renewal with the pinned binary | Not yet run | [decisions/ADR-008-pinned-caddy-build.md:62](decisions/ADR-008-pinned-caddy-build.md?plain=1#L62) |
 | first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [backup-policy.md:39](backup-policy.md?plain=1#L39) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md:55](incidents/INC-001-vault-password-loss.md?plain=1#L55) |
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md:25](incident-response.md?plain=1#L25) |

@@ -56,3 +56,7 @@ Not while off-site: Caddy fronts every web service, Vaultwarden included, so a f
 - Two safety additions before the run: a `Validate caddy config` handler runs `caddy validate` before every restart, and the binary copy keeps the old one (`backup: true`)
 - Steps 1–5 done from the ExpertBook at home, 17:04–17:07: snapshot `pre-adr008`, check run, real run, health checks all passed; rollback not needed (E-141)
 - Step 7: `caddy_pinned_build: true` in defaults, CLAUDE.md's Caddy line updated, R-004 rescored with the owner's sign-off, snapshot `pre-adr008` deleted 17:10:49
+
+## Follow-up: first DNS-01 renewal with the pinned binary
+
+- The wildcard cert now expires 2027-02-11, so Caddy renews it with the pinned build about 30 days before. Check the renewal (new cert's notBefore after 2027-01-10, Caddy journal shows a DNS-01 success, no `CertExpiringSoon` alert): first by 2027-01-15. Then B-55
