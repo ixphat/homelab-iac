@@ -15,11 +15,11 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107, E-121 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](data-inventory.md) | — | E-100 | — | — |
-| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | — | R-008 | B-56 |
+| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144 | R-008 | B-56 |
 | 3.4 | Enforce data retention | ✅ | [data-inventory](data-inventory.md), [backup-policy](backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
 | 3.5 | Securely dispose of data | 🟡 | [data-disposal](data-disposal.md) | — | E-029, E-030 | — | B-08 |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | B-08 |
-| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140 | — | B-36, B-54, B-55 |
+| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144 | — | B-36, B-54, B-55 |
 | 4.2 | Secure config for network infrastructure | 🟡 | [router-baseline](router-baseline.md) | [`ansible/roles/pihole`](../ansible/roles/pihole), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053 | R-032, R-034 | B-25 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119 | R-027 | B-20, B-21 |
@@ -49,8 +49,8 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](backup-policy.md) | — | E-078, E-081, E-082 | — | — |
 | 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142 | — | B-46, B-48, B-49 |
-| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143 | R-017, R-054 | B-08, B-56 |
-| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143 | R-009, R-054 | B-09, B-29, B-46 |
+| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144 | R-017, R-054 | B-08, B-56 |
+| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144 | R-009, R-054 | B-09, B-29, B-46 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | B-25 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
