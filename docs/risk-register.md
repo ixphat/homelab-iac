@@ -588,7 +588,7 @@ Signed: Phat (owner), 2026-11-15
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
 - **Asset**: the repo (all config, encrypted vault and tofu state, evidence log) and every host it configures
 - **Threat**: Mend's hosted Renovate service or its app credentials are compromised and push a harmful change; or a genuine Renovate PR proposes a malicious upstream release (a hijacked image, action or module) and the owner merges it. Also: Mend clones the private repo, so the repo content (network layout, encrypted secrets) sits with a third party
-- **Weakness**: the app has write access to contents, pull requests, issues and workflows. With no branch protection (R-039) that write access also reaches main, not only Renovate's own branches; a push by the app needs no PR. The impact covers every host because the repo drives them all
+- **Weakness**: the app has write access to code (contents), pull requests, issues, workflows, checks and commit statuses, and read access to administration, Dependabot alerts and packages (as granted at install, E-138). With no branch protection (R-039) that write access also reaches main, not only Renovate's own branches; a push by the app needs no PR. The impact covers every host because the repo drives them all
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5. Likelihood L1: a harmful change reaches a host only if it gets past the owner's review of the PR and the owner's `--check --diff` or `tofu plan` before a real run. Impact stays I5: nothing in the repo limits what a merged change can do
 - **Controls**:
   - Installed on **this repo only** ("Only select repositories"), never all repositories; uninstall at once in GitHub → Settings → Applications
