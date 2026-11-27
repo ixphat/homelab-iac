@@ -43,7 +43,7 @@ resource "proxmox_virtual_environment_container" "caddy" {
       }
     }
     user_account {
-      keys = yamldecode(file("${path.module}/../ansible/group_vars/all/main.yml")).phat_ssh_keys
+      keys = local.phat_ssh_keys
     }
   }
 

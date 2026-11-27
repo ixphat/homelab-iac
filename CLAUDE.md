@@ -71,7 +71,7 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with
 - Pre-push gate, both PCs: `git config core.hooksPath hooks` once per clone. hooks/pre-push runs scripts/pre-push-check.sh on each pushed commit in a temp worktree: vault.yml header, the generators `--check`, shellcheck, tofu fmt, ansible-lint (production), gitleaks on the pushed commits; any failure or missing tool = no push. Needs `sudo dnf install ShellCheck` and gitleaks 8.30.1 in `~/.local/bin` (URL and sha256 as in .github/workflows/security.yml)
 - Keep code comments short and easy to read
 - LXC features: only nesting via OpenTofu (token cannot set others); Docker goes in a VM; root-only features (keyctl, fuse...) only via Ansible `pct set` + `ignore_changes`, last resort
-- Possible future refactor (audit 3, skipped for now): merge the near-identical LXC .tf files into one resource with for_each; needs `tofu state mv` per CT so nothing is replaced
+- Possible refactor of the near-identical LXC .tf files into one for_each resource: B-54 (plan only, needs `tofu state mv` per CT)
 - Guests ignore_changes their template and user_account (create-only, would force replacement); SSH keys come from `phat_ssh_keys` via roles/base (exclusive)
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
