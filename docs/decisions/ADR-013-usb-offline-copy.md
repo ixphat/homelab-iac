@@ -1,6 +1,6 @@
 # ADR-013: Offline copy of the B2 backup on a USB drive
 
-- Status: accepted 2026-11-27 (advisor decisions; LUKS2 + ext4 by owner decision the same day); first copy pending (E-143)
+- Status: accepted 2026-11-27 (advisor decisions; LUKS2 + ext4 by owner decision the same day); first copy done and restore-tested 2026-11-27 (E-143)
 - Date: 2026-11-27
 - Related: ADR-012, R-054, R-009, CIS 11.3, 11.4, [backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013), `scripts/usb-offline-copy.sh`
 

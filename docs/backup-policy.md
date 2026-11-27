@@ -139,6 +139,8 @@ All in the [risk register](risk-register.md): no offsite copy (R-009), B2 holds 
 | 2026-11-16 | Uptime Kuma archive `lxc-101` deleted (E-030): kept-archive hashes checked before, line removed, checked after | 5 × OK before, 4 × OK after |
 | 2026-11-14 | Monitoring self-check: Alertmanager stopped in CT 116, `homelab-check` run by hand | Discord: "Monitoring CT 116: nothing healthy on 127.0.0.1:9093"; Alertmanager started again |
 | 2026-11-27 | Off-site (B2, ADR-012): newest Vaultwarden app backup `2026-11-27/db.sqlite3` restored from snapshot `0feda9e6` into a temp folder on VM 120, SHA-256 vs the local copy (E-142) | Match; temp removed. Snapshot has no `thumbs/`, `encoded-video/` or `*.tmp` entries |
+| 2026-11-27 | USB offline copy (ADR-013), first copy after a cut-off by the B2 download cap and `restic repair index`: `usb-offline-copy copy: 2026-11-27T21:16:55+07:00 snapshots=1 size=5.1G used=19% duration=229s check=ok restic=0.20.0` (E-143) | 10% read-back: no errors |
+| 2026-11-27 | USB offline copy: `--restore-test`, newest Vaultwarden `2026-11-27/db.sqlite3` from the USB vs from B2 (E-143) | Match |
 
 ## Secrets recovery test log
 
