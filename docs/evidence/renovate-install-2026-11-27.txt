@@ -1,0 +1,28 @@
+Renovate GitHub App install, 2026-11-27 (ADR-009, R-051, E-138)
+Counts and names only: no digests, no installation ID, no e-mail addresses.
+
+Owner (GitHub and Mend pages, screenshots 14:32-14:33, not stored):
+  Product                       Renovate only (not Mend AppSec)
+  Mode                          Scan and alert
+  Repository access             Only select repositories: ixphat/homelab-iac (1)
+  Permissions granted           read: Dependabot alerts, administration, metadata, packages
+                                read and write: checks, code, commit statuses, issues,
+                                pull requests, workflows
+  GitHub App installations      3 (2 Claude, 1 Renovate), all "Only select repositories"
+  Installed                     14:33 Asia/Bangkok
+
+Agent (gh, read-only, 14:34):
+  Config on main                renovate.json from 4e0e7f73ed7beefeef8c01a025788ad9f9914e74
+  Issues                        1: #1 "Dependency Dashboard", author app/renovate,
+                                created 14:32:59 Asia/Bangkok, open
+  Onboarding PR                 none (config already on main, as ADR-009 step 2 expects)
+  Pull requests                 0 (all updates "Awaiting Schedule": Monday 09:00-17:00)
+  Branches                      main only
+  Awaiting schedule             2 PRs:
+    chore(deps): update weekly pin updates (ansible-lint, checkov, community.docker,
+      docker.io/mayswind/ezbookkeeping, immich-app/immich, opentofu, opentofu/opentofu,
+      prometheus-pve-exporter, proxmox, python)
+    chore(deps): update dependency ubuntu to v26 (runner label, major)
+  Not listed (disabled on purpose): hashicorp/terraform required_version,
+    Immich Postgres and Valkey, lokitool (grafana/loki)
+  CI on Renovate PRs            not yet observable (no PR before Monday 2026-11-30)
