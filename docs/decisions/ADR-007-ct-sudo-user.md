@@ -40,6 +40,7 @@ The assert "Root login stays on while Ansible uses root" in roles/base stops a r
 
 - Step 1a/1b: revert the inventory commit; Ansible logs in as root again. To remove the user too: `pct enter <id>`, then `userdel -r phat && rm /etc/sudoers.d/90-phat`.
 - Step 2: from an admin PC, `ssh -t phat@pve.<tailnet> 'sudo pct enter <id>'`, then `sed -i 's/^PermitRootLogin no$/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config.d/10-hardening.conf && sshd -t && systemctl restart ssh` (never reload on a CT, E-097); then revert the inventory commit so the next run doesn't undo it.
+- Since B-50 (2026-11-27), step 2 also deletes root's `authorized_keys`: after the step 2 rollback, a `services.yml --limit <ct>` run (as phat, `base_root_login: true` again) puts root's keys back before root SSH works.
 
 ## Interactions
 
