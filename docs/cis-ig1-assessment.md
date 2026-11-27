@@ -56,6 +56,7 @@ One row per update; the baseline is never changed. Percent = implemented / appli
 | 2026-11-25 | B-02 Fedora PC browsers (E-127): 9.1 🟡→✅; 7.3 stays 🟡 (manual upgrade only) | 30 | 17 | 0 | 9 | 64% |
 | 2026-11-25 | B-02 Fedora PC hardening (E-129): 7.3, 10.1, 10.2, 10.3 🟡→✅; 4.3 stays 🟡 (idle-lock screenshot pending) | 34 | 13 | 0 | 9 | 72% |
 | 2026-11-25 | B-02 Fedora PC idle lock (E-130): 4.3 🟡→✅ | 35 | 12 | 0 | 9 | 74% |
+| 2026-11-27 | Off-site backup to B2 with a first restore from it (E-142, ADR-012): 11.4 🟡→✅ | 36 | 11 | 0 | 9 | 77% |
 
 ### Baseline 2026-11-15 (per control)
 
@@ -242,7 +243,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | 11.1 | Data recovery process | ✅ | BP (scope, RPO/RTO, restore methods, quarterly review) | — |
 | 11.2 | Automated backups | ✅ | Nightly vzdump, `app-backup` timers, Immich DB dumps; age checked daily by `homelab-check` (18276ac); dead man's switch (bebedfc); BP restore log 2026-11-14 | — |
 | 11.3 | Protect recovery data | ✅ | Backups root-only or `:ro` to Syncthing; Syncthing TLS; secrets in vault; state encrypted (`terraform/versions.tf`); both PCs that hold copies ([inventory.md](inventory.md)) are disk-encrypted: ExpertBook BitLocker (E-071, its sync proven E-080), Fedora PC LUKS2 (E-050, E-070); R-017 mitigated | — |
-| 11.4 | Isolated recovery data | 🟡 | PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos; camellia and the app backups off-site on the Fedora PC (E-120) | No off-site copy of the vzdumps (R-009); planned: B-29 per ADR-006 (append-only off-site copy, 2026-11-21); only the Fedora PC counts as off-site (the ExpertBook travels with the owner); PCs are online; no restore from the off-site copy yet |
+| 11.4 | Isolated recovery data | ✅ | Daily encrypted restic copy of the app backups and camellia in Backblaze B2, off-site and independent of the PCs, first restore proven (E-142, ADR-012); PC copies the server can't modify or delete (receive-only, ignoreDelete, versioning); offline hard copy of family photos; Fedora PC copy while it is away (E-120) | vzdumps not off-site (R-009; rebuildable state such as the Authelia DB, B-29); a compromised VM 120 can delete the B2 copy (R-054, offline USB copy planned) |
 
 ### 12 Network infrastructure management
 

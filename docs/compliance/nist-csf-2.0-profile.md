@@ -204,7 +204,7 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 10.2 Automatic signature updates | ✅ | E-009, E-126, E-129 | — | Malware signatures 0 days old on the ExpertBook; daily freshclam on the Fedora PC |
 | 10.3 Autorun/autoplay off | ✅ | E-009, E-126, E-129 | — | AutoPlay off on the ExpertBook; autorun off and no automounter on the Fedora PC |
 | 11.1 Data recovery process | ✅ | E-078, E-081, E-082 | — | Backup policy with scope, RPO/RTO and restore methods ([backup-policy.md](../backup-policy.md)) |
-| 11.4 Isolated recovery data | 🟡 | E-100, E-120 | R-009 | Receive-only, versioned PC copies the server cannot delete; camellia and the app backups off-site on the Fedora PC only (E-120); no off-site copy of the vzdumps yet (R-009) |
+| 11.4 Isolated recovery data | ✅ | E-100, E-120, E-142 | R-009, R-054 | Receive-only, versioned PC copies the server cannot delete; camellia and the app backups off-site daily in Backblaze B2 (encrypted, first restore proven, E-142) and on the Fedora PC while it is away (E-120); vzdumps not off-site (R-009) |
 | 12.1 Network infrastructure up to date | 🟡 | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | Network services updated by playbook; ISP router firmware only recorded (R-034) |
 | 14.2 Social engineering | ➖ | — | — | N/A: one-person lab, no workforce |
 | 14.3 Authentication | ➖ | — | — | N/A: one-person lab, no workforce |

@@ -12,20 +12,20 @@ None.
 
 | Date | Item | Status | Source |
 |---|---|---|---|
-| after 2026-11-26 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:91](cis-ig1-assessment.md?plain=1#L91) |
-| after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:124](cis-ig1-assessment.md?plain=1#L124) |
+| after 2026-11-26 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:92](cis-ig1-assessment.md?plain=1#L92) |
+| after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
 
 ## Later
 
 | Date | Item | Status | Source |
 |---|---|---|---|
-| after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
-| due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:108](cis-ig1-assessment.md?plain=1#L108) |
+| after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:144](cis-ig1-assessment.md?plain=1#L144) |
+| due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:109](cis-ig1-assessment.md?plain=1#L109) |
 | expires 2026-12-21 | R-040: ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception,… | Accept (expires 2026-12-21) | [risk-register.md:64](risk-register.md?plain=1#L64) |
 | expires 2026-12-21 | R-041: immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | Accept (expires 2026-12-21) | [risk-register.md:65](risk-register.md?plain=1#L65) |
 | expires 2026-12-21 | R-042: syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception,… | Accept (expires 2026-12-21) | [risk-register.md:66](risk-register.md?plain=1#L66) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
-| expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
+| expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:103](cis-ig1-assessment.md?plain=1#L103) |
 | first by 2027-01-15 | Follow-up: first DNS-01 renewal with the pinned binary | Not yet run | [decisions/ADR-008-pinned-caddy-build.md:62](decisions/ADR-008-pinned-caddy-build.md?plain=1#L62) |
 | first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [backup-policy.md:39](backup-policy.md?plain=1#L39) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md:55](incidents/INC-001-vault-password-loss.md?plain=1#L55) |
@@ -46,24 +46,24 @@ None.
 
 | Item | Status | Source |
 |---|---|---|
-| B-09: Off-site copy on the Fedora PC (kept off-site). Design 2026-11-21: ADR-006, restic to an… | Open | [cis-ig1-assessment.md:97](cis-ig1-assessment.md?plain=1#L97) |
-| B-11: Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so… | Open | [cis-ig1-assessment.md:99](cis-ig1-assessment.md?plain=1#L99) |
-| B-08: Waiting for event (first real disposal = 3.5 evidence): Disk encryption on PCs (reverses… | Waiting for event | [cis-ig1-assessment.md:100](cis-ig1-assessment.md?plain=1#L100) |
-| B-12: CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus… | Open | [cis-ig1-assessment.md:101](cis-ig1-assessment.md?plain=1#L101) |
-| B-17a: Waiting for event ((b): a home visit with the next quarterly restore test): Fable 5.2… | Waiting for event | [cis-ig1-assessment.md:105](cis-ig1-assessment.md?plain=1#L105) |
-| B-20: Internal-only bridge (vmbr1, no physical port) for guests that need no LAN exposure;… | Open | [cis-ig1-assessment.md:109](cis-ig1-assessment.md?plain=1#L109) |
-| B-21: TLS on the Caddy → backend legs that are still plain HTTP, same pattern as Authelia:… | Open | [cis-ig1-assessment.md:110](cis-ig1-assessment.md?plain=1#L110) |
-| B-22: SSH with FIDO2 hardware keys instead of key passphrases. Plan only, no purchase decided.… | Open | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
-| B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:114](cis-ig1-assessment.md?plain=1#L114) |
-| B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:116](cis-ig1-assessment.md?plain=1#L116) |
-| B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:117](cis-ig1-assessment.md?plain=1#L117) |
-| B-31: Fix the software inventory findings. Done: vaultwarden and syncthing pinned to the… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
-| B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:123](cis-ig1-assessment.md?plain=1#L123) |
-| B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:134](cis-ig1-assessment.md?plain=1#L134) |
-| B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:136](cis-ig1-assessment.md?plain=1#L136) |
-| B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
-| B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:140](cis-ig1-assessment.md?plain=1#L140) |
-| B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:142](cis-ig1-assessment.md?plain=1#L142) |
+| B-09: Off-site copy on the Fedora PC (kept off-site). Design 2026-11-21: ADR-006, restic to an… | Open | [cis-ig1-assessment.md:98](cis-ig1-assessment.md?plain=1#L98) |
+| B-11: Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so… | Open | [cis-ig1-assessment.md:100](cis-ig1-assessment.md?plain=1#L100) |
+| B-08: Waiting for event (first real disposal = 3.5 evidence): Disk encryption on PCs (reverses… | Waiting for event | [cis-ig1-assessment.md:101](cis-ig1-assessment.md?plain=1#L101) |
+| B-12: CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus… | Open | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
+| B-17a: Waiting for event ((b): a home visit with the next quarterly restore test): Fable 5.2… | Waiting for event | [cis-ig1-assessment.md:106](cis-ig1-assessment.md?plain=1#L106) |
+| B-20: Internal-only bridge (vmbr1, no physical port) for guests that need no LAN exposure;… | Open | [cis-ig1-assessment.md:110](cis-ig1-assessment.md?plain=1#L110) |
+| B-21: TLS on the Caddy → backend legs that are still plain HTTP, same pattern as Authelia:… | Open | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
+| B-22: SSH with FIDO2 hardware keys instead of key passphrases. Plan only, no purchase decided.… | Open | [cis-ig1-assessment.md:112](cis-ig1-assessment.md?plain=1#L112) |
+| B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:115](cis-ig1-assessment.md?plain=1#L115) |
+| B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:117](cis-ig1-assessment.md?plain=1#L117) |
+| B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:118](cis-ig1-assessment.md?plain=1#L118) |
+| B-31: Fix the software inventory findings. Done: vaultwarden and syncthing pinned to the… | Open | [cis-ig1-assessment.md:120](cis-ig1-assessment.md?plain=1#L120) |
+| B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:124](cis-ig1-assessment.md?plain=1#L124) |
+| B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:135](cis-ig1-assessment.md?plain=1#L135) |
+| B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
+| B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:138](cis-ig1-assessment.md?plain=1#L138) |
+| B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:141](cis-ig1-assessment.md?plain=1#L141) |
+| B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | R-009: No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | Accept (fix planned) | [risk-register.md:33](risk-register.md?plain=1#L33) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |

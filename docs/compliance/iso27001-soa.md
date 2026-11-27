@@ -23,10 +23,10 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 5 Organizational | 37 | 35 | 1 | 3 | 8 | 2 | 21 | 2 |
 | 6 People | 8 | 2 | 1 | 0 | 1 | 0 | 0 | 6 |
 | 7 Physical | 14 | 14 | 0 | 0 | 0 | 0 | 14 | 0 |
-| 8 Technological | 34 | 34 | 1 | 7 | 6 | 0 | 20 | 0 |
-| **Total** | **93** | **85** | **3** | **10** | **15** | **2** | **55** | **8** |
+| 8 Technological | 34 | 34 | 1 | 6 | 7 | 0 | 20 | 0 |
+| **Total** | **93** | **85** | **3** | **9** | **16** | **2** | **55** | **8** |
 
-**Reading the numbers**: of the 85 applicable controls, 28 are rated through an IG1 link (3 implemented, 10 partial, 15 partial by subset coverage), 2 are not implemented with the risk accepted (5.3, 5.35; R-012), and 55 have no evidence: 28 that CIS maps only to IG2/IG3 safeguards and 27 that CIS maps to none, including all 14 physical controls, 8.24 cryptography and 8.32 change management. As in the CSF profile, these are limits of an IG1-based view, not findings that the control is absent.
+**Reading the numbers**: of the 85 applicable controls, 28 are rated through an IG1 link (3 implemented, 9 partial, 16 partial by subset coverage), 2 are not implemented with the risk accepted (5.3, 5.35; R-012), and 55 have no evidence: 28 that CIS maps only to IG2/IG3 safeguards and 27 that CIS maps to none, including all 14 physical controls, 8.24 cryptography and 8.32 change management. As in the CSF profile, these are limits of an IG1-based view, not findings that the control is absent.
 
 ## Statement of Applicability
 
@@ -103,7 +103,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 8.10 Information deletion | Y | Data is deleted on retention and disposal | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |
 | 8.11 Data masking | Y | Logs can hold personal data | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 8.12 Data leakage prevention | Y | Secrets and personal data must not leak | 11.3 ✅ | Partial (subset coverage) | E-050, E-070, E-071, E-080 | R-017 |
-| 8.13 Information backup | Y | Backups of every guest and app exist | 11.1 ✅, 11.2 ✅, 11.3 ✅, 11.4 🟡 | Partial | E-050, E-070, E-071, E-078, E-080, E-081, E-082, E-100, E-120, E-123, E-124 | R-009, R-017 |
+| 8.13 Information backup | Y | Backups of every guest and app exist | 11.1 ✅, 11.2 ✅, 11.3 ✅, 11.4 ✅ | Partial (subset coverage) | E-050, E-070, E-071, E-078, E-080, E-081, E-082, E-100, E-120, E-123, E-124, E-142 | R-009, R-017, R-054 |
 | 8.14 Redundancy of information processing facilities | Y | One host, no redundancy; still applicable | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 8.15 Logging | Y | Logs are collected centrally | 8.1 ✅ (Equivalent), 8.2 ✅ | Implemented | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 |
 | 8.16 Monitoring activities | Y | Hosts, sites and logs are monitored with alerts | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |
