@@ -85,7 +85,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| prometheus-pve-exporter (PyPI) | 3.11.0 | version | `ansible/roles/monitoring/tasks/main.yml:44` | monitoring | unknown |
+| prometheus-pve-exporter (PyPI, deps unpinned) | 3.11.0 | version | `ansible/roles/monitoring/tasks/main.yml:44` | monitoring | unknown |
 
 ## Downloads (get_url)
 

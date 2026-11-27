@@ -72,6 +72,8 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
 | [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (review 2027-02-15) |
+| [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
+| [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 
 No residual score is 15 or higher. R-004 (10) is in the 9–14 band; its planned fix is in its entry.
 
@@ -599,6 +601,25 @@ Signed: Phat (owner), 2026-11-15
   - Quarterly review of GitHub App installations ([inventory.md](inventory.md#github-third-party-access-review) 5.3)
 - **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
 - **Treatment**: mitigate and accept the rest; accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
+
+### R-052
+**pve-exporter's Python dependencies are not pinned (CIS 2.2, 16.x supply chain)**
+- **Asset**: CT 116 (monitoring): the pve-exporter venv `/opt/pve-exporter`, its token `prometheus@pve!exporter` (PVEAuditor, read-only) and the other services on the CT (Prometheus, Alertmanager with the Discord webhook, Grafana, Loki)
+- **Threat**: a malicious or broken release of one of pve-exporter's dependencies on PyPI lands in the venv; its code runs as root at install (Ansible's pip task) and as user `pve-exporter` afterwards
+- **Weakness**: `roles/monitoring` pins `prometheus-pve-exporter` to an exact version, but pip resolves its dependencies to the newest allowed releases when the venv is built or the version is bumped; no constraints file, no hashes. The software inventory marks the row "deps unpinned" (audit 2026-11-27, F-04, E-139)
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
+- **Controls**: dependencies are resolved only for a new venv or a deliberate version bump (later runs leave installed packages alone); the token is read-only on pve; the exporter listens on 127.0.0.1 only; CT 116 is an unprivileged LXC with a default-drop firewall (`roles/firewall`)
+- **Treatment**: accept until the next pve-exporter bump, then install from a constraints file with hashes (`--require-hashes`). **Review 2027-02-15** with the register. Owner sign-off pending
+
+### R-053
+**Tailscale apt package left unpinned on pve and CT 113 (owner decision, CIS 2.2, 7.3)**
+- **Asset**: pve (hypervisor) and CT 113 (subnet router); Tailscale is the only remote admin path (R-029)
+- **Threat**: a bad Tailscale release installs itself through unattended-upgrades and cuts the admin path while the owner is off-site; or a compromised Tailscale repo or signing key serves a package whose scripts run as root on pve
+- **Weakness**: every other third-party apt package is held at an exact version; tailscale is not, on purpose, and unattended-upgrades takes the Tailscale origin daily (`roles/tailscale`)
+- **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
+- **Controls**: repo key pinned by sha256 and scoped to this repo only (`signed-by`); unattended-upgrades takes only Debian-Security and the Tailscale origin; the software inventory lists tailscale as unpinned on purpose; recovery without the tailnet is hands-on at pve (R-036)
+- **Why accepted**: Tailscale security fixes reach the only admin path the same day instead of waiting for a manual bump
+- **Treatment**: accept (owner decision 2026-11-23, recorded in B-31; risk entry added 2026-11-27 from audit A-11/F-11, E-139). **Review 2027-02-15** with the register. Owner sign-off pending
 
 ### Addendum 2026-11-15
 

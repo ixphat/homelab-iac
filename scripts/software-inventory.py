@@ -155,7 +155,7 @@ def scan_tasks():
                     add("apt", f"{name} (Debian 13 archive)", "Debian 13 stable", "distro", f"{src}:{n}", w, DEBIAN)
         for n, body in module_blocks(f, "pip"):
             name, _, ver = resolve(field(body, "name")).partition("==")
-            add("pip", f"{name} (PyPI)", ver or "newest", "version" if ver else "unpinned", f"{src}:{n}", w)
+            add("pip", f"{name} (PyPI, deps unpinned)", ver or "newest", "version" if ver else "unpinned", f"{src}:{n}", w)
         for n, body in module_blocks(f, "get_url"):
             url, ck = resolve(field(body, "url")), field(body, "checksum")
             add("download", url, "-", "checksum" if ck else "unpinned", f"{src}:{n}", w)
