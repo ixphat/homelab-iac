@@ -129,7 +129,7 @@ Proposed items are **not created**: each needs the owner's OK before it gets its
 |---|---|---|---|---|
 | 1 | **B-56**: files-only B2 key for VM 120 | Medium | Small (owner in the B2 console) | Existing |
 | 2 | **Proposed B-57**: narrow the tailnet → LAN grant (phone: `.15:443`, `.14:53` only); add policy `tests` that deny the phone port 22; quarterly live-vs-repo policy compare kept under `docs/evidence/` | Medium | Small (repo + console paste) | Proposed |
-| 3 | **Proposed B-58**: guest SSH only from the admin path; default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (needs N-4 first; a lockout risk, so with console recovery ready) | Proposed |
+| 3 | **Proposed B-58**: guest SSH only from the admin path; default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (N-4 done, section 6; a lockout risk, so with console recovery ready) | Proposed |
 | 4 | **B-52**: daily access-drift alert (pve users, tokens, ACLs, key fingerprints) | Medium | Medium | Existing |
 | 5 | **B-21**: TLS on the Caddy → backend legs | Medium | Large | Existing (plan) |
 | 6 | **B-28**: sudo user and no root SSH on the CTs | Medium | Medium | Existing (phase 1 on CT 117) |
@@ -151,3 +151,15 @@ All read-only. None was run for this document.
 | N-3 | Cloudflare token scope | Cloudflare dashboard → My Profile → API Tokens → the Caddy token → permissions, zone resources, client IP filtering, TTL (names only, never the value) |
 | N-4 | Which source IP a PC at home uses to reach a guest (needed for B-58) | On the ExpertBook in PowerShell: `Find-NetRoute -RemoteIPAddress 192.168.1.17 \| Select-Object InterfaceAlias -First 1`; on the Fedora PC at home: `ip route get 192.168.1.17` |
 | N-5 | Current capabilities of VM 120's B2 key | First step of B-56 |
+
+## 6. Owner check results (2026-11-27, appended)
+
+Sections 1–5 are unchanged. Owner-observed in the consoles and on the ExpertBook; screenshots not stored (they show account e-mails).
+
+| ID | Result | Effect |
+|---|---|---|
+| N-1 | Live Tailscale policy equals the repo copy | No drift; the compare in proposed B-57 stays (quarterly) |
+| N-2 | Device approval is **off** | Any device signed in with the owner's GitHub identity joins the tailnet without approval (GitHub needs passkey + TOTP, E-007). Low. Add to proposed B-57: turn device approval on, record it in inventory 5.1 |
+| N-3 | Token `caddy-ixphat-dns`: Zone `Read` + DNS `Edit`, zone `ixphat.xyz` only; **no expiry**; **all IP addresses allowed** | Scope matches what DNS-01 needs. No expiry and no IP filter: Low, accept (the home IP sits behind CGNAT and changes, so an IP filter would break renewals); review in the quarterly account review |
+| N-4 | The ExpertBook at home reaches guests over the Tailscale interface (source `100.90.26.108`), so the guests see it as CT 113 (.13) | Proposed B-58 can limit guest SSH to `.13` (plus localhost); if CT 113 is down, the fallback is `pct enter` from pve (R-007). The Fedora PC is off-site and always uses the tailnet |
+| N-5 | Open: first step of B-56 | — |
