@@ -163,3 +163,5 @@ Sections 1–5 are unchanged. Owner-observed in the consoles and on the ExpertBo
 | N-3 | Token `caddy-ixphat-dns`: Zone `Read` + DNS `Edit`, zone `ixphat.xyz` only; **no expiry**; **all IP addresses allowed** | Scope matches what DNS-01 needs. No expiry and no IP filter: Low, accept (the home IP sits behind CGNAT and changes, so an IP filter would break renewals); review in the quarterly account review |
 | N-4 | The ExpertBook at home reaches guests over the Tailscale interface (source `100.90.26.108`), so the guests see it as CT 113 (.13) | Proposed B-58 can limit guest SSH to `.13` (plus localhost); if CT 113 is down, the fallback is `pct enter` from pve (R-007). The Fedora PC is off-site and always uses the tailnet |
 | N-5 | Open: first step of B-56 | — |
+
+- 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventory.md#github-third-party-access-review) 5.3).
