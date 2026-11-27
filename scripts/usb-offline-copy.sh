@@ -66,7 +66,7 @@ b2() {
 if [[ $mode == restore-test ]]; then
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  file=$(usb ls --recursive latest /opt/backups/vaultwarden | grep -E '^/opt/backups/vaultwarden/[0-9-]+/db\.sqlite3$' | sort | tail -1)
+  file=$(usb ls --recursive latest /opt/backups/vaultwarden | { grep -E '^/opt/backups/vaultwarden/[0-9-]+/db\.sqlite3$' || true; } | sort | tail -1)
   [[ -n $file ]] || die "no Vaultwarden db.sqlite3 in the newest USB snapshot"
   usb restore latest --include "$file" --target "$tmp/usb" >/dev/null
   b2 restore latest --include "$file" --target "$tmp/b2" >/dev/null
