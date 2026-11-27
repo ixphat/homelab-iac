@@ -76,8 +76,8 @@ None.
 
 | Cadence | Checkup | Source |
 |---|---|---|
-| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:93](backup-policy.md?plain=1#L93) |
-| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:96](backup-policy.md?plain=1#L96) |
+| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:94](backup-policy.md?plain=1#L94) |
+| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:97](backup-policy.md?plain=1#L97) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [vulnerability-management.md:29](vulnerability-management.md?plain=1#L29) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [vulnerability-management.md:30](vulnerability-management.md?plain=1#L30) |
 | monthly | 2.3 Unauthorized software (monthly) | [inventory.md:33](inventory.md?plain=1#L33) |
