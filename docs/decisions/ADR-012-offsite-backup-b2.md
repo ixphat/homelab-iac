@@ -31,6 +31,7 @@ VM 120 is the one host that reads both sources: `/opt/backups` is on VM 120's ow
 
 - System user `offsite-backup` (no login, no home). camellia is `0700` uid 1102 and `/opt/backups` is `0750` group 1102, so a plain user can't read them, and running as uid 1102 would give write access to the photos. The units give the user only `CAP_DAC_READ_SEARCH` (read any file, write none), `ProtectSystem=strict` (whole filesystem read-only except restic's cache and state folders), `NoNewPrivileges`, `PrivateTmp`, `PrivateDevices`. Not root.
 - `/etc/offsite-backup.env` is root `0600`; systemd reads it, the user can't read the file.
+- 2026-11-27 (audit part 12, F-06): the units also set `ProtectKernelTunables`, `ProtectKernelModules`, `ProtectControlGroups`, `ProtectHostname`, `ProtectClock`, `RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX`, `RestrictNamespaces`, `RestrictRealtime`, `SystemCallFilter=@system-service`, `SystemCallArchitectures=native`, `LockPersonality`, `UMask=0077`; `systemd-analyze security --offline` on the rendered units 5.7 MEDIUM → 2.3 OK (live score in E-144)
 - `CAP_DAC_READ_SEARCH` is honoured on virtiofs: the first run read camellia with no permission error (E-142), so the root fallback is not used.
 
 ### Provider, encryption, key scope
