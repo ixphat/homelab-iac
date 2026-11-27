@@ -1,6 +1,6 @@
 # ADR-012: Off-site backup of critical data to Backblaze B2 with restic
 
-- Status: accepted 2026-11-27 (advisor decisions); code in `ansible/roles/offsite_backup`, not deployed until the owner's first run (E-142)
+- Status: accepted 2026-11-27 (advisor decisions); deployed 2026-11-27, first backup and restore proven (E-142)
 - Date: 2026-11-27
 - Related: R-009, R-054, ADR-006 (B-09, B-29: Fedora PC copy, unchanged), CIS 11.4, [backup-policy.md](../backup-policy.md), [data-inventory.md](../data-inventory.md)
 
@@ -31,7 +31,7 @@ VM 120 is the one host that reads both sources: `/opt/backups` is on VM 120's ow
 
 - System user `offsite-backup` (no login, no home). camellia is `0700` uid 1102 and `/opt/backups` is `0750` group 1102, so a plain user can't read them, and running as uid 1102 would give write access to the photos. The units give the user only `CAP_DAC_READ_SEARCH` (read any file, write none), `ProtectSystem=strict` (whole filesystem read-only except restic's cache and state folders), `NoNewPrivileges`, `PrivateTmp`, `PrivateDevices`. Not root.
 - `/etc/offsite-backup.env` is root `0600`; systemd reads it, the user can't read the file.
-- Unverified until the first run: that `CAP_DAC_READ_SEARCH` is honoured on virtiofs (the guest kernel checks permissions there). If the first run is refused on camellia, the fallback is to run the units as root with the same sandbox; that change needs this ADR updated.
+- `CAP_DAC_READ_SEARCH` is honoured on virtiofs: the first run read camellia with no permission error (E-142), so the root fallback is not used.
 
 ### Provider, encryption, key scope
 
@@ -80,3 +80,10 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 ## Rollback
 
 `systemctl disable --now offsite-backup.timer offsite-check.timer` on VM 120, delete the application key in B2 (cuts all access at once), then the bucket if the copy is no longer wanted; remove the role from `services.yml`. No other host changes.
+
+## Rollout result (2026-11-27)
+
+- Code: `749337b..bb46a43` (CI 45985080326), passphrase check `d6699e3` (CI 45993810144), check-mode fixes `9b0340b` and vault keys `233ce76` (CI 45994923444)
+- Real runs from the ExpertBook at home: `services.yml --limit docker` (`changed=11`), `host.yml --limit pve --skip-tags upgrade` (`changed=1`, homelab-check)
+- First backup: 4 min, 416 files, 5.266 GiB read, 5.044 GiB stored on B2 (camellia grew since the 2026-11-24 count); first restore from B2: SHA-256 match (E-142)
+- Watch: B2 storage is at about half the free tier on day one; decide on paying or trimming before it reaches 10 GB
