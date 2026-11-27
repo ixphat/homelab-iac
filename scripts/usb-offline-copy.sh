@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Offline copy of the B2 off-site restic repo on the owner's 256 GB USB drive (ADR-013).
+# Offline copy of the B2 off-site restic repo on the owner's 32 GB USB drive (ADR-013).
 # Pulls from B2 with a read-only key and no lock, writes only to the USB repo. Owner runs it
 # monthly from the ExpertBook, rbw unlocked, agent idle; secrets stay in memory, never printed.
 #   scripts/usb-offline-copy.sh [--init] <USB repo path>      copy all new snapshots, check 10%
@@ -16,23 +16,19 @@ repo=$1
 
 restic version | grep -q '^restic 0\.20\.0 ' || die "restic 0.20.0 required (same pin as VM 120)"
 
-# The drive: drvfs letter other than A-C (WSL, Windows interop off), or a removable/USB block
-# device (usbipd); size ~256 GB, which also rules out C: (953 GB) and the WSL disk (1 TB)
+# The drive: LUKS2 + ext4 on the USB stick, passed to WSL by usbipd (ADR-013). The disk under the
+# dm-crypt (and any partition) must be removable or USB; ~32 GB also rules out the 1 TB WSL disk
 media=$repo
 [[ $mode == init ]] && media=$(dirname "$repo")
-[[ -d $media ]] || die "$media is not a folder (drive not plugged in or not mounted?)"
-read -r src fstype opts < <(findmnt -n -o SOURCE,FSTYPE,OPTIONS --target "$media") || die "no mount found for $media"
-if [[ $fstype == 9p && $opts == *aname=drvfs* ]]; then
-  [[ $src =~ ^[D-Zd-z]:\\$ ]] || die "drive $src is not a USB drive letter"
-elif [[ $src == /dev/* ]]; then
-  disk=$(lsblk -no PKNAME "$src" | head -1) # empty when $src is a whole disk
-  read -r rm tran < <(lsblk -dno RM,TRAN "/dev/${disk:-${src#/dev/}}") || die "no disk found for $src"
-  [[ $rm == 1 || $tran == usb ]] || die "$src is not removable media"
-else
-  die "$media is not on a USB drive ($fstype $src)"
-fi
+[[ -d $media ]] || die "$media is not a folder (drive not attached, opened or mounted?)"
+read -r src fstype < <(findmnt -n -o SOURCE,FSTYPE --target "$media") || die "no mount found for $media"
+[[ $src == /dev/* ]] || die "$media is not on a USB drive ($fstype $src)"
+[[ $(lsblk -sno TYPE "$src") == *crypt* ]] || die "$src is not on a LUKS volume"
+# lsblk -s lists $src first, then its parents: the last line is the disk
+read -r rm tran < <(lsblk -srno RM,TRAN "$src" | tail -1) || die "no disk found for $src"
+[[ $rm == 1 || $tran == usb ]] || die "$src is not on removable media"
 size=$(df -B1 --output=size "$media" | tail -1)
-(( size >= 230000000000 && size <= 260000000000 )) || die "filesystem is $size bytes, not a ~256 GB drive"
+(( size >= 25000000000 && size <= 34000000000 )) || die "filesystem is $size bytes, not a ~32 GB drive"
 
 # A restic repo has a config file; --init only into a missing or empty folder
 if [[ $mode == init ]]; then
@@ -84,4 +80,5 @@ SECONDS=0
 from_b2 copy --no-lock
 usb check --read-data-subset 10%
 echo "usb-offline-copy $mode: $(date -Iseconds) snapshots=$(usb list snapshots | wc -l)" \
-  "size=$(du -sh "$repo" | cut -f1) duration=${SECONDS}s check=ok restic=0.20.0"
+  "size=$(du -sh "$repo" | cut -f1) used=$(df --output=pcent "$repo" | tail -1 | tr -d ' ')" \
+  "duration=${SECONDS}s check=ok restic=0.20.0"
