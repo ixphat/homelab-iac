@@ -27,11 +27,11 @@
     dest: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
     checksum: sha256:{{ offsite_backup_restic_sha256 }}
     mode: "0644"
+  ignore_errors: "{{ ansible_check_mode }}" # folder isn't really created in --check
 
 - name: Unpack restic
   ansible.builtin.command:
-    cmd: bunzip2 -k restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
-    chdir: /usr/local/lib/restic
+    cmd: bunzip2 -k /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64.bz2
     creates: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64
 
 - name: Restic on the PATH
