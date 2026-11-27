@@ -44,6 +44,21 @@ Not a full VM 120 restore: its 64 GB disk would fill most of the thin pool for l
 3. **Archive check of the VM dump** (no restore): `zstd -t <newest vzdump-qemu-120-*.vma.zst>` prints `OK`
 4. **Cleanup** as in the method: containers, network and `/tmp/vw-restore` removed; the tunnel closed.
 
+## Part C: off-site B2 and offline USB copies (ADR-012, ADR-013)
+
+Both print only `match` or `mismatch` (SHA-256 equality); no digest, path content or secret is shown. Run after 05:00, so today's 04:30 B2 snapshot holds the newest app backup.
+
+1. **B2 → VM 120**: a root shell on VM 120, from the repo root (works in bash and fish): `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.20 sudo -i'; rbw lock`. Paste the block (root reads the env file; `--no-cache` leaves restic's cache alone), then `exit`:
+   ```
+   ( set -euo pipefail; set -a; . /etc/offsite-backup.env; set +a
+   d=(/opt/backups/vaultwarden/????-??-??/); f=${d[-1]}db.sqlite3; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+   restic --no-cache restore latest --host docker --include "$f" --target "$t" >/dev/null
+   [ "$(sha256sum <"$t$f")" = "$(sha256sum <"$f")" ] && echo "b2-restore $(date -Is) match" || echo "b2-restore $(date -Is) mismatch" )
+   ```
+   The parentheses keep `set -e`, the exported secrets and the trap inside a subshell; the temp folder is removed when it ends.
+2. **USB vs B2**, on the ExpertBook, agent idle, drive opened and mounted as in [backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013):
+   `cd ~/homelab-iac && rbw unlock && scripts/usb-offline-copy.sh --restore-test /mnt/usbcopy/restic-homelab; rbw lock`, then unmount, close and detach as there. It prints `usb-offline-copy restore-test: <time> file=<path> result=match|mismatch`
+
 ## Pass criteria
 
 | Check | Pass |
@@ -53,6 +68,8 @@ Not a full VM 120 restore: its 64 GB disk would fill most of the thin pool for l
 | Off-site source (after B-29) | restored file SHA-256 = local dump |
 | Vaultwarden | login OK, known item present, count = live, DB `ok`, PC copy hash = VM |
 | VM 120 archive | `zstd -t` OK |
+| B2 copy (Part C.1) | `match` |
+| USB copy vs B2 (Part C.2) | `result=match` |
 | RTO | each part within the "same day" target; record the minutes |
 | Cleanup | `pct status 999` = does not exist, temp folders gone, same day |
 
