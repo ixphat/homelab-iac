@@ -95,3 +95,7 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 - Advisor decision, done by the owner the same day: payment card added to the B2 account; download cap $0.10 a day (11 GB); storage cap stays $0 (10 GB free). The Caps & Alerts page offers no transaction caps. Most it can cost: $0.10 a day, only on days past the free 1 GB (copy days). Caps are hard stops, as the cut-off showed.
 - This replaces "no card, $0 caps" in *Cost* and E-142 for downloads only; the storage rule (decide before 10 GB) is unchanged. Before every USB copy the owner checks Caps & Alerts ([backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
 - Key scope follow-up: VM 120's key is the B2 UI's bucket-restricted "Read and Write" key; replacing it with a files-only key is B-56 (R-054).
+
+## Update 2026-11-27 (audit part 12, F-04)
+
+- *Risks* and *Later* above call the offline USB copy a later round on a 256 GB drive. It was built the same day on a **32 GB** stick, LUKS2 + ext4, and restore-tested against B2 ([ADR-013](ADR-013-usb-offline-copy.md), E-143). Those lines are kept as history (E-144).

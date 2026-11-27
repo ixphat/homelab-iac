@@ -30,7 +30,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
-| [R-009](#r-009) | No off-site copy of the vzdumps (camellia and app backups: Fedora PC only) | 5 | 3 | Accept (signed 2026-11-27) |
+| [R-009](#r-009) | No off-site copy of the vzdumps | 5 | 3 | Accept (signed 2026-11-27) |
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
 | [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
@@ -153,7 +153,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Controls**: only the two Immich folders are mapped, never all of /mnt/data1tb (pve-backup stays unreachable); `pve_dir_mappings` is the single source and `ansible/host.yml` asserts each mapping's path; Syncthing mounts camellia `:ro`; ecd1eab
 
 ### R-009
-**No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)**
+**No off-site copy of the vzdumps**
 - **Asset**: all data (photos, passwords, finances)
 - **Threat**: fire or theft at home destroys the server and the PCs together
 - **Score**: inherent L1 × I5 = 5, residual L1 × I3 = 3 (was 5; owner signed 2026-11-27, see the proposed rating below)
@@ -166,6 +166,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Update 2026-11-27** (E-142): deployed; first backup and a first restore from B2 proven (SHA-256 match). camellia and the app backups now stay off-site when the Fedora PC is at home. Still not off-site: vzdumps (Authelia DB, monitoring history, Immich Postgres) and Immich family's DB dumps. Rating unchanged pending owner review: the residual left is mostly rebuildable state
 - **Proposed rating 2026-11-27** (advisor; owner sign-off required): impact 5 → 3, residual **L1 × I3 = 3**. Everything that can't be rebuilt has an off-site copy with a proven restore (B2, E-142), plus an offline copy from ADR-013. Fire or theft at home would still lose every vzdump: guests are rebuilt from git (OpenTofu + Ansible), Authelia 2FA re-enrolled, monitoring history and Immich family's albums and faces lost (its photos have the offline hard copy). Days of rebuild work, no lost photos, passwords or finances. Summary table changes only after the owner signs
 
+- **Update 2026-11-27** (audit part 12, F-04, E-144): title shortened from "No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)": camellia and the app backups are off-site in B2 (E-142) and offline on USB (E-143). No rating change
 ### R-010
 **Backup RPO depends on a PC being switched on**
 - **Asset**: camellia photos and app backups (one day RPO)
@@ -638,6 +639,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Signed** by the owner 2026-11-27 (addendum at the end). **Review 2027-02-15** with the register
 - **Update 2026-11-27** ([ADR-013](decisions/ADR-013-usb-offline-copy.md)): the deletion gap gets an offline copy: monthly `restic copy` from B2 to a USB drive by the owner on the ExpertBook, with a separate read-only B2 key; the drive stays unplugged and VM 120 never reaches it. Code only; first copy and restore check pending (E-143). Residual unchanged at 5
 - **Update 2026-11-27** (E-143): first USB copy done (snapshot `0feda9e6`, 5.1 GB, 10% read-back clean) and restore-tested against B2 (match). B2 download cap raised to $0.10 a day (ADR-012 amendment). Files-only key for VM 120 opened as B-56. Residual unchanged at 5
+- **Update 2026-11-27** (audit part 12, F-04, E-144): "Why accepted" above calls the offline USB copy later (ADR-012, Later); it was built and restore-tested the same day ([ADR-013](decisions/ADR-013-usb-offline-copy.md), E-143). No rating change
 
 ### Addendum 2026-11-15
 

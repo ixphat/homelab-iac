@@ -47,7 +47,7 @@ None.
 
 | Item | Status | Source |
 |---|---|---|
-| B-09: Off-site copy on the Fedora PC (kept off-site). Design 2026-11-21: ADR-006, restic to an… | Open | [cis-ig1-assessment.md:98](cis-ig1-assessment.md?plain=1#L98) |
+| B-09: Off-site copy of the vzdumps on the Fedora PC (kept off-site). Since 2026-11-27 camellia… | Open | [cis-ig1-assessment.md:98](cis-ig1-assessment.md?plain=1#L98) |
 | B-11: Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so… | Open | [cis-ig1-assessment.md:100](cis-ig1-assessment.md?plain=1#L100) |
 | B-08: Waiting for event (first real disposal = 3.5 evidence): Disk encryption on PCs (reverses… | Waiting for event | [cis-ig1-assessment.md:101](cis-ig1-assessment.md?plain=1#L101) |
 | B-12: CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus… | Open | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
