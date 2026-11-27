@@ -610,7 +610,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: `roles/monitoring` pins `prometheus-pve-exporter` to an exact version, but pip resolves its dependencies to the newest allowed releases when the venv is built or the version is bumped; no constraints file, no hashes. The software inventory marks the row "deps unpinned" (audit 2026-11-27, F-04, E-139)
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
 - **Controls**: dependencies are resolved only for a new venv or a deliberate version bump (later runs leave installed packages alone); the token is read-only on pve; the exporter listens on 127.0.0.1 only; CT 116 is an unprivileged LXC with a default-drop firewall (`roles/firewall`)
-- **Treatment**: accept until the next pve-exporter bump, then install from a constraints file with hashes (`--require-hashes`). **Review 2027-02-15** with the register. Owner sign-off pending
+- **Treatment**: accept until the next pve-exporter bump, then install from a constraints file with hashes (`--require-hashes`); accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register
 
 ### R-053
 **Tailscale apt package left unpinned on pve and CT 113 (owner decision, CIS 2.2, 7.3)**
@@ -620,7 +620,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: repo key pinned by sha256 and scoped to this repo only (`signed-by`); unattended-upgrades takes only Debian-Security and the Tailscale origin; the software inventory lists tailscale as unpinned on purpose; recovery without the tailnet is hands-on at pve (R-036)
 - **Why accepted**: Tailscale security fixes reach the only admin path the same day instead of waiting for a manual bump
-- **Treatment**: accept (owner decision 2026-11-23, recorded in B-31; risk entry added 2026-11-27 from audit A-11/F-11, E-139). **Review 2027-02-15** with the register. Owner sign-off pending
+- **Treatment**: accept (owner decision 2026-11-23, recorded in B-31; risk entry added 2026-11-27 from audit A-11/F-11, E-139; accepted by the owner 2026-11-27, addendum below). **Review 2027-02-15** with the register
 
 ### Addendum 2026-11-15
 
@@ -699,5 +699,17 @@ Signed: Phat (owner), 2026-11-27
 ### Addendum 2026-11-27 (Renovate app, R-051)
 
 R-051 (Renovate GitHub App with write access to the IaC repo, residual L1 × I5 = 5) was added with the install of the Renovate app under [ADR-009](decisions/ADR-009-dependency-updates.md). I have reviewed it with its controls and its gaps (no branch protection, so the app's write access reaches main; the repo content is cloned by a third party) and accept its residual risk.
+
+Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-11-27 (pve-exporter dependencies, R-052)
+
+R-052 (pve-exporter's Python dependencies not pinned, residual L1 × I3 = 3) was added from the 2026-11-27 audit (F-04, E-139). I have reviewed it with its controls and accept its residual risk until the next pve-exporter bump, when the dependencies get pinned with hashes, and at the latest until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-11-27 (Tailscale unpinned, R-053)
+
+R-053 (Tailscale apt package unpinned on pve and CT 113, residual L1 × I5 = 5) records my decision of 2026-11-23 from B-31 (audit 2026-11-27 A-11/F-11, E-139). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-11-27
