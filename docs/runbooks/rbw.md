@@ -10,7 +10,7 @@ rbw (unofficial Bitwarden CLI) reads ten items from the dedicated Vaultwarden ac
 | `homelab-pve-token-fedora`, `homelab-pve-token-expertbook` | `scripts/rbw-tofu` (`PROXMOX_VE_API_TOKEN`), picked by `HOMELAB_RBW_TOKEN_ITEM` |
 | `homelab-ssh-fedora`, `homelab-ssh-expertbook` | `scripts/rbw-ssh-add` (this PC's SSH key passphrase, via `SSH_ASKPASS`), picked by `HOMELAB_RBW_SSH_ITEM` |
 | `homelab-pve-sudo` | also `scripts/rbw-pve-sudo` (one command as root on pve, `sudo -S` on stdin) |
-| `homelab-b2-readonly` (username = B2 key ID, password = application key, custom field `repository` = the restic repo URL), `homelab-restic-b2`, `homelab-restic-usb` | `scripts/usb-offline-copy.sh` (ADR-013): read-only B2 key, B2 and USB restic repo passwords; ExpertBook only |
+| `homelab-b2-readonly` (username = B2 key ID, password = application key, custom field `repository` = the restic repo URL), `homelab-restic-b2`, `homelab-restic-usb` | `scripts/usb-offline-copy.sh` (ADR-013): read-only B2 key, B2 and USB restic repo passwords; used only on the ExpertBook, but rbw syncs the whole `ops` account, so both PCs hold them (R-028) |
 
 Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM` is unset. `rbw-ssh-add` also exits 1 outside an ssh-agent and gives up after one wrong passphrase.
 

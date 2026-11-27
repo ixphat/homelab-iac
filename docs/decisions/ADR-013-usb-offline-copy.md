@@ -55,6 +55,7 @@
 - **Same site when the owner is home** (above).
 - **Same data as B2**: vzdumps and Immich family are not in it (R-009).
 - **The ExpertBook's rbw holds a B2 read key and both restic passwords** (`ops` account, three new items). An attacker with the owner's user while rbw is unlocked could read the backup, as with every other `ops` item (R-028, R-038); they can't delete it (read-only key, drive unplugged).
+  - Correction 2026-11-27 (audit part 12, F-08, E-144): rbw syncs the whole `ops` account, so the Fedora PC's rbw holds the three items too; the same limits apply there (R-028 update).
 - **B2 download cap**: a full copy downloads the whole repo (~5 GB) and B2 gives 1 GB a day free; the cap is $0.10 a day (ADR-012 amendment). Check Caps & Alerts before every copy; a cut-off copy is resumed with `restic repair index`, then a normal copy (E-143, backup policy).
 - **Recovery needs Linux**: restore needs a Linux machine or a Linux live USB with cryptsetup and restic 0.20.0 (LUKS2 on the stick).
 - Flash drives fail silently when unpowered for long; the monthly 10% read-back and the quarterly restore test catch that.
