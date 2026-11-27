@@ -30,7 +30,13 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
 | Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](risk-register.md#r-017) (mitigated) |
-| Fire/theft at home | **Not covered**, accepted as [R-009](risk-register.md#r-009) |
+| Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, once E-142 proves a restore). vzdumps not covered, accepted as [R-009](risk-register.md#r-009) |
+
+## Off-site copy to Backblaze B2 (ADR-012)
+
+- Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](decisions/ADR-012-offsite-backup-b2.md))
+- Alerts: failed unit (JobFailed, `syncthing-check`), missed run (healthchecks.io `offsite-backup`, `offsite-check`), last good run older than 48 h (`homelab-check`)
+- **Off-site restore test, quarterly** with the restore test: restore the newest Vaultwarden app backup from B2 into a temp folder on VM 120 and compare it with the local copy by SHA-256; first by 2027-02-15 (the first single-file restore is E-142, at rollout)
 
 ## App backup design (Vaultwarden, ezBookkeeping)
 
@@ -91,7 +97,7 @@ A missing or failing copy is fixed the same day: re-save it from the working cop
 
 ## Accepted risks
 
-All in the [risk register](risk-register.md): no offsite copy (R-009), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), stolen PC incl. the `rsa_key.pem` rotation steps (R-017, mitigated by disk encryption on both PCs since 2026-11-18, E-071).
+All in the [risk register](risk-register.md): no offsite copy (R-009), B2 holds the encrypted off-site copy (R-054), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), stolen PC incl. the `rsa_key.pem` rotation steps (R-017, mitigated by disk encryption on both PCs since 2026-11-18, E-071).
 
 ## Control mapping
 

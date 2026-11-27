@@ -268,6 +268,7 @@ Status key: ✅ Implemented · 🟡 Partial · ❌ Not implemented · ➖ Not ap
 | Tailscale | Remote access | Device list, connection metadata | R-006, R-007 |
 | healthchecks.io (+ ntfy, email) | Dead man's switch | Job names, ping times | R-018, R-019 |
 | Discord | Alerts | Alert text | — |
+| Backblaze B2 | Off-site backup (ADR-012) | restic ciphertext, object names and sizes, upload times, source IP | R-054 |
 | caddyserver.com build service | Caddy with plugin | — (supplies the binary) | R-004 |
 | Docker Hub / ghcr.io, Debian, Proxmox, Grafana, Pi-hole (GitHub) | Software sources | — | R-004, R-005 |
 
