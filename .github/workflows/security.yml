@@ -92,6 +92,13 @@ jobs:
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
+      - name: Fedora PC hardening script, dry run into a temp dir + systemd-analyze verify
+        run: |
+          d=$(mktemp -d)
+          DRY_RUN=1 DESTDIR="$d" bash ../scripts/fedora-pc-hardening.sh
+          # dnf, clamscan and hc-ping exist only on the Fedora PC; any other verify message fails
+          out=$(systemd-analyze verify --man=no "$d"/etc/systemd/system/*.service "$d"/etc/systemd/system/*.timer 2>&1 || true)
+          if grep -v 'is not executable' <<<"$out" | grep .; then exit 1; fi
       - name: fish -n on the fish functions (pre-push skips it when fish is missing, CI never does)
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fish

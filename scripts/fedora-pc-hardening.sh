@@ -10,6 +10,8 @@ set -euo pipefail
 
 DESTDIR=${DESTDIR:-}
 DRY_RUN=${DRY_RUN:-0}
+# put() writes to $DESTDIR/etc/..., so a dry run without DESTDIR would change the real files
+[[ $DRY_RUN != 1 || -n $DESTDIR ]] || { echo "DRY_RUN=1 needs DESTDIR" >&2; exit 1; }
 user=${SUDO_USER:-}
 if [[ $DRY_RUN != 1 ]]; then
   [[ $EUID -eq 0 ]] || { echo "run with sudo" >&2; exit 1; }
