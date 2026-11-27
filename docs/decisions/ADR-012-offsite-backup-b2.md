@@ -87,3 +87,10 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 - Real runs from the ExpertBook at home: `services.yml --limit docker` (`changed=11`), `host.yml --limit pve --skip-tags upgrade` (`changed=1`, homelab-check)
 - First backup: 4 min, 416 files, 5.266 GiB read, 5.044 GiB stored on B2 (camellia grew since the 2026-11-24 count); first restore from B2: SHA-256 match (E-142)
 - Watch: B2 storage is at about half the free tier on day one; decide on paying or trimming before it reaches 10 GB
+
+## Amendment 2026-11-27 (B2 caps)
+
+- The $0 caps above allow 1 GB of downloads a day. The first USB copy (ADR-013) needs about 5 GB, so it was cut off at 71% (E-143), and any later copy shares that day (00:00–24:00 UTC = 07:00–07:00 Bangkok) with VM 120's 04:30 run.
+- Advisor decision, done by the owner the same day: payment card added to the B2 account; download cap $0.10 a day (11 GB); storage cap stays $0 (10 GB free). The Caps & Alerts page offers no transaction caps. Most it can cost: $0.10 a day, only on days past the free 1 GB (copy days). Caps are hard stops, as the cut-off showed.
+- This replaces "no card, $0 caps" in *Cost* and E-142 for downloads only; the storage rule (decide before 10 GB) is unchanged. Before every USB copy the owner checks Caps & Alerts ([backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
+- Key scope follow-up: VM 120's key is the B2 UI's bucket-restricted "Read and Write" key; replacing it with a files-only key is B-56 (R-054).
