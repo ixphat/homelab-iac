@@ -43,6 +43,7 @@ Not covered on purpose: apt versions (Authelia, Grafana, Loki, Alloy) and the se
 - A merged PR changes the repo, not the hosts. Hosts change only on the owner's next `update.yml` / `services.yml` run, after `--check --diff`, as today.
 - Mend's app gets write access to the repo. With no branch protection (R-039) it could push to a branch, not to main unless a PR is merged; the owner is still the only one who merges. Revoke at any time in GitHub → Settings → Applications.
 - Dependency Dashboard opens one issue in the repo listing pending updates.
+- **Correction 2026-11-27** (advisor): the bullet above that says the app could push "to a branch, not to main unless a PR is merged" is wrong. Without branch protection ([R-039](../risk-register.md#r-039)) the app, with write access to code (contents), can push to main directly. The permissions actually granted are those recorded in E-138 (also checks, commit statuses, read on administration), wider than the Options table. See [R-051](../risk-register.md#r-051)
 - **Update 2026-11-27** (advisor): `minimumReleaseAge` 3 days. Renovate proposes a release only once it is 3 days old, so a hijacked release that is pulled within days never reaches a PR. An update with no release date (e.g. some image tags) waits on the Dependency Dashboard until the owner ticks it
 
 ## Enabling it (owner, when decided)
