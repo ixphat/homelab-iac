@@ -56,6 +56,7 @@ Not while off-site: Caddy fronts every web service, Vaultwarden included, so a f
 - Two safety additions before the run: a `Validate caddy config` handler runs `caddy validate` before every restart, and the binary copy keeps the old one (`backup: true`)
 - Steps 1–5 done from the ExpertBook at home, 17:04–17:07: snapshot `pre-adr008`, check run, real run, health checks all passed; rollback not needed (E-141)
 - Step 7: `caddy_pinned_build: true` in defaults, CLAUDE.md's Caddy line updated, R-004 rescored with the owner's sign-off, snapshot `pre-adr008` deleted 17:10:49
+- Rollback when `Validate caddy config` fails (audit part 12, F-12, E-144): the play stops before the restart and the old process keeps serving, but `/usr/bin/caddy.custom` is already the new binary, so before anything restarts Caddy or reboots CT 115, as root on CT 115 copy the newest `/usr/bin/caddy.custom.*~` (`ls -t`) back over `/usr/bin/caddy.custom` and run the handler's `caddy validate` command; then fix the cause and re-run the role
 
 ## Follow-up: first DNS-01 renewal with the pinned binary
 
