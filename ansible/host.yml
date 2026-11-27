@@ -283,7 +283,8 @@
           # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
           # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
           # user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
-          # or proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43).
+          # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
+          # or VM 120 has no successful off-site backup in 48 h (ADR-012).
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
@@ -333,6 +334,10 @@
             msgs+=("{{ h }}: could not read user alloy's groups (Alloy not installed?)")
           fi
           {% endfor %}
+          # ADR-012: stamp written by offsite-backup.service on VM 120 after each good run
+          offsite_vm={{ 100 + (hostvars['docker']['ansible_host'].split('.')[-1] | int) }}
+          [[ -n $(vm_exec "$offsite_vm" find /var/lib/offsite-backup/last-ok -mmin -2880 2>/dev/null || true) ]] \
+            || msgs+=("docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012)")
           # B-43: proxmox-firewall is active but idle; it applies rules only with "nftables: 1" in host.fw, and the B-10 rules are pve-firewall's (iptables)
           if ! fw=$(cat /etc/pve/nodes/pve/host.fw); then
             msgs+=("homelab-check could not read /etc/pve/nodes/pve/host.fw (B-10 firewall rules)")
