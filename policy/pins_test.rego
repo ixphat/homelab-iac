@@ -3,9 +3,11 @@ package pins_test
 import data.pins
 import rego.v1
 
-img(pin) := {"group": "image", "component": "docker.io/x/app", "pin": pin, "source": "s"}
+row(r) := [{"path": "/tmp/x/software-inventory.json", "contents": r}]
 
-dl(pin) := {"group": "download", "component": "https://example.org/tool.tgz", "pin": pin, "source": "s"}
+img(pin) := row({"group": "image", "component": "docker.io/x/app", "pin": pin, "source": "s"})
+
+dl(pin) := row({"group": "download", "component": "https://example.org/tool.tgz", "pin": pin, "source": "s"})
 
 ok_exc := [{"rule": "HL-02", "target": "https://example.org/tool.tgz", "basis": "R-001", "expires": "2999-12-31"}]
 

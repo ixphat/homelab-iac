@@ -22,35 +22,35 @@ vm := {"path": "terraform/app.tf", "contents": {"resource": {"proxmox_virtual_en
 
 good := [inv, play("web", ["web", "firewall"]), play("app", ["docker", {"role": "firewall"}]), ct(115, "192.168.1.15", true), vm]
 
-deny_with(docs) := d if {
+denials(docs) := d if {
 	d := guests.deny with input as docs with data.exceptions as []
 }
 
-test_good_passes if count(deny_with(good)) == 0
+test_good_passes if count(denials(good)) == 0
 
 test_group_pattern_passes if {
 	docs := [inv, play("containers:vms:!pve", ["firewall"]), ct(115, "192.168.1.15", true), vm]
-	count(deny_with(docs)) == 0
+	count(denials(docs)) == 0
 }
 
 test_hl03_missing_firewall_fails if {
 	docs := [inv, play("web", ["web"]), play("app", ["firewall"]), ct(115, "192.168.1.15", true), vm]
-	deny_with(docs) == {"HL-03 (CIS 4.4): guest web has no play in services.yml that applies roles/firewall"}
+	denials(docs) == {"HL-03 (CIS 4.4): guest web has no play in services.yml that applies roles/firewall"}
 }
 
 test_hl04_wrong_vmid_fails if {
 	docs := [inv, play("containers:vms", ["firewall"]), ct(116, "192.168.1.15", true), vm]
-	count(deny_with(docs)) == 1
+	count(denials(docs)) == 1
 }
 
 test_hl04_ip_mismatch_fails if {
 	docs := [inv, play("containers:vms", ["firewall"]), ct(116, "192.168.1.16", true), vm]
-	count(deny_with(docs)) == 1
+	count(denials(docs)) == 1
 }
 
 test_hl04_privileged_ct_fails if {
 	docs := [inv, play("containers:vms", ["firewall"]), ct(115, "192.168.1.15", false), vm]
-	count(deny_with(docs)) == 1
+	count(denials(docs)) == 1
 }
 
 test_hl04_privileged_ct_excepted_passes if {
@@ -61,7 +61,7 @@ test_hl04_privileged_ct_excepted_passes if {
 
 test_hl04_guest_missing_in_tofu_fails if {
 	docs := [inv, play("containers:vms", ["firewall"]), vm]
-	deny_with(docs) == {"HL-04 (CIS 1.1): inventory guest web has no OpenTofu resource"}
+	denials(docs) == {"HL-04 (CIS 1.1): inventory guest web has no OpenTofu resource"}
 }
 
-test_empty_input_fails if count(deny_with([])) == 1
+test_empty_input_fails if count(denials([])) == 1

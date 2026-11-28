@@ -1,13 +1,13 @@
-# HL-03, HL-04. Input: `conftest test --combine` over ansible/inventory.yml, ansible/services.yml
+# HL-03, HL-04. Input (combined run): ansible/inventory.yml, ansible/services.yml
 # and terraform/*.tf (YAML and HCL2 parsed natively; Jinja appears only inside string values).
 package guests
 
 import data.lib
 import rego.v1
 
-inventory := [d.contents | some d in input; endswith(d.path, "inventory.yml")][0]
+inventory := lib.docs("inventory.yml")[0]
 
-plays := [d.contents | some d in input; endswith(d.path, "services.yml")]
+plays := lib.docs("services.yml")
 
 groups := {g: object.keys(inventory.all.children[g].hosts) | some g in ["containers", "vms"]}
 
@@ -61,10 +61,9 @@ deny contains "HL-03/HL-04: no inventory guests or no tofu guests in the input" 
 }
 
 # HL-03: every guest applies roles/firewall
-deny contains msg if {
+findings contains {"rule": "HL-03", "target": h, "msg": msg} if {
 	some h, _ in guests
 	not has_firewall(h)
-	not lib.excepted("HL-03", h)
 	msg := sprintf("HL-03 (CIS 4.4): guest %s has no play in services.yml that applies roles/firewall", [h])
 }
 
@@ -93,10 +92,15 @@ deny contains msg if {
 	msg := sprintf("HL-04 (CIS 1.1): %s has VMID %d, expected 100 + last octet of %s", [h, g.vm_id, g.ip])
 }
 
-deny contains msg if {
+findings contains {"rule": "HL-04", "target": h, "msg": msg} if {
 	some h, g in tf
 	g.kind == "proxmox_virtual_environment_container"
 	g.unprivileged != true
-	not lib.excepted("HL-04", h)
 	msg := sprintf("HL-04 (CIS 4.1): container %s is not unprivileged", [h])
+}
+
+# Only HL-03 and the unprivileged check can take an exception; the tofu/inventory mismatches cannot
+deny contains f.msg if {
+	some f in findings
+	not lib.excepted(f.rule, f.target)
 }
