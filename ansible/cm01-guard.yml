@@ -7,6 +7,7 @@
   hosts: all
   gather_facts: false
   any_errors_fatal: true
+  tags: always # F-01: --tags X still runs the guard (--skip-tags always does not: accepted limit)
   tasks:
     - name: Read git state on the controller # noqa: command-instead-of-module (git module cannot read status)
       ansible.builtin.command:

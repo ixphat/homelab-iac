@@ -42,3 +42,12 @@ Append-only: new entries go at the end with their date; earlier entries are not 
 | What it does not cover | CI status (no token on the controller, ADR-011), `tofu apply` (covered by the CLAUDE.md rule: clean, up-to-date main), playbooks run with a hand-edited copy outside the repo |
 | Exception path | `-e cm01_override='<reason>'` (emergency only, e.g. a fix that must land before CI can run). The run continues with a loud warning that names the reason and the problems ignored. Each use is logged here as a new **CM-01-E&lt;n&gt;** entry (reason, commit, times from git and Loki); a run with an override and no entry is itself a finding |
 | Test | 2026-11-28, scratch clone, `--check --limit` on an unreachable fake host (no real host): clean tree and HEAD = origin/main → later play runs; uncommitted change, untracked file, HEAD ahead of origin/main, no origin/main ref → stopped before the later play (exit 2); override → warning, later play runs; blank override → stopped. `ansible-lint` production passes |
+
+## 2026-11-28: update, guard runs under --tags (audit part 26 F-01, round part 27)
+
+| | |
+|---|---|
+| Finding | Audit part 26, F-01 (High): the guard play had no tags, so `--tags upgrade` (or any `--tags X`) skipped all of its tasks and the playbook reached the hosts unchecked |
+| Change | `tags: always` on the guard play in `ansible/cm01-guard.yml`; its tasks inherit it, so any `--tags X` still runs the guard first |
+| Test | CI step "CM-01 guard still runs with --tags" runs `ansible-playbook <pb>.yml --list-tasks --tags upgrade` for host, services, update and software-drift (parse only, no host contact) and fails unless the guard task is listed. Locally on 2026-11-28: listed in all four with the fix; `host.yml` without the fix lists no guard task, so the step fails |
+| Known limits (accepted) | `--skip-tags always` and `--start-at-task` skip the guard; ad-hoc `ansible` commands do not run it (denied to the agent from F-04; the owner's discipline covers the owner); `tofu apply` is covered by the CLAUDE.md rule only; the guard does not check CI status (no token on the controller, ADR-011). Each is a deliberate owner act, not an accident; evidence review stays the detective control |
