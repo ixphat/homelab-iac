@@ -2,6 +2,7 @@
 
 - Status: accepted 2026-11-28 (advisor decision: controls = timers + CI, not n8n); C1, C3, C4 built 2026-11-28 (B-61, E-150), C2 is B-52; n8n comes as a reporting layer only, B-63 (future ADR-015)
 - Status update: C1 on 2026-11-28 (E-150)
+- Status update 2026-11-28 (B-66, A-12, E-155): exact C3 gate scope. The Monday run **fails** only on: a Critical with fix state `fixed` and no unexpired row in `docs/vuln-triage/ignore.md`; an expired row; a row with a bad basis or date; an N/A row without a link to an existing triage note; a failed scan; no images listed; a missing or empty ignore.md. It **warns** (every run, never fails) once per image on fixable Highs whose fix grype first observed more than 30 days ago (the reachable-component High SLA; the gate can't tell reachable from internal, whose SLA is 90 days). Not checked by CI: Critical/High SLA timing beyond that, Mediums, Lows, unfixed CVEs and KEV; those stay with the monthly human check ([vulnerability-management.md](../vulnerability-management.md)). Push and PR runs report the same problems as warnings
 - Date: 2026-11-28
 - Related: ADR-011, B-48, B-52, B-53, B-57, R-028, R-039, R-040, R-041, R-042, ITGC-AM-01 (AM-08, AM-10), [vulnerability-management.md](../vulnerability-management.md), CIS 4.1, 7.2, 8.2
 

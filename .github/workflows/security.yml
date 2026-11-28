@@ -166,6 +166,7 @@ jobs:
 
   # CIS 7.1: Grype on every image in the software inventory; counts go to the job summary.
   # Push/PR: report-only. Monday schedule (ADR-014 C3): fails on a fixable Critical not in docs/vuln-triage/ignore.md, or an expired row
+  # Every run warns on fixable Highs past 30 days and on rows expiring within 14 days (A-12, A-38; scope in ADR-014)
   image-scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
