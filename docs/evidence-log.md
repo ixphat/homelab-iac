@@ -4,9 +4,11 @@ Dated evidence for the [CIS IG1 self-assessment](cis-ig1-assessment.md) and the 
 
 Rules: no secrets, QR codes, recovery codes, account names or e-mail addresses. "Owner-observed" means the owner checked it in the UI and reported the result. Command output is quoted only after removing anything identifying.
 
-Reserved IDs (never use): E-133 (B-02), B-27, INC-004.
+Reserved IDs (never use): E-133 (B-02), B-27.
 
 Update 2026-11-27: R-049 is no longer reserved (advisor decision). It was held for a risk that was never written; the finding first proposed as R-049 became R-050 (E-134 addendum). No entry uses R-049.
+
+Update 2026-11-28: INC-004 is no longer reserved (owner decision). It was held for a QEMU rollback at the 2026-11-22 home visit that was never needed (E-089); no incident uses INC-004.
 
 | ID | Date | Safeguard / risk | Check | Method | Result |
 |---|---|---|---|---|---|
