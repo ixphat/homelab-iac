@@ -4,17 +4,17 @@ Read by `scripts/scan-images.sh --gate` (Monday CI run, ADR-014 C3). The run fai
 
 Basis, one of:
 - **R-nnn**: an accepted exception in the [risk register](../risk-register.md); expiry = the risk's expiry
-- **N/A**: not applicable (code not loaded or run, false match), proof in the triage note; expiry = the next quarterly risk review, re-check then
+- **N/A**: not applicable (code not loaded or run, false match), proof in the triage note, which the Note must link (`[date](date.md)`, the gate fails without it); expiry = the next quarterly risk review, re-check then
 - **SLA**: internal component, fix due inside its SLA ([vulnerability-management.md](../vulnerability-management.md)); expiry = the SLA due date. Not an exception: once due, the gate fails unless it is fixed or an R-nnn is opened
 
 | Vulnerability | Image | Basis | Expires | Note |
 |---|---|---|---|---|
 | GO-2026-6612 | docker.io/mayswind/ezbookkeeping:2.1.1 | R-040 | 2026-12-21 | Go stdlib + x/net, HTTP/2 server ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-4738 | docker.io/mayswind/ezbookkeeping:2.1.1 | N/A | 2027-02-15 | zlib `contrib/infback9`, not in libz ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-4738 | ghcr.io/gethomepage/homepage:v2.8.0 | N/A | 2027-02-15 | same zlib false match |
+| CVE-2026-4738 | ghcr.io/gethomepage/homepage:v2.8.0 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.1 | R-041 | 2026-12-21 | libopenexr |
 | CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.1 | R-041 | 2026-12-21 | libopenexr |
-| GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.1 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here |
+| GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.1 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-115557 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-21 | python ssl denylist, internal |
 | GHSA-82r6-8w77-94w6 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-21 | anyio, internal |
 | CVE-2026-135736 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28 (not in the 2026-11-21 triage), internal 30 days |
@@ -39,8 +39,8 @@ Basis, one of:
 | CVE-2026-87866 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
 | CVE-2026-92388 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
 | CVE-2026-94265 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-4738 | docker.io/syncthing/syncthing:2.1.7 | N/A | 2027-02-15 | same zlib false match |
-| CVE-2026-44172 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused (SQLite); Debian fix appeared after the triage |
-| CVE-2026-49261 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused |
-| CVE-2026-85746 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | MariaDB server code, unused |
-| CVE-2026-92262 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused |
+| CVE-2026-4738 | docker.io/syncthing/syncthing:2.1.7 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-44172 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused (SQLite); Debian fix appeared after the triage ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-49261 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-85746 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | MariaDB server code, unused ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-92262 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
