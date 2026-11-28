@@ -277,6 +277,29 @@
         mode: "0600"
       no_log: true
 
+    # ADR-014 C1 (off until the OAuth client is in the vault): read-only client + parsed repo policy, root only
+    - name: Tailscale OAuth client looks right (C1)
+      ansible.builtin.assert:
+        that: vault_tailscale_oauth_client_secret is match('^tskey-client-')
+        quiet: true
+      no_log: true
+      when: homelab_check_tailscale_policy | bool
+
+    - name: Tailscale OAuth client for homelab-check (C1, scopes policy_file:read + devices:core:read + devices:posture_attributes:read)
+      ansible.builtin.copy:
+        dest: /etc/homelab-tailscale-oauth
+        content: "TS_CLIENT_ID={{ vault_tailscale_oauth_client_id }}\nTS_CLIENT_SECRET={{ vault_tailscale_oauth_client_secret }}\n"
+        mode: "0600"
+      no_log: true
+      when: homelab_check_tailscale_policy | bool
+
+    - name: Repo Tailscale policy, parsed (C1; the lookup fails if the HuJSON is invalid)
+      ansible.builtin.copy:
+        dest: /etc/homelab-tailscale-policy.json
+        content: "{{ lookup('ansible.builtin.pipe', 'python3 ../scripts/tailscale-policy-check.py --json ../docs/tailscale-policy.hujson') }}\n"
+        mode: "0600"
+      when: homelab_check_tailscale_policy | bool
+
     - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry, nftables drift)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
@@ -287,7 +310,8 @@
           # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
           # user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
-          # or VM 120 has no successful off-site backup in 48 h (ADR-012).
+          # VM 120 has no successful off-site backup in 48 h (ADR-012),
+          # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1).
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
@@ -352,6 +376,28 @@
           else
             msgs+=("homelab-check could not run nft list tables")
           fi
+          {% if homelab_check_tailscale_policy | bool %}
+          # ADR-014 C1: live tailnet policy (JSON, comments dropped) must equal the parsed repo file that host.yml put here
+          ts_msg=$(python3 - <<'PY'
+          import json, urllib.parse, urllib.request
+          api = "https://api.tailscale.com/api/v2"
+          cfg = dict(line.strip().split("=", 1) for line in open("/etc/homelab-tailscale-oauth") if "=" in line)
+          try:
+              form = urllib.parse.urlencode({"client_id": cfg["TS_CLIENT_ID"], "client_secret": cfg["TS_CLIENT_SECRET"]}).encode()
+              token = json.load(urllib.request.urlopen(api + "/oauth/token", form, timeout=30))["access_token"]
+              req = urllib.request.Request(api + "/tailnet/-/acl", headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
+              live = json.load(urllib.request.urlopen(req, timeout=30))
+          except Exception as e:  # type and HTTP code only: never print the secret or token
+              print(f"Tailscale policy (C1): could not read the live policy: {type(e).__name__} {getattr(e, 'code', '')}")
+              raise SystemExit
+          repo = json.load(open("/etc/homelab-tailscale-policy.json"))
+          diff = sorted(k for k in live.keys() | repo.keys() if live.get(k) != repo.get(k))
+          if diff:
+              print("Tailscale live policy differs from docs/tailscale-policy.hujson in: " + ", ".join(diff) + " (C1)")
+          PY
+          ) || ts_msg="Tailscale policy (C1): the check itself failed"
+          [[ -n $ts_msg ]] && msgs+=("$ts_msg")
+          {% endif %}
           [[ -z ${msgs[*]:-} ]] && exit 0
           # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
           kind="check"

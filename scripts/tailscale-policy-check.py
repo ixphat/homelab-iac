@@ -2,7 +2,8 @@
 """B-57: docs/tailscale-policy.hujson must parse and keep its policy tests.
 
 HuJSON = JSON + // and /* */ comments + trailing commas. Read-only, no token, no API.
-Usage: tailscale-policy-check.py [file]
+Usage: tailscale-policy-check.py [--json] [file]
+--json: print the parsed policy as JSON instead of the summary (homelab-check C1 compares it to the live policy)
 """
 import ipaddress
 import json
@@ -36,7 +37,8 @@ def hujson_to_json(text):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "docs/tailscale-policy.hujson"
+    args = [a for a in sys.argv[1:] if a != "--json"]
+    path = args[0] if args else "docs/tailscale-policy.hujson"
     try:
         policy = json.loads(hujson_to_json(open(path, encoding="utf-8").read()))
     except ValueError as e:
@@ -56,7 +58,10 @@ def main():
     for h in sorted(srcs):
         if not any(t.get("src") == h and t.get("accept") for t in tests):
             sys.exit(f"{path}: grant source {h} has no accept test")
-    print(f"{path}: valid, {len(policy.get('grants', []))} grants, {len(tests)} tests")
+    if "--json" in sys.argv:
+        print(json.dumps(policy, sort_keys=True))
+    else:
+        print(f"{path}: valid, {len(policy.get('grants', []))} grants, {len(tests)} tests")
 
 
 if __name__ == "__main__":
