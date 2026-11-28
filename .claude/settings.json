@@ -29,9 +29,13 @@
       "Read(~/.ssh/**)",
       "Read(~/.cache/dms/**)",
       "Read(//mnt/c/Users/*/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Edit(//mnt/c/Users/*/.ssh/**)",
       "Read(~/.config/gh/**)",
       "Read(./**/*.tfvars)",
-      "Read(./**/*.tfstate*)"
+      "Read(./**/*.tfstate*)",
+      "Bash(b2:*)",
+      "Bash(su:*)"
     ],
     "ask": [
       "Bash(ansible-playbook:*)",
@@ -45,6 +49,21 @@
     "allow": [
       "Bash(ansible-lint:*)",
       "Bash(graphify:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-bash.py\"",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   }
 }

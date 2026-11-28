@@ -1,0 +1,29 @@
+# guard-bash.py cases (scripts/test-guard-bash.sh): D = deny, A = allow, tab, command
+D	bash -c 'ssh -V'
+D	/usr/bin/ssh -V
+D	env FOO=1 rbw --version
+D	timeout 30 sudo -n true
+D	cd /tmp && nice -n 5 scp a b
+D	echo "$(ssh-add -l)"
+D	cat ~/.ssh/nonexistent
+D	ls $HOME/.ssh
+D	cd ~ && cat .ssh/config
+D	cat /mnt/c/Users/x/.ssh/id
+D	tofu -chdir=/nonexistent apply
+D	scripts/rbw-tofu -chdir=terraform plan
+D	cd ansible && ansible-playbook site.yml --diff
+D	ansible-playbook services.yml --limit caddy
+D	xargs -I{} b2 ls {}
+D	restic snapshots
+D	bash -c "sudo true"
+A	cd ansible && ansible-playbook services.yml --check --diff
+A	ansible-playbook -i localhost, roles/alloy/tests/render.yml --syntax-check
+A	tofu -chdir=terraform plan
+A	grep -rn ssh_keys ansible/
+A	git commit -m "feat(claude): deny ssh wrappers"
+A	ls -la .sshd_config
+A	git log --oneline -3
+A	python3 scripts/roadmap.py --check
+A	cd ansible && ansible-playbook -i localhost, roles/alloy/tests/render.yml
+D	ansible-playbook -i localhost, host.yml
+D	ansible-playbook -i inventory.yml tests/x.yml
