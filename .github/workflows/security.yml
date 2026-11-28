@@ -61,6 +61,20 @@ jobs:
       - run: pip install checkov==3.4.5
       - run: checkov -d . --framework terraform ansible github_actions --compact --quiet
 
+  # B-62: compliance policy as code, rules HL-01..HL-05 in policy/ (Rego), accepted findings in policy/exceptions.yaml
+  policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install conftest 0.71.1 (checksum from the release's checksums.txt)
+        run: |
+          curl -sSLo ct.tgz https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_x86_64.tar.gz
+          echo "c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985  ct.tgz" | sha256sum -c -
+          tar xzf ct.tgz conftest
+      - run: scripts/policy-check.sh "$PWD/conftest" # fmt, unit tests, then the repo
+
   ansible-lint:
     runs-on: ubuntu-24.04
     defaults:

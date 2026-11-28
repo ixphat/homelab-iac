@@ -38,7 +38,7 @@
     },
     {
       "customType": "regex",
-      "description": "CI tools downloaded from GitHub releases (gitleaks, grype, lokitool); the sha256sum line is updated by hand",
+      "description": "CI tools downloaded from GitHub releases (gitleaks, grype, lokitool, conftest); the sha256sum line is updated by hand",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
       "matchStrings": ["https://github\\.com/(?<depName>[\\w-]+/[\\w-]+)/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/\\S+"],
       "datasourceTemplate": "github-releases",

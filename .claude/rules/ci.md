@@ -7,6 +7,8 @@ paths:
   - "hooks/**"
   - ".claude/hooks/**"
   - "scripts/test-*.sh"
+  - "policy/**"
+  - "scripts/policy-check.sh"
 ---
 
 # CI and the image-scan gate
@@ -17,3 +19,4 @@ Human doc: [vulnerability-management](../../docs/vulnerability-management.md), [
 - CI tools are release binaries pinned by version + SHA-256 (or pip `==`); never a floating action tag. The pre-push gate runs the same checks locally (scripts/pre-push-check.sh).
 - After a later commit, rerun `software-inventory.py --check` on the final commit: commits shift its line references.
 - CI also runs `scripts/test-guard-bash.sh` (cases in `.claude/hooks/guard-bash.cases`) and `scripts/test-scan-gate.sh` (stub grype, fixtures built from ignore.md). A guard change adds a case.
+- CI and the pre-push gate run `scripts/policy-check.sh` (B-62, Conftest, Rego in `policy/`, mappings in docs/compliance/policy-as-code.md): a rule change adds a pass and a fail test; an accepted finding goes in `policy/exceptions.yaml` with R-nnn/ADR-nnn and an expiry, never a loosened rule.

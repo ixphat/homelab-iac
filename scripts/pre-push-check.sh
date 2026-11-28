@@ -6,7 +6,7 @@ set -euo pipefail
 commit=$1
 range=${2:-$1} # commits for gitleaks (git log syntax)
 
-for tool in python3 ansible-lint shellcheck gitleaks tofu; do
+for tool in python3 ansible-lint shellcheck gitleaks tofu conftest; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
 done
 
@@ -24,6 +24,8 @@ step "generators --check"
 for gen in software-inventory evidence-index roadmap compliance-sync; do python3 "scripts/$gen.py" --check; done
 step "tailscale policy"
 python3 scripts/tailscale-policy-check.py
+step "policy (conftest)"
+scripts/policy-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
 step "fish -n"
