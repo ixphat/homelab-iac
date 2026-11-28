@@ -1,0 +1,134 @@
+# ADR-014: Continuous compliance monitoring without n8n
+
+- Status: accepted 2026-11-28 (advisor decision: controls = timers + CI, not n8n); design only, C1–C4 not built yet. build is B-61; n8n comes as a reporting layer only, B-63 (future ADR-015)
+- Date: 2026-11-28
+- Related: ADR-011, B-48, B-52, B-53, B-57, R-028, R-039, R-040, R-041, R-042, ITGC-AM-01 (AM-08, AM-10), [vulnerability-management.md](../vulnerability-management.md), CIS 4.1, 7.2, 8.2
+
+## Context
+
+- The question: should an automation tool (n8n) run scheduled compliance checks, so that controls tested by hand today are tested on a timer and leave evidence (continuous compliance monitoring, CCM)?
+- There is no backlog item for CCM yet. B-48 is the shared Discord alert sender; the checks below would use it once it exists.
+- Already automated, so not repeated here:
+
+| Area | What runs today | Where |
+|---|---|---|
+| Uptime, certs, DNS, failed jobs, auth failures | Prometheus + Alertmanager → Discord; Loki ruler (sudo, pve SSH, Authelia) | CT 116 |
+| Status | Gatus | CT 117 |
+| Backups, disks, drift on known risky cases | `homelab-check` daily on pve: vzdump and Immich dump ages, off-site backup stamp < 48 h, thin pool, apt timer, `alloy` groups, B-43 firewall, Grafana token and apt key expiry | pve |
+| Sync and VM 120 | `syncthing-check` daily | VM 120 |
+| Missed runs | healthchecks.io dead-man pings for every timer job and vzdump | SaaS |
+| Off-site repo health | `offsite-check` weekly (prune + `restic check` 5%) | VM 120 |
+| Repo | CI on every push and Monday: gitleaks, checkov, ansible-lint, Grype image scan (report-only), roadmap overdue job (B-53) | GitHub |
+| Dated items | Roadmap generator: risk expiries (R-040–R-042 expire 2026-12-21), reviews, quarterly checkups; the Monday job fails when one is overdue | GitHub |
+
+## Candidate checks
+
+| # | Check | Manual today? | Verdict |
+|---|---|---|---|
+| C1 | Tailscale live policy = `docs/tailscale-policy.hujson` | Yes: screenshots in ITGC-AM-01 AM-08 and at each policy save | **Build** |
+| C2 | Access drift: pve users, tokens, ACLs, every `authorized_keys` vs the repo | Yes: quarterly review; gap AM-10-E1 | **Build** (already B-52) |
+| C3 | Vulnerability SLA: a Critical with a fix in a pinned image | Yes: monthly read of the Grype summary; CI stays green whatever it finds | **Build** |
+| C4 | Due-soon warning for dated items (risk expiries, quarterly reviews) | Partly: the Monday job fails only once a date is past | Optional |
+| C5 | restic snapshot freshness and count | No | **Skip**: freshness is the 48 h stamp, healthchecks and JobFailed; integrity is the weekly `restic check`; a count adds nothing they miss |
+
+### C1: Tailscale policy drift
+
+- **Source**: Tailscale API `GET /api/v2/tailnet/-/acl` (JSON), compared with the repo file parsed by the same code as `scripts/tailscale-policy-check.py` (comments dropped, so the AM-08 comment-only difference is not a finding).
+- **Credential**: a Tailscale OAuth client (trust credential) with scope **`policy_file:read`**. Tailscale offers read-only scopes: `policy_file:read` reads and validates the policy but can't change it (`policy_file` is the write scope). Tailscale's docs list `devices:core:read` and `devices:posture_attributes:read` as required with it: confirm in the console when creating it, and add nothing else. The client secret does not expire; each run trades it for a 1 h access token. Secret in ansible-vault → root-only env file, as `/etc/healthchecks.env`.
+- **Runs**: inside `homelab-check` on pve, daily 08:00. pve already has outbound HTTPS and the repo file can be copied there by `host.yml`.
+- **Output**: a `homelab-check` message → Discord on any difference **or** on an API error (fail closed). The run is logged in journald → Loki (30 days) and pings healthchecks.io.
+- **Mapping**: CIS 4.1, 4.4, 6.4; CSF PR.PS-01; ISO 8.9, 8.20. Turns AM-08's "live policy = repo copy" from a quarterly observation into a daily test.
+- **Failure signal**: Discord message naming the first differing key; missed run = healthchecks.io.
+
+### C2: Access drift (B-52)
+
+- **Source**: `pveum user list`, `pveum user token list`, `pveum acl list`, and `ssh-keygen -lf` over every `authorized_keys` on pve and the guests (`pct exec`, `qm guest exec 120`), compared with lists that `host.yml` renders from the inventory.
+- **Credential**: none new: `homelab-check` already runs as root on pve.
+- **Output, mapping, failure signal**: as C1; CIS 5.3, 6.2, 8.2; CSF PR.AA-05; ISO 5.18, 8.2. Closes AM-10-E1.
+
+### C3: Vulnerability SLA in CI
+
+- **Source**: the Monday `image-scan` job. Add a second Grype pass per image with `--only-fixed` that flags any Critical.
+- **Credential**: none (public registries).
+- **Output**: decision for the advisor: (a) the job fails, so GitHub mails the owner, or (b) a `::warning` only, which notifies nobody. (a) is recommended: a Critical with a fix in a pinned image is a 7 or 30 day SLA item, so a red Monday run is the right signal; an accepted exception is skipped by an ignore file that names the risk ID and its expiry.
+- **Mapping**: CIS 7.2, 7.4; CSF ID.RA-01; ISO 8.8.
+- **Failure signal**: red scheduled run with the image and CVE in the job summary.
+
+### C4: Due-soon warning (optional)
+
+- Monday job also renders the roadmap `--as-of` today + 14 days and fails, or warns, when an item enters that window. R-040–R-042 would show from 2026-12-07. Small, no secret. Optional because the monthly vulnerability check already names them.
+
+## Decision
+
+**Build C1–C3 (C4 optional) as plain code: `homelab-check` on pve for C1 and C2, the Monday CI job for C3 and C4. No n8n.**
+
+### Why not n8n
+
+1. **Same results, more attack surface**: n8n would add a Node.js web app with a UI, a credential store and code nodes. It had two CVSS 10 flaws in January 2026 (CVE-2026-21858 unauthenticated file read, chained with CVE-2025-68613 to remote code execution, public exploits). The checks themselves are a few API calls and diffs.
+2. **C2 can't run there without new rights**: access drift needs `pveum` and `pct exec` on pve. n8n on VM 120 would need a PVE token or SSH into pve, a new path into the most valuable host. In `homelab-check` it needs nothing new.
+3. **Everything as code already**: timers, scripts and CI are in the repo, linted and reviewed. n8n workflows are JSON exported from a UI; keeping them free of UI-only drift needs an import step and a check.
+4. **Credentials in one place**: n8n would hold every CCM credential in one database on the Docker host, next to the apps. The plan above keeps the one new secret (C1) on pve, readable only by root, who already controls everything.
+5. **RAM and upkeep**: one more pinned image, backup, Renovate PR stream and CVE watch for a single user.
+
+### Why not all in CI
+
+C3 and C4 need no secret, so CI fits. C1 in CI would put a Tailscale secret into GitHub Actions secrets, against ADR-011 ("CI holds no secret"), on a repo without branch protection (R-039). Tailscale's GitHub workload identity (no stored secret) could avoid that; not verified here, so pve is the proposal.
+
+### ADR-011 consistency
+
+Every check reads; none deploys or changes a host. The only new credential is read-only. CI still holds no secret.
+
+## Evidence
+
+- C1, C2: `homelab-check` writes one line per run to journald (Loki keeps 30 days) and pings healthchecks.io (run history). At each quarterly review the owner exports the healthchecks.io history and a Loki count of drift messages for the quarter into `docs/evidence/`.
+- C3, C4: scheduled CI runs (GitHub keeps logs 90 days); the monthly vulnerability check links the run.
+
+## Costs and risks
+
+- C1's OAuth client secret on pve: a leak lets someone read the tailnet policy (tags, grants, tests), no change. Listed in inventory 5.1 as a service credential and in the quarterly review (AM-06). No new risk entry proposed.
+- `homelab-check` grows; B-48 (shared sender) and B-36 (4) (refactor) become more useful.
+- C3 can turn the Monday run red for a CVE with no reachable path. The ignore file with risk ID and expiry handles it, and that file is itself evidence.
+
+## If n8n is chosen anyway
+
+Superseded 2026-11-28 by the decision below: n8n runs no checks. Kept as the design input for ADR-015. Only read-only checks, under these rules:
+
+- **Where**: VM 120, own compose role (`roles/n8n`), listed in `docker_apps`; not its own CT (Docker apps live on VM 120).
+- **Auth**: `n8n.ixphat.xyz` via Caddy with `auth: true` (Authelia forward_auth, two_factor) plus n8n's own owner account with MFA; public API off; no webhooks published.
+- **Hardening**: `N8N_ENCRYPTION_KEY` from vault; community packages off; Code and Execute Command nodes excluded (`NODES_EXCLUDE`); diagnostics and version notifications off; non-root uid; no docker.sock, no SSH key, no vault password, no PVE token with write rights.
+- **Workflows as code**: exported JSON in `roles/n8n/files/workflows/`, imported by Ansible (`n8n import:workflow`) on every run, so a UI edit is overwritten; CI checks the JSON parses.
+- **Image**: tag + digest pinned in role defaults, Renovate digest PRs (ADR-009), Grype in CI.
+- **Backup**: `app-backup` SQLite `.backup` timer, as the other apps.
+- **Network**: inbound only from Caddy (DOCKER-USER); outbound HTTPS only.
+- **RAM**: about 0.5 GB; VM 120 has room.
+- **Cannot do C2** without a pve credential (see Why not n8n, point 2).
+
+Draft risk, to add to the register only if n8n is accepted:
+
+> **R-055 n8n automation server on VM 120 holds the CCM credentials (ADR-014)**
+> - **Asset**: the read-only API credentials (Tailscale policy, any later ones) and the n8n database
+> - **Threat**: n8n flaw (two CVSS 10 in January 2026) or stolen session gives code execution in the container and every stored credential
+> - **Weakness**: web UI with code-capable nodes; credentials decryptable with the key in the container's env
+> - **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4
+> - **Controls**: Authelia forward_auth + n8n MFA, code nodes excluded, read-only credentials only, digest pin + Grype + Renovate, inbound only from Caddy, no docker.sock
+> - **Treatment**: accept; review with the register
+
+## Rollback
+
+Nothing is built. If built as proposed: remove the C1 block and env file from `host.yml`, revoke the OAuth client in the Tailscale console; revert the CI steps.
+
+## Open decisions (advisor)
+
+1. Accept the recommendation (no n8n) or choose n8n.
+2. C1 on pve (proposed) or in CI with a secret or Tailscale workload identity.
+3. C3: fail the Monday run (proposed) or warning only.
+4. C4: build or skip.
+5. Open a backlog item for C1, C3, C4 (B-52 already covers C2).
+
+## Decision 2026-11-28 (advisor)
+
+Appended 2026-11-28; the sections above are unchanged except the status line, the *Decision* heading and a note under *If n8n is chosen anyway*.
+
+- **Accepted**: the controls are C1–C3 (C4 optional) as timers and CI, as in *Decision*. n8n runs none of them.
+- **n8n, for the owner's automation experience, as a read-only reporting layer only**: B-63 in the [CIS backlog](../cis-ig1-assessment.md#prioritized-backlog), design in a future ADR-015, where R-055 is drafted. It consumes existing outputs (repo evidence and roadmap, Loki, CI status) and sends a weekly compliance digest and reminders to Discord. It holds no pve, Tailscale, B2 or SSH credential, so the C2 argument above does not apply to it.
+- Open decisions 2–5 settled: C1 runs daily in `homelab-check` on pve (GitHub workload identity noted as an unverified alternative); C3 fails the Monday run; C4 is built as a 14-day warning; the build is B-61. C2 stays B-52. Policy as code in CI is a separate item, B-62.
