@@ -1,0 +1,25 @@
+# Accepted findings of the policy rules (B-62), same model as docs/vuln-triage/ignore.md.
+# rule: HL-nn; target: the exact name the rule prints; basis: R-nnn (risk register) or ADR-nnn;
+# expires: YYYY-MM-DD, the risk's review date or the next quarterly review. An expired row fails CI.
+exceptions:
+  - rule: HL-02
+    target: https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh
+    basis: R-005
+    expires: "2027-02-15"
+  - rule: HL-02
+    target: Pi-hole, `pihole -up`
+    basis: R-005
+    expires: "2027-02-15"
+  - rule: HL-02
+    target: tailscale (pkgs.tailscale.com)
+    basis: R-053
+    expires: "2027-02-15"
+  # fallback only with caddy_pinned_build false; the default is the pinned build (ADR-008)
+  - rule: HL-02
+    target: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false)
+    basis: ADR-008
+    expires: "2027-02-15"
+  - rule: HL-02
+    target: Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false)
+    basis: ADR-008
+    expires: "2027-02-15"

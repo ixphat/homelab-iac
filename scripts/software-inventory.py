@@ -4,6 +4,7 @@
   scripts/software-inventory.py           write the file
   scripts/software-inventory.py --check   fail if the committed file differs (CI)
   scripts/software-inventory.py --images  print the full image refs (CI image scan)
+  scripts/software-inventory.py --json    print every row as JSON (Conftest input, policy/)
   scripts/software-inventory.py --eol     print an end-of-life table from endoflife.date (network; always exits 0)
 
 Stdlib only, line-based: it reads the repo's own pins, it does not run Ansible or Jinja.
@@ -391,6 +392,9 @@ def main():
     scan_ci()
     if "--images" in sys.argv:
         print("\n".join(images))
+        return 0
+    if "--json" in sys.argv:
+        print(json.dumps(rows, indent=1))
         return 0
     if "--eol" in sys.argv:
         print(eol_report(), end="")
