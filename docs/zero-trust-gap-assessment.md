@@ -168,4 +168,6 @@ Update 2026-11-28 (E-147): N-5 closed. VM 120's old key `homelab-offsite` had 18
 
 Update 2026-11-28 (E-148): B-58 done. Guest SSH is accepted only from CT 113 (`.13`) on every CT and on VM 120; VM 120 has a default-drop input filter (`inet homelab`) beside Docker's own tables. The tenet 3 row "Guest SSH open to the whole LAN" is closed. N-4 confirmed from the guests' side: in 30 days of Loki logs every guest login came from `.13`.
 
+Update 2026-11-28 (E-146): B-57 done. Closed: tenet 3 row "Network access is not per resource" (grants are per device: PCs every LAN port, phone and iPad only Caddy 443 and Pi-hole 53, no `autogroup:member` grant), tenet 4 row "Tailscale device approval, key expiry and posture" for device approval (now on; no device posture stays accepted, as listed under "Accepted without a new item"), identity row "Tailscale members" (same grants), N-1 (live policy equals the repo copy, `diff -B` empty) and N-2 (device approval on). The rows above keep their 2026-11-27 text as the record of the finding.
+
 - 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventory.md#github-third-party-access-review) 5.3).
