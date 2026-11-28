@@ -69,6 +69,8 @@ None.
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
 | B-62: Compliance policy as code in CI (advisor 2026-11-28): 3–5 rules mapped to CIS safeguards… | Open | [cis-ig1-assessment.md:151](cis-ig1-assessment.md?plain=1#L151) |
 | B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:152](cis-ig1-assessment.md?plain=1#L152) |
+| B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md:153](cis-ig1-assessment.md?plain=1#L153) |
+| B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
