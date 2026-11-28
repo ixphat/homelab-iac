@@ -16,7 +16,7 @@ rc=0
 python3 scripts/software-inventory.py --json > "$tmp/software-inventory.json" || exit 1
 # WARN/FAIL lines become GitHub annotations (-o github breaks on a % in a message, e.g. a URL's %20)
 "$conftest" test --no-color --all-namespaces --combine --data "$exc" -p policy \
-  "$tmp/software-inventory.json" ansible/inventory.yml ansible/services.yml ansible/group_vars/all/main.yml \
+  "$tmp/software-inventory.json" ansible/*.yml ansible/group_vars/all/main.yml \
   ansible/roles/*/defaults/main.yml terraform/*.tf |
   sed -E 's/^WARN - [^ ]+ - [a-z_]+ - /::warning::/; s/^FAIL - [^ ]+ - [a-z_]+ - /::error::/' || rc=1
 exit "$rc"
