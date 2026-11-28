@@ -39,7 +39,6 @@
     src: /usr/local/lib/restic/restic_{{ offsite_backup_restic_version }}_linux_amd64
     dest: /usr/local/bin/restic
     state: link
-    mode: "0755"
     follow: false
   ignore_errors: "{{ ansible_check_mode }}" # binary isn't really unpacked in --check
 
