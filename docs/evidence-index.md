@@ -10,7 +10,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 |---|---|---|---|---|---|---|---|
 | 1.1 | Detailed asset inventory | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079, E-152 | — | — |
 | 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079, E-146, E-149 | — | — |
-| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141 | R-031 | B-12, B-31 |
+| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141, E-153 | R-031 | B-12, B-31 |
 | 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009, E-138, E-139, E-141, E-152 | R-044, R-047, R-051, R-052, R-053 | B-02, B-31, B-35, B-55 |
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
 | 3.1 | Data management process | ✅ | [data-management](data-management.md), [backup-policy](backup-policy.md) | — | E-107, E-121 | — | — |
@@ -19,7 +19,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 3.4 | Enforce data retention | ✅ | [data-inventory](data-inventory.md), [backup-policy](backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
 | 3.5 | Securely dispose of data | 🟡 | [data-disposal](data-disposal.md) | — | E-029, E-030 | — | B-08 |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | B-08 |
-| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152 | — | B-36, B-54, B-55, B-60 |
+| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152, E-153 | — | B-36, B-54, B-55, B-60 |
 | 4.2 | Secure config for network infrastructure | 🟡 | [router-baseline](router-baseline.md) | [`ansible/roles/pihole`](../ansible/roles/pihole), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053 | R-032, R-034 | B-25 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152 | R-027 | B-20, B-21 |
@@ -27,7 +27,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111 | R-026, R-034 | B-25, B-28 |
 | 5.1 | Inventory of accounts | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134, E-136, E-137, E-146 | — | — |
-| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152 | R-037, R-038 | B-22 |
+| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153 | R-037, R-038 | B-22 |
 | 5.3 | Disable dormant accounts | ✅ | [inventory](inventory.md) | — | E-016, E-134, E-136, E-137 | — | B-52 |
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151 | R-024 | B-13, B-28, B-60 |
 | 6.1 | Access granting process | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | — |
@@ -35,8 +35,8 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | — |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134, E-146 | — | B-11 |
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134, E-145 | R-023, R-026 | B-22, B-25, B-59 |
-| 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151 | — | B-64 |
-| 7.2 | Remediation process | ✅ | [vulnerability-management](vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091, E-139, E-150 | R-040, R-041, R-042 | — |
+| 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153 | — | B-64 |
+| 7.2 | Remediation process | ✅ | [vulnerability-management](vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091, E-139, E-150, E-153 | R-040, R-041, R-042 | — |
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131, E-138, E-140 | R-051, R-053 | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075, E-118, E-150, E-152 | R-004, R-005 | B-35 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
