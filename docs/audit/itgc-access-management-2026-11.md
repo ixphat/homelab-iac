@@ -135,3 +135,14 @@ Other decisions:
 - Screenshots stay out of the repo (owner-observed only).
 - App-internal user lists (Immich, ezBookkeeping, Vaultwarden, Grafana) and the CT 116 → pve exception are re-tested at the 2027-02-15 review.
 - healthchecks.io and Discord MFA marked verified in [inventory.md](../inventory.md#51-accounts) 5.1 (E-134).
+
+## 10. Update (2026-11-28, audit part 28, A-02)
+
+Appended 2026-11-28; sections 1–9 are unchanged.
+
+| | |
+|---|---|
+| Finding | Audit part 28, A-02 (High): AM-07 says agent read of the `gh` token "is denied by settings". Only `gh auth token` was denied for Bash and `~/.config/gh` only for the Read tool; `gh auth status -t` / `--show-token` printed the token (`repo` + `workflow` scope), and the guard hook protected only `~/.ssh` |
+| Change | `.claude/hooks/guard-bash.py` and `.claude/settings.json` deny `gh auth` with `token`, `-t`, `--show-token` or `git-credential` (also through wrappers and full paths), `git credential`, and Bash access to `~/.config/gh`, rbw's folders and `*.tfvars`; 30 new fixture cases (`.claude/hooks/guard-bash.cases`, run in CI). Tested only through the cases file; no token was printed |
+| Rating | AM-07: **Partially effective** until 2026-11-28 (the stated deny did not hold for Bash); **Effective after the 2026-11-28 fix** (E-154). The vault, gitleaks and Actions-secret tests of AM-07 are unaffected |
+| Known limits (accepted, R-028) | gh aliases, `GH_CONFIG_DIR` and deliberate evasion pass the hook (scope: accidental forms) |
