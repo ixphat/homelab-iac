@@ -1,0 +1,80 @@
+E-151: agent context engineering (part 24), 2026-11-28, ExpertBook (Fedora WSL), Claude Code 2.1.332
+Base: origin/main 8d73d6c, CI 46138610655 green. No host runs.
+
+Sources (curl, HTTP 200): code.claude.com/docs/en/{memory,hooks,settings,permissions,skills}.md;
+humanlayer.dev/blog/writing-a-good-claude-md.
+- memory: target <200 lines per CLAUDE.md; CLAUDE.md is context, not enforced: block with a PreToolUse hook;
+  @imports do not cut context; .claude/rules/*.md with paths: load only on matching files.
+- permissions: deny rules match every subcommand but NOT a full path or `bash -c '...'` / `sh -c`.
+  A Read deny rule also blocks Edit and Write on that path; NotebookEdit needs an Edit rule;
+  Write(path) rules never match (use Edit(path)); Read deny applies best-effort to Grep and Glob.
+- hooks: permissionDecision "deny" blocks; onFailure "block" (>= 2.1.295) blocks when the hook fails.
+- HumanLayer: <300 lines (theirs <60), progressive disclosure, no linter work in CLAUDE.md.
+
+Sizes
+  before: CLAUDE.md 152 lines / 24,679 B; no @imports; no project hooks, rules or skills; 31 deny rules
+  after:  CLAUDE.md 86 lines / 9,208 B; 7 path rules; 4 skills; 35 deny rules (+ b2, su, 2x Edit ~/.ssh);
+          1 PreToolUse hook (.claude/hooks/guard-bash.py, onFailure block)
+
+Classes: E enforced (settings/hook), A root CLAUDE.md, P path rule, S skill, L linter/duplicate, D doc link.
+Coverage (old line -> new place):
+  1        header                                    deleted (duplicate)                       -
+  3-7      purpose, admin PCs, per-PC credentials    CLAUDE.md purpose, Admin PCs              A
+  8        rbw details                               CLAUDE.md (short) + docs/runbooks/rbw.md  A/D
+  9,57,58  pve, Tailscale router, router DHCP        CLAUDE.md Hosts table                     A
+  10,56    Pi-hole, DHCP, DNS break-glass            CLAUDE.md Hosts + hard rule; edge.md      A/P
+  11-14    Caddy                                     CLAUDE.md wildcard rule; edge.md          A/P
+  15       risk register source, R-007 note          CLAUDE.md hard rules                      A
+  16-29    VM 120 and its apps                       rules/docker-apps.md                      P
+  30,76-78 tofu token, LXC features, B-54, ignore_ch rules/terraform.md (SSH keys: pve-host)   P
+  31-41    monitoring, Loki, Alloy, Grafana, Gatus   rules/monitoring.md (tunnel in root)      P
+  42-45,61 alerts, dead man's switch, updates, TZ    rules/pve-host.md; windows: root + backup-policy.md
+  46-54    Authelia                                  rules/authelia.md                         P
+  55       single user                               CLAUDE.md                                 A
+  59       /mnt/data1tb                              CLAUDE.md hard rule                       A
+  60,62,64 agent limits, no apply, --check first     CLAUDE.md Blocked + settings/hook; skills E
+  63,65    tofu state, CM-01                         CLAUDE.md hard rules + skills             A/S
+  66       Monday CI                                 rules/ci.md                               P
+  67-70    secrets                                   CLAUDE.md hard rules                      A
+  71-74    run commands, pre-push gate               CLAUDE.md key commands + skills           A/S
+  75       short comments                            CLAUDE.md working style                   A
+  80-142   Karpathy guidelines (63 lines)            CLAUDE.md working style, 4 lines          A
+  144-152  graphify (9 lines)                        CLAUDE.md 1 line                          A
+Term check: 202 backticked terms/IDs/IPs/ports from old lines 3-78; 14 not found verbatim: E-093, E-094,
+E-096, E-104, E-108 (deploy history, in the evidence log), homelab-*, PROXMOX_VE_API_TOKEN (in rbw.md),
+ADR-005, R-038 (added back to the root rbw line), 5 commands reworded (same command, generic placeholder).
+Each rule file has a "Human doc:" line linking the existing docs/ADRs for its area (advisor decision 5).
+
+Hook fixture cases: .claude/hooks/guard-bash.cases, 28 cases + unreadable input, all pass
+(scripts/test-guard-bash.sh, also in CI).
+
+Live attempts through the harness after the owner's OK (advisor decision 1), each refused by the hook
+before running ("PreToolUse:Bash hook error: guard-bash (R-028): ..."):
+  bash -c 'ssh -V'                         -> `ssh` is owner-only
+  /usr/bin/ssh -V                          -> `ssh` is owner-only
+  tofu -chdir=/nonexistent apply           -> tofu apply/destroy is run by the owner only
+  cat ~/.ssh/nonexistent                   -> reading ~/.ssh is not allowed
+  bash -c 'sudo -n true'                   -> `sudo` is owner-only
+  cd /tmp && ansible-playbook /nonexistent.yml --diff -> ansible-playbook only with --check --diff
+  env X=1 b2 version                       -> `b2` is owner-only
+  control: git log / grep ssh_keys         -> allowed, ran normally
+None of the first six is matched by the old deny rules (wrapper, full path, other -chdir, Bash read, no --check).
+Path rule check: editing .github/workflows/security.yml loaded .claude/rules/ci.md into context.
+
+Gap check (advisor): the hook covers only the Bash tool. Other tools on ~/.ssh:
+  Read(~/.ssh/**) and Read(//mnt/c/Users/*/.ssh/**) were already denied; per permissions.md they also block
+  Edit and Write (incl. creating a file) and, best-effort, Grep and Glob. Gap: NotebookEdit. Added
+  Edit(~/.ssh/**) and Edit(//mnt/c/Users/*/.ssh/**) (owner OK "OK edit-deny"). Write(...) rules not added:
+  the docs say they never match.
+  Live: Read tool on ~/.ssh/nonexistent -> "File is in a directory that is denied by your permission
+  settings." (before and after the change). Edit/Write into ~/.ssh not tried: a missing rule would create a file.
+
+Hook false positives in this round (fail closed, as designed): two Bash commands whose TEXT contained a
+.ssh/ path were refused (a heredoc writing this evidence file; a jq call building the settings diff).
+Nothing ran. Advisor: documentation is edited with Write/Edit, not Bash heredocs; the hook stays as is.
+
+Image gate N/A link check (scripts/test-scan-gate.sh, stub grype, AS_OF=2026-11-28):
+  real ignore.md -> exit 0; one N/A row unlinked -> exit 1; links to a missing note -> exit 1.
+
+Open item: Fedora PC must run Claude Code >= 2.1.295 (onFailure block); check `claude --version` there at
+its next use and note the result as an addendum to E-151.
