@@ -51,3 +51,27 @@ Append-only: new entries go at the end with their date; earlier entries are not 
 | Change | `tags: always` on the guard play in `ansible/cm01-guard.yml`; its tasks inherit it, so any `--tags X` still runs the guard first |
 | Test | CI step "CM-01 guard still runs with --tags" runs `ansible-playbook <pb>.yml --list-tasks --tags upgrade` for host, services, update and software-drift (parse only, no host contact) and fails unless the guard task is listed. Locally on 2026-11-28: listed in all four with the fix; `host.yml` without the fix lists no guard task, so the step fails |
 | Known limits (accepted) | `--skip-tags always` and `--start-at-task` skip the guard; ad-hoc `ansible` commands do not run it (denied to the agent from F-04; the owner's discipline covers the owner); `tofu apply` is covered by the CLAUDE.md rule only; the guard does not check CI status (no token on the controller, ADR-011). Each is a deliberate owner act, not an accident; evidence review stays the detective control |
+
+## 2026-11-28: observation CM-01-O1, ad-hoc Ansible on the controller outside the guard (2026-11-20..27)
+
+| | |
+|---|---|
+| Type | Observation, not an exception: no run contacted a host, so CM-01 (host runs) was not breached |
+| Severity | Info |
+| Found by | Round part 27 (E-153): replay of every agent Bash command in the Claude Code session transcripts (84 files, subagents included) through the old and the hardened guard hook; the transcript's `permissionDecision` shows who approved each call |
+| What happened | Before F-04 the agent ran ad-hoc `ansible` 6 times, as template-rendering shortcuts on the controller. All 6 were approved by the owner at the ask prompt (`Bash(ansible:*)` was an ask rule; `user_temporary`, scope once). `debug` runs on the controller and opens no connection; every run on inventory hosts failed at vault decryption before any task |
+| Remediation | F-04: the guard hook denies `ansible`, `ansible-console`, `ansible-pull` and `python -m ansible` (`ansible --version` allowed), commit `d758613`; `Bash(ansible:*)` moved from ask to deny in `.claude/settings.json`; ad-hoc Ansible is owner-only (CLAUDE.md, R-028) |
+| Status | Closed 2026-11-28 |
+
+| # | Time (Asia/Bangkok) | Session | Module, args (summary) | Targets | Host contact | Result | Class |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-11-20 14:46:49 | 0136be5a | 2× `debug`: count and list of `phat_ssh_keys` (public keys) | localhost | none | vault decrypt error | read-only |
+| 2 | 2026-11-20 23:13:58 | cbda3e75 | `debug`: render `loki-rules.yml.j2`, `-c local` | localhost | none | ran | read-only |
+| 3 | 2026-11-21 14:48:13 | 7525718d | `debug`: `regex_search` test | localhost | none | vault decrypt error | read-only |
+| 4 | 2026-11-23 17:36:55 | 4a69ef4b | 3× `debug`: render `daemon.json.j2` and `config.alloy.j2`, `var=retention_enforce` | docker; pve, gatus; pve (inventory names) | none (`debug` runs on the controller; all 3 failed at vault decryption) | vault decrypt error | read-only |
+| 5 | 2026-11-27 17:28:56 | 27aef6b9 | 4× `copy`: rendered offsite unit templates to the agent's scratchpad, `-c local` | localhost | none | all 4 failed at vault decryption, nothing written | state-changing module, local scratchpad only, failed |
+| 6 | 2026-11-27 21:59:41 | 336b2b69 | `debug`: `lookup('file', security.yml)` with `json_query`, `-c local` | localhost | none | jmespath missing error | read-only |
+
+Text-only matches, not runs (7, auto-approved by the auto-mode classifier as no ask rule applied): 2026-11-16 two heredocs writing evidence and backup-policy text that quotes an owner command, and a subagent's `grep … ansible --include` argument; 2026-11-21 a `grep` path argument, a `grep` pattern, a heredoc writing the B-31 row (it quotes the read-only `-m ansible.builtin.shell` command for the owner on 5 hosts), and a commit-message line.
+
+Correction: the round part 27 interim report counted "13 true positives, including `-m ansible.builtin.shell` on 5 hosts". Wrong: 6 of the 13 were real runs and 7 text; the `-m shell` command was never run, only written into the B-31 row.
