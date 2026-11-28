@@ -1,0 +1,22 @@
+---
+paths:
+  - "ansible/host.yml"
+  - "ansible/update.yml"
+  - "ansible/roles/base/**"
+  - "ansible/roles/firewall/**"
+  - "ansible/roles/*/tasks/timer*.yml"
+  - "ansible/tests/**"
+  - "docs/pve-firewall-plan.md"
+---
+
+# pve host, firewall, timers, alerts
+
+Human doc: [pve-firewall-plan](../../docs/pve-firewall-plan.md), [ADR-007](../../docs/decisions/ADR-007-ct-sudo-user.md), [pve-upgrade-b42](../../docs/runbooks/pve-upgrade-b42.md), [inventory](../../docs/inventory.md)
+
+- pve admin only via the tailnet (B-10): Tailscale on pve (`tag:pve`), GUI https://pve.<tailnet>.ts.net (tailscale serve); Ansible and OpenTofu use that name. pve firewall (`pve_firewall_enabled`) drops 22/8006 from the LAN except .16; console recovery `pve-firewall stop`. /etc/pve refuses Ansible's copy, so host.yml stages files in /root/pve-firewall and `cat`s them in.
+- host.yml config-only runs need `--skip-tags upgrade` (`--check` hides the upgrade).
+- pve updates: unattended-upgrades Debian-Security only (no PVE repo, no reboot) + Tailscale origin, same files as the guests via roles/base `tasks_from: updates` (never the whole base role on pve: its keys task is for guests); pings healthchecks `apt-daily-upgrade`. phat's password is create-only (`update_password: on_create`).
+- Time zone Asia/Bangkok everywhere (roles/base `timezone.yml`, `homelab_timezone`; pve via `tasks_from`): timers are local time. Immich dumps 02:00, app backups 02:30/02:35, vzdump 03:00, checks 08:00.
+- Guests: SSH keys from `phat_ssh_keys` via roles/base (exclusive). Guest SSH only from CT 113 (B-58).
+- Alerts → Discord (webhook in vault): PVE target `discord` + matcher `discord-alerts` (warning/error incl. backup failures; create-only, delete in GUI to change), and `homelab-check` on pve 08:00: data disk or local-lvm thin pool data/metadata >85%, a guest without a vzdump <2 days, an Immich instance without a DB dump <2 days, Prometheus/Alertmanager unhealthy, apt-daily-upgrade.timer inactive, user alloy in another group than systemd-journal, Grafana homepage token (B-13) within 30 days of 2027-11-16, Grafana apt key within 30 days of 2027-08-22, an `nftables` line in host.fw or any nft table (B-43), no off-site backup on VM 120 in 48 h (ADR-012), Tailscale policy drift (B-61). `--test` sends one message.
+- Dead man's switch (healthchecks.io → email + ntfy, not Discord): homelab-check, syncthing-check and timer.yml jobs ping `hc-ping.com/<vault_healthchecks_ping_key>/<unit name>` after success (ExecStartPost, key in root-only /etc/healthchecks.env). vzdump hook (`--script /usr/local/sbin/vzdump-hook`, host.yml) pings `vzdump/start`, then `vzdump` only if every guest succeeded, else `vzdump/fail`; Alertmanager's Watchdog pings `watchdog` every 5 min. New timer job = add a check with the same slug. node_exporter's systemd collector + JobFailed alert on failed *-check/*-backup units.

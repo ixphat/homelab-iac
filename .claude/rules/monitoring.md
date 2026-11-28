@@ -1,0 +1,25 @@
+---
+paths:
+  - "ansible/roles/monitoring/**"
+  - "ansible/roles/alloy/**"
+  - "ansible/roles/node_exporter/**"
+  - "ansible/roles/gatus/**"
+  - "scripts/build-gatus.sh"
+  - "terraform/{monitoring,gatus}.tf"
+---
+
+# Monitoring CT 116, logs, status page CT 117
+
+Human doc: [log-management](../../docs/log-management.md), [ADR-004](../../docs/decisions/ADR-004-central-logs-loki-alloy.md), [inventory](../../docs/inventory.md)
+
+- Prometheus (Debian pkg, 127.0.0.1:9090, 90 days), pve-exporter (pip venv, pinned, 127.0.0.1:9221), blackbox + Alertmanager (Debian, localhost only, cluster port off), Grafana (apt.grafana.com, pinned via /etc/apt/preferences.d, grafana.ixphat.xyz). UIs other than Grafana only via SSH tunnel.
+- pve-exporter: token prometheus@pve!exporter (PVEAuditor on /, privsep; host.yml creates it, secret in vault), TLS verified against pve-root-ca.pem in roles/monitoring/files.
+- node_exporter (Debian pkg) only on pve and VM 120; systemd IPAddressAllow limits it to .16. Debian's build hides /mnt and /media, so the role sets the exclude list without mnt.
+- IPAddressAllow does nothing in an unprivileged LXC: CT 116 uses roles/firewall (default drop, SSH only from CT 113, 3000 only from Caddy).
+- Uptime: every `caddy_proxies` site over HTTPS (optional `probe:` path) and Pi-hole DNS (blackbox `dns_local`: first proxy name must resolve to Caddy, job `blackbox-dns`). Prometheus alerts (files/rules.yml, Alertmanager → Discord): SiteDown, DnsDown, GuestDown, TargetDown (5 min), LokiNotReady (20 min), CertExpiringSoon (<14 days), JobFailed, AuthFailures, AuthBanned; Watchdog goes to healthchecks.io only. Disk/backup/sync alerts stay in homelab-check/syncthing-check.
+- Loki 3.7.10 (apt, pinned, ADR-004, B-23): TLS on .16:3100 with a pinned self-signed cert made on CT 116; reference copy `roles/monitoring/files/loki-tls.crt` (not deployed): `curl --cacert` it, never `-k`. 30 days, push only from pve and guests; Grafana datasource provisioned. Ruler alerts (templates/loki-rules.yml.j2, tested in CI incl. `lokitool rules lint`): AutheliaLoginFailures, PveSshNotFromTailnet, SudoUnexpected.
+- Alloy (group `alloy`, all 8 servers; pve via host.yml): journald → Loki with redaction; user alloy only in systemd-journal (homelab-check flags drift).
+- Dashboards and datasource provisioned from roles/monitoring/files/dashboards (UI edits can't be saved). Grafana admin password from vault applies only on first start; later `grafana cli admin reset-admin-password`.
+- Grafana login via Authelia OIDC (generic_oauth, client secret in vault), role Editor for group admins (Explore needs Editor in OSS), strict: no admins group = no login; local `admin` is break-glass only (Vaultwarden).
+- Discord alerts use the owner-approved v3 look; preview in Discord before changing it.
+- Gatus (CT 117, status.ixphat.xyz, LAN/tailnet only): built from source on the controller (R-031), no package or release binary. Update: bump tag in roles/gatus/defaults + commit, `scripts/build-gatus.sh` twice (hashes must match), hash into `gatus_sha256`, update.yml; Ansible refuses any other binary. Config from `caddy_proxies` + inventory (sites, Pi-hole DNS, pings incl. pve LAN IP), SQLite, no alerts (Alertmanager only); user gatus, ping only for its group (sysctl), 8080 only from Caddy.
