@@ -9,7 +9,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | ID | Safeguard | Status | Policy / process | Code | Evidence | Risks | Open backlog |
 |---|---|---|---|---|---|---|---|
 | 1.1 | Detailed asset inventory | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079 | — | — |
-| 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079, E-146 | — | — |
+| 1.2 | Address unauthorized assets | ✅ | [inventory](inventory.md) | — | E-016, E-017, E-042, E-044, E-079, E-146, E-149 | — | — |
 | 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141 | R-031 | B-12, B-31 |
 | 2.2 | Authorized software is supported | 🟡 | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009, E-138, E-139, E-141 | R-044, R-047, R-051, R-052, R-053 | B-02, B-31, B-35, B-55 |
 | 2.3 | Address unauthorized software | ✅ | [inventory](inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101 | — | B-02 |
@@ -22,7 +22,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144 | — | B-36, B-54, B-55, B-60 |
 | 4.2 | Secure config for network infrastructure | 🟡 | [router-baseline](router-baseline.md) | [`ansible/roles/pihole`](../ansible/roles/pihole), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053 | R-032, R-034 | B-25 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
-| 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148 | R-027 | B-20, B-21 |
+| 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149 | R-027 | B-20, B-21 |
 | 4.5 | Firewall on end-user devices | ✅ | — | — | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | B-02 |
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111 | R-026, R-034 | B-25, B-28 |
@@ -49,7 +49,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](backup-policy.md) | — | E-078, E-081, E-082 | — | — |
 | 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142 | — | B-46, B-48, B-49 |
-| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147 | R-017, R-054 | B-08 |
+| 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149 | R-017, R-054 | B-08 |
 | 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144 | R-009, R-054 | B-09, B-29, B-46 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | B-25 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
@@ -63,4 +63,4 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 15.1 | Inventory of service providers | ✅ | — | — | — | R-054 | — |
 | 17.1 | Personnel for incident handling | ✅ | [incident-response](incident-response.md) | — | E-015, E-084 | R-012 | — |
 | 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035 | — | — |
-| 17.3 | Process for reporting incidents | ✅ | [incident-response](incident-response.md), [INC-001-vault-password-loss](incidents/INC-001-vault-password-loss.md), [INC-002-immich-db-passwords-in-chat](incidents/INC-002-immich-db-passwords-in-chat.md) | — | E-015, E-034, E-038 | — | — |
+| 17.3 | Process for reporting incidents | ✅ | [incident-response](incident-response.md), [INC-001-vault-password-loss](incidents/INC-001-vault-password-loss.md), [INC-002-immich-db-passwords-in-chat](incidents/INC-002-immich-db-passwords-in-chat.md) | — | E-015, E-034, E-038, E-149 | — | — |
