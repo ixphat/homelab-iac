@@ -7,11 +7,13 @@ set -euo pipefail
 commit=$1
 range=${2:-$1} # commits for gitleaks and the vault check (git log syntax)
 
-for tool in python3 ansible-lint shellcheck gitleaks tofu conftest; do
+for tool in python3 ansible-lint shellcheck gitleaks tofu conftest jq; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
 done
 # F-08: same conftest as CI (.github/workflows/security.yml), or Rego results may differ
 grep -qx 'Conftest: 0.71.1' <<<"$(conftest --version)" || { echo "pre-push: conftest is not 0.71.1, push refused (see CLAUDE.md)" >&2; exit 1; }
+# A-37: same gitleaks as CI, or the secret rules may differ
+[ "$(gitleaks version)" = 8.30.1 ] || { echo "pre-push: gitleaks is not 8.30.1, push refused (see CLAUDE.md)" >&2; exit 1; }
 
 root=$(git rev-parse --show-toplevel)
 wt=$(mktemp -d)
@@ -34,6 +36,10 @@ step "policy (conftest)"
 scripts/policy-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
+step "guard hook, scan gate and vault check tests"
+scripts/test-guard-bash.sh
+scripts/test-scan-gate.sh
+scripts/test-vault-encrypted-check.sh
 step "fish -n"
 # fish is optional on an admin PC (ExpertBook has none); CI always runs this step
 if command -v fish >/dev/null; then
