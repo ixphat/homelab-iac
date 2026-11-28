@@ -40,7 +40,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131, E-138, E-140 | R-051, R-053 | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075, E-118 | R-004, R-005 | B-35, B-61, B-62 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
-| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117, E-145 | R-006, R-048 | B-52 |
+| 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117, E-145 | R-006, R-048 | B-52, B-63 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113 | R-035 | — |
 | 9.1 | Supported browsers and email clients | ✅ | — | — | E-009, E-126, E-127 | — | B-02 |
 | 9.2 | DNS filtering | 🟡 | [ADR-001-pihole-tailscale-dns](decisions/ADR-001-pihole-tailscale-dns.md) | [`ansible/roles/pihole`](../ansible/roles/pihole) | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | — |
@@ -62,5 +62,5 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 14.8 | Insecure networks | ➖ | — | — | — | — | — |
 | 15.1 | Inventory of service providers | ✅ | — | — | — | R-054 | — |
 | 17.1 | Personnel for incident handling | ✅ | [incident-response](incident-response.md) | — | E-015, E-084 | R-012 | — |
-| 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035 | — | — |
+| 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035 | — | B-63 |
 | 17.3 | Process for reporting incidents | ✅ | [incident-response](incident-response.md), [INC-001-vault-password-loss](incidents/INC-001-vault-password-loss.md), [INC-002-immich-db-passwords-in-chat](incidents/INC-002-immich-db-passwords-in-chat.md) | — | E-015, E-034, E-038, E-149 | — | — |
