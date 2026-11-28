@@ -27,10 +27,10 @@ None.
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
 | expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:103](cis-ig1-assessment.md?plain=1#L103) |
 | first by 2027-01-15 | Follow-up: first DNS-01 renewal with the pinned binary | Not yet run | [decisions/ADR-008-pinned-caddy-build.md:63](decisions/ADR-008-pinned-caddy-build.md?plain=1#L63) |
-| first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [backup-policy.md:40](backup-policy.md?plain=1#L40) |
+| first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [backup-policy.md:49](backup-policy.md?plain=1#L49) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md:55](incidents/INC-001-vault-password-loss.md?plain=1#L55) |
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md:25](incident-response.md?plain=1#L25) |
-| next by 2026-12-27 | USB offline copy refresh (monthly, ADR-013) | Due | [backup-policy.md:44](backup-policy.md?plain=1#L44) |
+| next by 2026-12-27 | USB offline copy refresh (monthly, ADR-013) | Due | [backup-policy.md:53](backup-policy.md?plain=1#L53) |
 | review 2027-02-15 | R-048: journald rate limit can drop container log bursts on VM 120 | Accept (review 2027-02-15) | [risk-register.md:72](risk-register.md?plain=1#L72) |
 | review 2027-02-15 | R-050: App sessions outlive the Authelia account (ezBookkeeping, Immich) | Accept (review 2027-02-15) | [risk-register.md:73](risk-register.md?plain=1#L73) |
 | review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md:74](risk-register.md?plain=1#L74) |
@@ -82,16 +82,16 @@ None.
 
 | Cadence | Checkup | Source |
 |---|---|---|
-| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:108](backup-policy.md?plain=1#L108) |
-| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:111](backup-policy.md?plain=1#L111) |
+| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [backup-policy.md:117](backup-policy.md?plain=1#L117) |
+| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [backup-policy.md:120](backup-policy.md?plain=1#L120) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [vulnerability-management.md:33](vulnerability-management.md?plain=1#L33) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [vulnerability-management.md:34](vulnerability-management.md?plain=1#L34) |
-| monthly | USB offline copy refresh (monthly, ADR-013) | [backup-policy.md:42](backup-policy.md?plain=1#L42) |
+| monthly | USB offline copy refresh (monthly, ADR-013) | [backup-policy.md:51](backup-policy.md?plain=1#L51) |
 | monthly | 2.3 Unauthorized software (monthly) | [inventory.md:34](inventory.md?plain=1#L34) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [vulnerability-management.md:35](vulnerability-management.md?plain=1#L35) |
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [backup-policy.md:3](backup-policy.md?plain=1#L3) |
-| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [backup-policy.md:66](backup-policy.md?plain=1#L66) |
+| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [backup-policy.md:75](backup-policy.md?plain=1#L75) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [data-inventory.md:3](data-inventory.md?plain=1#L3) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [data-management.md:3](data-management.md?plain=1#L3) |
 | quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:100](inventory.md?plain=1#L100) |

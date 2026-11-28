@@ -14,6 +14,15 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks
 | Authelia (2FA registrations, bans) | CT 118 /var/lib/authelia/db.sqlite3 | vzdump only (part of the guests row) | Users and config come from Ansible; the DB is encrypted with `storage_key` (secrets recovery test) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
 
+## No-touch windows
+
+Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playbook or tofu runs, restarts, reboots or snapshots inside them, so a backup job never meets a change half done:
+
+| Window | Jobs inside it |
+|---|---|
+| 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, vzdump 03:00 (the off-site jobs refuse to start here too) |
+| 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)) |
+
 ## Camellia backup design
 
 - Syncthing in the Docker VM, **send-only**, camellia mounted **read-only**; runs as the folder owner (uid 1102), nothing else
