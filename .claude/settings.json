@@ -15,6 +15,7 @@
       "Bash(rbw:*)",
       "Bash(rbw-agent:*)",
       "Bash(*usb-offline-copy.sh*)",
+      "Bash(*b2-keys.sh*)",
       "Bash(restic:*)",
       "Bash(cryptsetup:*)",
       "Bash(mount:*)",
