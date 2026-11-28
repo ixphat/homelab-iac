@@ -1,0 +1,6 @@
+Tailscale policy: live console vs repo copy (inventory.md 1.2, B-57, E-146)
+Date: 2026-11-28, after the B-57 save (about 12:52 +07)
+Live: console text copied by the owner into a file outside the repo (it holds no e-mail addresses)
+Repo: docs/tailscale-policy.hujson, re-laid out in the console's own format (content unchanged)
+Command: diff -B <live copy> docs/tailscale-policy.hujson
+Result: exit 0, no output (live equals repo)

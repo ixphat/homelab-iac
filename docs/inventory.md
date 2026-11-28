@@ -28,7 +28,7 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, then `apt-get purge -y nmap nmap-common`: purging nmap alone left nmap-common, 2026-11-23). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
-3. Tailscale policy (B-57): https://login.tailscale.com/admin/acls/file must equal [tailscale-policy.hujson](tailscale-policy.hujson); copy the console text into a file and `diff` it with the repo copy. Keep the diff output (empty or not) under `docs/evidence/` as `tailscale-policy-<date>.txt`; any difference is a console-only change: put it back as code or revert it.
+3. Tailscale policy (B-57): https://login.tailscale.com/admin/acls/file must equal [tailscale-policy.hujson](tailscale-policy.hujson); copy the console text into a file and `diff -B` it with the repo copy (the repo file keeps the console's own layout, so in sync = no output; `-B` skips blank lines the paste adds). Keep the diff output (empty or not) under `docs/evidence/` as `tailscale-policy-<date>.txt`; any difference is a console-only change: put it back as code or revert it.
 4. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
 
 ## 2.3 Unauthorized software (monthly)
@@ -70,7 +70,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login | Via Authelia | — | `auth: true` in `caddy_proxies` |
 | Router | ISP user account | Admin | Default password (R-026) | None (R-026, B-25) | Default (not stored) | ISP-managed (R-034) |
 | GitHub | owner | Admin (repo, CI; also the Tailscale identity) | Passkey | Passkey + TOTP (E-007) | Main vault (unverified); recovery codes on paper (E-083) | No collaborators besides the owner (`gh api …/collaborators`, 2026-11-21); revoke = settings → sessions, SSH keys, tokens |
-| Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
+| Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; device approval on (E-146, 2026-11-28); auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
 | Cloudflare | owner; API token | Admin; scoped API token | Password; token | TOTP (E-008); n/a (token) | Main vault (unverified); `vault_cloudflare_api_token` | Revoke the token in the dashboard, new one into ansible-vault |
 | Backblaze B2 | owner; application key (one bucket, read/write); application key (same bucket, read-only, ADR-013) | Admin; scoped key; scoped read-only key | Password; key; key | Set by the owner at signup, **unverified** until E-142; n/a (key) | Main vault; `vault_offsite_backup_key_id`, `vault_offsite_backup_key`; `ops` item `homelab-b2-readonly` | Delete the key in App Keys (cuts all access), new one into ansible-vault (ADR-012) or the `ops` item (ADR-013) |
 | healthchecks.io | owner; ping key | Admin; ping-only key | Password; key | Security key + TOTP (E-134); n/a (key) | Main vault (unverified); `vault_healthchecks_ping_key` | Rotate the ping key in the project settings |
