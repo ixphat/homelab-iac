@@ -1,6 +1,7 @@
 # ADR-014: Continuous compliance monitoring without n8n
 
 - Status: accepted 2026-11-28 (advisor decision: controls = timers + CI, not n8n); C1, C3, C4 built 2026-11-28 (B-61, E-150), C2 is B-52; n8n comes as a reporting layer only, B-63 (future ADR-015)
+- Status update: C1 on 2026-11-28 (E-150)
 - Date: 2026-11-28
 - Related: ADR-011, B-48, B-52, B-53, B-57, R-028, R-039, R-040, R-041, R-042, ITGC-AM-01 (AM-08, AM-10), [vulnerability-management.md](../vulnerability-management.md), CIS 4.1, 7.2, 8.2
 
