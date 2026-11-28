@@ -3,7 +3,7 @@
     name: nftables
 
 # Debian's stop runs "nft flush ruleset", which would drop Docker's tables too (B-58).
-# Units below reload systemd first, so no stop/restart uses the old line
+# Units below reload systemd first, so a manual stop never uses the old line
 - name: Drop-in folder for nftables
   ansible.builtin.file:
     path: /etc/systemd/system/nftables.service.d
@@ -25,7 +25,7 @@
     dest: /etc/nftables.conf
     mode: "0755"
     validate: nft -c -f %s
-  notify: Restart nftables
+  notify: Reload nftables
 
 - name: Enable nftables
   ansible.builtin.systemd_service:
