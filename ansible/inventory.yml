@@ -18,7 +18,7 @@ all:
       hosts:
         pihole:
           ansible_host: 192.168.1.14
-          firewall_rules: # roles/firewall; SSH from the LAN is in the template
+          firewall_rules: # roles/firewall; SSH (only from CT 113) is in the template
             - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
             - tcp dport 80 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy
         tailscale:
@@ -72,6 +72,9 @@ all:
           backup_keep: 14 # days on the VM; the PCs keep all (ignoreDelete)
           backup_gid: "{{ (immich_instances | selectattr('name', 'equalto', 'camellia') | first).uid }}"
           docker_lan_ports: [22000] # Syncthing sync (tcp+udp); all other published ports are Caddy-only
+          # roles/firewall: host input only; published ports go through DOCKER-USER, not input (B-58)
+          firewall_rules:
+            - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # node_exporter, only Prometheus
           # Separate Immich instances; data on virtiofs mapping immich-<name>
           immich_instances:
             - { name: family, port: 2283, uid: 1101 }

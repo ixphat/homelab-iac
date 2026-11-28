@@ -45,6 +45,7 @@
   roles:
     - docker
     - node_exporter
+    - firewall # B-58: after docker, leaves Docker's tables alone
     # ADR-012 off-site backup; after docker (healthchecks.env, backup_dir)
     - offsite_backup
   tasks:

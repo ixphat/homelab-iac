@@ -1,7 +1,9 @@
 #!/usr/sbin/nft -f
 # Managed by Ansible (roles/firewall). Default deny inbound; allowed rules per host: firewall_rules (inventory)
-# Recovery from pve: sudo pct enter <id>, then: nft flush ruleset; systemctl disable --now nftables
-flush ruleset
+# Replaces only its own table: Docker's tables on VM 120 stay (B-58)
+# Recovery from pve: sudo pct exec <id> -- nft delete table inet homelab (VM 120: sudo qm guest exec 120 -- nft delete table inet homelab)
+table inet homelab
+delete table inet homelab
 
 table inet homelab {
   chain input {
@@ -10,7 +12,8 @@ table inet homelab {
     ct state established,related accept
     ct state invalid drop
     meta l4proto { icmp, ipv6-icmp } accept
-    tcp dport 22 ip saddr {{ firewall_lan }} accept
+    # SSH only via the admin path: PCs reach guests over the tailnet, so via CT 113 (B-58, N-4)
+    tcp dport 22 ip saddr {{ hostvars['tailscale']['ansible_host'] }} accept
 {% for rule in firewall_rules %}
     {{ rule }}
 {% endfor %}

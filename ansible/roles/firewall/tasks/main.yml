@@ -2,6 +2,23 @@
   ansible.builtin.apt:
     name: nftables
 
+# Debian's stop runs "nft flush ruleset", which would drop Docker's tables too (B-58).
+# Units below reload systemd first, so no stop/restart uses the old line
+- name: Drop-in folder for nftables
+  ansible.builtin.file:
+    path: /etc/systemd/system/nftables.service.d
+    state: directory
+    mode: "0755"
+
+- name: Stop removes only this role's table
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nftables.service.d/homelab.conf
+    content: |
+      [Service]
+      ExecStop=
+      ExecStop=-/usr/sbin/nft delete table inet homelab
+    mode: "0644"
+
 - name: Firewall rules
   ansible.builtin.template:
     src: nftables.conf.j2
@@ -11,7 +28,8 @@
   notify: Restart nftables
 
 - name: Enable nftables
-  ansible.builtin.service:
+  ansible.builtin.systemd_service:
     name: nftables
     state: started
     enabled: true
+    daemon_reload: true
