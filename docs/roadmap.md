@@ -67,14 +67,12 @@ None.
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:148](cis-ig1-assessment.md?plain=1#L148) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
-| B-61: Build ADR-014 checks C1, C3, C4. C3 + C4 done 2026-11-28 (Monday CI gate,… | Open | [cis-ig1-assessment.md:150](cis-ig1-assessment.md?plain=1#L150) |
 | B-62: Compliance policy as code in CI (advisor 2026-11-28): 3–5 rules mapped to CIS safeguards… | Open | [cis-ig1-assessment.md:151](cis-ig1-assessment.md?plain=1#L151) |
 | B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:152](cis-ig1-assessment.md?plain=1#L152) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
-| ADR-014: Continuous compliance monitoring without n8n | accepted 2026-11-28 (advisor decision: controls = timers + CI, not… | [decisions/ADR-014-continuous-compliance-monitoring.md:3](decisions/ADR-014-continuous-compliance-monitoring.md?plain=1#L3) |
 
 33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 

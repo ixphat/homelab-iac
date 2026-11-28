@@ -1,6 +1,6 @@
 # ADR-014: Continuous compliance monitoring without n8n
 
-- Status: accepted 2026-11-28 (advisor decision: controls = timers + CI, not n8n); design only, C1–C4 not built yet. build is B-61; n8n comes as a reporting layer only, B-63 (future ADR-015)
+- Status: accepted 2026-11-28 (advisor decision: controls = timers + CI, not n8n); C1, C3, C4 built 2026-11-28 (B-61, E-150), C2 is B-52; n8n comes as a reporting layer only, B-63 (future ADR-015)
 - Date: 2026-11-28
 - Related: ADR-011, B-48, B-52, B-53, B-57, R-028, R-039, R-040, R-041, R-042, ITGC-AM-01 (AM-08, AM-10), [vulnerability-management.md](../vulnerability-management.md), CIS 4.1, 7.2, 8.2
 
@@ -141,3 +141,4 @@ Appended; the sections above are unchanged. Where the build differs from the des
 - **C3, first finding**: ffmpeg CVE-2026-135736 and CVE-2026-135743 (immich-machine-learning v3.4.1), fixable, not in the 2026-11-21 triage. Logged as SLA rows (internal, 30 days, due 2026-12-28) for the monthly check to triage.
 - **C4**: no second render. The Monday step already renders the roadmap as of the run day; each *Next 14 days* row becomes a `::warning::` annotation. Rows dated *after* are start dates, not deadlines, so they are left out. Tested with `--as-of 2026-12-10` (R-040–R-042 warned, exit 0) and `--as-of 2026-12-22` (overdue fails as before).
 - **C1**: prepared, off (`homelab_check_tailscale_policy: false`) until the OAuth client exists. Tailscale's [trust credentials reference](https://tailscale.com/kb/1623/trust-credentials) (fetched 2026-11-28, now served at `tailscale.com/docs/reference/trust-credentials`) confirms: `policy_file:read` needs `devices:posture_attributes:read` and `devices:core:read`; access tokens last 1 h ([OAuth clients](https://tailscale.com/kb/1215/oauth-clients)). The alert names every differing top-level key, not only the first. The live API's JSON shape is unverified until the first run: a key that Tailscale adds by itself would show as a difference, to be handled then.
+- **C1 live 2026-11-28** (E-150): flag on; the first `homelab-check --test` read the live policy and found it equal to the repo file, so the API's JSON adds no keys of its own.
