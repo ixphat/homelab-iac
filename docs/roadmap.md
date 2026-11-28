@@ -17,6 +17,7 @@ None.
 | Date | Item | Status | Source |
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:144](cis-ig1-assessment.md?plain=1#L144) |
+| due 2026-12-13 | B-66: Part 28 audit remediation (whole-repo audit 2026-11-28, 47 findings A-01..A-47; A-01 and… | Open | [cis-ig1-assessment.md:155](cis-ig1-assessment.md?plain=1#L155) |
 | due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:92](cis-ig1-assessment.md?plain=1#L92) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:109](cis-ig1-assessment.md?plain=1#L109) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
