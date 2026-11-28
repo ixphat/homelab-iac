@@ -22,8 +22,8 @@ data_disk_path: /mnt/data1tb
 backup_path: /mnt/data1tb/pve-backup
 
 # ADR-014 C1: homelab-check compares the live Tailscale policy with docs/tailscale-policy.hujson.
-# Needs vault_tailscale_oauth_client_id/_secret (read-only OAuth client); off until they exist
-homelab_check_tailscale_policy: false
+# Needs vault_tailscale_oauth_client_id/_secret (read-only OAuth client, created 2026-11-28)
+homelab_check_tailscale_policy: true
 
 # Nightly vzdump of all guests to backup-hdd
 backup_job_opts: >-
