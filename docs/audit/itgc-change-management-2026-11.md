@@ -1,0 +1,34 @@
+# ITGC note ITGC-CM-01: Change management (host runs)
+
+| | |
+|---|---|
+| Ref | ITGC-CM-01 (note, not a tested workpaper) |
+| Entity | homelab-iac: every change to pve, its guests and their services |
+| Prepared by / date | Phat (owner), 2026-11-28; drafted by the AI coding agent from git, CI and Loki records (R-028) |
+| Related | [ADR-011](../decisions/ADR-011-no-cd-by-design.md) (no CD), [ITGC-AM-01](itgc-access-management-2026-11.md), R-012, R-039, [evidence log](../evidence-log.md) |
+
+Append-only: new entries go at the end with their date; earlier entries are not edited.
+
+## 2026-11-28: control statement
+
+**CM-01**: A real host run (`ansible-playbook` without `--check`, `tofu apply`) is made only from a commit that is on `origin/main` and whose CI run is green. The `--check --diff` or `plan` read before it is made from that same commit. Evidence times (commit, push, CI, check, real run) come from git, the CI run and Loki (Ansible `Invoked with` lines), not from estimates.
+
+| | |
+|---|---|
+| Risk addressed | Unreviewed or unscanned code reaches a host; the evidence trail does not match what ran |
+| Type | Detective (evidence review) plus owner discipline. The pre-push gate (`hooks/pre-push`, `scripts/pre-push-check.sh`) checks each pushed commit, but there is no branch protection (R-039, free plan) and nothing technical blocks a run from an unpushed commit, so the control is not preventive |
+| Frequency | Each host run |
+| Mapping | CIS 4.1, 4.2; ISO 8.32, 8.9; CSF PR.PS-01 |
+| Evidence | Per run in the evidence log: commit SHA, CI run ID and its green time, check and real run times from Loki |
+
+## 2026-11-28: exception CM-01-E1 (B-58 round, E-148)
+
+| | |
+|---|---|
+| Date of event | 2026-11-28 |
+| What happened | B-58 firewall rollout: the `--check --diff` runs on all 7 hosts (15:00:24–15:03:29) ran from the uncommitted working tree, before commit `7f90fe6` (15:04:15). The real runs (CT 117 15:08:43 to VM 120 15:22:17) came after the commit but before the push (15:32:22) and before CI run 46126290273 was green |
+| Found by | Audit part 20, F-02; times from git and Loki in the E-148 addendum |
+| Impact | `git diff 7f90fe6 070bfc8 -- ansible scripts .github` is empty, so what ran equals the pushed, CI-green content. No host received unscanned code in the end; the order of steps broke the control |
+| Severity | Low (content matched; one occurrence) |
+| Remediation | Rule adopted 2026-11-28: host runs only from pushed code with CI green, times from git/Loki. Applied from round part 21 (E-149: real run on VM 120 only after the push and CI green) |
+| Status | Closed 2026-11-28; re-tested at each later host run |
