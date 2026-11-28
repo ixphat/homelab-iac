@@ -106,7 +106,7 @@ Superseded 2026-11-28 by the decision below: n8n runs no checks. Kept as the des
 
 Draft risk, to add to the register only if n8n is accepted:
 
-> **R-055 n8n automation server on VM 120 holds the CCM credentials (ADR-014)**
+> **R-nnn (future, number given when added) n8n automation server on VM 120 holds the CCM credentials (ADR-014)**
 > - **Asset**: the read-only API credentials (Tailscale policy, any later ones) and the n8n database
 > - **Threat**: n8n flaw (two CVSS 10 in January 2026) or stolen session gives code execution in the container and every stored credential
 > - **Weakness**: web UI with code-capable nodes; credentials decryptable with the key in the container's env
@@ -131,7 +131,7 @@ Nothing is built. If built as proposed: remove the C1 block and env file from `h
 Appended 2026-11-28; the sections above are unchanged except the status line, the *Decision* heading and a note under *If n8n is chosen anyway*.
 
 - **Accepted**: the controls are C1–C3 (C4 optional) as timers and CI, as in *Decision*. n8n runs none of them.
-- **n8n, for the owner's automation experience, as a read-only reporting layer only**: B-63 in the [CIS backlog](../cis-ig1-assessment.md#prioritized-backlog), design in a future ADR-015, where R-055 is drafted. It consumes existing outputs (repo evidence and roadmap, Loki, CI status) and sends a weekly compliance digest and reminders to Discord. It holds no pve, Tailscale, B2 or SSH credential, so the C2 argument above does not apply to it.
+- **n8n, for the owner's automation experience, as a read-only reporting layer only**: B-63 in the [CIS backlog](../cis-ig1-assessment.md#prioritized-backlog), design in a future ADR-015, where a future R-nnn is drafted. It consumes existing outputs (repo evidence and roadmap, Loki, CI status) and sends a weekly compliance digest and reminders to Discord. It holds no pve, Tailscale, B2 or SSH credential, so the C2 argument above does not apply to it.
 - Open decisions 2–5 settled: C1 runs daily in `homelab-check` on pve (GitHub workload identity noted as an unverified alternative); C3 fails the Monday run; C4 is built as a 14-day warning; the build is B-61. C2 stays B-52. Policy as code in CI is a separate item, B-62.
 
 ## Build notes 2026-11-28 (B-61, round part 23)
