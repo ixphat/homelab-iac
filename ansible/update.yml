@@ -1,5 +1,8 @@
 # Per guest (LXC or VM): snapshot -> apt -> service update -> health -> drop snapshot
 # Host name = role name; roles may add tasks/update.yml and tasks/health.yml
+- name: CM-01 guard
+  ansible.builtin.import_playbook: cm01-guard.yml
+
 - name: Update guests
   hosts: containers:vms
   serial: 1

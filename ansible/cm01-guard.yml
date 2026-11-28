@@ -1,0 +1,56 @@
+# ITGC-CM-01, preventive: imported first by host.yml, services.yml, update.yml and software-drift.yml.
+# Runs once on the controller (also in --check) and stops the run unless the tree is clean and HEAD == origin/main.
+# No git fetch here: compares to the local origin/main ref, so `git pull --ff-only` first.
+# Emergency only: -e cm01_override='<reason>' runs anyway; log it as a CM-01 exception (docs/audit).
+# hosts: all + delegate_to: a localhost play would be skipped by --limit
+- name: CM-01 guard (clean tree, HEAD == origin/main)
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Read git state on the controller # noqa: command-instead-of-module (git module cannot read status)
+      ansible.builtin.command:
+        cmd: git -C {{ playbook_dir | quote }} {{ item }}
+      loop:
+        - status --porcelain
+        - rev-parse HEAD
+        - rev-parse --verify origin/main
+      register: cm01_git
+      changed_when: false
+      failed_when: false # a git error leaves rc != 0, judged below
+      check_mode: false
+      run_once: true
+      delegate_to: localhost
+
+    - name: Set the verdict
+      ansible.builtin.set_fact:
+        cm01_problems: >-
+          {{ (['git failed: ' ~ (cm01_git.results | selectattr('rc', 'ne', 0) | map(attribute='stderr') | join('; '))]
+              if cm01_git.results | selectattr('rc', 'ne', 0) | list else [])
+           + (['uncommitted or untracked files'] if cm01_git.results[0].stdout else [])
+           + (['HEAD ' ~ cm01_git.results[1].stdout[:12] ~ ' != local origin/main ' ~ cm01_git.results[2].stdout[:12]]
+              if cm01_git.results[1].stdout != cm01_git.results[2].stdout else []) }}
+      run_once: true
+      delegate_to: localhost
+
+    - name: Stop unless the run is from origin/main (no fetch done; git pull --ff-only and check CI is green first)
+      ansible.builtin.assert:
+        that: cm01_problems | length == 0
+        fail_msg: >-
+          CM-01: {{ cm01_problems | join('; ') }}. Run only from a pushed, CI-green commit
+          (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>',
+          then log the exception in docs/audit/itgc-change-management-2026-11.md
+        quiet: true
+      when: cm01_override | default('') | trim | length == 0
+      run_once: true
+      delegate_to: localhost
+
+    - name: OVERRIDE IN USE, log this run as a CM-01 exception
+      ansible.builtin.debug:
+        msg:
+          - "!!!!!!!!!! CM-01 OVERRIDE: {{ cm01_override }} !!!!!!!!!!"
+          - "Problems ignored: {{ cm01_problems | join('; ') if cm01_problems else 'none' }}"
+          - "Add a CM-01-E<n> entry to docs/audit/itgc-change-management-2026-11.md (reason, commit, times from Loki)"
+      when: cm01_override | default('') | trim | length > 0
+      run_once: true
+      delegate_to: localhost

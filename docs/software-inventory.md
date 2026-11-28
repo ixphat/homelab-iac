@@ -79,8 +79,8 @@ Supported: `unknown` unless the repo proves it.
 | bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:433` | pve | yes: Debian 13 security updates (unattended-upgrades) |
-| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:576` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:436` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:579` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
 ## pip packages
 
@@ -119,7 +119,7 @@ Supported: `unknown` unless the repo proves it.
 | Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/main.yml:71` | caddy | unknown (R-004) |
 | Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/update.yml:9` | caddy | unknown (R-004) |
 | Pi-hole, `pihole -up` | latest at run time | unpinned | `ansible/roles/pihole/tasks/update.yml:2` | pihole | unknown (R-005) |
-| Proxmox VE (pve-no-subscription repo) | 9.x (asserted) | version | `ansible/host.yml:14` | pve | unknown (host.yml asserts major 9) |
+| Proxmox VE (pve-no-subscription repo) | 9.x (asserted) | version | `ansible/host.yml:17` | pve | unknown (host.yml asserts major 9) |
 
 ## OpenTofu
 

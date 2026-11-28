@@ -1,5 +1,8 @@
 # CIS 2.3, read-only: compare each host's software with ansible/software-baseline/<host>.txt
 # Refresh after a reviewed change: -e software_baseline_write=true (writes on the controller only)
+- name: CM-01 guard
+  ansible.builtin.import_playbook: cm01-guard.yml
+
 - name: Software drift check
   hosts: all
   gather_facts: false

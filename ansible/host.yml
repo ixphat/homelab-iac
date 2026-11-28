@@ -1,3 +1,6 @@
+- name: CM-01 guard
+  ansible.builtin.import_playbook: cm01-guard.yml
+
 - name: Proxmox host baseline
   hosts: pve
   become: true
