@@ -18,6 +18,9 @@ WRAPPERS = {"env", "exec", "command", "builtin", "nohup", "nice", "time", "timeo
             "setsid", "script", "busybox", "unshare", "eval", "source", "."}
 FIND_EXEC = {"-exec", "-execdir", "-ok", "-okdir"}  # find runs the words after these
 NO_RUN = {"--check", "-C", "--syntax-check", "--list-tasks", "--list-hosts", "--list-tags"}
+# Secret paths (A-02, E-154): ~/.ssh, gh config (token), rbw config/data, *.tfvars
+SECRET_PATH = re.compile(r"/\.ssh\b|(^|[\s'\"=])\.ssh/|\.config/gh\b|\.(config|cache|local/share)/rbw\b"
+                         r"|/run/user/[^/\s]+/rbw\b|\.tfvars\b")
 
 
 def deny(reason):
@@ -41,8 +44,8 @@ def program(seg):
 
 
 def check(cmd):
-    if re.search(r"/\.ssh\b|(^|[\s'\"=])\.ssh/", cmd):
-        deny("reading ~/.ssh is not allowed")
+    if SECRET_PATH.search(cmd):
+        deny("reading ~/.ssh, gh config, rbw files or *.tfvars is not allowed")
     segs = re.split(r"\$\(|[;&|()`\n{}]", cmd)
     for seg in segs:
         prog, words = program(seg)
@@ -55,6 +58,13 @@ def check(cmd):
             deny("tofu apply/destroy is run by the owner only")
         if prog == "git" and any(w.lower().startswith("core.sshcommand") for w in words):
             deny("git with core.sshCommand is owner-only")
+        # gh auth token / status -t / --show-token / git-credential and `git credential` print the repo+workflow token (A-02)
+        if prog == "gh" and words[1:2] == ["auth"] and any(
+                w in ("token", "git-credential") or w.startswith("--show-token") or re.fullmatch(r"-[A-Za-z]*t[A-Za-z]*", w)
+                for w in words[2:]):
+            deny("printing the gh token is owner-only")
+        if prog == "git" and len(words) > 1 and (words[1] == "credential" or words[1].startswith("credential-")):
+            deny("git credential prints the gh token; owner-only")
         if re.fullmatch(r"python[\d.]*", prog) and any(a == "-m" and (b == "ansible" or b.startswith("ansible."))
                                                        for a, b in zip(words, words[1:])):
             deny("python -m ansible is owner-only (ad-hoc Ansible)")

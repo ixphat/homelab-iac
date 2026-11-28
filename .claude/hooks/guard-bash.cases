@@ -64,3 +64,33 @@ A	cat scripts/test-guard-bash.sh
 A	ansible --version
 A	command -v ansible
 D	ansible localhost -m debug -a msg=x
+# A-02 (E-154): gh token printing, gh config, rbw files, *.tfvars, git credential
+D	gh auth token
+D	gh auth status -t
+D	gh auth status --show-token
+D	gh auth status -h github.com -t
+D	gh auth status -at
+D	env GH_PAGER=cat gh auth status --show-token
+D	bash -c 'gh auth token'
+D	/usr/bin/gh auth status --show-token=true
+D	echo host=github.com | gh auth git-credential get
+D	printf 'host=github.com' | git credential fill
+D	git credential-gh get
+D	cat ~/.config/gh/hosts.yml
+D	ls $HOME/.config/gh
+D	grep -r oauth /home/x/.config/gh/
+D	cat ~/.config/rbw/config.json
+D	ls ~/.local/share/rbw
+D	ls ~/.cache/rbw/
+D	ls /run/user/1000/rbw
+D	cat terraform/terraform.tfvars
+D	grep -r token terraform/*.tfvars
+A	gh auth status
+A	gh auth status --hostname github.com
+A	gh run view 46146664913 --log-failed
+A	gh run list -L 3
+A	gh pr list --state all
+A	ls ~/.config/ghostty
+A	git config --get credential.helper
+A	git commit -m "fix(claude): deny gh token and credential output"
+A	grep -n tfvars .gitignore
