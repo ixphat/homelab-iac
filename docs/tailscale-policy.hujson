@@ -44,15 +44,7 @@
 
 	// No "nodeAttrs": the default policy's "funnel" attribute is left out on purpose, so no device can use Funnel
 
-	// Kept from the default policy; unused (no device runs Tailscale SSH, pve uses OpenSSH)
-	"ssh": [
-		{
-			"action": "check",
-			"src":    ["autogroup:member"],
-			"dst":    ["autogroup:self"],
-			"users":  ["autogroup:nonroot", "root"],
-		},
-	],
+	// No "ssh" block: no device runs Tailscale SSH (pve uses OpenSSH), so the default policy's rule is left out
 
 	// Checked on save; a failing test blocks the change
 	"tests": [
@@ -97,11 +89,17 @@
 			"accept": ["192.168.1.15:443", "192.168.1.14:53"],
 			"deny": [
 				"tag:pve:22",
+				"tag:pve:443",
 				"tag:pve:8006",
 				"192.168.1.42:22",
-				"192.168.1.20:22",
+				"192.168.1.42:8006",
 				"192.168.1.15:22",
+				"192.168.1.14:22",
+				"192.168.1.14:80",
+				"192.168.1.20:22",
+				"192.168.1.20:8081",
 				"expertbook:22",
+				"fedora:22",
 			],
 		},
 		{"src": "ipad", "proto": "udp", "accept": ["192.168.1.14:53"]},
