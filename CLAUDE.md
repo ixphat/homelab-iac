@@ -23,7 +23,7 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 ## Blocked for the agent (`.claude/settings.json` deny/ask + `.claude/hooks/guard-bash.py`)
 Never work around a block, a hook or the auto-mode classifier (other tool, wrapper, script, path): stop and tell the owner. The agent runs as the owner and is not isolated (R-028); it edits, lints, runs `tofu plan` and `--check` only.
 - `ssh`, `scp`, `sftp`, `sshpass`, `rsync`, `git -c core.sshCommand`, `ssh-agent`, `ssh-add`, `sudo`/`su`: owner-only; the agent never holds a key.
-- Ad-hoc Ansible (`ansible`, `ansible-console`, `ansible-pull`, `python -m ansible`): owner-only, the CM-01 guard does not cover it (`ansible --version` allowed).
+- Ad-hoc Ansible (`ansible`, `ansible-console`, `ansible-pull`, `python -m ansible`): owner-only, the CM-01 guard does not cover it (`ansible --version` denied too).
 - Reading `~/.ssh`, rbw's files, gh config, `*.tfvars`, `*.tfstate*`: secrets.
 - `rbw`, `scripts/rbw-*`, the B2 key and USB copy scripts, `restic`, `b2`, `cryptsetup`, `mount`: credential or disk tools.
 - `tofu apply`/`destroy`: the agent runs plan and summarizes it; the owner applies.

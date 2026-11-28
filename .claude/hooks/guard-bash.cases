@@ -61,7 +61,6 @@ A	python3 -m pytest -q
 A	grep -rn rsync docs/
 A	git commit -m "fix(claude): block rsync, sshpass and ad-hoc ansible"
 A	cat scripts/test-guard-bash.sh
-A	ansible --version
 A	command -v ansible
 D	ansible localhost -m debug -a msg=x
 # A-02 (E-154): gh token printing, gh config, rbw files, *.tfvars, git credential
