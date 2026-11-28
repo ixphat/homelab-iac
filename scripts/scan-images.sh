@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Scan every image in the software inventory with Grype; print a Markdown table of counts by severity.
-# Report-only (CIS 7.1, docs/vulnerability-management.md): always exits 0, a failed scan shows as ERROR.
-# Usage: scripts/scan-images.sh <path to grype>
+# Report-only (CIS 7.1, docs/vulnerability-management.md): exits 0, a failed scan shows as ERROR.
+# --gate (Monday CI, ADR-014 C3): exit 1 on a fixable Critical without a row in docs/vuln-triage/ignore.md,
+# an expired row, or a failed scan. AS_OF=YYYY-MM-DD sets "today" for tests.
+# Usage: scripts/scan-images.sh <path to grype> [--gate]
 set -uo pipefail
 grype=${1:?path to grype}
+gate=${2:-}
 root=$(dirname "$0")/..
+today=${AS_OF:-$(date +%F)}
+found=$(mktemp); trap 'rm -f "$found"' EXIT
 sev='Critical High Medium Low Negligible Unknown'
 
 echo "| Image | ${sev// / | } | Fix available |"
@@ -14,11 +19,34 @@ python3 "$root/scripts/software-inventory.py" --images | while read -r ref; do
   if ! out=$("$grype" "registry:$ref" -o json -q 2>/dev/null); then
     echo "| $name | ERROR |  |  |  |  |  |  |"
     echo "::warning::grype failed on $name" >&2
+    echo "$name	SCAN-FAILED" >> "$found"
     continue
   fi
+  jq -r --arg img "$name" '[.matches[].vulnerability | select(.severity == "Critical" and .fix.state == "fixed") | .id]
+    | unique[] | "\($img)\t\(.)"' <<<"$out" >> "$found"
   row=$(jq -r --arg sev "$sev" '[.matches[].vulnerability] as $v
     | ($sev | split(" ") | map(. as $s | [$v[] | select(.severity == $s)] | length))
       + [[$v[] | select(.fix.state == "fixed")] | length] | map(tostring) | join(" | ")' <<<"$out")
   echo "| $name | $row |"
 done
+
+# Gate: ignore.md rows are "| id | image | basis | expires | note |"; every problem is one ::error:: line
+problems=$(awk -F'\t' -v today="$today" '
+  FNR == NR { if ($0 ~ /^\| [A-Z]/ && $0 !~ /^\| Vulnerability /) { split($0, c, / *\| */)
+      ok[c[3] "\t" c[2]] = c[5]
+      if (c[4] !~ /^(R-[0-9][0-9][0-9]|N\/A|SLA)$/ || c[5] !~ /^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)
+        print "::error::bad basis or date in docs/vuln-triage/ignore.md: " $0
+      if (c[5] < today) print "::error::expired " c[4] " row in docs/vuln-triage/ignore.md (" c[5] "): " c[2] " on " c[3] }
+    next }
+  $2 == "SCAN-FAILED" { print "::error::scan failed on " $1 " (gate fails closed)"; next }
+  !(($1 "\t" $2) in ok) { print "::error::fixable Critical " $2 " on " $1 " has no row in docs/vuln-triage/ignore.md" }
+' "$root/docs/vuln-triage/ignore.md" "$found")
+echo
+if [ -n "$problems" ]; then
+  echo "Gate (as of $today): $(grep -c . <<<"$problems") problem(s)"
+  [ "$gate" = --gate ] && { echo "$problems" >&2; exit 1; }
+  echo "${problems//::error::/::warning::}" >&2 # push/PR: report only
+else
+  echo "Gate (as of $today): every fixable Critical has an unexpired row in docs/vuln-triage/ignore.md"
+fi
 exit 0
