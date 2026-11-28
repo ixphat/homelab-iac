@@ -26,6 +26,7 @@ jobs:
           tar xzf gl.tgz gitleaks
       - name: Scan all commits
         run: ./gitleaks git --redact --verbose .
+      - run: scripts/vault-encrypted-check.sh HEAD # A-06: every vault.yml blob in all history is encrypted (prints SHA + ok only)
 
   terraform:
     runs-on: ubuntu-24.04
@@ -108,6 +109,7 @@ jobs:
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
       - run: ../scripts/test-guard-bash.sh # R-028: agent Bash guard blocks and allows its fixture cases
       - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
+      - run: ../scripts/test-vault-encrypted-check.sh # A-06: a plaintext vault.yml in a middle commit fails the check
       - name: CM-01 guard still runs with --tags (F-01, parse only, no host contact)
         run: |
           for pb in host services update software-drift; do

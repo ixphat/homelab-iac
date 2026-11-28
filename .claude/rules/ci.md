@@ -17,6 +17,7 @@ Human doc: [vulnerability-management](../../docs/vulnerability-management.md), [
 
 - Monday CI (ADR-014): image-scan fails on a fixable Critical without an unexpired row in docs/vuln-triage/ignore.md (rows keyed to image:tag; basis R-nnn, N/A or SLA; an N/A row must link its triage note; an image bump drops or redoes its rows). The roadmap step fails on overdue items and warns on items due within 14 days. Push/PR runs only report.
 - CI tools are release binaries pinned by version + SHA-256 (or pip `==`); never a floating action tag. The pre-push gate runs the same checks locally (scripts/pre-push-check.sh).
+- Vault encryption: `scripts/vault-encrypted-check.sh` runs on all history in CI and on the pushed range in the pre-push gate (A-06); fixture test `scripts/test-vault-encrypted-check.sh`.
 - After a later commit, rerun `software-inventory.py --check` on the final commit: commits shift its line references.
 - CI also runs `scripts/test-guard-bash.sh` (cases in `.claude/hooks/guard-bash.cases`) and `scripts/test-scan-gate.sh` (stub grype, fixtures built from ignore.md). A guard change adds a case.
 - CI and the pre-push gate run `scripts/policy-check.sh` (B-62, Conftest, Rego in `policy/`, mappings in docs/compliance/policy-as-code.md): a rule change adds a pass and a fail test; an accepted finding goes in `policy/exceptions.yaml` with R-nnn/ADR-nnn and an expiry, never a loosened rule.

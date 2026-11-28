@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Checks one commit before it is pushed (run by hooks/pre-push); any failure stops the push.
+# Checks the tip commit of a push (run by hooks/pre-push); gitleaks and the vault check also cover every commit in the range.
+# Any failure stops the push.
 # Runs in a temporary worktree of that commit, so uncommitted files can't hide or cause a failure.
 # Manual run: scripts/pre-push-check.sh HEAD origin/main..HEAD
 set -euo pipefail
 commit=$1
-range=${2:-$1} # commits for gitleaks (git log syntax)
+range=${2:-$1} # commits for gitleaks and the vault check (git log syntax)
 
 for tool in python3 ansible-lint shellcheck gitleaks tofu conftest; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
@@ -22,6 +23,9 @@ step() { echo "pre-push: $*" >&2; }
 step "vault.yml header"
 # shellcheck disable=SC2016 # the literal header text, not a variable
 [ "$(head -c 14 ansible/group_vars/all/vault.yml)" = '$ANSIBLE_VAULT' ] || { echo "vault.yml is not encrypted" >&2; exit 1; }
+step "vault files encrypted in every commit of $range"
+# shellcheck disable=SC2086 # range is git log syntax, several words
+scripts/vault-encrypted-check.sh $range
 step "generators --check"
 for gen in software-inventory evidence-index roadmap compliance-sync; do python3 "scripts/$gen.py" --check; done
 step "tailscale policy"
