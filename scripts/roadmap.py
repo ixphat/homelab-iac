@@ -56,7 +56,10 @@ def src(path, line):
 
 
 def first_due(text):
-    m = min(DUE.finditer(text), key=lambda m: m.group(2), default=None)
+    # F-09: the earliest deadline wins; an "after" (start) date counts only when the row has no deadline
+    found = list(DUE.finditer(text))
+    deadlines = [m for m in found if m.group(1).lower() != "after"]
+    m = min(deadlines or found, key=lambda m: m.group(2), default=None)
     return (m.group(2), m.group(1).lower()) if m else (None, None)
 
 
@@ -220,7 +223,8 @@ def render(asof):
 
 
 def main():
-    assert first_due("Opened 2026-11-21, expires on 2027-11-16, after Thu 2026-11-26") == ("2026-11-26", "after")
+    assert first_due("Opened 2026-11-21, expires on 2027-11-16, after Thu 2026-11-26") == ("2027-11-16", "expires")
+    assert first_due("Left: run after 2026-11-26 06:14") == ("2026-11-26", "after")
     assert first_due("Done 2026-11-23 (E-119)") == (None, None)
     assert plain("**a** | [b](c.md) `d`") == "a / b d"
     assert not re.search(ADR_OPEN, "- Status: Accepted 2026-11-24: built. Was Proposed")

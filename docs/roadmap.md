@@ -10,17 +10,16 @@ None.
 
 ## Next 14 days
 
-| Date | Item | Status | Source |
-|---|---|---|---|
-| after 2026-11-26 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:92](cis-ig1-assessment.md?plain=1#L92) |
-| after 2026-11-26 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
+None.
 
 ## Later
 
 | Date | Item | Status | Source |
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:144](cis-ig1-assessment.md?plain=1#L144) |
+| due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:92](cis-ig1-assessment.md?plain=1#L92) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:109](cis-ig1-assessment.md?plain=1#L109) |
+| due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
 | expires 2026-12-21 | R-040: ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception,… | Accept (expires 2026-12-21) | [risk-register.md:64](risk-register.md?plain=1#L64) |
 | expires 2026-12-21 | R-041: immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | Accept (expires 2026-12-21) | [risk-register.md:65](risk-register.md?plain=1#L65) |
 | expires 2026-12-21 | R-042: syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception,… | Accept (expires 2026-12-21) | [risk-register.md:66](risk-register.md?plain=1#L66) |
