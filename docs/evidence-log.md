@@ -8,7 +8,7 @@ Reserved IDs (never use): E-133 (B-02), B-27.
 
 Update 2026-11-27: R-049 is no longer reserved (advisor decision). It was held for a risk that was never written; the finding first proposed as R-049 became R-050 (E-134 addendum). No entry uses R-049.
 
-Update 2026-11-28: INC-004 is no longer reserved (owner decision). It was held for a QEMU rollback at the 2026-11-22 home visit that was never needed (E-089); no incident uses INC-004.
+Update 2026-11-28: INC-004 is no longer reserved (owner decision). It was held for a QEMU rollback at the 2026-11-22 home visit that was never needed (E-089); no incident uses INC-004. It is skipped, like R-049 (audit part 20, F-12): the next incident is INC-005.
 
 | ID | Date | Safeguard / risk | Check | Method | Result |
 |---|---|---|---|---|---|
