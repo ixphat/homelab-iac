@@ -1,7 +1,7 @@
 #!/bin/bash
 # Managed by Ansible. Off-site restic backup to Backblaze B2 (ADR-012)
 # Usage: offsite-backup backup | check | window
-#   backup: create the repo if missing, back up, apply retention (no prune)
+#   backup: back up, apply retention (no prune); the repo must exist (init is manual, ADR-012)
 #   check:  prune, then read back 5% of the data
 #   window: exit 1 inside the 02:00-03:30 backup window (systemd ExecCondition: skip, not fail)
 set -euo pipefail
@@ -13,14 +13,8 @@ case ${1:-} in
     (( 10#$now < 200 || 10#$now >= 330 ))
     ;;
   backup)
-    # Exit code 10 = no repo yet (restic >= 0.17); anything else (network, wrong password) fails the run
-    rc=0
-    restic cat config >/dev/null || rc=$?
-    if (( rc == 10 )); then
-      restic init
-    elif (( rc != 0 )); then
-      exit "$rc"
-    fi
+    # Missing repo (exit 10) fails like any other error: a wrong URL must not start a new repo
+    restic cat config >/dev/null
     restic backup --host {{ inventory_hostname }} --tag daily \
 {% for e in offsite_backup_excludes %}
       --exclude '{{ e }}' \

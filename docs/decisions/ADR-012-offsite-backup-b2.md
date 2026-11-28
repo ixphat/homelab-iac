@@ -46,7 +46,7 @@ VM 120 is the one host that reads both sources: `/opt/backups` is on VM 120's ow
 
 | Job | When | What |
 |---|---|---|
-| `offsite-backup` | Daily 04:30 + up to 15 min, `Persistent=true` | Create the repo if missing (restic exit code 10 only), `backup`, `forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6` |
+| `offsite-backup` | Daily 04:30 + up to 15 min, `Persistent=true` | Check the repo exists (`restic cat config`, any error fails; init is manual, amendment 2026-11-28), `backup`, `forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6` |
 | `offsite-check` | Sunday 10:00 + up to 15 min | `prune`, then `check --read-data-subset 5%` |
 
 - Both refuse to start inside 02:00–03:30 (`ExecCondition`: skipped, not failed), so a `Persistent` catch-up after a reboot can't run in the backup window. `TimeoutStartSec=20h` ends a hung run before 02:00.
@@ -114,3 +114,6 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 - The web UI offers only Read Only / Read and Write / Write Only, so the key was made with the native API `b2_create_key` (v4), authorised once with a freshly generated master key that was not stored.
 - The web console doesn't list this key (owner-observed 2026-11-28; the key works and the API lists it). Make, list and revoke it with `scripts/b2-keys.sh create | list | delete <name>` (asks for a master key, prints names and capabilities, never key IDs). In an incident, `delete vm120-offsite-backup-files` replaces "delete the application key in B2" in *Rollback*.
 - Rollback: put the previous key's values back in vault and re-run `services.yml --limit docker`. The old key is deleted once the new one is proven (E-147).
+
+## Amendment 2026-11-28 (audit part 20, F-03)
+- `offsite-backup` no longer runs `restic init` when the repo is missing (restic exit code 10). A missing repo now fails the run like any other error, so a wrong repo URL or a deleted bucket alerts (JobFailed, healthchecks) instead of silently starting a new, empty repo. Init stays a manual step (done once, E-142).
