@@ -92,6 +92,8 @@ jobs:
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
+      - run: ../scripts/test-guard-bash.sh # R-028: agent Bash guard blocks and allows its fixture cases
+      - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
       - run: python3 ../scripts/tailscale-policy-check.py ../docs/tailscale-policy.hujson # B-57: HuJSON parses, tests block kept (no token, no API)
       - name: Tailscale policy check fails without the tests block # F-06
         run: |
