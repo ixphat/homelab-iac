@@ -32,3 +32,13 @@ Append-only: new entries go at the end with their date; earlier entries are not 
 | Severity | Low (content matched; one occurrence) |
 | Remediation | Rule adopted 2026-11-28: host runs only from pushed code with CI green, times from git/Loki. Applied from round part 21 (E-149: real run on VM 120 only after the push and CI green) |
 | Status | Closed 2026-11-28; re-tested at each later host run |
+
+## 2026-11-28: update, control now preventive + detective (B-61 round, part 23)
+
+| | |
+|---|---|
+| Change | `ansible/cm01-guard.yml` is imported as the first play of every site playbook (`host.yml`, `services.yml`, `update.yml`, `software-drift.yml`). It runs once on the controller, also under `--check`, and stops the run before any host task unless `git status --porcelain` is empty (no uncommitted or untracked files) and `HEAD` equals the local `origin/main` ref |
+| Type | Preventive (the guard) plus detective (evidence review as above). The guard does **not** `git fetch`: it trusts the local `origin/main`, so the owner runs `git pull --ff-only` first and still confirms the CI run is green; a missing `origin/main` ref or a git error also stops the run |
+| What it does not cover | CI status (no token on the controller, ADR-011), `tofu apply` (covered by the CLAUDE.md rule: clean, up-to-date main), playbooks run with a hand-edited copy outside the repo |
+| Exception path | `-e cm01_override='<reason>'` (emergency only, e.g. a fix that must land before CI can run). The run continues with a loud warning that names the reason and the problems ignored. Each use is logged here as a new **CM-01-E&lt;n&gt;** entry (reason, commit, times from git and Loki); a run with an override and no entry is itself a finding |
+| Test | 2026-11-28, scratch clone, `--check --limit` on an unreachable fake host (no real host): clean tree and HEAD = origin/main → later play runs; uncommitted change, untracked file, HEAD ahead of origin/main, no origin/main ref → stopped before the later play (exit 2); override → warning, later play runs; blank override → stopped. `ansible-lint` production passes |

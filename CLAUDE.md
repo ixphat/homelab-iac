@@ -62,6 +62,8 @@ OpenTofu (bpg/proxmox) + Ansible for a Proxmox homelab. Two admin PCs, each with
 - Never run tofu apply/destroy yourself; run plan and summarize the result for me to review first
 - tofu state is committed, encrypted with TF_VAR_state_passphrase (enforced); apply only from a clean, up-to-date main (`git pull --ff-only`), then commit and push terraform.tfstate at once (two PCs, no locking; never merge state by hand). Token comes from env PROXMOX_VE_API_TOKEN; `tofu init` also needs TF_VAR_state_passphrase (encryption block), so read the passphrase before init (`scripts/rbw-tofu init` does it)
 - Always run ansible-playbook with --check --diff first; I run the real playbook myself
+- CM-01 guard (`ansible/cm01-guard.yml`, first play of host/services/update/software-drift.yml): stops every run, `--check` too, unless the tree is clean and HEAD == the local origin/main (no fetch: `git pull --ff-only` first, CI green); emergency only `-e cm01_override='<reason>'`, then a CM-01-E<n> entry in docs/audit/itgc-change-management-2026-11.md
+- Monday CI (ADR-014): image-scan fails on a fixable Critical without an unexpired row in docs/vuln-triage/ignore.md (rows keyed to image:tag, basis R-nnn/N/A/SLA; an image bump drops or redoes its rows); the roadmap step fails on overdue and warns on items due within 14 days. Push/PR runs only report
 - Never hardcode secrets; use tfvars or ansible-vault
 - Never paste secret values into the chat (INC-002); to ask about vault entries show key names only, to compare secrets use hashes
 - Never create a secret with echo/printf of a typed string in a shell (`$`, `!` get expanded, INC-001); generate it in Vaultwarden, copy it to paper, and test the stored copy at once
