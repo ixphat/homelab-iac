@@ -67,6 +67,7 @@ None.
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:148](cis-ig1-assessment.md?plain=1#L148) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
+| B-61: Build ADR-014 checks C1, C3, C4 (ADR-014, advisor 2026-11-28). C1: Tailscale live policy… | Open | [cis-ig1-assessment.md:150](cis-ig1-assessment.md?plain=1#L150) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
