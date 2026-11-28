@@ -62,7 +62,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TB2 | R | Tailnet clients all appear as .13 | Tailscale logs in the admin console | R-006: per-device attribution lost in app logs |
 | TB2 | E | LAN host reaches an admin PC | No LAN → PCs grant since B-30 (2026-11-23) | Removed: E-102 showed no LAN host has a route to 100.64.0.0/10 (the router's WAN is in that range), so the grant carried nothing; Syncthing works because the PC dials VM 120 (removed, still 100% synced: E-103). The earlier "fact" that the LAN reached every PC port was not reproduced (E-102). If a LAN route via CT 113 is ever added, a grant would be needed again |
 | TB3 | S/T | IoT device spoofs ARP/DNS, intercepts LAN traffic | Owner's devices use Pi-hole over WireGuard; HTTPS to Caddy | Flat LAN (R-027); plain HTTP on Caddy → backend legs (B-21); router admin default password (R-026) |
-| TB3 | E | LAN device attacks guest SSH | Key-only SSH on all guests (CIS 4.3/4.6); pve 22/8006 tailnet only (B-10); CT nftables default drop | CT/VM SSH open to the whole LAN; root login by key on CTs (B-28, ADR-007); VM 120 has no host INPUT filter (its SSH listens on IPv4 LAN only, B-16) |
+| TB3 | E | LAN device attacks guest SSH | Key-only SSH on all guests (CIS 4.3/4.6); pve 22/8006 tailnet only (B-10); CT nftables default drop | Root login by key on CTs (B-28, ADR-007). Since 2026-11-28 guest SSH only from CT 113 and VM 120 default-drop input (B-58, E-148) |
 | TB3 | D | LAN flood / rogue DHCP | DHCP pool outside the static range; static guest IPs | Household and servers share one broadcast domain (B-20, B-25) |
 | TB4 | S | Bypass Authelia by calling a backend directly | CT nftables and DOCKER-USER allow backend ports only from Caddy (.15) | Same-LAN spoofing of .15 not prevented (B-20) |
 | TB4 | T/I | Read or alter traffic between Caddy and a backend | TLS only to Authelia (pinned `backend_cert`) | Every other leg plain HTTP (B-21); Caddy sees all plaintext and its plugin build is unsigned (R-004) |
@@ -87,20 +87,21 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 | pve | 8006/tcp | PVE GUI/API | tailnet (PCs); CT 116 (pve-exporter) | same |
 | pve | 9100/tcp | node_exporter | CT 116 only (systemd IPAddressAllow + pve firewall) | roles/node_exporter |
 | pve | other (e.g. 111, 3128) | Proxmox defaults | dropped by the host firewall (default DROP); **unverified** which of them listen | pve-firewall-plan.md |
-| CT 113 | 22/tcp | OpenSSH (root, key) | LAN; tailnet arrives on lo (userspace) | roles/firewall, inventory |
+| CT 113 | 22/tcp | OpenSSH (root, key) | tailnet only: arrives on lo (userspace); LAN dropped (B-58) | roles/firewall, inventory |
 | CT 113 | 41641/udp | WireGuard | anywhere that can reach it (LAN; the internet only via NAT traversal) | inventory |
-| CT 114 | 22/tcp, 53/tcp+udp | SSH, DNS | LAN | inventory |
+| CT 114 | 22/tcp, 53/tcp+udp | SSH (CT 113 only, B-58), DNS (LAN) | as stated | inventory |
 | CT 114 | 80/tcp | Pi-hole web | Caddy only | inventory |
-| CT 115 | 22, 80, 443/tcp | SSH, Caddy | LAN | inventory, caddy_proxies |
-| CT 116 | 22/tcp | SSH | LAN | roles/firewall |
+| CT 115 | 22, 80, 443/tcp | SSH (CT 113 only, B-58), Caddy (LAN) | as stated | inventory, caddy_proxies |
+| CT 116 | 22/tcp | SSH | CT 113 only (B-58) | roles/firewall |
 | CT 116 | 3000/tcp | Grafana | Caddy only | inventory |
 | CT 116 | 3100/tcp | Loki push (TLS) | pve + guests (`loki_senders`; .13 carries tailnet clients, R-035) | inventory |
 | CT 116 | 9090, 9093, 9115, 9221 | Prometheus, Alertmanager, blackbox, pve-exporter | localhost only | roles/monitoring |
-| CT 117 | 22/tcp, 8080/tcp | SSH (LAN), Gatus (Caddy only) | as stated | inventory |
-| CT 118 | 22/tcp | SSH | LAN | roles/firewall |
+| CT 117 | 22/tcp, 8080/tcp | SSH (CT 113 only, B-58), Gatus (Caddy only) | as stated | inventory |
+| CT 118 | 22/tcp | SSH | CT 113 only (B-58) | roles/firewall |
 | CT 118 | 9091/tcp | Authelia (TLS) | Caddy only | inventory |
 | CT 118 | 9959/tcp | Authelia metrics | CT 116 only | inventory |
-| VM 120 | 22/tcp | OpenSSH (phat, key) | LAN (no host INPUT filter); IPv6 off (B-16) | roles/docker, B-16 |
+| VM 120 | 22/tcp | OpenSSH (phat, key) | CT 113 only (default-drop input, B-58); IPv6 off (B-16) | roles/firewall, B-16 |
+| VM 120 | 9100/tcp | node_exporter | CT 116 only (nftables + systemd IPAddressAllow) | roles/node_exporter, inventory |
 | VM 120 | 2283, 2284, 8081, 8082, 8083 | Immich ×2, Vaultwarden, ezBookkeeping, Homepage | Caddy only (DOCKER-USER) | roles/docker, caddy_proxies |
 | VM 120 | 22000/tcp+udp | Syncthing sync | LAN (`docker_lan_ports`) | inventory |
 | VM 120 | 8384/tcp | Syncthing GUI | localhost (SSH tunnel) | CLAUDE.md, roles/syncthing |

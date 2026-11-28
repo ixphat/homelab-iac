@@ -129,7 +129,7 @@ Updated 2026-11-27 (advisor decision): the order below is agreed, and B-57 to B-
 |---|---|---|---|---|
 | 1 | **B-56**: files-only B2 key for VM 120 | Medium | Small (owner in the B2 console) | Existing |
 | 2 | **B-57**: narrow the tailnet → LAN grant (phone: `.15:443`, `.14:53` only); add policy `tests` that deny the phone port 22; device approval on; quarterly live-vs-repo policy compare kept under `docs/evidence/` | Medium | Small (repo + console paste) | Done (2026-11-28, E-146) |
-| 3 | **B-58**: guest SSH only from `.13` (N-4); default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (lockout risk: `pct enter` and the VM 120 console ready first) | Open (2026-11-27) |
+| 3 | **B-58**: guest SSH only from `.13` (N-4); default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (lockout risk: `pct enter` and the VM 120 console ready first) | Done (2026-11-28, E-148) |
 | 4 | **B-52**: daily access-drift alert (pve users, tokens, ACLs, key fingerprints) | Medium | Medium | Existing |
 | 5 | **B-21**: TLS on the Caddy → backend legs | Medium | Large | Existing (plan) |
 | 6 | **B-28**: sudo user and no root SSH on the CTs | Medium | Medium | Existing (phase 1 on CT 117) |
@@ -165,5 +165,7 @@ Sections 1–3 and 5 are unchanged; section 4 was updated with the advisor decis
 | N-5 | Open: first step of B-56 | — |
 
 Update 2026-11-28 (E-147): N-5 closed. VM 120's old key `homelab-offsite` had 18 capabilities incl. `writeBuckets`, `writeBucketLifecycleRules` and `deleteFiles`; replaced by the files-only key `vm120-offsite-backup-files` (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`) and deleted. The B2 key row in the least-privilege table is done (B-56).
+
+Update 2026-11-28 (E-148): B-58 done. Guest SSH is accepted only from CT 113 (`.13`) on every CT and on VM 120; VM 120 has a default-drop input filter (`inet homelab`) beside Docker's own tables. The tenet 3 row "Guest SSH open to the whole LAN" is closed. N-4 confirmed from the guests' side: in 30 days of Loki logs every guest login came from `.13`.
 
 - 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventory.md#github-third-party-access-review) 5.3).
