@@ -1,0 +1,69 @@
+# B-62 compliance policy as code (E-152), 2026-11-28, ExpertBook (Fedora WSL), agent run
+
+## 1. Conftest 0.71.1 release binary (latest per github.com/open-policy-agent/conftest/releases/latest)
+checksums.txt line: c3f6b2a753bd56e377a1e51a95ae3e057f926f2e9139f7d5b5dfbbaf810f7985  conftest_0.71.1_Linux_x86_64.tar.gz
+sha256sum -c --ignore-missing checksums.txt -> conftest_0.71.1_Linux_x86_64.tar.gz: OK
+conftest --version -> Conftest: 0.71.1, OPA: 1.21.1. No checksums.txt.sig in the release (HTTP 404): checksum only, no signature
+
+## 2. CI run 46142620873 (commits cab4c62 + b6898f9, pushed 2026-11-28 12:01:34Z, green 12:04:15Z), job policy
+ct.tgz: OK
+28 tests, 28 passed (conftest verify); repo: exceptions 2/2, pins 166/166, guests 7/7, secrets 18/18 passed
+(first layout: one conftest test per namespace; the warning commit replaced it with one combined run, sections 3-5)
+
+## 3. Green run on the repo, combined layout (scripts/policy-check.sh, ~0.2 s wall time)
+
+34 tests, 34 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+
+12 tests, 12 passed, 0 warnings, 0 failures, 0 exceptions
+exit=0
+
+## 4. Red run: scratch worktree of b6898f9 + the policy files below, one break per rule
+- services.yml: firewall role removed from the Gatus play (HL-03)
+- terraform/caddy.tf: unprivileged = false (HL-04)
+- vaultwarden_image: @sha256 digest removed (HL-01)
+- gatus defaults: demo_db_password: hunter2 appended (HL-05)
+- policy/exceptions.yaml: every expiry set to 2026-11-01 (expired rows fail; their HL-02 findings come back)
+
+
+34 tests, 34 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::error::HL-05 (CIS 5.2): demo_db_password in ansible/roles/gatus/defaults/main.yml is not a {{ vault_* }} reference or an env var name
+::error::HL-03 (CIS 4.4): guest gatus has no play in services.yml that applies roles/firewall
+::error::HL-04 (CIS 4.1): container caddy is not unprivileged
+::error::expired exception (2026-11-01): HL-02 on Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false), basis ADR-008
+::error::expired exception (2026-11-01): HL-02 on Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false), basis ADR-008
+::error::expired exception (2026-11-01): HL-02 on Pi-hole, `pihole -up`, basis R-005
+::error::expired exception (2026-11-01): HL-02 on https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh, basis R-005
+::error::expired exception (2026-11-01): HL-02 on tailscale (pkgs.tailscale.com), basis R-053
+::error::HL-01 (CIS 2.2, 7.4): image docker.io/vaultwarden/server is tag only, not pinned by digest (ansible/roles/vaultwarden/defaults/main.yml:2)
+::error::HL-02 (CIS 2.2): Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) is unpinned (ansible/roles/caddy/tasks/main.yml:71)
+::error::HL-02 (CIS 2.2): Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) is unpinned (ansible/roles/caddy/tasks/update.yml:9)
+::error::HL-02 (CIS 2.2): Pi-hole, `pihole -up` is unpinned (ansible/roles/pihole/tasks/update.yml:2)
+::error::HL-02 (CIS 2.2): https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh is unpinned (ansible/roles/pihole/tasks/main.yml:43)
+::error::HL-02 (CIS 2.2): tailscale (pkgs.tailscale.com) is unpinned (ansible/roles/tailscale/tasks/main.yml:25)
+
+19 tests, 5 passed, 0 warnings, 14 failures, 0 exceptions
+exit=1
+
+## 5. Exception warnings: EXCEPTIONS=<fixture> scripts/policy-check.sh
+Fixture = policy/exceptions.yaml with the first row's expiry set to today + 5 days (2026-12-03), plus an
+HL-01 row for an image not in the repo (unused) and an HL-03 row expired 2026-11-01
+
+
+34 tests, 34 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::warning::exception expires within 14 days (2026-12-03): HL-02 on https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh, basis R-005
+::warning::unused exception (no finding matches it, remove the row): HL-01 on docker.io/library/not-in-repo, basis R-005
+::error::expired exception (2026-11-01): HL-03 on oldguest, basis R-005
+
+12 tests, 9 passed, 2 warnings, 1 failure, 0 exceptions
+exit=1
+
+Same fixture without the expired row: 2 warnings, 0 failures, exit=0 (warnings never fail the run)
+
+## 6. Overlap check
+gitleaks 8.30.1 'dir' on the red gatus defaults file (with demo_db_password: hunter2): no leaks found
+checkov 3.4.5 --list (ansible, github_actions, terraform): no check for image digests, download checksums, firewall role coverage or unprivileged CTs
+checkov -d . --framework github_actions after the new policy job: Passed 236, Failed 0
+
+## 7. Open items
+- Fedora PC: install conftest 0.71.1 (same checksum) in ~/.local/bin before its next push; the pre-push gate refuses without it
+- HL-05 checks only string values directly under a secret-named key; a nested map such as authelia_secrets.<name>.value is not checked

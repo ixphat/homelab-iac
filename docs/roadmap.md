@@ -67,7 +67,6 @@ None.
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:148](cis-ig1-assessment.md?plain=1#L148) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
-| B-62: Compliance policy as code in CI (advisor 2026-11-28): 3–5 rules mapped to CIS safeguards… | Open | [cis-ig1-assessment.md:151](cis-ig1-assessment.md?plain=1#L151) |
 | B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:152](cis-ig1-assessment.md?plain=1#L152) |
 | B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md:153](cis-ig1-assessment.md?plain=1#L153) |
 | B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |

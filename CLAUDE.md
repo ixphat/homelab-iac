@@ -29,6 +29,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - `ansible-playbook` without `--check` (localhost CI tests excepted): the owner runs the real playbook; every playbook asks first.
 - `git push`, `gh api`, `gh pr merge`, `gh release`, `gh repo edit`: ask the owner.
 - The hook uses `onFailure: block` (needs Claude Code >= 2.1.295): on the Fedora PC check `claude --version` at its next use (E-151). Hook cases: `.claude/hooks/guard-bash.cases`, run in CI.
+- Fedora PC, before its next push: conftest 0.71.1 in `~/.local/bin` (release SHA-256 in `.github/workflows/security.yml`), or the pre-push gate refuses (E-152).
 - Changes to `.claude/settings.json` or `.claude/hooks/`: show the full diff and wait for the owner's explicit OK before writing.
 
 ## Hard rules
