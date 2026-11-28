@@ -111,6 +111,8 @@ Same review, outside GitHub: every `authorized_keys` file (all users, all hosts)
 
 Cloudflare API token `caddy-ixphat-dns` (Cloudflare dashboard → API Tokens, names only): still Zone `Read` + DNS `Edit` on `ixphat.xyz` only. No expiry and no IP filter are accepted ([zero trust assessment](zero-trust-gap-assessment.md#6-owner-check-results-2026-11-27-appended) N-3, advisor 2026-11-27); this check is their control.
 
+Backblaze B2 application keys: the owner runs `scripts/b2-keys.sh list` (typed master key; the web console doesn't list keys made with the v4 API, E-147). Expected exactly `vm120-offsite-backup-files` (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`) and `usb-offline-readonly`, both on the one bucket; anything else is revoked (advisor decision after round 2026-11-28 part 18).
+
 1. Owner screenshots https://github.com/settings/installations, so the installation total is owner-observed, not agent-reported. Screenshots stay out of the repo.
 1. Revoke anything not needed; never used in the quarter = not needed.
 2. Record counts before → after per row, no app names, no e-mail addresses: one line in the review log below and one evidence entry; keep the output under `docs/evidence/`.
