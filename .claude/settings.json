@@ -35,11 +35,15 @@
       "Read(./**/*.tfvars)",
       "Read(./**/*.tfstate*)",
       "Bash(b2:*)",
-      "Bash(su:*)"
+      "Bash(su:*)",
+      "Bash(sshpass:*)",
+      "Bash(rsync:*)",
+      "Bash(ansible:*)",
+      "Bash(ansible-console:*)",
+      "Bash(ansible-pull:*)"
     ],
     "ask": [
       "Bash(ansible-playbook:*)",
-      "Bash(ansible:*)",
       "Bash(git push:*)",
       "Bash(gh pr merge:*)",
       "Bash(gh release:*)",

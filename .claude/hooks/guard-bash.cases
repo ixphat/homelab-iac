@@ -27,3 +27,40 @@ A	python3 scripts/roadmap.py --check
 A	cd ansible && ansible-playbook -i localhost, roles/alloy/tests/render.yml
 D	ansible-playbook -i localhost, host.yml
 D	ansible-playbook -i inventory.yml tests/x.yml
+# F-03/F-04 (E-153): full-path wrappers, more wrappers, find -exec, source, sshpass/rsync, git sshCommand, ad-hoc Ansible
+D	/usr/bin/env ssh -V
+D	/bin/bash -c 'ssh -V'
+D	setsid ssh -V
+D	script -qc "ssh -V" /dev/null
+D	busybox sh -c 'scp a b'
+D	unshare -r sudo true
+D	eval ssh -V
+D	eval "sudo true"
+D	eval "$(ssh-agent -s)"
+D	find . -name x -exec ssh {} \;
+D	find . -execdir sh -c 'rbw get x' \;
+D	source scripts/rbw-vault-pass
+D	. scripts/rbw-become-pass
+D	sshpass -p x scp a b
+D	rsync -a ansible/ pve:/tmp/x/
+D	rsync -a a b
+D	git -c core.sshCommand="ssh -i k" fetch
+D	git -c Core.SSHCommand=true pull
+D	ansible all -m ping
+D	cd ansible && ansible pve -m shell -a id
+D	ansible-console all
+D	ansible-pull -U https://example.invalid/r.git
+D	python3 -m ansible all -m ping
+D	python3 -I -m ansible.cli.adhoc all
+A	find . -name '*.yml' -exec grep -l vault {} +
+A	cd ansible && ansible-lint --profile production
+A	ansible-galaxy collection list
+A	source .venv/bin/activate
+A	git -c core.pager=cat log -1
+A	python3 -m pytest -q
+A	grep -rn rsync docs/
+A	git commit -m "fix(claude): block rsync, sshpass and ad-hoc ansible"
+A	cat scripts/test-guard-bash.sh
+A	ansible --version
+A	command -v ansible
+D	ansible localhost -m debug -a msg=x
