@@ -154,6 +154,19 @@ jobs:
           echo "c9bed8adae26a6638b198b7e0c8390bb0f9c8743d37be0af91759d40780d3848  lt.zip" | sha256sum -c -
           unzip -q lt.zip lokitool-linux-amd64
       - run: ./lokitool-linux-amd64 rules lint --dry-run /tmp/loki-rules.yml # parses the LogQL as Loki would
+      # A-36: same versions as Debian 13's prometheus (2.53.3) and prometheus-alertmanager (0.28.1) on CT 116
+      - name: Install promtool 2.53.3 and amtool 0.28.1 (checksums from the releases' sha256sums.txt)
+        run: |
+          curl -sSLo prom.tgz https://github.com/prometheus/prometheus/releases/download/v2.53.3/prometheus-2.53.3.linux-amd64.tar.gz
+          echo "ebe549477a699c464a0cef0d8d55c0cc9972a1b301fc910b5f260cfc3e08f6a3  prom.tgz" | sha256sum -c -
+          tar xzf prom.tgz --strip-components=1 prometheus-2.53.3.linux-amd64/promtool
+          curl -sSLo am.tgz https://github.com/prometheus/alertmanager/releases/download/v0.28.1/alertmanager-0.28.1.linux-amd64.tar.gz
+          echo "5ac7ab5e4b8ee5ce4d8fb0988f9cb275efcc3f181b4b408179fafee121693311  am.tgz" | sha256sum -c -
+          tar xzf am.tgz --strip-components=1 alertmanager-0.28.1.linux-amd64/amtool
+      - run: ansible-playbook -i localhost, roles/monitoring/tests/prometheus-config.yml # renders /tmp/prometheus.yml
+      - run: ./promtool check config /tmp/prometheus.yml
+      - run: ./promtool check rules roles/monitoring/files/rules.yml
+      - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items

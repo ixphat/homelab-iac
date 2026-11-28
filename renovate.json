@@ -108,6 +108,11 @@
       "enabled": false
     },
     {
+      "description": "promtool and amtool must match Debian 13's prometheus and prometheus-alertmanager on CT 116 (A-36); bumped by hand",
+      "matchPackageNames": ["prometheus/prometheus", "prometheus/alertmanager"],
+      "enabled": false
+    },
+    {
       "description": "The terraform manager reads required_version as hashicorp/terraform; OpenTofu's pin uses the regex manager above",
       "matchManagers": ["terraform"],
       "matchDepTypes": ["required_version"],

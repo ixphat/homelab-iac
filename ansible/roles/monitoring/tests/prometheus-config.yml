@@ -1,0 +1,29 @@
+# Render test for prometheus.yml, no host or vault needed. From ansible/:
+#   ansible-playbook -i localhost, roles/monitoring/tests/prometheus-config.yml
+# Writes /tmp/prometheus.yml; CI then runs the pinned promtool check config on it (A-36), as on CT 116 (validate:)
+- name: Render prometheus.yml with the real inventory and group_vars
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: # not vault.yml: the template reads no secret
+    - ../../../group_vars/all/main.yml
+  vars:
+    inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml }}"
+    test_vars:
+      hostvars: "{{ inv.all.children.containers.hosts | combine(inv.all.children.vms.hosts) }}"
+      ansible_host: "{{ inv.all.children.containers.hosts.monitoring.ansible_host }}"
+  tasks:
+    - name: Render
+      ansible.builtin.copy:
+        dest: /tmp/prometheus.yml
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/prometheus.yml.j2', template_vars=test_vars) }}"
+        mode: "0600"
+
+    - name: No Jinja left, inventory values filled in
+      ansible.builtin.assert:
+        that:
+          - conf is not search('[{][{]|[{][%]')
+          - "'https://' ~ test_vars.ansible_host ~ ':3100/ready' in conf"
+          - "'192.168.1.42:9100' in conf"
+      vars:
+        conf: "{{ lookup('ansible.builtin.file', '/tmp/prometheus.yml') }}"
