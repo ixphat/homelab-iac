@@ -65,7 +65,6 @@ None.
 | B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:138](cis-ig1-assessment.md?plain=1#L138) |
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:141](cis-ig1-assessment.md?plain=1#L141) |
 | B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
-| B-56: Files-only B2 key for VM 120 (R-054, ADR-012 amendment): list the current key's… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
 | B-58: Guest SSH only from the admin path (zero trust assessment, tenet 3, Medium): CT nftables… | Open | [cis-ig1-assessment.md:147](cis-ig1-assessment.md?plain=1#L147) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:148](cis-ig1-assessment.md?plain=1#L148) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |

@@ -164,4 +164,6 @@ Sections 1–3 and 5 are unchanged; section 4 was updated with the advisor decis
 | N-4 | The ExpertBook at home reaches guests over the Tailscale interface (source `100.90.26.108`), so the guests see it as CT 113 (.13) | Proposed B-58 can limit guest SSH to `.13` (plus localhost); if CT 113 is down, the fallback is `pct enter` from pve (R-007). The Fedora PC is off-site and always uses the tailnet |
 | N-5 | Open: first step of B-56 | — |
 
+Update 2026-11-28 (E-147): N-5 closed. VM 120's old key `homelab-offsite` had 18 capabilities incl. `writeBuckets`, `writeBucketLifecycleRules` and `deleteFiles`; replaced by the files-only key `vm120-offsite-backup-files` (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`) and deleted. The B2 key row in the least-privilege table is done (B-56).
+
 - 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventory.md#github-third-party-access-review) 5.3).

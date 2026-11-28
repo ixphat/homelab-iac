@@ -359,6 +359,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Note 2026-11-27** (E-136, B-51): two Claude GitHub App installations on the owner's account have all-repository access: another path for an AI agent to reach the IaC repo, outside `.claude/settings.json`. Restricting them to selected repositories is the owner's later choice; scores unchanged
   - 2026-11-27 (E-137): both installations now restricted to selected repositories (`ixphat/homelab-iac`, `ixphat/claude-memory`); none has all-repository access
 - **Update 2026-11-27** (audit part 12, F-05, F-08, E-144): `.claude/settings.json` now also denies `scripts/usb-offline-copy.sh` (it reads five `ops` items), `restic`, `cryptsetup` and `mount`, so the agent can't run the USB copy or open the drive. The three ADR-013 items (`homelab-b2-readonly`, `homelab-restic-b2`, `homelab-restic-usb`) are used only on the ExpertBook but rbw syncs the whole `ops` account, so the Fedora PC's rbw holds them too: either PC's unlocked rbw can read the B2 and USB backups, not delete them (read-only key, drive unplugged). No rating change
+- **Update 2026-11-28** (B-56, E-147): `.claude/settings.json` also denies `scripts/b2-keys.sh`, which takes a typed B2 master key; the owner runs it
 
 ## Risk acceptance
 
@@ -641,6 +642,7 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-11-27** ([ADR-013](decisions/ADR-013-usb-offline-copy.md)): the deletion gap gets an offline copy: monthly `restic copy` from B2 to a USB drive by the owner on the ExpertBook, with a separate read-only B2 key; the drive stays unplugged and VM 120 never reaches it. Code only; first copy and restore check pending (E-143). Residual unchanged at 5
 - **Update 2026-11-27** (E-143): first USB copy done (snapshot `0feda9e6`, 5.1 GB, 10% read-back clean) and restore-tested against B2 (match). B2 download cap raised to $0.10 a day (ADR-012 amendment). Files-only key for VM 120 opened as B-56. Residual unchanged at 5
 - **Update 2026-11-27** (audit part 12, F-04, E-144): "Why accepted" above calls the offline USB copy later (ADR-012, Later); it was built and restore-tested the same day ([ADR-013](decisions/ADR-013-usb-offline-copy.md), E-143). No rating change
+- **Update 2026-11-28** (B-56, E-147): the bucket-setting gap in *Weakness* is closed. VM 120's key is now files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`): no `deleteFiles`, no bucket-write rights. Root on VM 120 can hide current files but can't remove prior versions or the 30-day lifecycle, so a deletion through VM 120 is recoverable for 30 days; only the B2 account (own password + 2FA) can delete for good. Residual unchanged at 5 (already L1)
 
 ### Addendum 2026-11-15
 

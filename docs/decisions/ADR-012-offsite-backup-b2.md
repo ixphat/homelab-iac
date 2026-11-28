@@ -100,3 +100,17 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 ## Update 2026-11-27 (audit part 12, F-04)
 
 - *Risks* and *Later* above call the offline USB copy a later round on a 256 GB drive. It was built the same day on a **32 GB** stick, LUKS2 + ext4, and restore-tested against B2 ([ADR-013](ADR-013-usb-offline-copy.md), E-143). Those lines are kept as history (E-144).
+
+## Amendment 2026-11-28 (B-56: files-only key)
+
+- VM 120's key is now `vm120-offsite-backup-files`: restricted to the one bucket, no name prefix, capabilities `listFiles`, `readFiles`, `writeFiles`, `readBuckets` only. It replaces the B2 UI "Read and Write" key `homelab-offsite`, which had 18 capabilities incl. `writeBuckets`, `writeBucketLifecycleRules`, `writeBucketEncryption` and `deleteFiles` (E-147). This replaces "read and write … the key has them" in *Key scope*.
+- Why each one (restic 0.20.0 S3 backend, `internal/backend/s3/s3.go`; minio-go v7.4.1; Backblaze "How to Use Backblaze B2 S3-Compatible App Keys"):
+  - `listFiles`: List Objects (`s3.go:414`)
+  - `readFiles`: Get/Head Object for restore, check, prune (`s3.go:340,362,483`)
+  - `writeFiles`: Put Object and multipart; also deletes **by name**, which is the only kind restic does (`s3.go:387`, no version ID). On B2 a delete by name hides the file; the 30-day lifecycle keeps the prior version
+  - `readBuckets`: Get Bucket Location. minio-go knows the region only for AWS hostnames, so for B2 it asks first (`api.go:894`); a denied answer falls back to `us-east-1` (`bucket-cache.go:102-106`)
+  - Not given: `listBuckets` (only Head Bucket in `restic init`, `s3.go:217`; the repo exists and AccessDenied is accepted there), `deleteFiles` (only deletes a specific version, Backblaze doc), every bucket-write capability
+- Effect: root on VM 120 can still hide or overwrite current files, but can no longer delete prior versions or change the lifecycle rule. Anything it hides stays recoverable for 30 days (R-054).
+- The web UI offers only Read Only / Read and Write / Write Only, so the key was made with the native API `b2_create_key` (v4), authorised once with a freshly generated master key that was not stored.
+- The web console doesn't list this key (owner-observed 2026-11-28; the key works and the API lists it). Make, list and revoke it with `scripts/b2-keys.sh create | list | delete <name>` (asks for a master key, prints names and capabilities, never key IDs). In an incident, `delete vm120-offsite-backup-files` replaces "delete the application key in B2" in *Rollback*.
+- Rollback: put the previous key's values back in vault and re-run `services.yml --limit docker`. The old key is deleted once the new one is proven (E-147).
