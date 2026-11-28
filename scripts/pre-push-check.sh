@@ -9,6 +9,8 @@ range=${2:-$1} # commits for gitleaks (git log syntax)
 for tool in python3 ansible-lint shellcheck gitleaks tofu conftest; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
 done
+# F-08: same conftest as CI (.github/workflows/security.yml), or Rego results may differ
+grep -qx 'Conftest: 0.71.1' <<<"$(conftest --version)" || { echo "pre-push: conftest is not 0.71.1, push refused (see CLAUDE.md)" >&2; exit 1; }
 
 root=$(git rev-parse --show-toplevel)
 wt=$(mktemp -d)
