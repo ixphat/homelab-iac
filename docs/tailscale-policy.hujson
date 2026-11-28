@@ -15,15 +15,31 @@
 
 	"grants": [
 		// The PCs reach each other (Syncthing, SSH between PCs)
-		{"src": ["expertbook", "fedora"], "dst": ["expertbook", "fedora"], "ip": ["*"]},
+		{
+			"src": ["expertbook", "fedora"],
+			"dst": ["expertbook", "fedora"],
+			"ip":  ["*"],
+		},
 		// The PCs reach the home LAN via CT 113; pve's own firewall drops 22/8006 from .13 (B-10 step 5)
-		{"src": ["expertbook", "fedora"], "dst": ["192.168.1.0/24"], "ip": ["*"]},
+		{
+			"src": ["expertbook", "fedora"],
+			"dst": ["192.168.1.0/24"],
+			"ip":  ["*"],
+		},
 		// B-57: phone and iPad only get the web apps (Caddy) and DNS (Pi-hole); any other member gets nothing
 		{"src": ["iphone", "ipad"], "dst": ["192.168.1.15"], "ip": ["tcp:443"]},
-		{"src": ["iphone", "ipad"], "dst": ["192.168.1.14"], "ip": ["tcp:53", "udp:53"]},
+		{
+			"src": ["iphone", "ipad"],
+			"dst": ["192.168.1.14"],
+			"ip":  ["tcp:53", "udp:53"],
+		},
 		// No LAN → PCs grant (B-30): the PCs dial VM 120 and replies are allowed (stateful); no LAN host routes to 100.64/10 (E-102)
 		// Only the two PCs reach pve: SSH, serve (GUI), GUI fallback
-		{"src": ["expertbook", "fedora"], "dst": ["tag:pve"], "ip": ["tcp:22", "tcp:443", "tcp:8006"]},
+		{
+			"src": ["expertbook", "fedora"],
+			"dst": ["tag:pve"],
+			"ip":  ["tcp:22", "tcp:443", "tcp:8006"],
+		},
 	],
 
 	// No "nodeAttrs": the default policy's "funnel" attribute is left out on purpose, so no device can use Funnel
@@ -40,16 +56,54 @@
 
 	// Checked on save; a failing test blocks the change
 	"tests": [
-		{"src": "expertbook", "accept": ["tag:pve:22", "tag:pve:443", "tag:pve:8006", "192.168.1.20:22", "192.168.1.20:443", "fedora:22"]},
-		{"src": "fedora", "accept": ["tag:pve:22", "tag:pve:443", "tag:pve:8006", "192.168.1.20:22", "192.168.1.14:53", "expertbook:22"]},
+		{"src": "expertbook", "accept": [
+			"tag:pve:22",
+			"tag:pve:443",
+			"tag:pve:8006",
+			"192.168.1.20:22",
+			"192.168.1.20:443",
+			"fedora:22",
+		]},
+		{"src": "fedora", "accept": [
+			"tag:pve:22",
+			"tag:pve:443",
+			"tag:pve:8006",
+			"192.168.1.20:22",
+			"192.168.1.14:53",
+			"expertbook:22",
+		]},
 		// B-57: phone and iPad get web + DNS only; no SSH or pve GUI anywhere, no LAN app ports, no PCs
-		{"src": "iphone", "accept": ["192.168.1.15:443", "192.168.1.14:53"],
-		 "deny": ["tag:pve:22", "tag:pve:443", "tag:pve:8006", "192.168.1.42:22", "192.168.1.42:8006",
-		          "192.168.1.15:22", "192.168.1.14:22", "192.168.1.14:80", "192.168.1.20:22", "192.168.1.20:8081",
-		          "expertbook:22", "fedora:22"]},
+		{
+			"src":    "iphone",
+			"accept": ["192.168.1.15:443", "192.168.1.14:53"],
+			"deny": [
+				"tag:pve:22",
+				"tag:pve:443",
+				"tag:pve:8006",
+				"192.168.1.42:22",
+				"192.168.1.42:8006",
+				"192.168.1.15:22",
+				"192.168.1.14:22",
+				"192.168.1.14:80",
+				"192.168.1.20:22",
+				"192.168.1.20:8081",
+				"expertbook:22",
+				"fedora:22",
+			],
+		},
 		{"src": "iphone", "proto": "udp", "accept": ["192.168.1.14:53"]},
-		{"src": "ipad", "accept": ["192.168.1.15:443", "192.168.1.14:53"],
-		 "deny": ["tag:pve:22", "tag:pve:8006", "192.168.1.42:22", "192.168.1.20:22", "192.168.1.15:22", "expertbook:22"]},
+		{
+			"src":    "ipad",
+			"accept": ["192.168.1.15:443", "192.168.1.14:53"],
+			"deny": [
+				"tag:pve:22",
+				"tag:pve:8006",
+				"192.168.1.42:22",
+				"192.168.1.20:22",
+				"192.168.1.15:22",
+				"expertbook:22",
+			],
+		},
 		{"src": "ipad", "proto": "udp", "accept": ["192.168.1.14:53"]},
 	],
 }
