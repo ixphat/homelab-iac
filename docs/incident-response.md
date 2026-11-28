@@ -110,6 +110,15 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
 
+### CT 113 (subnet router) down
+
+Since B-58 (E-148) every guest accepts SSH only from CT 113 (`192.168.1.13`), and pve drops LAN 22/8006 (B-10). With CT 113 down there is no SSH to any guest and no LAN path to pve. Turning Tailscale off does not help: it brings back only the PC's LAN web access and cuts pve's tailnet path too.
+
+1. Keep Tailscale on (at home "use subnet routes" may be off for LAN web access). Reach pve over its own tailnet node: GUI `https://pve.tail35e118.ts.net`, or `ssh -t phat@pve.tail35e118.ts.net 'sudo …'`.
+2. Guests from pve: `sudo pct enter <id>` or `sudo pct exec <id> -- <cmd>`; VM 120: `sudo qm guest exec 120 -- <cmd>` (no shell; the GUI console is the interactive fallback).
+3. Fix CT 113: `sudo pct start 113`, then `sudo pct exec 113 -- tailscale status`.
+4. If pve's own tailnet node is down too: console at pve, `pve-firewall stop`, then SSH from the LAN (guests still need CT 113 or `pct`).
+
 ### Lost or stolen admin PC (ExpertBook or Fedora PC)
 
 SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md), R-038): an SSH key, a PVE token, a Tailscale node, an rbw cache of the `ops` items, the repo with the encrypted vault and state, and Syncthing backup copies (both disk-encrypted, E-071, E-050). Work from the other PC.

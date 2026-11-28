@@ -143,6 +143,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Score**: inherent L3 × I2 = 6, residual L2 × I2 = 4
 - **Treatment**: accept
 - **Controls**: written procedure: disconnect Tailscale, or turn off "use subnet routes", at home; GuestDown alert for CT 113 (`ansible/roles/monitoring/files/rules.yml`). Since B-10 pve admin doesn't use this route: the PCs reach pve directly over the tailnet
+- **Update 2026-11-28** (audit part 20, F-01): since B-58 (E-148) guest SSH works only through CT 113, and pve drops LAN 22/8006 (B-10), so "disconnect Tailscale" is a dead end: it brings back the PC's LAN web access but no admin path. Fallback with CT 113 down: keep Tailscale on ("use subnet routes" off is fine at home), reach pve over its own tailnet node, then `pct exec <id>` / `pct enter <id>`, or `qm guest exec 120` for VM 120 ([incident response](incident-response.md#ct-113-subnet-router-down)). No rating change
 
 ### R-008
 **virtiofsd runs as root with no uid mapping and no read-only option**
