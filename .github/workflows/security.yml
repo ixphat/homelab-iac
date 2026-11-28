@@ -93,6 +93,12 @@ jobs:
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
       - run: python3 ../scripts/tailscale-policy-check.py ../docs/tailscale-policy.hujson # B-57: HuJSON parses, tests block kept (no token, no API)
+      - name: Tailscale policy check fails without the tests block # F-06
+        run: |
+          f=$(mktemp)
+          sed '/"tests": \[/,$d' ../docs/tailscale-policy.hujson > "$f"; echo '}' >> "$f"
+          if out=$(python3 ../scripts/tailscale-policy-check.py "$f" 2>&1); then echo "accepted: $out"; exit 1; fi
+          echo "$out"; grep -q 'no "tests" block' <<<"$out"
       - name: Fedora PC hardening script, dry run into a temp dir + systemd-analyze verify
         run: |
           d=$(mktemp -d)

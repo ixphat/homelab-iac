@@ -51,6 +51,11 @@ def main():
         sys.exit(f"{path}: no \"tests\" block (the console runs it on save)")
     if not any(t.get("src") == "iphone" and any(d.endswith(":22") for d in t.get("deny", [])) for t in tests):
         sys.exit(f"{path}: no test denies the phone port 22 (B-57)")
+    # every host alias that is a grant source needs at least one accept test
+    srcs = {h for g in policy.get("grants", []) for h in g.get("src", []) if h in policy.get("hosts", {})}
+    for h in sorted(srcs):
+        if not any(t.get("src") == h and t.get("accept") for t in tests):
+            sys.exit(f"{path}: grant source {h} has no accept test")
     print(f"{path}: valid, {len(policy.get('grants', []))} grants, {len(tests)} tests")
 
 
