@@ -28,7 +28,7 @@
 | ID | Boundary | Crossed by |
 |---|---|---|
 | TB1 | Internet ↔ home LAN | Nothing inbound (CGNAT, no forwards, no Funnel); outbound SaaS, updates, Tailscale DERP |
-| TB2 | Tailnet ↔ home LAN | Owner's devices via CT 113 (all ports), PCs → pve (22/443/8006) |
+| TB2 | Tailnet ↔ home LAN | Per-device grants via CT 113 (E-146): PCs all LAN ports, phone and iPad only Caddy 443 + Pi-hole 53; PCs → pve (22/443/8006); new devices need approval |
 | TB3 | Household / IoT LAN ↔ servers | Flat 192.168.1.0/24 (R-027) |
 | TB4 | Caddy ↔ backends | HTTPS terminated at Caddy; plain HTTP to most backends (B-21); forward_auth to Authelia over pinned TLS |
 | TB5 | Guest ↔ pve | Unprivileged LXC, VM 120 with virtiofs (R-008) |
@@ -58,7 +58,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TB1 | S/E | Inbound attack on a home service | CGNAT, no port forwards/DMZ/UPnP (router-baseline.md), no Tailscale Funnel | IPv6 inbound filtering on the CPE untested (R-032); ISP controls the CPE over TR-069 (R-034) |
 | TB1 | I | Service names leak via CT logs | Wildcard cert only (E-036); leaked names never reused | Public wildcard record points to a private IP: reveals the LAN range only |
 | TB1 | D | ISP/SaaS outage | DHCP DNS 1.1.1.1 for the household; healthchecks.io for silence | Alerting depends on Discord + one SaaS (R-019) |
-| TB2 | S | Rogue device joins the tailnet (stolen account, control plane) | Tailscale sign-in via GitHub (R-037); ACL grants; pve only from the two PCs | No Tailnet Lock (B-11); any member device reaches every LAN port (`autogroup:member → 192.168.1.0/24 *`) |
+| TB2 | S | Rogue device joins the tailnet (stolen account, control plane) | Tailscale sign-in via GitHub (R-037); per-device grants (no `autogroup:member` grant), device approval on (E-146); pve only from the two PCs | No Tailnet Lock (B-11); an approved new device gets no access until it is added to the policy; a stolen PC keeps full LAN access (R-017) |
 | TB2 | R | Tailnet clients all appear as .13 | Tailscale logs in the admin console | R-006: per-device attribution lost in app logs |
 | TB2 | E | LAN host reaches an admin PC | No LAN → PCs grant since B-30 (2026-11-23) | Removed: E-102 showed no LAN host has a route to 100.64.0.0/10 (the router's WAN is in that range), so the grant carried nothing; Syncthing works because the PC dials VM 120 (removed, still 100% synced: E-103). The earlier "fact" that the LAN reached every PC port was not reproduced (E-102). If a LAN route via CT 113 is ever added, a grant would be needed again |
 | TB3 | S/T | IoT device spoofs ARP/DNS, intercepts LAN traffic | Owner's devices use Pi-hole over WireGuard; HTTPS to Caddy | Flat LAN (R-027); plain HTTP on Caddy → backend legs (B-21); router admin default password (R-026) |
@@ -105,7 +105,6 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 | VM 120 | 2283, 2284, 8081, 8082, 8083 | Immich ×2, Vaultwarden, ezBookkeeping, Homepage | Caddy only (DOCKER-USER) | roles/docker, caddy_proxies |
 | VM 120 | 22000/tcp+udp | Syncthing sync | LAN (`docker_lan_ports`) | inventory |
 | VM 120 | 8384/tcp | Syncthing GUI | localhost (SSH tunnel) | CLAUDE.md, roles/syncthing |
-| VM 120 | 9100/tcp | node_exporter | CT 116 only (systemd IPAddressAllow) | roles/node_exporter |
 | Fedora PC | 8000/tcp | rest-server (after B-29) | tailnet sources only, bound to its tailnet IP; ACL: pve; no LAN grant since B-30 (E-102) | admin-pc/fedora/rest-server |
 | Admin PCs | Syncthing, SSH between PCs | tailnet members + LAN via CT 113 | tailscale-policy.hujson; host firewalls **unverified** (B-02 for the Fedora PC) |
 | Router | admin UI, TR-069 | LAN; ISP | router-baseline.md |
