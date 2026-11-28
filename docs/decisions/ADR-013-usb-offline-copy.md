@@ -9,6 +9,7 @@
 - ADR-012 puts the data that can't be rebuilt (app backups, camellia originals and Immich DB dumps, about 5 GiB) in a restic repo on Backblaze B2, written daily by VM 120.
 - Its known gap ([R-054](../risk-register.md#r-054)): root on VM 120 holds a B2 key with delete rights, so an attacker there can delete the B2 copy, prior versions included. The local copies (VM 120, Syncthing on the PCs) don't help if the same attacker also deletes or encrypts the source and Syncthing then carries bad versions.
 - The owner has a 32 GB USB flash drive (a 256 GB one was the first plan; 32 GB chosen by the owner 2026-11-27 after the size estimate below).
+- Update 2026-11-28 (B-66, A-14, E-155): the known gap above ("a B2 key with delete rights … prior versions included") was narrowed by B-56 (E-147): VM 120's key is files-only, without `deleteFiles` or bucket-write rights, so root there can only hide current files, recoverable for 30 days. The USB copy now covers a B2 account takeover or loss, and anything deleted for good after those 30 days.
 
 ## Decision
 

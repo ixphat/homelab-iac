@@ -19,6 +19,8 @@ Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it i
 
 Logs are only readable by root or the service user (journal: root and `adm`; pveproxy: `www-data`, 0640).
 
+Update 2026-11-28 (B-66, A-41, E-155): three statements above are out of date. Line 3 "no host ships to it yet": every CT, pve and VM 120 ship to Loki since 2026-11-23/24 (see Central shipping below). "System journal … no age limit, journald defaults, not changed": `roles/base` sets `MaxRetentionSec=90day` (`journald-retention.conf.j2`, size cap stays the default) on pve, the CTs and VM 120 (E-106, E-113). "Docker container logs … `local` driver": VM 120 uses the `journald` log driver since B-38 (`roles/docker/templates/daemon.json.j2`), so container logs live in its journal and in Loki (E-113).
+
 ## Process
 
 - **Review** quarterly with the risk register: on each host `journalctl --list-boots | head -2` (oldest entry) and `journalctl --disk-usage`; the oldest entry should be at least 90 days old or the cap reached; check the sizes above still hold.

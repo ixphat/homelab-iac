@@ -10,6 +10,10 @@ Update 2026-11-27: R-049 is no longer reserved (advisor decision). It was held f
 
 Update 2026-11-28: INC-004 is no longer reserved (owner decision). It was held for a QEMU rollback at the 2026-11-22 home visit that was never needed (E-089); no incident uses INC-004. It is skipped, like R-049 (audit part 20, F-12): the next incident is INC-005.
 
+Update 2026-11-28 (B-66, A-42, E-155): the reason B-27 is reserved is not recorded. Git history first shows it in the reserved list of `752f904` (2026-11-27); B-26 (2026-11-20) and B-28 (`c09fa89`, 2026-11-21) were added with no B-27 between them, in commits or diffs. It stays reserved.
+
+Update 2026-11-28 (B-66, A-16, E-155): two entries were changed in place, before this log was treated as append-only (the first written "append-only" rule for it is in `50e1ea0`, 2026-11-20, a runbook): E-027 in `762edec` (2026-11-15: the Pi-hole password line changed from "not proven" to confirmed by owner login, plus the vault-password and apt-key re-check text) and E-056 in `c1389ac` (2026-11-17: "to be marked revoked" became "was deleted", plus the same-day token list re-check). `git show` on each commit shows the old text. Every other change to an existing E- row in git history (checked 2026-11-28 by comparing each old row with its new version) only adds text.
+
 | ID | Date | Safeguard / risk | Check | Method | Result |
 |---|---|---|---|---|---|
 | E-001 | 2026-11-15 | 6.5 | Proxmox 2FA, admin user (pam realm) | `pvesh get /access/tfa` on pve | TOTP (created 2026-11-13) + recovery keys (2026-11-15) |

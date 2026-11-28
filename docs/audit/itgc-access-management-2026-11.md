@@ -146,3 +146,13 @@ Appended 2026-11-28; sections 1–9 are unchanged.
 | Change | `.claude/hooks/guard-bash.py` and `.claude/settings.json` deny `gh auth` with `token`, `-t`, `--show-token` or `git-credential` (also through wrappers and full paths), `git credential`, and Bash access to `~/.config/gh`, rbw's folders and `*.tfvars`; 30 new fixture cases (`.claude/hooks/guard-bash.cases`, run in CI). Tested only through the cases file; no token was printed |
 | Rating | AM-07: **Partially effective** until 2026-11-28 (the stated deny did not hold for Bash); **Effective after the 2026-11-28 fix** (E-154). The vault, gitleaks and Actions-secret tests of AM-07 are unaffected |
 | Known limits (accepted, R-028) | gh aliases, `GH_CONFIG_DIR` and deliberate evasion pass the hook (scope: accidental forms) |
+
+## 11. Update (2026-11-28, audit part 28, A-41)
+
+Appended 2026-11-28; line references only, no rating change. `ansible/host.yml` grew since sections 1–9 were written; the same code is now at (HEAD `fd72df6`):
+
+| Was | Now | Code |
+|---|---|---|
+| AM-01 `host.yml:572-697` | `host.yml:623-755` | Step 5: `phat`, `phat@pam`, TofuLXC/TofuVM roles, `tofu@pve` and its tokens, `prometheus@pve` and its token |
+| AM-02 `host.yml:654-659` | `host.yml:709-715` | "Create tofu@pve tokens" (adds, never removes) |
+| AM-08 `host.yml:736-755` | `host.yml:781-813` | "Firewall config (staged)": `policy_in: DROP`, 22/443/8006 on `tailscale0`, .16 → 8006/9100 |

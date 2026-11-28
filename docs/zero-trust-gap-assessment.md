@@ -138,6 +138,8 @@ Updated 2026-11-27 (advisor decision): the order below is agreed, and B-57 to B-
 | 9 | **B-22**: FIDO2 SSH keys | Low | Purchase | Existing (plan) |
 | 10 | **B-20 / B-25**: segment the LAN (internal bridge, own router with VLANs); deny logging and egress filtering belong there | Medium | Large, purchase | Existing (plan) |
 
+Update 2026-11-28 (B-66, A-41, E-155): item 1 (B-56) is done, 2026-11-28 (E-147): VM 120's B2 key is files-only.
+
 Accepted without a new item: IP bypass for probes (tenet 4), CT 116 → pve exception, no device posture, silent drops, no egress filter, plain metrics scrapes, LAN DNS in clear.
 
 ## 5. Open checks (not verified, needs owner)

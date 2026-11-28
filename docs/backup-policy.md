@@ -42,6 +42,8 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 | Root on VM 120 deletes the B2 copy, prior versions included (R-054) | Monthly offline USB copy, pulled with a read-only key (ADR-013) |
 | Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](risk-register.md#r-009) |
 
+- Update 2026-11-28 (B-66, A-14, E-155): since B-56 (E-147) VM 120's B2 key is files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`; [ADR-012 amendment](decisions/ADR-012-offsite-backup-b2.md#amendment-2026-11-28-b-56-files-only-key)). Root on VM 120 can hide or overwrite current files but can't delete prior versions or the 30-day lifecycle rule, so "prior versions included" in the row above is out of date; only the B2 account can delete for good. The USB copy still covers that case and anything older than 30 days.
+
 ## Off-site copy to Backblaze B2 (ADR-012)
 
 - Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](decisions/ADR-012-offsite-backup-b2.md))
@@ -118,6 +120,7 @@ A missing or failing copy is fixed the same day: re-save it from the working cop
 - Monitoring LXC (CT 116, `roles/monitoring`): Prometheus keeps 90 days of metrics (host and every guest via pve-exporter, pve + Docker VM via node_exporter); Grafana dashboards at grafana.ixphat.xyz. Alertmanager sends availability alerts to Discord: site behind Caddy down, guest stopped, scrape target down (each >5 min), certificate <14 days. Disk, backup and sync alerts stay with the two daily checks, so nothing is reported twice
 - `homelab-check` also alerts when the monitoring CT's Prometheus or Alertmanager is not healthy (otherwise a dead monitoring LXC would go unnoticed)
 - `syncthing-check` in the Docker VM, daily 08:00 (`roles/syncthing`): Discord alert when a PC has not connected for >3 days or is connected but a shared folder is below 100% / paused on the PC (`/rest/db/completion`), a shared folder is in error or has file errors, the VM's / is >85% full, any systemd unit on the VM failed (e.g. `vaultwarden-backup`), or the Syncthing API can't be read. Runs in the VM because the API listens on 127.0.0.1 only. `--test` sends one message
+- Update 2026-11-28 (B-66, A-41, E-155): "nothing is reported twice" above no longer holds. Alertmanager's JobFailed (`roles/monitoring/files/rules.yml`, any failed systemd unit) also fires for a failed backup or check unit, so a unit failure on VM 120 can reach Discord twice: from JobFailed and from `syncthing-check`'s failed-unit test the next 08:00.
 
 ## Accepted risks
 
