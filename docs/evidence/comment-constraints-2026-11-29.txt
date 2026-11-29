@@ -1,0 +1,272 @@
+E-156, 2026-11-29, ExpertBook (agent, repo only, no host contact). Base HEAD b9d3844 (CI 46167959592 green).
+
+1. scripts/test-comment-constraints.sh on the round's working tree: exit 0, no output.
+
+2. Break proof: for each promise, a fresh temp copy of ansible/ (vault.yml excluded, never read),
+   one promise broken, then scripts/test-comment-constraints.sh <copy>. Expected exit 1 naming the problem.
+case           result
+clear          rc=1  comment-constraints: 52homelab-security lost its #clear line
+loki           rc=1  comment-constraints: loki deletion_mode is not disabled
+syncthing      rc=1  comment-constraints: syncthing camellia mount is not :ro
+skipverify     rc=1  comment-constraints: caddy role uses insecure_skip_verify (backends trust only their own cert)
+dns            rc=1  comment-constraints: dns_servers in group_vars/all/main.yml contains the Pi-hole IP 192.168.1.14
+disk           rc=1  ansible/roles/base/tasks/main.yml:57:    - community.general.parted: comment-constraints: disk tool in ansible/ (R-008)
+handler        rc=1  comment-constraints: caddy handlers: first handler is not 'Validate caddy config' (ADR-008)
+sshlast        rc=1  comment-constraints: host.yml: 'SSH key-only, no root login' is not the last task
+renovate       rc=1  5:  - name: ansible.posix # mount comment-constraints: inline comment on a requirements.yml collection-name line
+
+3. HL-04 create-only lifecycle (policy/guests.rego):
+   conftest verify -p policy: 46 tests, 46 passed (new: test_hl04_create_only_ct_passes, test_hl04_ct_without_create_only_fails)
+   scripts/policy-check.sh on the repo: no failure
+   temp copy of terraform/*.tf with template_file_id removed from gatus.tf ignore_changes:
+   FAIL - Combined - guests - HL-04 (CIS 4.1): container gatus lacks ["${operating_system[0].template_file_id}"] in lifecycle.ignore_changes
+
+4. Guard hook (task 10, OK by the owner, commit a0e4406): new case "D ansible --version"
+   old hook + new cases: want D, got A: ansible --version (fail=1)
+   new hook + new cases: 93 cases + unreadable input, fail=0
+
+5. Merged comment scan report (agent splits s1-s4) with section 6 CONSTRAINT
+
+# Comment scan, merged agent results (part 31)
+
+Source: 4 agent splits s1-s4 (172+222+285+293 = 972 blocks), merged as all.cls (checked equal to s1..s4).
+
+| Class | Blocks |
+|---|---|
+| KEEP-WHY | 612 |
+| KEEP-REF | 144 |
+| HEADER | 115 |
+| REMOVE | 57 |
+| DIRECTIVE | 28 |
+| STALE | 14 |
+| NOT-A-COMMENT | 2 |
+
+STALE + REMOVE status after this round's tasks 1-7:
+
+| ID | Class | Location | Done in round |
+|---|---|---|---|
+| 26 | REMOVE | `.github/workflows/security.yml:77` | open |
+| 40 | STALE | `.github/workflows/security.yml:108` | yes |
+| 64 | REMOVE | `.gitignore:8` | open |
+| 65 | REMOVE | `.gitignore:12` | open |
+| 66 | REMOVE | `.gitignore:15` | open |
+| 67 | STALE | `.gitignore:18` | yes |
+| 81 | STALE | `ansible/group_vars/all/main.yml:4` | yes |
+| 88 | REMOVE | `ansible/group_vars/all/main.yml:28` | open |
+| 91 | REMOVE | `ansible/group_vars/all/main.yml:40` | open |
+| 93 | STALE | `ansible/group_vars/all/main.yml:46` | yes |
+| 101 | REMOVE | `ansible/group_vars/all/main.yml:86` | open |
+| 104 | REMOVE | `ansible/group_vars/all/main.yml:93` | open |
+| 106 | REMOVE | `ansible/group_vars/all/main.yml:96` | open |
+| 112 | REMOVE | `ansible/host.yml:8` | yes |
+| 121 | REMOVE | `ansible/host.yml:130` | yes |
+| 122 | REMOVE | `ansible/host.yml:141` | yes |
+| 131 | REMOVE | `ansible/host.yml:258` | yes |
+| 133 | STALE | `ansible/host.yml:280` | yes |
+| 166 | REMOVE | `ansible/host.yml:623` | yes |
+| 171 | REMOVE | `ansible/host.yml:661` | yes |
+| 177 | REMOVE | `ansible/host.yml:726` | yes |
+| 200 | REMOVE | `ansible/inventory.yml:38` | open |
+| 201 | REMOVE | `ansible/inventory.yml:39` | open |
+| 204 | REMOVE | `ansible/inventory.yml:44` | open |
+| 219 | STALE | `ansible/requirements.yml:4` | yes |
+| 221 | STALE | `ansible/requirements.yml:10` | yes |
+| 234 | REMOVE | `ansible/roles/alloy/tasks/main.yml:70` | open |
+| 281 | STALE | `ansible/roles/authelia/templates/configuration.yml.j2:70` | yes |
+| 283 | REMOVE | `ansible/roles/authelia/templates/configuration.yml.j2:90` | open |
+| 286 | STALE | `ansible/roles/authelia/templates/homelab.conf.j2:5` | yes |
+| 315 | REMOVE | `ansible/roles/base/tests/retention.yml:68` | open |
+| 322 | REMOVE | `ansible/roles/caddy/defaults/main.yml:10` | open |
+| 353 | REMOVE | `ansible/roles/caddy/templates/Caddyfile.j2:55` | open |
+| 372 | STALE | `ansible/roles/docker/tasks/main.yml:102` | yes |
+| 374 | REMOVE | `ansible/roles/docker/tasks/main.yml:134` | yes |
+| 418 | REMOVE | `ansible/roles/firewall/defaults/main.yml:3` | open |
+| 426 | REMOVE | `ansible/roles/gatus/defaults/main.yml:9` | open |
+| 441 | REMOVE | `ansible/roles/gatus/templates/config.yaml.j2:35` | open |
+| 443 | REMOVE | `ansible/roles/gatus/templates/gatus.service.j2:15` | open |
+| 469 | STALE | `ansible/roles/homepage/templates/homepage.env.j2:6` | yes |
+| 492 | REMOVE | `ansible/roles/immich/tasks/instance.yml:64` | open |
+| 574 | REMOVE | `ansible/roles/monitoring/templates/loki.yml.j2:51` | open |
+| 607 | REMOVE | `ansible/roles/node_exporter/tasks/main.yml:16` | open |
+| 638 | REMOVE | `ansible/roles/pihole/tasks/main.yml:6` | open |
+| 655 | REMOVE | `ansible/roles/syncthing/defaults/main.yml:9` | open |
+| 657 | REMOVE | `ansible/roles/syncthing/defaults/main.yml:11` | open |
+| 658 | REMOVE | `ansible/roles/syncthing/defaults/main.yml:12` | open |
+| 667 | REMOVE | `ansible/roles/syncthing/tasks/main.yml:22` | open |
+| 673 | REMOVE | `ansible/roles/syncthing/tasks/main.yml:66` | open |
+| 681 | REMOVE | `ansible/roles/syncthing/templates/compose.yml.j2:14` | open |
+| 683 | REMOVE | `ansible/roles/syncthing/templates/compose.yml.j2:17` | open |
+| 684 | REMOVE | `ansible/roles/syncthing/templates/compose.yml.j2:18` | open |
+| 709 | REMOVE | `ansible/roles/vaultwarden/defaults/main.yml:3` | open |
+| 720 | REMOVE | `ansible/roles/vaultwarden/tasks/main.yml:27` | open |
+| 728 | STALE | `ansible/roles/vaultwarden/templates/vaultwarden.env.j2:7` | yes |
+| 735 | STALE | `ansible/tests/render-scripts.yml:1` | yes |
+| 742 | STALE | `ansible/tests/render-scripts.yml:30` | yes |
+| 747 | REMOVE | `ansible/update.yml:10` | yes |
+| 748 | REMOVE | `ansible/update.yml:11` | open |
+| 763 | REMOVE | `policy/guests.rego:14` | open |
+| 781 | REMOVE | `policy/secrets.rego:42` | open |
+| 799 | REMOVE | `scripts/evidence-index.py:130` | open |
+| 802 | REMOVE | `scripts/fedora-pc-hardening.sh:23` | open |
+| 823 | REMOVE | `scripts/fish/upgrade.fish:23` | open |
+| 825 | REMOVE | `scripts/fish/upgrade.fish:39` | open |
+| 827 | REMOVE | `scripts/fish/upgrade.fish:65` | open |
+| 832 | REMOVE | `scripts/pc-evidence.ps1:48` | open |
+| 864 | REMOVE | `scripts/scan-images.sh:22` | open |
+| 883 | REMOVE | `scripts/software-inventory.py:325` | open |
+| 896 | REMOVE | `scripts/tailscale-policy-check.py:56` | open |
+| 908 | REMOVE | `scripts/test-scan-gate.sh:57` | open |
+
+## 6. CONSTRAINT
+
+136 candidates (keyword pass: must/never/keep/stay/only), each re-read against the code. Classes:
+ENFORCED = a check exists (named); UNCHECKED = a real promise no check covers (proposal);
+VENDOR = upstream behaviour, may keep a longer note; RUNTIME = the code right there does it (KEEP-WHY, not a promise);
+DIRECTIVE = checkov:skip justification.
+
+| Class | Count |
+|---|---|
+| RUNTIME | 74 |
+| VENDOR | 24 |
+| ENFORCED | 22 |
+| UNCHECKED | 9 |
+| DIRECTIVE | 7 |
+
+| ID | Class | Location | Comment (cut) | Check / note |
+|---|---|---|---|---|
+| 9 | ENFORCED | `.claude/hooks/guard-bash.py:54` | # bare `ansible` and `ansible --version` touch no host (keeps `command -v ansible` and gre | guard-bash.cases via test-guard-bash.sh; comment fixed with task 10 |
+| 48 | ENFORCED | `.github/workflows/security.yml:134` | # F-09: the drive guard must stop a folder on the runner's disk before any rbw call (copy  | the CI step it heads (USB copy refuses a non-LUKS folder) |
+| 83 | ENFORCED | `ansible/group_vars/all/main.yml:9` | # Host DNS must not depend on Pi-hole (it runs on this host) | test-comment-constraints.sh: dns_servers without the Pi-hole IP |
+| 85 | ENFORCED | `ansible/group_vars/all/main.yml:18` | # Photos + backups disk: mount only, NEVER format | test-comment-constraints.sh: no disk tools in ansible/ (R-008) |
+| 190 | ENFORCED | `ansible/host.yml:828` | # --- Step 6: SSH hardening (keep last) --- / # sshd_config.d is included before PVE's "Pe | test-comment-constraints.sh: SSH hardening last; 2nd line is VENDOR (sshd first value wins) |
+| 272 | ENFORCED | `ansible/roles/authelia/templates/configuration.yml.j2:7` | # Caddy verifies this self-signed cert (no skip-verify), so passwords never cross the LAN  | test-comment-constraints.sh: no insecure_skip_verify in roles/caddy |
+| 323 | ENFORCED | `ansible/roles/caddy/handlers/main.yml:1` | # Handlers run in file order: validate first, so a binary or config caddy can't load stops | test-comment-constraints.sh: validate handler first (ADR-008); shrunk |
+| 680 | ENFORCED | `ansible/roles/syncthing/templates/compose.yml.j2:13` | # never writes to the photos | test-comment-constraints.sh: camellia mount :ro |
+| 870 | ENFORCED | `scripts/scan-images.sh:77` | # A-38: a warning in every mode, never a failure | test-scan-gate.sh: warn cases (lines 50, 58) |
+| 875 | ENFORCED | `scripts/software-inventory.py:34` | # Installs the generic scanners can't see. Each must match once, or the rule is stale and  | software-inventory.py self_check() in --check (CI + pre-push) |
+| 906 | ENFORCED | `scripts/test-scan-gate.sh:50` | # warns, never fails | is itself the test-scan-gate.sh case |
+| 909 | ENFORCED | `scripts/test-scan-gate.sh:58` | # warns, never fails | is itself the test-scan-gate.sh case |
+| 923 | ENFORCED | `scripts/usb-offline-copy.sh:17` | # The drive (checked first, so CI can test it without restic): LUKS2 + ext4 on the USB sti | CI step 'USB offline copy refuses a folder...' (F-09) |
+| 931 | ENFORCED | `scripts/vault-encrypted-check.sh:1` | #!/usr/bin/env bash / # A-06: every vault file blob in every commit of a range must start  | test-vault-encrypted-check.sh |
+| 933 | ENFORCED | `scripts/vault-encrypted-check.sh:9` | # own line: a bad range must stop the check (set -e), not pass with 0 commits | test-vault-encrypted-check.sh: run 128 no-such-ref |
+| 938 | ENFORCED | `terraform/authelia.tf:51` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego (create-only lifecycle); shrunk to one ID line |
+| 940 | ENFORCED | `terraform/caddy.tf:50` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego; shrunk |
+| 950 | ENFORCED | `terraform/gatus.tf:50` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego; shrunk |
+| 955 | ENFORCED | `terraform/monitoring.tf:51` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego; shrunk |
+| 956 | ENFORCED | `terraform/pihole.tf:1` | # Pi-hole: DNS only (DHCP stays on the router). VMID = 100 + last IP octet | HL-04 Rego: VMID = 100 + last octet |
+| 961 | ENFORCED | `terraform/pihole.tf:58` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego; shrunk |
+| 965 | ENFORCED | `terraform/tailscale.tf:51` | # Both are create-only: a newer template or new SSH key must never replace the CT / # (key | HL-04 Rego; shrunk |
+| 114 | UNCHECKED | `ansible/host.yml:59` | # Security updates only: no Debian point releases, no PVE repo, never reboots. / # Same fi | propose: host.yml never imports roles/base whole (only its 52homelab-security files) |
+| 127 | UNCHECKED | `ansible/host.yml:219` | # --- Step 4: nightly backup job --- / # Runs before the job is set, so --script never poi | task order (script before job); low value, no check proposed |
+| 346 | UNCHECKED | `ansible/roles/caddy/templates/Caddyfile.j2:4` | # No HTTP/3: one listener for all sites (can't be per site); udp/443 stays closed (roles/f | propose test-comment-constraints.sh: Caddyfile keeps 'protocols h1 h2', no udp 443 rule for caddy in inventory |
+| 421 | UNCHECKED | `ansible/roles/firewall/templates/nftables.conf.j2:1` | #!/usr/sbin/nft -f / # Managed by Ansible (roles/firewall). Default deny inbound; allowed  | propose test-comment-constraints.sh: nftables.conf.j2 has no 'flush ruleset' (B-58) |
+| 436 | UNCHECKED | `ansible/roles/gatus/templates/config.yaml.j2:1` | # Managed by Ansible (roles/gatus). Status page only: alerts stay in Alertmanager | propose test-comment-constraints.sh: gatus config.yaml.j2 has no alerting: block |
+| 451 | UNCHECKED | `ansible/roles/homepage/defaults/main.yml:19` | # Read-only Prometheus queries through Grafana's datasource proxy (Viewer service account  | propose test-comment-constraints.sh: Prometheus --web.listen-address=127.0.0.1 |
+| 502 | UNCHECKED | `ansible/roles/immich/templates/compose.yml.j2:50` | # VM disk, never virtiofs | propose: Immich DB volume not under a virtiofs mount (low value) |
+| 520 | UNCHECKED | `ansible/roles/monitoring/files/rules.yml:6` | # always firing; routed to healthchecks.io, never Discord | propose: amtool config routes test in CI (Watchdog -> healthchecks receiver) |
+| 628 | UNCHECKED | `ansible/roles/offsite_backup/templates/offsite.service.j2:38` | # Never runs in the 02:00-03:30 backup window, not even as a Persistent catch-up | propose test-comment-constraints.sh: offsite.service keeps ExecCondition=... window (no-touch window; see A-22) |
+| 73 | VENDOR | `admin-pc/fedora/rest-server/rest-server.service:13` | # Binds the tailnet IP only (docs/tailscale-policy.hujson "fedora"). If it isn't up yet th | systemd bind retry |
+| 158 | VENDOR | `ansible/host.yml:565` | # lint: !unsafe vars hold Proxmox Handlebars, never rendered as Jinja | Ansible !unsafe |
+| 172 | VENDOR | `ansible/host.yml:689` | # scoped per VM, not /, so these privs never reach other guests. / # A deeper ACL replaces | PVE ACL inheritance |
+| 179 | VENDOR | `ansible/host.yml:751` | # lint: same as above, the secret must print right away | ansible-lint no-handler |
+| 231 | VENDOR | `ansible/roles/alloy/tasks/main.yml:41` | # The package's postinst adds alloy to adm (all of /var/log) on every install/upgrade. Run | alloy postinst |
+| 236 | VENDOR | `ansible/roles/alloy/tasks/main.yml:77` | # The package makes /etc/alloy 0770 (group-writable): Alloy must not change its own config | alloy package perms |
+| 240 | VENDOR | `ansible/roles/alloy/tasks/main.yml:105` | # No usage reports to Grafana Labs; UI stays on localhost. Package conffile, kept on upgra | alloy conffile |
+| 261 | VENDOR | `ansible/roles/authelia/tasks/main.yml:49` | # The package's tmpfiles hand /etc/authelia to the service user at every boot; keep it roo | authelia tmpfiles |
+| 294 | VENDOR | `ansible/roles/base/handlers/main.yml:1` | # Restart, not reload: on socket-activated sshd (Debian 13 CTs) SIGHUP re-execs sshd, whic | socket-activated sshd |
+| 307 | VENDOR | `ansible/roles/base/templates/journald-retention.conf.j2:1` | # Managed by Ansible (B-33): age limit; the size cap stays journald's default (10% of the  | journald default cap |
+| 325 | VENDOR | `ansible/roles/caddy/tasks/health.yml:8` | # Local check (no public DNS): cert must be valid, Pi-hole must answer / # curl, not uri:  | uri has no --resolve |
+| 332 | VENDOR | `ansible/roles/caddy/tasks/main.yml:35` | # apt keeps updating caddy.default; it never overwrites our custom binary | apt and the custom binary |
+| 365 | VENDOR | `ansible/roles/docker/tasks/main.yml:42` | # no buildx: we only pull images / # B-31: update.yml's full-upgrade keeps these until the | apt pinning |
+| 367 | VENDOR | `ansible/roles/docker/tasks/main.yml:71` | # "local" driver rotates logs by default (json-file default never rotates). B-33 writes it | docker log drivers |
+| 373 | VENDOR | `ansible/roles/docker/tasks/main.yml:124` | # Per-link LLMNR=no keeps resolved's global 5355 sockets open; this closes them | resolved LLMNR sockets |
+| 420 | VENDOR | `ansible/roles/firewall/tasks/main.yml:5` | # Debian's stop runs "nft flush ruleset", which would drop Docker's tables too (B-58). / # | Debian nftables stop |
+| 458 | VENDOR | `ansible/roles/homepage/tasks/main.yml:33` | # All of Homepage's config files, so it never writes to the read-only mount | Homepage writes defaults |
+| 523 | VENDOR | `ansible/roles/monitoring/files/rules.yml:69` | # oneshot units stay failed until the next good run | oneshot unit state |
+| 524 | VENDOR | `ansible/roles/monitoring/files/rules.yml:77` | # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined | Authelia counters |
+| 555 | VENDOR | `ansible/roles/monitoring/tasks/main.yml:335` | # GF_* env vars override grafana.ini, so the packaged ini stays untouched (no upgrade prom | Grafana GF_* env |
+| 559 | VENDOR | `ansible/roles/monitoring/tasks/main.yml:373` | # Editor, not Viewer: Explore needs Editor in Grafana OSS. Dashboards and datasource are p | Grafana OSS Explore role |
+| 829 | VENDOR | `scripts/pc-evidence.ps1:8` | # AC/DC index of a power setting in the active scheme, in seconds (0 = never) | powercfg index |
+| 836 | VENDOR | `scripts/pc-evidence.sh:16` | # dnf can hang on a slow repo or a hidden prompt; exit 0 = none, 100 = updates, else error | dnf exit codes |
+| 944 | VENDOR | `terraform/docker.tf:9` | # Agent is installed by the Ansible docker role; static IP, so don't wait for it | bpg agent wait |
+| 257 | DIRECTIVE | `ansible/roles/authelia/tasks/health.yml:8` | # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own port, never leaves it | checkov:skip |
+| 397 | DIRECTIVE | `ansible/roles/ezbookkeeping/tasks/health.yml:3` | # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM | checkov:skip |
+| 429 | DIRECTIVE | `ansible/roles/gatus/tasks/health.yml:7` | # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own port, never leaves it | checkov:skip |
+| 454 | DIRECTIVE | `ansible/roles/homepage/tasks/health.yml:2` | # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM | checkov:skip |
+| 483 | DIRECTIVE | `ansible/roles/immich/tasks/health.yml:2` | # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM | checkov:skip |
+| 528 | DIRECTIVE | `ansible/roles/monitoring/tasks/health.yml:9` | # checkov:skip=CKV2_ANSIBLE_1: probes this CT's own ports, never leaves it | checkov:skip |
+| 716 | DIRECTIVE | `ansible/roles/vaultwarden/tasks/health.yml:9` | # checkov:skip=CKV2_ANSIBLE_1: probes the VM's own IP, never leaves the VM | checkov:skip |
+| 70 | RUNTIME | `admin-pc/fedora/rest-server/install.sh:10` | # HDD mount point, set by the owner from findmnt (runbook B29.1); never guessed |  |
+| 72 | RUNTIME | `admin-pc/fedora/rest-server/rest-server.service:7` | # HDD not mounted = no start (never fill the root disk) |  |
+| 96 | RUNTIME | `ansible/group_vars/all/main.yml:68` | # One API token per admin PC, named after it, revocable on its own (ADR-002). Ansible neve |  |
+| 99 | RUNTIME | `ansible/group_vars/all/main.yml:79` | # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole D |  |
+| 108 | RUNTIME | `ansible/group_vars/all/main.yml:101` | # Homepage dashboard on the Docker VM (login required), LAN/tailnet only |  |
+| 126 | RUNTIME | `ansible/host.yml:209` | # Existing mappings are never changed above; a wrong path must stop the run, not pass sile |  |
+| 139 | RUNTIME | `ansible/host.yml:340` | # Who watches the watcher: monitoring CT must run and Prometheus + Alertmanager answer (lo |  |
+| 145 | RUNTIME | `ansible/host.yml:380` | # ADR-014 C1: live tailnet policy (JSON, comments dropped) must equal the parsed repo file |  |
+| 146 | RUNTIME | `ansible/host.yml:390` | # type and HTTP code only: never print the secret or token |  |
+| 149 | RUNTIME | `ansible/host.yml:421` | # Link button needs with_components; if Discord refuses it, send without, never lose the a |  |
+| 163 | RUNTIME | `ansible/host.yml:599` | # Look changes reach an existing endpoint (url and body hold no secret; the token stays in |  |
+| 174 | RUNTIME | `ansible/host.yml:709` | # One token per admin PC (tofu_token_ids); secret is only shown once by Proxmox; printed h |  |
+| 213 | RUNTIME | `ansible/inventory.yml:72` | # days on the VM; the PCs keep all (ignoreDelete) |  |
+| 223 | RUNTIME | `ansible/roles/alloy/defaults/main.yml:8` | # Log files besides the journal, as {path, job} (B-38(2): pve's pveproxy access log, set i |  |
+| 246 | RUNTIME | `ansible/roles/alloy/tests/render.yml:9` | # line, index in alloy_redact, what its group 1 must capture |  |
+| 263 | RUNTIME | `ansible/roles/authelia/tasks/main.yml:81` | # Read by the config's template filter, so the digests stay out of --diff |  |
+| 264 | RUNTIME | `ansible/roles/authelia/tasks/main.yml:96` | # OIDC signing key, made on CT 118 and never leaves it (vzdump only). Lost = rerun: Grafan |  |
+| 289 | RUNTIME | `ansible/roles/base/defaults/main.yml:1` | # B-28 (ADR-007): set per CT in inventory.yml; the defaults keep today's root login / # Ph |  |
+| 302 | RUNTIME | `ansible/roles/base/tasks/main.yml:42` | # Key-only SSH (CIS 4.3/4.6). CTs keep root by key until B-28 phase 2; VMs use phat. / # C |  |
+| 310 | RUNTIME | `ansible/roles/base/tests/retention.yml:1` | # B-33 retention test, no host or vault needed. From ansible/: / #   ansible-playbook -i l |  |
+| 315 | RUNTIME | `ansible/roles/base/tests/retention.yml:68` | # size cap stays the default |  |
+| 329 | RUNTIME | `ansible/roles/caddy/tasks/main.yml:7` | # Pinned (key 65760C51EDEA2017CEA2CA15155B6D79CA56EA34); also keeps --check from reporting |  |
+| 352 | RUNTIME | `ansible/roles/caddy/templates/Caddyfile.j2:48` | # Authelia's session cookie (domain-wide) stays between the browser and Authelia |  |
+| 364 | RUNTIME | `ansible/roles/docker/tasks/main.yml:26` | # Pinned (key 9DC858229FC7DD38854AE2D88D81803C0EBFCD88, checked 2026-11-16); also keeps -- |  |
+| 372 | RUNTIME | `ansible/roles/docker/tasks/main.yml:102` | # B-16: no IPv6 on the VM (router RAs give it public addresses, no host input filter; R-03 |  |
+| 386 | RUNTIME | `ansible/roles/docker/templates/app-backup.sh.j2:26` | # Keep the newest {{ backup_keep }} days on the VM |  |
+| 388 | RUNTIME | `ansible/roles/docker/templates/docker-user-firewall.service.j2:1` | # Managed by Ansible / # Published container ports: only Caddy may connect from the LAN, e |  |
+| 402 | RUNTIME | `ansible/roles/ezbookkeeping/tasks/main.yml:56` | # keep the secret out of --diff output |  |
+| 408 | RUNTIME | `ansible/roles/ezbookkeeping/tasks/update.yml:1` | # Same as deploy: pulls only if ezbookkeeping_image was bumped (DB schema updates itself o |  |
+| 440 | RUNTIME | `ansible/roles/gatus/templates/config.yaml.j2:23` | # Pi-hole: a local record must resolve to Caddy (as blackbox dns_local) |  |
+| 453 | RUNTIME | `ansible/roles/homepage/tasks/health.yml:1` | # /api/healthcheck is open without login; Host must be an allowed host |  |
+| 459 | RUNTIME | `ansible/roles/homepage/tasks/main.yml:55` | # keep the secrets out of --diff output |  |
+| 463 | RUNTIME | `ansible/roles/homepage/tasks/update.yml:1` | # Same as deploy: pulls only if homepage_image was bumped |  |
+| 489 | RUNTIME | `ansible/roles/immich/tasks/instance.yml:51` | # keep the password out of --diff output |  |
+| 491 | RUNTIME | `ansible/roles/immich/tasks/instance.yml:61` | # keep the client secret out of --diff output |  |
+| 499 | RUNTIME | `ansible/roles/immich/tasks/update.yml:29` | # Same as deploy: pulls only if immich_version (and images) were bumped |  |
+| 508 | RUNTIME | `ansible/roles/monitoring/defaults/main.yml:5` | # Pinned via /etc/apt/preferences.d/grafana (update.yml's full-upgrade keeps it); bump del |  |
+| 538 | RUNTIME | `ansible/roles/monitoring/tasks/main.yml:64` | # keep the token out of --diff output |  |
+| 539 | RUNTIME | `ansible/roles/monitoring/tasks/main.yml:97` | # Uptime checks + alerts (availability only; disk/backup/sync stay with homelab-check and  |  |
+| 545 | RUNTIME | `ansible/roles/monitoring/tasks/main.yml:216` | # Loki (ADR-004): same Grafana repo, pinned like Grafana. The package starts it once with  |  |
+| 560 | RUNTIME | `ansible/roles/monitoring/tasks/main.yml:377` | # keep the password out of --diff output |  |
+| 567 | RUNTIME | `ansible/roles/monitoring/templates/blackbox.yml.j2:19` | # Pi-hole: a local record must resolve to Caddy (same check as roles/pihole health) |  |
+| 568 | RUNTIME | `ansible/roles/monitoring/templates/blackbox.yml.j2:29` | # every answer must be Caddy's IP, and there must be one (an empty answer passes the first |  |
+| 588 | RUNTIME | `ansible/roles/monitoring/tests/dashboards.yml:12` | # uids in the "Grafana datasource" task (lookup text is never templated) |  |
+| 591 | RUNTIME | `ansible/roles/monitoring/tests/loki-rules.yml:12` | # line, user the rule must extract ('' = line must not count) |  |
+| 623 | RUNTIME | `ansible/roles/offsite_backup/templates/offsite-backup.sh.j2:1` | #!/bin/bash / # Managed by Ansible. Off-site restic backup to Backblaze B2 (ADR-012) / # U |  |
+| 625 | RUNTIME | `ansible/roles/offsite_backup/templates/offsite-backup.sh.j2:16` | # Missing repo (exit 10) fails like any other error: a wrong URL must not start a new repo |  |
+| 648 | RUNTIME | `ansible/roles/pihole/tasks/main.yml:90` | # prints the expression, never the value |  |
+| 678 | RUNTIME | `ansible/roles/syncthing/tasks/update.yml:1` | # Same as deploy: pulls only if syncthing_image was bumped |  |
+| 692 | RUNTIME | `ansible/roles/syncthing/templates/syncthing-check.py.j2:67` | # a broken check must not stay silent |  |
+| 695 | RUNTIME | `ansible/roles/syncthing/templates/syncthing-check.py.j2:94` | # Link button needs with_components; if Discord refuses it, send without, never lose the a |  |
+| 700 | RUNTIME | `ansible/roles/tailscale/tasks/main.yml:5` | # Pinned (key 2596A99EAAB33821893C0A79458CA832957F5868); also keeps --check from reporting |  |
+| 719 | RUNTIME | `ansible/roles/vaultwarden/tasks/main.yml:25` | # keep the token hash out of --diff output |  |
+| 724 | RUNTIME | `ansible/roles/vaultwarden/tasks/update.yml:1` | # Same as deploy: pulls only if vaultwarden_image was bumped |  |
+| 745 | RUNTIME | `ansible/tests/update-unreachable.yml:1` | # update.yml's dropped-link handling, no host or vault needed. From ansible/: / #   ansibl |  |
+| 778 | RUNTIME | `policy/secrets.rego:1` | # HL-05. Input (combined run): Ansible vars files (inventory, group_vars/all/main.yml, rol |  |
+| 785 | RUNTIME | `scripts/b2-keys.sh:21` | # Credentials reach curl on stdin, never on its command line |  |
+| 796 | RUNTIME | `scripts/compliance-sync.py:21` | # importing it must not leave scripts/__pycache__ behind |  |
+| 800 | RUNTIME | `scripts/fedora-pc-hardening.sh:1` | #!/usr/bin/env bash / # Fedora PC hardening for CIS 7.3 and 10.1/10.2 (B-02). Idempotent:  |  |
+| 805 | RUNTIME | `scripts/fedora-pc-hardening.sh:45` | # Browser repos (third party, no Fedora advisories): all updates, nothing else. |  |
+| 806 | RUNTIME | `scripts/fedora-pc-hardening.sh:48` | # Secret stays in root processes: this runs as root via ExecStopPost=+, never in the job's |  |
+| 812 | RUNTIME | `scripts/fedora-pc-hardening.sh:86` | # after dnf5-automatic (06:00 + up to 60 min), so the two don't wait on dnf's lock |  |
+| 814 | RUNTIME | `scripts/fedora-pc-hardening.sh:104` | # Size limit accepted (E-131): files over it are skipped; log only their count, never name |  |
+| 854 | RUNTIME | `scripts/roadmap.py:73` | # done/applied rows keep the original wording after this |  |
+| 881 | RUNTIME | `scripts/software-inventory.py:299` | # any API/network failure reads "unknown", never red |  |
+| 885 | RUNTIME | `scripts/syncthing-receiver.sh:1` | #!/usr/bin/env bash / # This admin PC's side of runbook 1b (R-046): receive VM 120's Synct |  |
+| 889 | RUNTIME | `scripts/syncthing-receiver.sh:21` | # camellia: skip what backup-policy.md excludes (Immich regenerates it); written before th |  |
+| 890 | RUNTIME | `scripts/syncthing-receiver.sh:36` | # An existing folder is never changed, only checked |  |
+| 891 | RUNTIME | `scripts/syncthing-status.py:1` | #!/usr/bin/python3 / # Read-only Syncthing status on VM 120 for evidence (E-100, E-103): G |  |
+| 905 | RUNTIME | `scripts/test-scan-gate.sh:40` | # want-exit ignore-file [grype] [inventory] [text the gate must print] |  |
+| 921 | RUNTIME | `scripts/tree-digest.sh:1` | #!/usr/bin/env bash / # R-046 copy proof: per folder, file count, bytes and one sha256 ove |  |
+| 922 | RUNTIME | `scripts/usb-offline-copy.sh:1` | #!/usr/bin/env bash / # Offline copy of the B2 off-site restic repo on the owner's 32 GB U |  |
+| 927 | RUNTIME | `scripts/usb-offline-copy.sh:44` | # Secrets from the ops account (docs/runbooks/rbw.md); never written to disk or exported |  |
+| 929 | RUNTIME | `scripts/usb-offline-copy.sh:55` | # Per-command env: AWS_* for the B2 side; --no-lock keeps B2 read-only (no lock file writt |  |
