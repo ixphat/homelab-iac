@@ -1,25 +1,34 @@
 #!/usr/bin/env python3
-"""PreToolUse guard for Bash (R-028). Backs up the deny rules in .claude/settings.json,
+"""PreToolUse guard for Bash and Monitor (R-028). Backs up the deny rules in .claude/settings.json,
 which miss `bash -c '...'`, full paths and wrappers, and cannot say "without --check".
 Fails closed: unreadable input is denied, and settings set onFailure: block.
+Quoted text, heredoc bodies and comments are data, not commands (A-47), except where the shell runs
+them: `$(...)`/backticks outside single quotes, unquoted heredocs, and a quoted string in command position.
 Scope (F-03): accidental forms only. Deliberate evasion (quote splitting, eval of built strings,
-base64, variable indirection) is an accepted limit; the barrier is the owner-only key and rbw unlock."""
+base64, variable indirection, git aliases) is an accepted limit; the barrier is the owner-only key and rbw unlock."""
 import json
 import os
 import re
 import sys
 
-BLOCKED = {"ssh", "scp", "sftp", "ssh-agent", "ssh-add", "sudo", "su", "doas", "rbw", "rbw-agent",
-           "restic", "b2", "cryptsetup", "mount", "sshpass", "rsync",
+BLOCKED = {"ssh", "scp", "sftp", "ssh-agent", "ssh-add", "sudo", "su", "doas", "run0", "pkexec",
+           "rbw", "rbw-agent", "restic", "b2", "cryptsetup", "mount", "sshpass", "rsync",
            "ansible", "ansible-console", "ansible-pull"}  # ad-hoc Ansible is owner-only (F-04)
-# Words that run the next word as a command; their own flags and numbers are skipped too
-WRAPPERS = {"env", "exec", "command", "builtin", "nohup", "nice", "time", "timeout", "stdbuf",
-            "xargs", "bash", "sh", "fish", "zsh", "dash", "watch", "flatpak-spawn",
-            "setsid", "script", "busybox", "unshare", "eval", "source", "."}
+SHELLS = {"bash", "sh", "fish", "zsh", "dash", "busybox"}
+# Words that run the next word as a command; their own flags and numbers are skipped too (A-04: keywords)
+WRAPPERS = SHELLS | {"env", "exec", "command", "builtin", "nohup", "nice", "time", "timeout", "stdbuf",
+                     "xargs", "watch", "flatpak-spawn", "setsid", "script", "unshare", "eval", "source", ".",
+                     "ionice", "flock", "systemd-run", "nsenter",
+                     "if", "then", "else", "elif", "do", "while", "until", "!"}
+WRAPPER_ARG = {"timeout": {"-s", "-k", "--signal", "--kill-after"}, "env": {"-u", "-C", "--unset", "--chdir"},
+               "xargs": {"-I", "-P", "-d", "-a", "-E", "-L", "-n", "-s"}, "flock": {"-w", "-E", "--timeout"},
+               "systemd-run": {"-u", "--unit", "-p", "--property", "-M"}}  # options that take a value
 FIND_EXEC = {"-exec", "-execdir", "-ok", "-okdir"}  # find runs the words after these
 NO_RUN = {"--check", "-C", "--syntax-check", "--list-tasks", "--list-hosts", "--list-tags"}
-# Secret paths (A-02, E-154): ~/.ssh, gh config (token), rbw config/data, *.tfvars
-SECRET_PATH = re.compile(r"/\.ssh\b|(^|[\s'\"=])\.ssh/|\.config/gh\b|\.(config|cache|local/share)/rbw\b"
+TOFU_OK = {"init", "validate", "fmt", "plan", "version", "providers", "-help", "--help"}  # A-35
+GIT_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--exec-path"}
+# Secret paths (A-02, E-154; A-35 bare .ssh): ~/.ssh, gh config (token), rbw config/data, *.tfvars
+SECRET_PATH = re.compile(r"(^|[\s'\"=/])\.ssh(/|\b)|\.config/gh\b|\.(config|cache|local/share)/rbw\b"
                          r"|/run/user/[^/\s]+/rbw\b|\.tfvars\b")
 
 
@@ -29,53 +38,221 @@ def deny(reason):
     sys.exit(0)
 
 
-def program(seg):
-    """First real command word of one shell segment, after wrappers, VAR=x and wrapper flags."""
-    words = seg.replace('"', " ").replace("'", " ").split()
-    i, after_wrapper = 0, False
+def substitutions(s, i, out, end):
+    """Text up to `end` with only $(...) and backticks run (double quotes, unquoted heredocs)."""
+    text = ""
+    while i < len(s) and s[i] != end:
+        if s[i] == "\\" and i + 1 < len(s):
+            text += s[i + 1]
+            i += 2
+        elif s.startswith("$(", i):
+            i = parse(s, i + 2, out, ")")
+        elif s[i] == "`":
+            i = parse(s, i + 1, out, "`")
+        else:
+            text += s[i]
+            i += 1
+    return text, i + 1
+
+
+def parse(s, i, out, close=None):
+    """Split shell text into segments (lists of words) appended to out; returns the index after `close`."""
+    seg, word, drop, heredocs = [], None, False, []
+
+    def end_word():
+        nonlocal word, drop
+        if word is not None and not drop:
+            seg.append(word)
+        elif word is not None:
+            drop = False
+        word = None
+
+    def end_seg():
+        nonlocal seg
+        end_word()
+        if seg:
+            out.append(seg)
+        seg = []
+
+    while i < len(s):
+        c = s[i]
+        if close and c == close:
+            end_seg()
+            return i + 1
+        if c in " \t":
+            end_word()
+        elif c == "\n":
+            end_seg()
+            for delim, quoted, tabs in heredocs:  # bodies are data unless the delimiter is unquoted
+                while i < len(s):
+                    j = s.find("\n", i + 1)
+                    line = s[i + 1:j if j >= 0 else len(s)]
+                    i = j if j >= 0 else len(s)
+                    if (line.lstrip("\t") if tabs else line) == delim:
+                        break
+                    if not quoted:
+                        substitutions(line, 0, out, None)
+            heredocs = []
+        elif c == "#" and word is None:
+            while i + 1 < len(s) and s[i + 1] != "\n":
+                i += 1
+        elif c == "\\":
+            if s[i + 1:i + 2] != "\n":
+                word = (word or "") + s[i + 1:i + 2]
+            i += 1
+        elif c == "'":
+            j = s.find("'", i + 1)
+            j = len(s) if j < 0 else j
+            word = (word or "") + s[i + 1:j]
+            i = j
+        elif c == '"':
+            text, i = substitutions(s, i + 1, out, '"')
+            word = (word or "") + text
+            continue
+        elif s.startswith("$(", i):
+            i = parse(s, i + 2, out, ")")
+            continue
+        elif c == "`":
+            i = parse(s, i + 1, out, "`")
+            continue
+        elif s.startswith("${", i):
+            j = s.find("}", i)
+            j = len(s) if j < 0 else j
+            word = (word or "") + s[i:j + 1]
+            i = j
+        elif s.startswith(("<(", ">("), i):  # process substitution: an argument; its command is checked
+            i = parse(s, i + 2, out, ")")
+            word = (word or "") + "/dev/fd/63"
+            continue
+        elif s.startswith("<<", i) and not s.startswith("<<<", i):
+            end_word()
+            i += 2
+            tabs = s[i:i + 1] == "-"
+            i += tabs
+            while s[i:i + 1] in (" ", "\t"):
+                i += 1
+            m = re.match(r"""(['"]?)([^\s'";&|<>()]+)\1""", s[i:])
+            if m:
+                heredocs.append((m.group(2), bool(m.group(1)), tabs))
+                i += m.end()
+            continue
+        elif c in "<>" or (c == "&" and s[i + 1:i + 2] == ">"):  # redirect: drop it and its target
+            if word is not None and word.isdigit():
+                word = None
+            end_word()
+            m = re.match(r"&?(<<<|>>|>\||[<>]&?|&>)-?\d*-?", s[i:])
+            here_string = bool(m) and "<<<" in m.group(0)
+            i += m.end() if m else 1
+            if s[i - 1:i].isdigit() or s[i - 1:i] == "-":  # >&2, <&-
+                continue
+            while s[i:i + 1] in (" ", "\t"):
+                i += 1
+            drop = not here_string  # a here-string word stays: `bash <<< "cmd"`
+            continue
+        elif c in ";&|(){}":
+            end_seg()
+        else:
+            word = (word or "") + c
+        i += 1
+    end_seg()
+    return i
+
+
+def program(words):
+    """First real command word of one segment, after wrappers, keywords, VAR=x and wrapper flags."""
+    i, cur, shell, lockfile = 0, None, False, False
     while i < len(words):
         w = words[i]
-        if os.path.basename(w) in WRAPPERS or re.match(r"^[A-Za-z_]\w*=", w):
-            after_wrapper = True
-        elif not (after_wrapper and (w.startswith("-") or re.fullmatch(r"\d+[smhd]?", w))):
+        b = os.path.basename(w)
+        if cur == "command" and w in ("-v", "-V"):  # lookup only, runs nothing
+            return "", []
+        script = cur == "eval" or (cur in SHELLS and re.fullmatch(r"-[a-z]*c", words[i - 1]))
+        if script and re.search(r"\s", w):  # the command string of bash -c / eval
+            break
+        if b in WRAPPERS or re.match(r"^[A-Za-z_]\w*=", w):
+            cur = b if b in WRAPPERS else cur
+            shell |= b in SHELLS
+            lockfile = b == "flock"
+        elif cur and w in WRAPPER_ARG.get(cur, ()):
+            i += 1
+        elif cur and (w.startswith("-") or re.fullmatch(r"\d+[smhd]?", w)):
+            pass
+        elif lockfile:
+            lockfile = False
+        else:
             break
         i += 1
+    if i == len(words) and shell or shell and "-s" in words[:i]:
+        return "<stdin shell>", []
     return (os.path.basename(words[i]), words[i:]) if i < len(words) else ("", [])
+
+
+def git_sub(words):
+    i = 1
+    while i < len(words) and words[i].startswith("-"):
+        i += 2 if words[i] in GIT_ARG else 1
+    return words[i] if i < len(words) else ""
 
 
 def check(cmd):
     if SECRET_PATH.search(cmd):
         deny("reading ~/.ssh, gh config, rbw files or *.tfvars is not allowed")
-    segs = re.split(r"\$\(|[;&|()`\n{}]", cmd)
-    for seg in segs:
-        prog, words = program(seg)
+    segs, ask = [], False
+    parse(cmd, 0, segs)
+    for words in segs:
+        prog, words = program(words)
+        if prog == "<stdin shell>":
+            deny("a shell reading commands from a pipe or stdin")
+        if re.search(r"\s", prog) or (words and re.search(r"\s", words[0])):  # bash -c '...', eval "..."
+            parse(words[0], 0, segs)
+            continue
         if prog == "find":
-            segs += [" ".join(words[i + 1:]) for i, w in enumerate(words) if w in FIND_EXEC]
-        # bare `ansible` touches no host (keeps `command -v ansible` and grep splits working)
+            segs += [words[i + 1:] for i, w in enumerate(words) if w in FIND_EXEC]
+        # bare `ansible` touches no host (keeps `command -v ansible` working)
         if (prog in BLOCKED and not (prog == "ansible" and not words[1:])) or prog.startswith("rbw-"):
             deny(f"`{prog}` is owner-only")
-        if prog == "tofu" and {"apply", "destroy", "-destroy"} & set(words):
-            deny("tofu apply/destroy is run by the owner only")
-        if prog == "git" and any(w.lower().startswith("core.sshcommand") for w in words):
-            deny("git with core.sshCommand is owner-only")
-        # gh auth token / status -t / --show-token / git-credential and `git credential` print the repo+workflow token (A-02)
+        if prog == "tofu":
+            sub = next((w for w in words[1:] if not w.startswith("-") or w in ("-help", "--help")), "")
+            if (sub and sub not in TOFU_OK) or {"-destroy", "-auto-approve"} & set(words):
+                deny("only tofu init/validate/fmt/plan/version/providers; the owner runs the rest")
+        if prog == "git":
+            low = [w.lower() for w in words]
+            if any(w.startswith("core.sshcommand") for w in low):
+                deny("git with core.sshCommand is owner-only")
+            if "--no-verify" in low or any(w.startswith("core.hookspath=") for w in low):  # A-03
+                deny("git --no-verify or -c core.hooksPath skips the pre-push gate")
+            sub = git_sub(words)
+            if sub == "config" and "core.hookspath" in low:
+                rest = [w for w in low[low.index("core.hookspath") + 1:] if not w.startswith("-")]
+                if rest not in ([], ["hooks"]) or {"--unset", "--unset-all", "unset"} & set(low):
+                    deny("changing core.hooksPath away from hooks/ skips the pre-push gate")
+            if sub == "credential" or sub.startswith("credential-"):
+                deny("git credential prints the gh token; owner-only")
+            ask |= sub == "push"
+        # gh auth token / status -t / --show-token / git-credential print the repo+workflow token (A-02)
         if prog == "gh" and words[1:2] == ["auth"] and any(
                 w in ("token", "git-credential") or w.startswith("--show-token") or re.fullmatch(r"-[A-Za-z]*t[A-Za-z]*", w)
                 for w in words[2:]):
             deny("printing the gh token is owner-only")
-        if prog == "git" and len(words) > 1 and (words[1] == "credential" or words[1].startswith("credential-")):
-            deny("git credential prints the gh token; owner-only")
         if re.fullmatch(r"python[\d.]*", prog) and any(a == "-m" and (b == "ansible" or b.startswith("ansible."))
                                                        for a, b in zip(words, words[1:])):
             deny("python -m ansible is owner-only (ad-hoc Ansible)")
-        local_test = "localhost," in words and any("tests/" in w for w in words)  # CI's render tests
+        # CI's render tests: every inventory is `localhost,` (A-33)
+        inv = [b for a, b in zip(words, words[1:]) if a in ("-i", "--inventory")] + \
+              [w.split("=", 1)[1] for w in words if w.startswith(("-i=", "--inventory="))]
+        local_test = inv and set(inv) == {"localhost,"} and any("tests/" in w for w in words)
         if prog == "ansible-playbook" and not (NO_RUN & set(words) or local_test):
             deny("ansible-playbook only with --check --diff; the owner runs the real playbook")
+    if ask:  # A-03: every git push form, not only the `git push` prefix in settings.json
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+                                                 "permissionDecisionReason": "guard-bash (R-028): git push needs the owner's OK"}}))
 
 
 if __name__ == "__main__":
     try:
-        command = json.load(sys.stdin)["tool_input"]["command"]
+        data = json.load(sys.stdin)
+        tool_input = data["tool_input"]
+        command = tool_input.get("command", "") if data.get("tool_name") == "Monitor" else tool_input["command"]  # A-05: ws needs none
     except Exception:
         deny("unreadable hook input (fail closed)")
     check(command)
