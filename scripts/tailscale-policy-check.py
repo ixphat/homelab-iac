@@ -36,11 +36,20 @@ def hujson_to_json(text):
     return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 
+def no_duplicate_keys(pairs):
+    # A-29: json keeps the last of two equal keys without a word
+    keys = [k for k, _ in pairs]
+    dups = sorted({k for k in keys if keys.count(k) > 1})
+    if dups:
+        raise ValueError(f"duplicate key {', '.join(dups)}")
+    return dict(pairs)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--json"]
     path = args[0] if args else "docs/tailscale-policy.hujson"
     try:
-        policy = json.loads(hujson_to_json(open(path, encoding="utf-8").read()))
+        policy = json.loads(hujson_to_json(open(path, encoding="utf-8").read()), object_pairs_hook=no_duplicate_keys)
     except ValueError as e:
         sys.exit(f"{path}: not valid HuJSON: {e}")
     for name, ip in policy.get("hosts", {}).items():
@@ -48,6 +57,10 @@ def main():
             ipaddress.ip_network(ip)
         except ValueError:
             sys.exit(f"{path}: host {name} is not an IP or CIDR: {ip}")
+    for g in policy.get("grants", []):
+        wide = {"*", "autogroup:member"} & set(g.get("src", []))
+        if wide:  # A-29
+            sys.exit(f"{path}: a grant has src {', '.join(sorted(wide))} (every device); name the sources")
     tests = policy.get("tests")
     if not isinstance(tests, list) or not tests:
         sys.exit(f"{path}: no \"tests\" block (the console runs it on save)")

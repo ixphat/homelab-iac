@@ -135,6 +135,15 @@ jobs:
           sed '/"tests": \[/,$d' ../docs/tailscale-policy.hujson > "$f"; echo '}' >> "$f"
           if out=$(python3 ../scripts/tailscale-policy-check.py "$f" 2>&1); then echo "accepted: $out"; exit 1; fi
           echo "$out"; grep -q 'no "tests" block' <<<"$out"
+      - name: Tailscale policy check fails on a duplicate key and a grant to every device # A-29
+        run: |
+          f=$(mktemp)
+          sed '0,/"grants": \[/s//"grants": [], "grants": [/' ../docs/tailscale-policy.hujson > "$f"
+          if out=$(python3 ../scripts/tailscale-policy-check.py "$f" 2>&1); then echo "accepted: $out"; exit 1; fi
+          echo "$out"; grep -q 'duplicate key grants' <<<"$out"
+          sed '0,/"grants": \[/s//"grants": [{"src": ["autogroup:member"], "dst": ["*"], "ip": ["*"]},/' ../docs/tailscale-policy.hujson > "$f"
+          if out=$(python3 ../scripts/tailscale-policy-check.py "$f" 2>&1); then echo "accepted: $out"; exit 1; fi
+          echo "$out"; grep -q 'src autogroup:member' <<<"$out"
       - name: Fedora PC hardening script, dry run into a temp dir + systemd-analyze verify
         run: |
           d=$(mktemp -d)
