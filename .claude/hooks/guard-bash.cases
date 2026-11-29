@@ -63,6 +63,7 @@ A	git commit -m "fix(claude): block rsync, sshpass and ad-hoc ansible"
 A	cat scripts/test-guard-bash.sh
 A	command -v ansible
 D	ansible localhost -m debug -a msg=x
+D	ansible --version
 # A-02 (E-154): gh token printing, gh config, rbw files, *.tfvars, git credential
 D	gh auth token
 D	gh auth status -t

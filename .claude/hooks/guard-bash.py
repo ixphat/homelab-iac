@@ -51,8 +51,8 @@ def check(cmd):
         prog, words = program(seg)
         if prog == "find":
             segs += [" ".join(words[i + 1:]) for i, w in enumerate(words) if w in FIND_EXEC]
-        # bare `ansible` and `ansible --version` touch no host (keeps `command -v ansible` and grep splits working)
-        if (prog in BLOCKED and not (prog == "ansible" and words[1:] in ([], ["--version"]))) or prog.startswith("rbw-"):
+        # bare `ansible` touches no host (keeps `command -v ansible` and grep splits working)
+        if (prog in BLOCKED and not (prog == "ansible" and not words[1:])) or prog.startswith("rbw-"):
             deny(f"`{prog}` is owner-only")
         if prog == "tofu" and {"apply", "destroy", "-destroy"} & set(words):
             deny("tofu apply/destroy is run by the owner only")
