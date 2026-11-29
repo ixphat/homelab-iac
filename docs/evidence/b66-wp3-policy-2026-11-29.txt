@@ -1,0 +1,155 @@
+B-66 WP3 (policy): A-21, A-22, A-29, A-32. Break proofs for E-158, round 2026-11-29 part 33. Agent on the ExpertBook; repo and CI only, no host contact.
+Method: per case, a fresh temp git repo copied from the working tree (git ls-files; vault.yml left out, never read; HEAD == origin/main, clean); one thing broken, then the real check run.
+Exit codes: the checks exit 1; ansible-playbook exits 2 when an assert fails (Ansible's code for a failed host). Output filtered to the result lines.
+
+### Source tree: 43330fc + uncommitted WP3 changes; vault.yml present in copy: no
+
+### A-21 / HL-06 (scripts/policy-check.sh, conftest Conftest: 0.71.1)
+## break: whole disk (added under pve_dir_mappings:  all: /mnt/data1tb)
+$ scripts/policy-check.sh
+54 tests, 54 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::error::HL-06 (CIS 3.3): mapping all is /mnt/data1tb, not a subfolder of /mnt/data1tb (R-008)
+16 tests, 15 passed, 0 warnings, 1 failure, 0 exceptions
+rc=1
+
+## break: vzdump folder (added under pve_dir_mappings:  bk: /mnt/data1tb/pve-backup)
+$ scripts/policy-check.sh
+54 tests, 54 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::error::HL-06 (CIS 3.3): mapping bk exposes the vzdump folder /mnt/data1tb/pve-backup (R-008)
+16 tests, 15 passed, 0 warnings, 1 failure, 0 exceptions
+rc=1
+
+## break: dotdot (added under pve_dir_mappings:  up: /mnt/data1tb/immich-family/..)
+$ scripts/policy-check.sh
+54 tests, 54 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::error::HL-06 (CIS 3.3): mapping up is /mnt/data1tb/immich-family/.., not a subfolder of /mnt/data1tb (R-008)
+16 tests, 15 passed, 0 warnings, 1 failure, 0 exceptions
+rc=1
+
+## break: mount_point block added to terraform/caddy.tf
+$ scripts/policy-check.sh
+54 tests, 54 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+::error::HL-06 (CIS 3.3): container caddy has a mount_point; host folders reach guests only through pve_dir_mappings (R-008)
+16 tests, 15 passed, 0 warnings, 1 failure, 0 exceptions
+rc=1
+
+## clean tree
+$ scripts/policy-check.sh
+54 tests, 54 passed, 0 warnings, 0 failures, 0 exceptions, 0 skipped
+16 tests, 16 passed, 0 warnings, 0 failures, 0 exceptions
+rc=0
+
+### A-22 / CM-01 guard no-touch windows (stub date in PATH; copy is a git repo with HEAD == origin/main, clean)
+## clock 0159 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+## clock 0200 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+[ERROR]: Task failed: Action failed: CM-01: inside no-touch window at 0200 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
+fatal: [localhost]: FAILED! => {"assertion": "cm01_problems | length == 0", "changed": false, "evaluated_to": false, "msg": "CM-01: inside no-touch window at 0200 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md"}
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+rc=2
+
+## clock 0300 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+[ERROR]: Task failed: Action failed: CM-01: inside no-touch window at 0300 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
+fatal: [localhost]: FAILED! => {"assertion": "cm01_problems | length == 0", "changed": false, "evaluated_to": false, "msg": "CM-01: inside no-touch window at 0300 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md"}
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+rc=2
+
+## clock 0329 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+[ERROR]: Task failed: Action failed: CM-01: inside no-touch window at 0329 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
+fatal: [localhost]: FAILED! => {"assertion": "cm01_problems | length == 0", "changed": false, "evaluated_to": false, "msg": "CM-01: inside no-touch window at 0329 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md"}
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+rc=2
+
+## clock 0330 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+## clock 0414 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+## clock 0415 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+[ERROR]: Task failed: Action failed: CM-01: inside no-touch window at 0415 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
+fatal: [localhost]: FAILED! => {"assertion": "cm01_problems | length == 0", "changed": false, "evaluated_to": false, "msg": "CM-01: inside no-touch window at 0415 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md"}
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+rc=2
+
+## clock 0449 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+[ERROR]: Task failed: Action failed: CM-01: inside no-touch window at 0449 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
+fatal: [localhost]: FAILED! => {"assertion": "cm01_problems | length == 0", "changed": false, "evaluated_to": false, "msg": "CM-01: inside no-touch window at 0449 Asia/Bangkok (02:00-03:30, 04:15-04:50). Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md"}
+localhost                  : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0   
+rc=2
+
+## clock 0450 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+## clock 1200 Asia/Bangkok
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+## clock 0300 with -e cm01_override (same override as CM-01)
+$ ansible-playbook -i localhost, -c local --check cm01-guard.yml -e cm01_override=proof
+TASK [OVERRIDE IN USE, log this run as a CM-01 exception] **********************
+        "!!!!!!!!!! CM-01 OVERRIDE: proof !!!!!!!!!!",
+localhost                  : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+rc=0
+
+### A-29 (scripts/tailscale-policy-check.py)
+## break: second "grants" key
+$ python3 scripts/tailscale-policy-check.py
+docs/tailscale-policy.hujson: not valid HuJSON: duplicate key grants
+rc=1
+
+## break: duplicate host alias expertbook
+$ python3 scripts/tailscale-policy-check.py
+docs/tailscale-policy.hujson: not valid HuJSON: duplicate key expertbook
+rc=1
+
+## break: grant src *
+$ python3 scripts/tailscale-policy-check.py
+docs/tailscale-policy.hujson: a grant has src * (every device); name the sources
+rc=1
+
+## break: grant src autogroup:member
+$ python3 scripts/tailscale-policy-check.py
+docs/tailscale-policy.hujson: a grant has src autogroup:member (every device); name the sources
+rc=1
+
+## clean
+$ python3 scripts/tailscale-policy-check.py
+docs/tailscale-policy.hujson: valid, 5 grants, 6 tests
+rc=0
+
+### A-32 wiring: roles/immich/tasks/main.yml first task, update.yml
+# A-32: services.yml runs the check too, so a version bump never keeps old images
+- name: Pinned digests match the registry
+  ansible.builtin.include_tasks: digests.yml
+
+# Same as deploy: pulls only if immich_version (and images) were bumped
+- name: Apply pinned Immich version
+  ansible.builtin.include_tasks: main.yml
+
+### A-32 registry proof (read-only curl, same requests as roles/immich/tasks/digests.yml; digests shortened to 12 hex)
+clean: immich-server:v3.4.1 registry=7c489add298f pinned=7c489add298f match=yes
+clean: immich-machine-learning:v3.4.1 registry=8adebf414256 pinned=8adebf414256 match=yes
+break (immich_version v3.4.0, v3.4.1 digests kept): immich-machine-learning:v3.4.0 registry=f4e7275c9fbd pinned=8adebf414256 match=NO
+checked 2026-11-29T15:15Z
+The uri tasks themselves could not run on this PC: the local Ansible fails inside AnsiballZ_uri with "AttributeError: module 'dataclasses' has no attribute '_is_type'" (a local Python/Ansible mismatch, not the role). The tasks moved verbatim from update.yml to digests.yml, so the curl requests above are the same comparison; the owner's next services.yml --check on VM 120 runs the tasks for real.
