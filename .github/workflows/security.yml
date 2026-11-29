@@ -168,6 +168,7 @@ jobs:
       - run: ./promtool check config /tmp/prometheus.yml
       - run: ./promtool check rules roles/monitoring/files/rules.yml
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items

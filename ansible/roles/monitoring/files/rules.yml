@@ -3,7 +3,7 @@
 groups:
   - name: homelab
     rules:
-      - alert: Watchdog # always firing; routed to healthchecks.io, never Discord
+      - alert: Watchdog # dead man's switch (R-015)
         expr: vector(1)
 
       - alert: SiteDown
