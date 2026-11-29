@@ -27,7 +27,7 @@
     recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new log driver (B-38)
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
-# --- Hardening: config.xml exists once the container has started ---
+# Hardening: config.xml exists once the container has started
 - name: Install lxml for the xml module
   ansible.builtin.apt:
     name: python3-lxml
@@ -117,7 +117,7 @@
     or syncthing_folder_type is changed or syncthing_folder_marker is changed
   changed_when: true
 
-# --- Daily check: PC last seen, folder errors, failed units. The API is only on 127.0.0.1, so it runs here ---
+# Daily check: PC last seen, folder errors, failed units. The API is only on 127.0.0.1, so it runs here
 - name: Discord webhook URL for syncthing-check (root only)
   ansible.builtin.copy:
     dest: /etc/homelab-discord-webhook

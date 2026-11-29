@@ -131,7 +131,7 @@
     mode: "0644"
   notify: Restart systemd-resolved
 
-# --- Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer ---
+# Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer
 - name: Install sqlite3 for online backups, curl for healthchecks.io pings
   ansible.builtin.apt:
     name: [sqlite3, curl]
