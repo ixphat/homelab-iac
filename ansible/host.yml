@@ -5,7 +5,7 @@
   hosts: pve
   become: true
   tasks:
-    # --- Step 1: repos + upgrade ---
+    # Repos + upgrade
     - name: Read PVE version
       ansible.builtin.command: pveversion
       register: pveversion
@@ -127,7 +127,7 @@
         that: apt_upgrade_timer.status.ActiveState == 'active'
         fail_msg: apt-daily-upgrade.timer is not active, security updates are not installed
 
-    # --- Step 2: DNS ---
+    # DNS
     - name: Set host DNS
       ansible.builtin.copy:
         dest: /etc/resolv.conf
@@ -138,7 +138,7 @@
           nameserver {{ ns }}
           {% endfor %}
 
-    # --- Step 3: data disk + backup storage ---
+    # Data disk + backup storage
     - name: Read data disk filesystem info
       ansible.builtin.command: blkid -o export /dev/disk/by-uuid/{{ data_disk_uuid }}
       register: data_disk
@@ -216,7 +216,7 @@
       loop_control:
         label: "{{ item.id }}"
 
-    # --- Step 4: nightly backup job ---
+    # Nightly backup job
     # Runs before the job is set, so --script never points at a missing file
     - name: Vzdump hook (pings healthchecks.io "vzdump" only when every guest succeeded)
       ansible.builtin.copy:
@@ -255,7 +255,7 @@
       when: backup_job.rc == 0
       changed_when: false
 
-    # --- Step 4b: alerts to Discord ---
+    # Alerts to Discord
     - name: Discord webhook URL looks right
       ansible.builtin.assert:
         that: vault_discord_webhook_url is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
@@ -465,7 +465,7 @@
         daemon_reload: true
       ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
-    # --- Step 4c: weekly off-site copy (B-29, ADR-006); off until the Fedora PC side exists ---
+    # Weekly off-site copy (B-29, ADR-006); off until the Fedora PC side exists
     - name: Off-site copy
       when: offsite_copy_enabled
       block:
@@ -620,7 +620,7 @@
       when: "'discord-alerts' not in (pve_notif.results[1].stdout | from_json | map(attribute='name'))"
       changed_when: true
 
-    # --- Step 5: admin user phat ---
+    # Admin user phat
     - name: Install sudo
       ansible.builtin.apt:
         name: sudo
@@ -658,7 +658,7 @@
       ansible.builtin.command: pveum acl modify / --users phat@pam --roles Administrator
       changed_when: false
 
-    # --- Step 7: OpenTofu API access ---
+    # OpenTofu API access
     - name: Check for TofuLXC role
       ansible.builtin.command: pveum role list --output-format json
       register: pve_roles
@@ -723,7 +723,7 @@
         label: "{{ item.item }}"
       when: item is changed
 
-    # --- Read-only API access for prometheus-pve-exporter (monitoring LXC) ---
+    # Read-only API access for prometheus-pve-exporter (monitoring LXC)
     - name: Add prometheus@pve user (no password, token only)
       ansible.builtin.command: pveum user add prometheus@pve --comment "pve-exporter, read-only"
       when: "'prometheus@pve' not in pve_users.stdout"
@@ -758,7 +758,7 @@
       ansible.builtin.include_role:
         name: node_exporter
 
-    # --- Step 8: Tailscale, the only admin path once the firewall is on (B-10) ---
+    # Tailscale, the only admin path once the firewall is on (B-10)
     - name: Tailscale on pve
       ansible.builtin.include_role:
         name: tailscale
@@ -770,7 +770,7 @@
         tailscale_authkey: "{{ vault_tailscale_pve_authkey }}"
         tailscale_serve: https+insecure://localhost:8006 # pve's self-signed cert, local hop only
 
-    # --- Step 9: firewall (B-10, docs/pve-firewall-plan.md) ---
+    # Firewall (B-10, docs/pve-firewall-plan.md)
     # pmxcfs (/etc/pve) refuses chmod/chown, so copy can't write there: render to /root, then cat
     - name: Firewall config staging folder
       ansible.builtin.file:

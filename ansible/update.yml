@@ -7,7 +7,7 @@
   hosts: containers:vms
   serial: 1
   vars:
-    vmid: "{{ 100 + (ansible_host.split('.')[-1] | int) }}" # VMID = 100 + last octet
+    vmid: "{{ 100 + (ansible_host.split('.')[-1] | int) }}"
     pve_cmd: "{{ 'qm' if 'vms' in group_names else 'pct' }}" # VM or LXC
     snap: preupdate
     role_dir: "{{ playbook_dir }}/roles/{{ inventory_hostname }}/tasks"
