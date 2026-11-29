@@ -1,6 +1,6 @@
 # Render test for homelab-check (host.yml), app-backup (roles/docker) and offsite-backup, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, tests/render-scripts.yml
-# Renders both with the real inventory and group_vars, then runs bash -n and shellcheck.
+# Renders all three with the real inventory and group_vars, then runs bash -n and shellcheck.
 # Shellcheck: warnings and errors fail; info notes (SC2013/SC2012 on digit-only IDs, dated names) do not.
 - name: Render and check the host scripts
   hosts: localhost
@@ -27,7 +27,7 @@
       backup_keep: "{{ inv.all.children.vms.hosts.docker.backup_keep }}"
       backup_gid: 1102 # inventory computes it from immich_instances (camellia's uid)
       inventory_hostname: pve # homelab-check runs on pve (alert text)
-      homelab_check_tailscale_policy: true # render the C1 block too (off by default)
+      homelab_check_tailscale_policy: true # render the C1 block too (group_vars default true)
       ansible_host: "{{ inv.all.hosts.pve.ansible_host }}"
   tasks:
     - name: Output folder

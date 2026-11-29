@@ -277,7 +277,7 @@
         mode: "0600"
       no_log: true
 
-    # ADR-014 C1 (off until the OAuth client is in the vault): read-only client + parsed repo policy, root only
+    # ADR-014 C1: read-only client + parsed repo policy, root only
     - name: Tailscale OAuth client looks right (C1)
       ansible.builtin.assert:
         that: vault_tailscale_oauth_client_secret is match('^tskey-client-')

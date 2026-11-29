@@ -1,12 +1,12 @@
 # Collections this repo uses beyond ansible.builtin; exact versions = what CI resolved and tested (B-31)
 # Comments on their own lines: Renovate's ansible-galaxy manager reads an inline comment as part of the name
 collections:
-  # mount, authorized_key
+  # acl, mount, authorized_key
   - name: ansible.posix
     version: "2.2.2"
   # docker_compose_v2
   - name: community.docker
     version: "5.4.0"
-  # alternatives
+  # alternatives, timezone, xml
   - name: community.general
     version: "14.0.1"
