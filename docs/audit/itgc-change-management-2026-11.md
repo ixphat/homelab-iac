@@ -75,3 +75,12 @@ Append-only: new entries go at the end with their date; earlier entries are not 
 Text-only matches, not runs (7, auto-approved by the auto-mode classifier as no ask rule applied): 2026-11-16 two heredocs writing evidence and backup-policy text that quotes an owner command, and a subagent's `grep … ansible --include` argument; 2026-11-21 a `grep` path argument, a `grep` pattern, a heredoc writing the B-31 row (it quotes the read-only `-m ansible.builtin.shell` command for the owner on 5 hosts), and a commit-message line.
 
 Correction: the round part 27 interim report counted "13 true positives, including `-m ansible.builtin.shell` on 5 hosts". Wrong: 6 of the 13 were real runs and 7 text; the `-m shell` command was never run, only written into the B-31 row.
+
+## 2026-11-29: update, extra-vars limit (audit part 28 A-34, round part 34, E-159)
+
+| | |
+|---|---|
+| Finding | Audit part 28, A-34 (Low): extra vars outrank `set_fact`, so `-e '{"cm01_problems": []}'` (or a forged `cm01_git`) passes the guard with no OVERRIDE banner; this was not in the known limits |
+| Known limits (accepted, added) | Any `-e` that sets a `cm01_*` variable defeats the guard silently. Like `--skip-tags always`, it is a deliberate owner act, not an accident; the agent cannot run a real playbook (guard hook, R-028) |
+| Detection | None automatic. The audit proposed a Loki search for `cm01_`; it would find nothing, because the guard runs on the controller (`delegate_to: localhost`) and extra vars reach no host log. The detective control stays the evidence review of host runs; a `-e cm01_*` seen in any run's command or evidence is itself a finding |
+| Follow-up | [B-70](../cis-ig1-assessment.md) (owner decision 2026-11-30): compute the verdict inline in the assert so `-e cm01_problems=...` cannot override it; separate round. The limit above is accepted until then |
