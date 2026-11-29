@@ -67,7 +67,7 @@ storage:
   local:
     path: /var/lib/authelia/db.sqlite3
 
-# OIDC provider for Grafana and both Immich instances (B-17b). Key and digests via the template filter (unit drop-in)
+# OIDC provider for every client in authelia_oidc_clients (B-17b). Key and digests via the template filter (unit drop-in)
 identity_providers:
   oidc:
     jwks:

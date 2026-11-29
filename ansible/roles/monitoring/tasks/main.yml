@@ -214,7 +214,7 @@
     update_cache: true
 
 # Loki (ADR-004): same Grafana repo, pinned like Grafana. The package starts it once with its
-# default config; the firewall (3100 closed until roles/firewall runs) keeps that unreachable
+# default config; 3100 is closed only if roles/firewall already ran (fresh CT: firewall runs after, services.yml)
 - name: Pin Loki {{ monitoring_loki_version }}
   ansible.builtin.copy:
     dest: /etc/apt/preferences.d/loki

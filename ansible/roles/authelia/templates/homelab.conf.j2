@@ -2,7 +2,7 @@
 [Service]
 ExecStart=
 ExecStart=/usr/bin/authelia --config /etc/authelia/homelab.yml
-# Template filter: the config reads the OIDC key and Grafana client digest from files
+# Template filter: the config reads the OIDC key and one client digest per OIDC client from files
 Environment=X_AUTHELIA_CONFIG_FILTERS=template
 {% for name, s in authelia_secrets.items() %}
 Environment={{ s.env }}_FILE=/etc/authelia/secrets/{{ name }}

@@ -99,7 +99,7 @@
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit isn't really written in --check
 
-# B-16: no IPv6 on the VM (router RAs give it public addresses, no host input filter; R-032).
+# B-16: no IPv6 on the VM (router RAs give it public addresses; R-032); reason under review since the B-58 input drop (B-67)
 # Drop-in extends netplan's /run/systemd/network/10-netplan-eth0.network; IPv4 stays there
 - name: Drop-in folders for networkd and resolved
   ansible.builtin.file:

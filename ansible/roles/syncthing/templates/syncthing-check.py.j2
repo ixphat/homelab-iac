@@ -44,7 +44,7 @@ try:
                 msgs.append(f"{dev['name']} not seen since {seen:%Y-%m-%d} (PC off or Syncthing stopped?)")
             continue
         # Connected but not up to date: PC disk full, folder paused, errors on the PC side.
-        # Backups end at 02:35, this runs at 08:00; live uploads (camellia) get 10 min to catch up below
+        # Last backup starts 02:35, this runs at 08:00; live uploads (camellia) get 10 min to catch up below
         for f in folders:
             if id_ not in [d["deviceID"] for d in f["devices"]]:
                 continue
