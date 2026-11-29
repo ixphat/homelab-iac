@@ -201,3 +201,16 @@ A->D (newly denied), first replay, by reason: ansible-playbook only with --check
 - New hook, same rule as before: a heredoc naming the SSH key folder path is still denied (secret paths match anywhere).
 
 == 6. Owner additions (2026-11-30): `"ssh" -V` and `'sudo' true` were already denied by the candidate; added as cases only.
+
+== 7. Appended 2026-11-30: fish keywords (d91311f) and the Bash tool's shell
+Break proof: the hook at 7b6bda2 (no fish keywords) against the new cases file:
+want D, got A: true; and ssh -V
+want D, got A: false; or sudo true
+want D, got A: not ssh -V
+guard-bash: 175 cases + unreadable input + 3 tool-shape checks + matcher, fail=1
+With the change: guard-bash: 175 cases + unreadable input + 3 tool-shape checks + matcher, fail=0
+Shell of Claude Code's Bash tool on the ExpertBook (read-only: $0, BASH_VERSION, SHELL, ps of $$ and $PPID, /proc/$$/exe, getent):
+0=/bin/bash BASH_VERSION=5.3.15(1)-release SHELL=/bin/bash
+process: /bin/bash -c source <home>/.claude/shell-snapshots/snapshot-bash-<id>.sh ... ; parent: claude; exe /usr/bin/bash
+login shell /bin/bash; fish: not installed
+Fedora PC: not checked (not with the owner this round).
