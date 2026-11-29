@@ -1,3 +1,7 @@
+# A-32: services.yml runs the check too, so a version bump never keeps old images
+- name: Pinned digests match the registry
+  ansible.builtin.include_tasks: digests.yml
+
 # Immich only allows A-Za-z0-9 in DB_PASSWORD
 - name: Immich DB passwords are set
   ansible.builtin.assert:

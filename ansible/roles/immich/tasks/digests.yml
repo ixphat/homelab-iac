@@ -1,0 +1,27 @@
+# Docker ignores the tag when a digest is set: a bumped version with old digests would run old images
+- name: Registry token
+  ansible.builtin.uri:
+    url: "https://ghcr.io/token?scope=repository:immich-app/{{ img.name }}:pull"
+  register: immich_token
+  check_mode: false
+  loop:
+    - { name: immich-server, digest: "{{ immich_server_digest }}" }
+    - { name: immich-machine-learning, digest: "{{ immich_ml_digest }}" }
+  loop_control:
+    loop_var: img # role is included from a loop that already uses item
+    label: "{{ img.name }}"
+
+- name: Pinned digests match the registry for {{ immich_version }}
+  ansible.builtin.uri:
+    url: "https://ghcr.io/v2/immich-app/{{ img.img.name }}/manifests/{{ immich_version }}"
+    method: HEAD
+    headers:
+      Authorization: "Bearer {{ img.json.token }}"
+      Accept: application/vnd.oci.image.index.v1+json,application/vnd.docker.distribution.manifest.list.v2+json
+  register: immich_manifest
+  check_mode: false
+  failed_when: immich_manifest.docker_content_digest | default('') != img.img.digest
+  loop: "{{ immich_token.results }}"
+  loop_control:
+    loop_var: img
+    label: "{{ img.img.name }}" # on failure the result shows docker_content_digest
