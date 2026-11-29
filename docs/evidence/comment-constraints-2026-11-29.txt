@@ -270,3 +270,97 @@ DIRECTIVE = checkov:skip justification.
 | 922 | RUNTIME | `scripts/usb-offline-copy.sh:1` | #!/usr/bin/env bash / # Offline copy of the B2 off-site restic repo on the owner's 32 GB U |  |
 | 927 | RUNTIME | `scripts/usb-offline-copy.sh:44` | # Secrets from the ops account (docs/runbooks/rbw.md); never written to disk or exported |  |
 | 929 | RUNTIME | `scripts/usb-offline-copy.sh:55` | # Per-command env: AWS_* for the B2 side; --no-lock keeps B2 read-only (no lock file writt |  |
+
+7. E-157, 2026-11-29, ExpertBook (agent, repo only, no host contact). Base HEAD a23a60d (CI 46265798807 green).
+   B-69: 5 promises added to scripts/test-comment-constraints.sh (now 14) and a CI step
+   `amtool config routes test --verify.receivers=healthchecks alertname=Watchdog` (amtool 0.28.1, the
+   version + SHA-256 already pinned in security.yml for check-config, A-36).
+
+7a. Break proof: a fresh temp copy of ansible/ per case (vault.yml excluded, never read), one promise
+    broken, then scripts/test-comment-constraints.sh <copy>. Same result before and after the REMOVE edits.
+case           result
+flush          rc=1  5:flush ruleset comment-constraints: nftables.conf.j2 flushes the whole ruleset (B-58)
+h1h2           rc=1  comment-constraints: Caddyfile lost 'protocols h1 h2' (HTTP/3 off, E-065)
+udp443         rc=1  32:            - udp dport 443 ip saddr {{ firewall_lan }} accept comment-constraints: inventory.yml opens UDP 443 (HTTP/3 off, E-065)
+prom-any       rc=1  comment-constraints: Prometheus --web.listen-address is not only 127.0.0.1:9090
+prom-second    rc=1  comment-constraints: Prometheus --web.listen-address is not only 127.0.0.1:9090
+gatus          rc=1  50:alerting: comment-constraints: gatus config.yaml.j2 has an alerting: block
+offsite        rc=1  comment-constraints: offsite.service.j2 lost its window ExecCondition (A-22)
+clean-copy     rc=0
+clean tree     rc=0  (scripts/test-comment-constraints.sh on the repo)
+   prom-any = listen address 0.0.0.0:9090; prom-second = a second --web.listen-address=:9090 appended
+   to the ARGS line (last flag wins in Prometheus). The Prometheus check reads only the
+   /etc/default/prometheus task, not the templated ARGS of the other exporters.
+
+7b. amtool 0.28.1 (release tarball SHA-256 checked against security.yml) on copies of alertmanager.yml:
+to-discord     rc=1  discord WARNING: Expected receivers did not match resolved receivers.
+also-discord   rc=1  healthchecks,discord WARNING: Expected receivers did not match resolved receivers.
+clean          rc=0  healthchecks
+   to-discord = Watchdog route receiver changed to discord; also-discord = Watchdog route plus
+   `continue: true` and a second Watchdog route to discord.
+
+7c. Comments shrunk now that a check holds them (correct comments with an ID already kept as is):
+   Caddyfile.j2:4      "...; udp/443 stays closed (roles/firewall)" -> "No HTTP/3: one listener for all sites, can't be per site (E-065)" (vendor reason kept)
+   offsite.service.j2:38  "Never runs in the 02:00-03:30 backup window, not even as a Persistent catch-up" -> "No-touch window, also as a Persistent catch-up (A-22)"
+   rules.yml:6         "always firing; routed to healthchecks.io, never Discord" -> "dead man's switch (R-015)"
+   kept: nftables.conf.j2:3 (already one line with B-58); gatus config.yaml.j2:1 (header purpose line);
+   homepage/defaults/main.yml:19-20 (the WHY for reading Prometheus through Grafana, not a promise).
+
+7d. REMOVE subset (section 5, 48 open rows), each re-read against the code at HEAD (line numbers unchanged since b9d3844).
+    Removed (16): comment adds no fact beyond the code line, its names or the next line.
+| ID | Location | Removed |
+|---|---|---|
+| 64 | `.gitignore:8` | # Ansible (label) |
+| 65 | `.gitignore:12` | # graphify output (local knowledge graph) (label) |
+| 66 | `.gitignore:15` | # Per-machine Claude Code settings (label) |
+| 88 | `ansible/group_vars/all/main.yml:28` | # Nightly vzdump of all guests to backup-hdd (restates --schedule 03:00 --all 1 --storage backup-hdd) |
+| 200 | `ansible/inventory.yml:38` | # Loki push (restates loki_senders) |
+| 201 | `ansible/inventory.yml:39` | # status page (roles/gatus) (restates the host name) |
+| 204 | `ansible/inventory.yml:44` | # SSO portal (roles/authelia) (restates the host name) |
+| 443 | `ansible/roles/gatus/templates/gatus.service.j2:15` | # Sandbox: read-only system, no new privileges or capabilities (restates the next directives) |
+| 574 | `ansible/roles/monitoring/templates/loki.yml.j2:51` | # 30 days (720h) |
+| 673 | `ansible/roles/syncthing/tasks/main.yml:66` | # New folders created in the GUI start as send-only (restates the task name) |
+| 681 | `ansible/roles/syncthing/templates/compose.yml.j2:14` | # nightly app backups (restates backup_dir) |
+| 748 | `ansible/update.yml:11` | # VM or LXC (restates 'qm' / 'pct') |
+| 823 | `scripts/fish/upgrade.fish:23` | banner DNF |
+| 825 | `scripts/fish/upgrade.fish:39` | banner Flatpak |
+| 827 | `scripts/fish/upgrade.fish:65` | banner Summary |
+| 832 | `scripts/pc-evidence.ps1:48` | # text before the "not available" list (restates -split ...)[0]) |
+
+    Kept (32), with reason:
+| ID | Location | Reason |
+|---|---|---|
+| 26 | `.github/workflows/security.yml:77` | names what policy-check.sh runs (fmt, unit tests, repo); not visible on the line |
+| 91 | `ansible/group_vars/all/main.yml:40` | rule: one key per workstation (ADR-002) |
+| 101 | `ansible/group_vars/all/main.yml:86` | websockets pass through without extra config |
+| 104 | `ansible/group_vars/all/main.yml:93` | unsure: names the CT and where dashboards come from |
+| 106 | `ansible/group_vars/all/main.yml:96` | expands the short name ezb |
+| 234 | `ansible/roles/alloy/tasks/main.yml:70` | explains why folders get x and a default ACL |
+| 283 | `ansible/roles/authelia/templates/configuration.yml.j2:90` | unsure: effect of 1y (consent per app) |
+| 315 | `ansible/roles/base/tests/retention.yml:68` | SystemMaxUse absent = journald's default size cap (vendor meaning) |
+| 322 | `ansible/roles/caddy/defaults/main.yml:10` | path is on the controller, not the host |
+| 353 | `ansible/roles/caddy/templates/Caddyfile.j2:55` | unsure: says the bare handle catches unknown hostnames |
+| 418 | `ansible/roles/firewall/defaults/main.yml:3` | input chain only, set in inventory |
+| 426 | `ansible/roles/gatus/defaults/main.yml:9` | path is on the controller, not the host |
+| 441 | `ansible/roles/gatus/templates/config.yaml.j2:35` | unsure: summarises a templated loop (pve by LAN address) |
+| 492 | `ansible/roles/immich/tasks/instance.yml:64` | restart impact of a tag or file change (compose v2 behaviour) |
+| 607 | `ansible/roles/node_exporter/tasks/main.yml:16` | WHY the args are a list (line length) |
+| 638 | `ansible/roles/pihole/tasks/main.yml:6` | what pihole_caddy_names holds (dns: false excluded) |
+| 655 | `ansible/roles/syncthing/defaults/main.yml:9` | security intent of the setting (no public discovery) |
+| 657 | `ansible/roles/syncthing/defaults/main.yml:11` | security intent (no UPnP/NAT-PMP) |
+| 658 | `ansible/roles/syncthing/defaults/main.yml:12` | "-1" meaning is not obvious |
+| 667 | `ansible/roles/syncthing/tasks/main.yml:22` | restart impact (compose v2 behaviour) |
+| 683 | `ansible/roles/syncthing/templates/compose.yml.j2:17` | unsure: names port 22000 as sync |
+| 684 | `ansible/roles/syncthing/templates/compose.yml.j2:18` | QUIC = why UDP is published |
+| 709 | `ansible/roles/vaultwarden/defaults/main.yml:3` | data lives in ./data |
+| 720 | `ansible/roles/vaultwarden/tasks/main.yml:27` | restart impact (compose v2 behaviour) |
+| 763 | `policy/guests.rego:14` | unsure: shape of a dense Rego comprehension |
+| 781 | `policy/secrets.rego:42` | names an unnamed Rego rule |
+| 799 | `scripts/evidence-index.py:130` | unsure: says what the asserts compare against (scorecard Progress row) |
+| 802 | `scripts/fedora-pc-hardening.sh:23` | function contract (writes only on change, mode default) |
+| 864 | `scripts/scan-images.sh:22` | expands the short name pre |
+| 883 | `scripts/software-inventory.py:325` | unsure: explains the `not t[0]` sort key |
+| 896 | `scripts/tailscale-policy-check.py:56` | the rule the next lines enforce |
+| 908 | `scripts/test-scan-gate.sh:57` | intent of the test case |
+    Not in section 5, left for the owner: `scripts/fish/upgrade.fish:57` "── Reboot check ──" banner
+    (the scan did not class it REMOVE; same kind as 823/825/827).
