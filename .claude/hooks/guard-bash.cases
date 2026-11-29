@@ -176,3 +176,9 @@ A	tofu -chdir=terraform validate
 A	tofu version
 D	ls .ssh
 D	cd ~ && ls -la .ssh
+# fish keywords (E-159 addendum): the Fedora PC's login shell is fish
+D	true; and ssh -V
+D	false; or sudo true
+D	not ssh -V
+D	begin; scp a b; end
+A	git log --grep "and or not"

@@ -19,7 +19,8 @@ SHELLS = {"bash", "sh", "fish", "zsh", "dash", "busybox"}
 WRAPPERS = SHELLS | {"env", "exec", "command", "builtin", "nohup", "nice", "time", "timeout", "stdbuf",
                      "xargs", "watch", "flatpak-spawn", "setsid", "script", "unshare", "eval", "source", ".",
                      "ionice", "flock", "systemd-run", "nsenter",
-                     "if", "then", "else", "elif", "do", "while", "until", "!"}
+                     "if", "then", "else", "elif", "do", "while", "until", "!",
+                     "and", "or", "not", "begin"}  # fish keywords: fish is the Fedora PC's login shell
 WRAPPER_ARG = {"timeout": {"-s", "-k", "--signal", "--kill-after"}, "env": {"-u", "-C", "--unset", "--chdir"},
                "xargs": {"-I", "-P", "-d", "-a", "-E", "-L", "-n", "-s"}, "flock": {"-w", "-E", "--timeout"},
                "systemd-run": {"-u", "--unit", "-p", "--property", "-M"}}  # options that take a value
