@@ -36,10 +36,11 @@ step "policy (conftest)"
 scripts/policy-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
-step "guard hook, scan gate and vault check tests"
+step "guard hook, scan gate, vault check and comment constraint tests"
 scripts/test-guard-bash.sh
 scripts/test-scan-gate.sh
 scripts/test-vault-encrypted-check.sh
+scripts/test-comment-constraints.sh
 step "fish -n"
 # fish is optional on an admin PC (ExpertBook has none); CI always runs this step
 if command -v fish >/dev/null; then

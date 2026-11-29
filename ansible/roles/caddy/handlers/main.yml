@@ -1,5 +1,4 @@
-# Handlers run in file order: validate first, so a binary or config caddy can't load stops the play
-# before the restart, while the old process keeps serving (ADR-008)
+# Validate runs first, a bad config stops the play before the restart (ADR-008, scripts/test-comment-constraints.sh)
 - name: Validate caddy config
   ansible.builtin.command: caddy validate --adapter caddyfile --envfile /etc/caddy/cloudflare.env --config /etc/caddy/Caddyfile
   changed_when: false

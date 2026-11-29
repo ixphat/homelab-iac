@@ -108,6 +108,7 @@ jobs:
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check, app-backup, offsite-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
       - run: ../scripts/test-guard-bash.sh # R-028: agent Bash guard blocks and allows its fixture cases
+      - run: ../scripts/test-comment-constraints.sh # promises comments point to by ID (R-008, ADR-008, A-01)
       - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
       - run: ../scripts/test-vault-encrypted-check.sh # A-06: a plaintext vault.yml in a middle commit fails the check
       - name: CM-01 guard still runs with --tags (F-01, parse only, no host contact)

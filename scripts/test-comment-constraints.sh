@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Checks the constraints that code comments only point to by ID. Usage: scripts/test-comment-constraints.sh [repo root]
+set -uo pipefail
+cd "${1:-$(dirname "$0")/..}" || exit 1
+a=ansible
+fails=0
+fail() { echo "comment-constraints: $*" >&2; fails=1; }
+
+# #clear is apt syntax that drops Debian's default origins (security updates only)
+grep -qx '#clear Unattended-Upgrade::Origins-Pattern;' $a/roles/base/files/52homelab-security \
+  || fail "52homelab-security lost its #clear line"
+# A-01, R-035: Loki has no auth, so no delete API
+grep -qE '^\s*deletion_mode: disabled\s*$' $a/roles/monitoring/templates/loki.yml.j2 \
+  || fail "loki deletion_mode is not disabled"
+grep -qE '^\s*- /mnt/immich-camellia:/var/syncthing/camellia:ro\b' $a/roles/syncthing/templates/compose.yml.j2 \
+  || fail "syncthing camellia mount is not :ro"
+grep -rqi 'insecure_skip_verify' $a/roles/caddy \
+  && fail "caddy role uses insecure_skip_verify (backends trust only their own cert)"
+# pve resolves without Pi-hole, which runs on it
+pihole=$(grep -A1 '^        pihole:$' $a/inventory.yml | grep -oP 'ansible_host: \K\S+')
+[ -n "$pihole" ] || fail "pihole ansible_host not found in inventory.yml"
+grep -E '^dns_servers:' $a/group_vars/all/main.yml | grep -qF "$pihole" \
+  && fail "dns_servers in group_vars/all/main.yml contains the Pi-hole IP $pihole"
+# R-008: no partition, filesystem or wipe tool anywhere in Ansible
+grep -rnE --include='*.yml' 'community\.general\.(parted|filesystem|lvg|lvol)\b|^\s*-?\s*(parted|filesystem|lvg|lvol):\s*$|\b(parted|mkfs(\.[a-z0-9]+)?|wipefs|sgdisk|fdisk)\b' $a \
+  && fail "disk tool in ansible/ (R-008)"
+# ADR-008: validate handler first, so a bad config stops the play before the restart
+[ "$(grep -m1 -E '^- name:' $a/roles/caddy/handlers/main.yml)" = '- name: Validate caddy config' ] \
+  || fail "caddy handlers: first handler is not 'Validate caddy config' (ADR-008)"
+# SSH hardening is the last pve task: earlier tasks still run over the old sshd settings
+[ "$(awk '/^  handlers:/{exit} /^    - name:/{n=$0} END{print n}' $a/host.yml)" = '    - name: SSH key-only, no root login' ] \
+  || fail "host.yml: 'SSH key-only, no root login' is not the last task"
+# Renovate's ansible-galaxy manager reads an inline comment as part of the collection name
+grep -nE '^\s*- name: .*#' $a/requirements.yml && fail "inline comment on a requirements.yml collection-name line"
+
+exit $fails

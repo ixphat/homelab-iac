@@ -825,7 +825,7 @@
       changed_when: "'installed' in pve_fw_install.stdout"
       when: not ansible_check_mode
 
-    # --- Step 6: SSH hardening (keep last) ---
+    # SSH hardening stays last (scripts/test-comment-constraints.sh)
     # sshd_config.d is included before PVE's "PermitRootLogin yes", first value wins
     - name: SSH key-only, no root login
       ansible.builtin.copy:
