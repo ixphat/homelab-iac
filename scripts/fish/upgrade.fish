@@ -20,7 +20,6 @@ function upgrade --description 'Refresh DNF packages and Flatpaks with timing an
         return 1
     end
 
-    # ── DNF ──────────────────────────────────────────────────
     echo "[DNF] Refreshing metadata and upgrading packages..."
     # $pipestatus[1] is dnf's exit code; plain $status would be tee's (always 0)
     sudo dnf upgrade --refresh -y | tee -a $log
@@ -36,7 +35,6 @@ function upgrade --description 'Refresh DNF packages and Flatpaks with timing an
 
     echo
 
-    # ── Flatpak ───────────────────────────────────────────────
     if command -q flatpak
         echo "[Flatpak] Updating apps..."
         flatpak update -y | tee -a $log
@@ -62,7 +60,6 @@ function upgrade --description 'Refresh DNF packages and Flatpaks with timing an
         echo "🔁 Reboot needed to load updated core packages (dnf needs-restarting -r)."
     end
 
-    # ── Summary ───────────────────────────────────────────────
     set -l elapsed (math (date +%s) - $start)
     set -l mins    (math --scale=0 $elapsed / 60)
     set -l secs    (math $elapsed % 60)

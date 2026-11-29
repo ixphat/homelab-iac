@@ -25,7 +25,6 @@ backup_path: /mnt/data1tb/pve-backup
 # Needs vault_tailscale_oauth_client_id/_secret (read-only OAuth client, created 2026-11-28)
 homelab_check_tailscale_policy: true
 
-# Nightly vzdump of all guests to backup-hdd
 backup_job_opts: >-
   --schedule 03:00 --all 1 --storage backup-hdd
   --compress zstd --mode snapshot

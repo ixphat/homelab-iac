@@ -12,7 +12,6 @@ ExecStart=/usr/local/bin/gatus
 StateDirectory=gatus
 WorkingDirectory=/var/lib/gatus
 Restart=on-failure
-# Sandbox: read-only system, no new privileges or capabilities
 NoNewPrivileges=true
 CapabilityBoundingSet=
 ProtectSystem=strict

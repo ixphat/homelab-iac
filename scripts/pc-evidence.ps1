@@ -45,7 +45,7 @@ Show 'Sleep after (s)' (PowerIdx SUB_SLEEP STANDBYIDLE)
 # "If you've been away" setting: 0 = every time (display off or sleep)
 Show 'Sign-in after away (s)' (Reg 'HKCU:\Control Panel\Desktop' 'DelayLockInterval')
 # Modern Standby: display off = low-power sleep, so the lock applies after the display timer
-$avail = ((powercfg /a | Out-String) -split 'not available')[0] # text before the "not available" list
+$avail = ((powercfg /a | Out-String) -split 'not available')[0]
 Show 'Modern Standby (S0)' ($avail -match 'S0 Low Power Idle')
 Show 'Machine inactivity limit (s)' (Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'InactivityTimeoutSecs')
 Show 'Screen saver on / secure / (s)' ('{0} / {1} / {2}' -f (Reg 'HKCU:\Control Panel\Desktop' 'ScreenSaveActive'), (Reg 'HKCU:\Control Panel\Desktop' 'ScreenSaverIsSecure'), (Reg 'HKCU:\Control Panel\Desktop' 'ScreenSaveTimeOut'))

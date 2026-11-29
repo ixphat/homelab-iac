@@ -5,14 +5,11 @@
 .terraform/
 crash.log
 
-# Ansible
 *.retry
 .vault_pass*
 
-# graphify output (local knowledge graph)
 graphify-out/
 
-# Per-machine Claude Code settings
 .claude/settings.local.json
 
 # Locally built binaries (scripts/build-caddy.sh, build-gatus.sh); only their SHA-256 is committed

@@ -11,7 +11,7 @@ services:
     volumes:
       - ./data:/var/syncthing
       - /mnt/immich-camellia:/var/syncthing/camellia:ro # never writes to the photos
-      - {{ backup_dir }}:/var/syncthing/backups:ro # nightly app backups
+      - {{ backup_dir }}:/var/syncthing/backups:ro
     ports:
       - "127.0.0.1:8384:8384" # GUI: SSH tunnel only
       - "{{ ansible_host }}:22000:22000/tcp" # sync (TCP)

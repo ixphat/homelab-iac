@@ -63,7 +63,6 @@
   no_log: true
   ignore_errors: "{{ ansible_check_mode }}"
 
-# New folders created in the GUI start as send-only
 - name: Default folder type is send-only
   community.general.xml:
     path: "{{ syncthing_dir }}/data/config/config.xml"
