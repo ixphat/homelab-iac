@@ -48,8 +48,7 @@ resource "proxmox_virtual_environment_container" "authelia" {
     }
   }
 
-  # Both are create-only: a newer template or new SSH key must never replace the CT
-  # (keys are kept up to date by Ansible roles/base)
+  # Create-only, SSH keys via roles/base (HL-04)
   lifecycle {
     ignore_changes = [operating_system[0].template_file_id, initialization[0].user_account]
   }

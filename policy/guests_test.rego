@@ -13,6 +13,7 @@ play(hosts, roles) := {"path": "ansible/services.yml", "contents": {"hosts": hos
 ct(vm_id, ip, unpriv) := {"path": "terraform/web.tf", "contents": {"resource": {"proxmox_virtual_environment_container": {"web": [{
 	"vm_id": vm_id, "unprivileged": unpriv,
 	"initialization": [{"hostname": "web", "ip_config": [{"ipv4": [{"address": sprintf("%s/24", [ip])}]}]}],
+	"lifecycle": [{"ignore_changes": ["${operating_system[0].template_file_id}", "${initialization[0].user_account}"]}],
 }]}}}}
 
 vm := {"path": "terraform/app.tf", "contents": {"resource": {"proxmox_virtual_environment_vm": {"app": [{
@@ -51,6 +52,18 @@ test_hl04_ip_mismatch_fails if {
 test_hl04_privileged_ct_fails if {
 	docs := [inv, play("containers:vms", ["firewall"]), ct(115, "192.168.1.15", false), vm]
 	count(denials(docs)) == 1
+}
+
+test_hl04_create_only_ct_passes if {
+	docs := [inv, play("containers:vms", ["firewall"]), ct(115, "192.168.1.15", true), vm]
+	count(denials(docs)) == 0
+}
+
+test_hl04_ct_without_create_only_fails if {
+	c := ct(115, "192.168.1.15", true)
+	r := object.union(c.contents.resource.proxmox_virtual_environment_container.web[0], {"lifecycle": [{"ignore_changes": ["${initialization[0].user_account}"]}]})
+	bad := {"path": c.path, "contents": {"resource": {"proxmox_virtual_environment_container": {"web": [r]}}}}
+	denials([inv, play("containers:vms", ["firewall"]), bad, vm]) == {`HL-04 (CIS 4.1): container web lacks ["${operating_system[0].template_file_id}"] in lifecycle.ignore_changes`}
 }
 
 test_hl04_privileged_ct_excepted_passes if {

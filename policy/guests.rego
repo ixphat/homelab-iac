@@ -27,6 +27,7 @@ tf := {name: g |
 		"vm_id": r.vm_id,
 		"ip": split(r.initialization[0].ip_config[0].ipv4[0].address, "/")[0],
 		"unprivileged": object.get(r, "unprivileged", false),
+		"ignore": object.get(r, ["lifecycle", 0, "ignore_changes"], []),
 	}
 }
 
@@ -97,6 +98,17 @@ findings contains {"rule": "HL-04", "target": h, "msg": msg} if {
 	g.kind == "proxmox_virtual_environment_container"
 	g.unprivileged != true
 	msg := sprintf("HL-04 (CIS 4.1): container %s is not unprivileged", [h])
+}
+
+# HL-04: template and SSH user are create-only, a change must never replace a CT
+create_only := {"${operating_system[0].template_file_id}", "${initialization[0].user_account}"}
+
+deny contains msg if {
+	some h, g in tf
+	g.kind == "proxmox_virtual_environment_container"
+	missing := create_only - {x | some x in g.ignore}
+	count(missing) > 0
+	msg := sprintf("HL-04 (CIS 4.1): container %s lacks %v in lifecycle.ignore_changes", [h, sort(missing)])
 }
 
 # Only HL-03 and the unprivileged check can take an exception; the tofu/inventory mismatches cannot
