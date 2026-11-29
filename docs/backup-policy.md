@@ -23,6 +23,8 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 | 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, vzdump 03:00 (the off-site jobs refuse to start here too) |
 | 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)) |
 
+Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the start time only.
+
 ## Camellia backup design
 
 - Syncthing in the Docker VM, **send-only**, camellia mounted **read-only**; runs as the folder owner (uid 1102), nothing else

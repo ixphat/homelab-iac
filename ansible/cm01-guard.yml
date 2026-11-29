@@ -1,5 +1,6 @@
 # ITGC-CM-01, preventive: imported first by host.yml, services.yml, update.yml and software-drift.yml.
-# Runs once on the controller (also in --check) and stops the run unless the tree is clean and HEAD == origin/main.
+# Runs once on the controller (also in --check) and stops the run unless the tree is clean and HEAD == origin/main
+# and the clock is outside the no-touch windows (A-22, docs/backup-policy.md).
 # No git fetch here: compares to the local origin/main ref, so `git pull --ff-only` first.
 # Emergency only: -e cm01_override='<reason>' runs anyway; log it as a CM-01 exception (docs/audit).
 # hosts: all + delegate_to: a localhost play would be skipped by --limit
@@ -24,13 +25,17 @@
       delegate_to: localhost
 
     - name: Set the verdict
+      vars:
+        cm01_hhmm: "{{ lookup('pipe', 'TZ=Asia/Bangkok date +%H%M') | int }}"
       ansible.builtin.set_fact:
         cm01_problems: >-
           {{ (['git failed: ' ~ (cm01_git.results | selectattr('rc', 'ne', 0) | map(attribute='stderr') | join('; '))]
               if cm01_git.results | selectattr('rc', 'ne', 0) | list else [])
            + (['uncommitted or untracked files'] if cm01_git.results[0].stdout else [])
            + (['HEAD ' ~ cm01_git.results[1].stdout[:12] ~ ' != local origin/main ' ~ cm01_git.results[2].stdout[:12]]
-              if cm01_git.results[1].stdout != cm01_git.results[2].stdout else []) }}
+              if cm01_git.results[1].stdout != cm01_git.results[2].stdout else [])
+           + (['inside no-touch window at ' ~ '%04d' % (cm01_hhmm | int) ~ ' Asia/Bangkok (02:00-03:30, 04:15-04:50)']
+              if 200 <= cm01_hhmm | int < 330 or 415 <= cm01_hhmm | int < 450 else []) }}
       run_once: true
       delegate_to: localhost
 

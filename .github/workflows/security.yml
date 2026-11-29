@@ -118,6 +118,16 @@ jobs:
             grep -q 'Stop unless the run is from origin/main' <<<"$out" \
               || { echo "::error::$pb.yml --tags upgrade skips the CM-01 guard"; exit 1; }
           done
+      # A-22: a stub date sets the clock; a copy outside ansible/ loads no vault (its git verdict fails, only the window is checked)
+      - name: CM-01 guard refuses a run inside the no-touch windows (A-22)
+        run: |
+          b=$(mktemp -d); cp cm01-guard.yml "$b/"
+          for t in 0159:out 0200:in 0329:in 0330:out 0414:out 0415:in 0449:in 0450:out; do
+            printf '#!/bin/sh\necho %s\n' "${t%:*}" > "$b/date"; chmod +x "$b/date"
+            out=$(PATH="$b:$PATH" ansible-playbook -i localhost, -c local --check "$b/cm01-guard.yml" 2>&1 || true)
+            if grep -q 'inside no-touch window' <<<"$out"; then got=in; else got=out; fi
+            [ "$got" = "${t#*:}" ] || { echo "::error::clock ${t%:*}: expected ${t#*:}, got $got"; echo "$out"; exit 1; }
+          done
       - run: python3 ../scripts/tailscale-policy-check.py ../docs/tailscale-policy.hujson # B-57: HuJSON parses, tests block kept (no token, no API)
       - name: Tailscale policy check fails without the tests block # F-06
         run: |
