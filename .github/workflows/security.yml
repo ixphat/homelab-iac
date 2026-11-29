@@ -105,7 +105,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: datasource uids, alert panels = rules
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
-      - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check + app-backup: bash -n, shellcheck (preinstalled)
+      - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check, app-backup, offsite-backup: bash -n, shellcheck (preinstalled)
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
       - run: ../scripts/test-guard-bash.sh # R-028: agent Bash guard blocks and allows its fixture cases
       - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
