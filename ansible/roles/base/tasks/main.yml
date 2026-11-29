@@ -51,6 +51,6 @@
       KbdInteractiveAuthentication no
       ClientAliveInterval 60
       ClientAliveCountMax 3
-    validate: sshd -t -f %s
+    validate: sshd -t -f %s # ADR-007
   notify: Restart ssh
   tags: ssh

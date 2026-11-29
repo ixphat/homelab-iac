@@ -15,4 +15,4 @@
     dest: /etc/sudoers.d/90-phat
     mode: "0440"
     content: "phat ALL=(ALL:ALL) NOPASSWD: ALL\n"
-    validate: visudo -cf %s
+    validate: visudo -cf %s # ADR-007

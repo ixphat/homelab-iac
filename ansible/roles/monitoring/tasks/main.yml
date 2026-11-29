@@ -4,6 +4,7 @@
     name: [prometheus, curl]
     install_recommends: false # no node_exporter inside the LXC
 
+# 90 days: docs/log-management.md
 - name: Prometheus flags (localhost only, 90 days of history)
   ansible.builtin.copy:
     dest: /etc/default/prometheus

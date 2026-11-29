@@ -13,6 +13,6 @@ offsite_backup_excludes:
   - /mnt/immich-camellia/thumbs
   - /mnt/immich-camellia/encoded-video
   - "{{ backup_dir }}/*/*.tmp"
-offsite_backup_keep: --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+offsite_backup_keep: --keep-daily 7 --keep-weekly 4 --keep-monthly 6 # ADR-012
 offsite_backup_schedule: "*-*-* 04:30" # after vzdump (03:00); the script also refuses 02:00-03:30
 offsite_backup_check_schedule: Sun 10:00 # prune + check --read-data-subset 5%

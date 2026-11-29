@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "0 1 * * 1" # Monday 08:00 Bangkok: image scan sees new CVEs without a push
 
-permissions:
+permissions: # R-021: CI holds no write token
   contents: read
 
 jobs:

@@ -784,6 +784,7 @@
         mode: "0600"
         content: "{{ item.content }}"
       loop:
+        # policy_in DROP: default-deny inbound on pve (B-10)
         - name: cluster.fw # enabled first by hand with auto-revert, then pve_firewall_enabled
           dest: /etc/pve/firewall/cluster.fw
           content: |
@@ -837,7 +838,7 @@
           KbdInteractiveAuthentication no
           ClientAliveInterval 60
           ClientAliveCountMax 3
-        validate: sshd -t -f %s
+        validate: sshd -t -f %s # ADR-007
       notify: Reload ssh
 
   handlers:

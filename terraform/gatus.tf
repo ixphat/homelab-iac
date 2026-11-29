@@ -2,7 +2,7 @@
 resource "proxmox_virtual_environment_container" "gatus" {
   node_name    = "pve"
   vm_id        = 117
-  unprivileged = true
+  unprivileged = true # HL-04
 
   features {
     nesting = true

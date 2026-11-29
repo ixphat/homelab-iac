@@ -1,4 +1,5 @@
 // Managed by Ansible: Debian security updates only
+// #clear is apt syntax, not a comment: it drops the default origins
 #clear Unattended-Upgrade::Origins-Pattern;
 Unattended-Upgrade::Origins-Pattern {
   "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";

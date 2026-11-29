@@ -2,7 +2,7 @@
 resource "proxmox_virtual_environment_container" "caddy" {
   node_name    = "pve"
   vm_id        = 115
-  unprivileged = true
+  unprivileged = true # HL-04
 
   features {
     nesting = true

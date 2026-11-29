@@ -89,7 +89,7 @@ identity_providers:
         authorization_policy: admins_2fa
         pre_configured_consent_duration: 1y # consent once per app
         require_pkce: true
-        pkce_challenge_method: S256
+        pkce_challenge_method: S256 # docs/zero-trust-gap-assessment.md
         redirect_uris: {{ c.redirect_uris | to_json }}
         scopes: {{ c.scopes | to_json }}
         response_types: [code]
