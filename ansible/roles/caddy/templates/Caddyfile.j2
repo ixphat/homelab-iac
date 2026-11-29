@@ -1,7 +1,7 @@
 # Managed by Ansible (caddy_proxies in group_vars/all/main.yml)
 {
 	acme_dns cloudflare {env.CF_API_TOKEN}
-	# No HTTP/3: one listener for all sites (can't be per site); udp/443 stays closed (roles/firewall)
+	# No HTTP/3: one listener for all sites, can't be per site (E-065)
 	servers {
 		protocols h1 h2
 	}

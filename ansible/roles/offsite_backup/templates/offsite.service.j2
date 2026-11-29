@@ -35,7 +35,7 @@ EnvironmentFile=/etc/offsite-backup.env
 EnvironmentFile=/etc/healthchecks.env
 Nice=10
 IOSchedulingClass=idle
-# Never runs in the 02:00-03:30 backup window, not even as a Persistent catch-up
+# No-touch window, also as a Persistent catch-up (A-22)
 ExecCondition=/usr/local/sbin/offsite-backup window
 ExecStart=/usr/local/sbin/offsite-backup {{ unit.mode }}
 # Ends a hung run before 02:00: backup 04:30 + 20 h + 15 min; check Sun 10:00 + 14 h + 15 min (also frees the lock for Monday's backup)

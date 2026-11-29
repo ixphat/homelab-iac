@@ -32,5 +32,20 @@ grep -rnE --include='*.yml' 'community\.general\.(parted|filesystem|lvg|lvol)\b|
   || fail "host.yml: 'SSH key-only, no root login' is not the last task"
 # Renovate's ansible-galaxy manager reads an inline comment as part of the collection name
 grep -nE '^\s*- name: .*#' $a/requirements.yml && fail "inline comment on a requirements.yml collection-name line"
+# B-58: a ruleset flush would also drop Docker's tables on VM 120
+grep -nE '^\s*flush\s+ruleset' $a/roles/firewall/templates/nftables.conf.j2 \
+  && fail "nftables.conf.j2 flushes the whole ruleset (B-58)"
+# E-065: HTTP/3 off, so nothing listens on or opens UDP 443
+grep -qE '^\s*protocols h1 h2\s*$' $a/roles/caddy/templates/Caddyfile.j2 \
+  || fail "Caddyfile lost 'protocols h1 h2' (HTTP/3 off, E-065)"
+grep -nE '^\s*- .*\budp\b.*\b443\b' $a/inventory.yml && fail "inventory.yml opens UDP 443 (HTTP/3 off, E-065)"
+# Prometheus has no auth: Homepage reads it through Grafana's datasource proxy
+[ "$(awk '/dest: \/etc\/default\/prometheus$/{p=1} /^- name:/{p=0} p' $a/roles/monitoring/tasks/main.yml | grep -oE -- '--web\.listen-address[= ][^ "]+')" = '--web.listen-address=127.0.0.1:9090' ] \
+  || fail "Prometheus --web.listen-address is not only 127.0.0.1:9090"
+# Gatus is a status page only: alerts stay in Alertmanager
+grep -nE '^\s*alerting:' $a/roles/gatus/templates/config.yaml.j2 && fail "gatus config.yaml.j2 has an alerting: block"
+# A-22: no-touch window, also for a Persistent catch-up
+grep -qx 'ExecCondition=/usr/local/sbin/offsite-backup window' $a/roles/offsite_backup/templates/offsite.service.j2 \
+  || fail "offsite.service.j2 lost its window ExecCondition (A-22)"
 
 exit $fails
