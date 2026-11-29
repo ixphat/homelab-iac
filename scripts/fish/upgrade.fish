@@ -52,7 +52,6 @@ function upgrade --description 'Refresh DNF packages and Flatpaks with timing an
 
     echo
 
-    # ── Reboot check ──────────────────────────────────────────
     # exit 1 = core libraries or services updated: reboot to load them
     set -l reboot_msg ""
     if not dnf -q needs-restarting -r >>$log 2>&1
