@@ -2375,6 +2375,69 @@
         "textMode": "value_and_name",
         "justifyMode": "auto"
       }
+    },
+    {
+      "id": 42,
+      "type": "stat",
+      "title": "LogsMissing now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = every Alloy host sent logs in the last hour; a host name = no logs from it, the alert is going to Discord.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 87,
+        "w": 24,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "absent_over_time({host=\"gatus\"}[1h])\nor absent_over_time({host=\"pihole\"}[1h])\nor absent_over_time({host=\"tailscale\"}[1h])\nor absent_over_time({host=\"caddy\"}[1h])\nor absent_over_time({host=\"monitoring\"}[1h])\nor absent_over_time({host=\"authelia\"}[1h])\nor absent_over_time({host=\"pve\"}[1h])\nor absent_over_time({host=\"docker\"}[1h])\n",
+          "legendFormat": "{{host}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
     }
   ]
 }

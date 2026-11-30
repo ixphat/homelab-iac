@@ -1,0 +1,66 @@
+# promtool unit tests for files/rules.yml (A-08, A-10). From ansible/: promtool test rules roles/monitoring/tests/rules-test.yml
+rule_files: [../files/rules.yml]
+evaluation_interval: 30s
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: alertmanager_notifications_failed_total{integration="discord",instance="127.0.0.1:9093",job="alertmanager"}
+        values: 0x10 1x50
+      - series: alertmanager_notifications_failed_total{integration="webhook",instance="127.0.0.1:9093",job="alertmanager"}
+        values: 0+1x60
+    alert_rule_test:
+      - eval_time: 5m # only the healthchecks webhook fails: no alert
+        alertname: DiscordNotifyFailing
+      - eval_time: 15m
+        alertname: DiscordNotifyFailing
+        exp_alerts:
+          - exp_labels: { host: monitoring }
+            exp_annotations:
+              title: "Discord alerts not delivered"
+              summary: "Alertmanager failed to send to Discord in the last 30 min"
+              action: "journalctl -u prometheus-alertmanager on CT 116; webhook revoked? new one into vault.yml"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 50m # no new failure for 30 min: resolved
+        alertname: DiscordNotifyFailing
+
+  - interval: 1m
+    input_series:
+      - series: pve_disk_usage_bytes{id="lxc/116",instance="pve",job="pve"}
+        values: 90x30
+      - series: pve_disk_size_bytes{id="lxc/116",instance="pve",job="pve"}
+        values: 100x30
+      - series: pve_disk_usage_bytes{id="lxc/117",instance="pve",job="pve"}
+        values: 80x30
+      - series: pve_disk_size_bytes{id="lxc/117",instance="pve",job="pve"}
+        values: 100x30
+      - series: pve_disk_usage_bytes{id="qemu/120",instance="pve",job="pve"} # VM: node_exporter covers it
+        values: 95x30
+      - series: pve_disk_size_bytes{id="qemu/120",instance="pve",job="pve"}
+        values: 100x30
+      - series: node_filesystem_avail_bytes{device="/dev/mapper/pve-root",fstype="ext4",instance="pve",job="node",mountpoint="/"}
+        values: 10x30
+      - series: node_filesystem_size_bytes{device="/dev/mapper/pve-root",fstype="ext4",instance="pve",job="node",mountpoint="/"}
+        values: 100x30
+      - series: node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"} # syncthing-check owns it
+        values: 5x30
+      - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"}
+        values: 100x30
+      - series: node_filesystem_avail_bytes{device="/dev/sdb1",fstype="ext4",instance="pve",job="node",mountpoint="/mnt/data1tb"}
+        values: 5x30
+      - series: node_filesystem_size_bytes{device="/dev/sdb1",fstype="ext4",instance="pve",job="node",mountpoint="/mnt/data1tb"}
+        values: 100x30
+    alert_rule_test:
+      - eval_time: 10m # pending, not yet 15 min
+        alertname: RootDiskFull
+      - eval_time: 16m
+        alertname: RootDiskFull
+        exp_alerts:
+          - exp_labels: { severity: warning, id: lxc/116, instance: pve, job: pve }
+            exp_annotations: &full
+              title: "Root disk almost full"
+              summary: "root disk 90% full"
+              action: "du -xh / | sort -h | tail there; grow the disk in terraform/ if it is real growth"
+              link: "https://grafana.ixphat.xyz"
+          - exp_labels: { severity: warning, device: /dev/mapper/pve-root, fstype: ext4, instance: pve, job: node, mountpoint: / }
+            exp_annotations: *full

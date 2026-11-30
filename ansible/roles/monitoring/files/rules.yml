@@ -1,5 +1,5 @@
-# Availability (sites, DNS, guests, Loki), failed *-check/*-backup units, Authelia login failures;
-# disk, backups and sync are alerted by homelab-check / syncthing-check
+# Availability (sites, DNS, guests, Loki), failed *-check/*-backup units, Authelia login failures, CT and pve root disks, Discord delivery;
+# data disk, thin pool, VM 120 root, backups and sync are alerted by homelab-check / syncthing-check
 groups:
   - name: homelab
     rules:
@@ -64,6 +64,29 @@ groups:
           title: "Metrics target down"
           summary: "Prometheus cannot scrape {{ $labels.job }}"
           action: "is the host up and its exporter running?"
+          link: "https://grafana.ixphat.xyz"
+
+      - alert: DiscordNotifyFailing # A-08: routed to healthchecks.io, since Discord is the broken path
+        expr: sum(increase(alertmanager_notifications_failed_total{integration="discord"}[30m])) > 0
+        labels:
+          host: monitoring
+        annotations:
+          title: "Discord alerts not delivered"
+          summary: "Alertmanager failed to send to Discord in the last 30 min"
+          action: "journalctl -u prometheus-alertmanager on CT 116; webhook revoked? new one into vault.yml"
+          link: "https://grafana.ixphat.xyz"
+
+      - alert: RootDiskFull # A-10: a full CT 116 stops both logs and alerts
+        expr: >-
+          pve_disk_usage_bytes{id=~"lxc/.*"} / pve_disk_size_bytes > 0.85
+          or 1 - node_filesystem_avail_bytes{instance="pve", mountpoint="/"} / node_filesystem_size_bytes{instance="pve", mountpoint="/"} > 0.85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          title: "Root disk almost full"
+          summary: "root disk {{ $value | humanizePercentage }} full"
+          action: "du -xh / | sort -h | tail there; grow the disk in terraform/ if it is real growth"
           link: "https://grafana.ixphat.xyz"
 
       - alert: JobFailed # oneshot units stay failed until the next good run

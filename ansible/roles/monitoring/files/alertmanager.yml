@@ -12,6 +12,11 @@ route:
       group_wait: 0s
       group_interval: 1m
       repeat_interval: 5m
+    # A-08: /fail on the Watchdog check; its next ping (<= 5 min) clears it, so repeat hourly while Discord fails
+    - matchers: [alertname="DiscordNotifyFailing"]
+      receiver: healthchecks-fail
+      group_wait: 0s
+      repeat_interval: 1h
 
 templates: [/etc/prometheus/alertmanager-discord.tmpl]
 
@@ -24,4 +29,8 @@ receivers:
   - name: healthchecks
     webhook_configs:
       - url_file: /etc/prometheus/healthchecks-watchdog
+        send_resolved: false
+  - name: healthchecks-fail
+    webhook_configs:
+      - url_file: /etc/prometheus/healthchecks-watchdog-fail
         send_resolved: false

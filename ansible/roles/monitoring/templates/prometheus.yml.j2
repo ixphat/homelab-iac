@@ -15,6 +15,11 @@ scrape_configs:
     static_configs:
       - targets: [127.0.0.1:9090]
 
+  # A-08: notification failure counters
+  - job_name: alertmanager
+    static_configs:
+      - targets: [127.0.0.1:9093]
+
   # node_exporter: only this LXC may scrape (systemd IPAddressAllow on each host)
   - job_name: node
     static_configs:

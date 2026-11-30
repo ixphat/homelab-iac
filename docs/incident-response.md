@@ -30,7 +30,7 @@ No personal data here; account details are in Vaultwarden.
 
 | Who | When | How |
 |---|---|---|
-| Alerts to me | Any alert | Discord (PVE, Alertmanager, daily checks), email + ntfy (healthchecks.io dead man's switch) |
+| Alerts to me | Any alert | Discord (PVE, Alertmanager, daily checks), email + ntfy (healthchecks.io dead man's switch; also Discord delivery failure: DiscordNotifyFailing fails the Watchdog check, which flips back up within 5 min, repeating hourly) |
 | Household members | Their data (family photos) exposed, or DNS/internet affected | In person or by phone; the household never depends on pve for internet (router DHCP DNS) |
 | Cloudflare | DNS or API token misuse | dash.cloudflare.com → support; revoke the token there |
 | Tailscale | Unknown device or login on the tailnet | login.tailscale.com admin console; support form |

@@ -9,6 +9,7 @@
   vars_files: ../defaults/main.yml # thresholds and regexes as deployed
   vars:
     re: "{{ monitoring_loki_re }}"
+    alloy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.keys() | list }}"
     authelia: # line, user the rule must extract ('' = line must not count)
       - - >-
           level=error msg="Unsuccessful 1FA authentication attempt by user 'alerttest'" error="user not found" path=/api/firstfactor remote_ip=192.168.1.13
@@ -40,7 +41,8 @@
   tasks:
     - name: Render
       ansible.builtin.set_fact:
-        monitoring_test_rules: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2') }}"
+        monitoring_test_rules: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
+          template_vars={'groups': {'alloy': alloy}}) }}"
 
     - name: Write the rendered file for lokitool (CI lints its LogQL)
       ansible.builtin.copy:
@@ -48,14 +50,25 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Three alerts, valid YAML, Prometheus templates kept, no Jinja left
+    - name: Four alerts, valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
-            == ['AutheliaLoginFailures', 'PveSshNotFromTailnet', 'SudoUnexpected']
+            == ['AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
+
+    - name: LogsMissing covers every Alloy host, one absent_over_time each (A-09)
+      ansible.builtin.assert:
+        that:
+          - alloy | length > 0
+          - logs_missing.count('absent_over_time(') == alloy | length
+          - logs_missing.count('or absent_over_time(') == alloy | length - 1
+          - alloy | map('regex_replace', '^', 'absent_over_time({host="') | map('regex_replace', '$', '"}[1h])')
+            | reject('in', logs_missing) | list == []
+      vars:
+        logs_missing: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'LogsMissing') | first).expr }}"
 
     - name: Authelia failures count and give the user
       ansible.builtin.assert:

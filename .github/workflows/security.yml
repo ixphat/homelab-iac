@@ -195,8 +195,10 @@ jobs:
       - run: ansible-playbook -i localhost, roles/monitoring/tests/prometheus-config.yml # renders /tmp/prometheus.yml
       - run: ./promtool check config /tmp/prometheus.yml
       - run: ./promtool check rules roles/monitoring/files/rules.yml
+      - run: ./promtool test rules roles/monitoring/tests/rules-test.yml # A-08, A-10
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items

@@ -28,6 +28,17 @@ groups:
           action: "not you? treat it as an incident (incident-response.md)"
           link: "https://grafana.ixphat.xyz"
 
+      - alert: LogsMissing # A-09: a dead Alloy silences the log alerts for its host
+        expr: |
+{% for host in groups['alloy'] %}
+          {{ 'or ' if not loop.first }}absent_over_time({host="{{ host }}"}[1h])
+{% endfor %}
+        annotations:
+          title: "No logs from a host"
+          summary: "no log lines from {% raw %}{{ $labels.host }}{% endraw %} in Loki for 1 h"
+          action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
+          link: "https://grafana.ixphat.xyz"
+
       # Any sudo by a host/user pair outside monitoring_loki_sudo_allowed, or any failed sudo anywhere
       - alert: SudoUnexpected
         expr: |

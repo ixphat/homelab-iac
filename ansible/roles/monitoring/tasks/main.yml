@@ -4,15 +4,15 @@
     name: [prometheus, curl]
     install_recommends: false # no node_exporter inside the LXC
 
-# 90 days: docs/log-management.md
-- name: Prometheus flags (localhost only, 90 days of history)
+# 90 days: docs/log-management.md; 8 GB cap so the TSDB can't fill CT 116's 24 GB root (A-10)
+- name: Prometheus flags (localhost only, 90 days or 8 GB of history)
   ansible.builtin.copy:
     dest: /etc/default/prometheus
     mode: "0644"
     content: |
       # Managed by Ansible
       # external-url: alert links open through the SSH tunnel
-      ARGS="--web.listen-address=127.0.0.1:9090 --web.external-url=http://localhost:9090/ --storage.tsdb.retention.time=90d"
+      ARGS="--web.listen-address=127.0.0.1:9090 --web.external-url=http://localhost:9090/ --storage.tsdb.retention.time=90d --storage.tsdb.retention.size=8GB"
   notify: Restart prometheus
 
 - name: Prometheus config
@@ -137,6 +137,15 @@
   ansible.builtin.copy:
     dest: /etc/prometheus/healthchecks-watchdog
     content: "https://hc-ping.com/{{ vault_healthchecks_ping_key }}/watchdog"
+    owner: root
+    group: prometheus
+    mode: "0640"
+  diff: false
+
+- name: Healthchecks.io fail URL for DiscordNotifyFailing (A-08)
+  ansible.builtin.copy:
+    dest: /etc/prometheus/healthchecks-watchdog-fail
+    content: "https://hc-ping.com/{{ vault_healthchecks_ping_key }}/watchdog/fail"
     owner: root
     group: prometheus
     mode: "0640"
