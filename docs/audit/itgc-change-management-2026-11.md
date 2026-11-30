@@ -100,3 +100,13 @@ Correction: the round part 27 interim report counted "13 true positives, includi
 | Live proof | Owner, ExpertBook, after 19:31 +07: HEAD = local origin/main = `4309d83`, one untracked file, `software-drift.yml --limit gatus --check --diff -e '{"cm01_problems": []}' -e cm01_hhmm=1200`: the origin/main assert stopped the run ("CM-01: 1 uncommitted or untracked files"), no task ran on the host. Forged `cm01_problems` proven ignored live; forged `cm01_hhmm` (the run was outside the windows either way) is covered by `scripts/test-cm01-guard.sh` |
 | Known limits | The 2026-11-29 extra-vars limit is withdrawn. Unchanged: `--skip-tags always`, and `-e cm01_override` with its banner and a CM-01-E entry |
 
+## 2026-11-30: observation CM-01-O2, gate fixtures pushed to a PR branch ([INC-005](../incidents/INC-005-gate-fixtures-pushed-to-pr-branch.md), round part 36)
+
+| | |
+|---|---|
+| Type | Observation, not an exception: no host run, main unaffected, nothing merged, so CM-01 (host runs) was not breached. It is a failure of the pre-push gate, the control in front of CM-01's "pushed, CI-green main" input |
+| Severity | Medium (an unreviewed change reached a GitHub branch with an open PR; the merge step, owner-only, was the remaining barrier) |
+| What happened | A push from a linked worktree ran the gate with git's exported `GIT_DIR`; the fixture tests committed 7 commits onto Renovate PR #2's branch, which was pushed with them (head `44c822d`, deletes most files), moved the local `origin/main` and set `core.bare=true`; the gate reported a pass for the wrong commit |
+| Remediation | Local repair 2026-11-30 21:28 (owner OK); B-73: the gate and fixture tests unset the inherited git environment, `scripts/test-git-env.sh` in CI and the gate; pushes only from the main checkout; PR branch restored by force-with-lease after B-73 is on CI-green main (owner OK) |
+| Status | Open until the PR branch is restored |
+
