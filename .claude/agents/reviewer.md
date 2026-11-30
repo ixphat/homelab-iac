@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Read-only pre-commit checker for homelab-iac. Run on the staged diff before showing commit messages to the owner; reports findings, changes nothing.
+description: Read-only pre-commit checker for homelab-iac; reviews a staged diff or named commits, reports findings, changes nothing.
 tools: Read, Grep, Glob, Bash
 hooks:
   PreToolUse:
