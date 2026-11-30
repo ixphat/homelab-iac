@@ -4,6 +4,8 @@
 # Runs in a temporary worktree of that commit, so uncommitted files can't hide or cause a failure.
 # Manual run: scripts/pre-push-check.sh HEAD origin/main..HEAD
 set -euo pipefail
+# B-73: git exports GIT_DIR to a hook run from a linked worktree; the fixture tests would then write into this repo (INC-005)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 commit=$1
 range=${2:-$1} # commits for gitleaks and the vault check (git log syntax)
 
@@ -38,13 +40,14 @@ step "context size"
 scripts/context-size-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
-step "guard hook, reviewer hook, scan gate, vault check, comment constraint and CM-01 guard tests"
+step "guard hook, reviewer hook, scan gate, vault check, comment constraint, CM-01 guard and git env tests"
 scripts/test-guard-bash.sh
 scripts/test-reviewer-bash.sh
 scripts/test-scan-gate.sh
 scripts/test-vault-encrypted-check.sh
 scripts/test-comment-constraints.sh
 scripts/test-cm01-guard.sh
+scripts/test-git-env.sh
 step "fish -n"
 # fish is optional on an admin PC (ExpertBook has none); CI always runs this step
 if command -v fish >/dev/null; then

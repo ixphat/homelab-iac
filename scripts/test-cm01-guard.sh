@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # B-70: the CM-01 guard's assert conditions read no variable, and forged extra vars cannot pass a dirty tree.
 set -uo pipefail
+# B-73: an inherited GIT_DIR would point the fixture repo and the guard's git lookups at a real one (INC-005)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 guard=$(cd "$(dirname "$0")/.." && pwd)/ansible/cm01-guard.yml
 fail=0
 

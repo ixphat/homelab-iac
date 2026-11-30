@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Fixture test for vault-encrypted-check.sh (A-06): a temp git repo whose middle commit has a plaintext vault.yml.
 set -uo pipefail
+# B-73: an inherited GIT_DIR would point the fixture repo at a real one (INC-005)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 check=$(cd "$(dirname "$0")" && pwd)/vault-encrypted-check.sh
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 g() { git -C "$t" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@"; }
