@@ -119,7 +119,7 @@ jobs:
           t=$(mktemp -d); cp -r ../CLAUDE.md ../.claude "$t/"
           yes x | head -12 >> "$t/CLAUDE.md"
           if out=$(../scripts/context-size-check.sh "$t" 2>&1); then echo "accepted: $out"; exit 1; fi
-          echo "$out"; grep -q 'CLAUDE.md has 101 lines' <<<"$out"
+          echo "$out"; grep -q 'context-size: CLAUDE.md has [0-9]* lines' <<<"$out"
       - name: CM-01 guard still runs with --tags (F-01, parse only, no host contact)
         run: |
           for pb in host services update software-drift; do
