@@ -10,42 +10,30 @@
   any_errors_fatal: true # ITGC-CM-01: one failed host stops every host
   tags: always # F-01: --tags X still runs the guard (--skip-tags always does not: accepted limit)
   tasks:
-    - name: Read git state on the controller # noqa: command-instead-of-module (git module cannot read status)
-      ansible.builtin.command:
-        cmd: git -C {{ playbook_dir | quote }} {{ item }}
-      loop:
-        - status --porcelain
-        - rev-parse HEAD
-        - rev-parse --verify origin/main
-      register: cm01_git
-      changed_when: false
-      failed_when: false # a git error leaves rc != 0, judged below
-      check_mode: false
-      run_once: true
-      delegate_to: localhost
-
-    - name: Set the verdict
-      vars:
-        cm01_hhmm: "{{ lookup('pipe', 'TZ=Asia/Bangkok date +%H%M') | int }}"
-      ansible.builtin.set_fact:
-        cm01_problems: >-
-          {{ (['git failed: ' ~ (cm01_git.results | selectattr('rc', 'ne', 0) | map(attribute='stderr') | join('; '))]
-              if cm01_git.results | selectattr('rc', 'ne', 0) | list else [])
-           + (['uncommitted or untracked files'] if cm01_git.results[0].stdout else [])
-           + (['HEAD ' ~ cm01_git.results[1].stdout[:12] ~ ' != local origin/main ' ~ cm01_git.results[2].stdout[:12]]
-              if cm01_git.results[1].stdout != cm01_git.results[2].stdout else [])
-           + (['inside no-touch window at ' ~ '%04d' % (cm01_hhmm | int) ~ ' Asia/Bangkok (02:00-03:30, 04:15-04:50)']
-              if 200 <= cm01_hhmm | int < 330 or 415 <= cm01_hhmm | int < 450 else []) }}
+    # B-70: every `that` reads git and the clock itself (pipe lookups run in this file's folder); extra vars outrank
+    # set_fact and register, so a variable here could be forged with -e. scripts/test-cm01-guard.sh checks it.
+    - name: Stop inside the no-touch windows (02:00-03:30, 04:15-04:50 Asia/Bangkok)
+      ansible.builtin.assert:
+        that: (lookup('pipe', 'TZ=Asia/Bangkok date +%H%M') | int) not in (range(200, 330) | list + range(415, 450) | list)
+        fail_msg: >-
+          CM-01: inside no-touch window at {{ lookup('pipe', 'TZ=Asia/Bangkok date +%H:%M') }} Asia/Bangkok
+          (02:00-03:30, 04:15-04:50). Emergency: -e cm01_override='<reason>',
+          then log the exception in docs/audit/itgc-change-management-2026-11.md
+        quiet: true
+      when: cm01_override | default('') | trim | length == 0
       run_once: true
       delegate_to: localhost
 
     - name: Stop unless the run is from origin/main (no fetch done; git pull --ff-only and check CI is green first)
       ansible.builtin.assert:
-        that: cm01_problems | length == 0
+        that: # a git error fails the lookup, so the run stops
+          - lookup('pipe', 'git status --porcelain') == ''
+          - lookup('pipe', 'git rev-parse HEAD') == lookup('pipe', 'git rev-parse --verify origin/main')
         fail_msg: >-
-          CM-01: {{ cm01_problems | join('; ') }}. Run only from a pushed, CI-green commit
-          (compared to the LOCAL origin/main ref, not fetched). Emergency: -e cm01_override='<reason>',
-          then log the exception in docs/audit/itgc-change-management-2026-11.md
+          CM-01: {{ lookup('pipe', 'git status --porcelain | wc -l') }} uncommitted or untracked files,
+          HEAD {{ lookup('pipe', 'git rev-parse --short HEAD') }}, local origin/main {{ lookup('pipe', 'git rev-parse --short origin/main') }}.
+          Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched).
+          Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
         quiet: true
       when: cm01_override | default('') | trim | length == 0
       run_once: true
@@ -55,7 +43,10 @@
       ansible.builtin.debug:
         msg:
           - "!!!!!!!!!! CM-01 OVERRIDE: {{ cm01_override }} !!!!!!!!!!"
-          - "Problems ignored: {{ cm01_problems | join('; ') if cm01_problems else 'none' }}"
+          - "State: {{ lookup('pipe', 'git status --porcelain | wc -l', errors='ignore') }} changed files,
+            HEAD {{ lookup('pipe', 'git rev-parse --short HEAD', errors='ignore') }},
+            origin/main {{ lookup('pipe', 'git rev-parse --short origin/main', errors='ignore') }},
+            {{ lookup('pipe', 'TZ=Asia/Bangkok date +%H:%M', errors='ignore') }} Asia/Bangkok"
           - "Add a CM-01-E<n> entry to docs/audit/itgc-change-management-2026-11.md (reason, commit, times from Loki)"
       when: cm01_override | default('') | trim | length > 0
       run_once: true
