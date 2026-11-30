@@ -73,7 +73,6 @@ None.
 | B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |
 | B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md:156](cis-ig1-assessment.md?plain=1#L156) |
 | B-68: protection = true on CT 115 caddy and CT 117 gatus (comment scan 2026-11-29, E-156): VM… | Open | [cis-ig1-assessment.md:157](cis-ig1-assessment.md?plain=1#L157) |
-| B-70: CM-01 guard computes its verdict inline in the assert, so -e cm01_problems=... (or a… | Open | [cis-ig1-assessment.md:159](cis-ig1-assessment.md?plain=1#L159) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |

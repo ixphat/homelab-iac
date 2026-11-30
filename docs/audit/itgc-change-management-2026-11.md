@@ -92,3 +92,11 @@ Correction: the round part 27 interim report counted "13 true positives, includi
 | Change | `ansible/cm01-guard.yml` has no verdict variable left: two asserts call `lookup('pipe', ...)` for `git status --porcelain`, `git rev-parse HEAD` vs `origin/main` and the Bangkok clock inside `that`. Extra vars outrank `set_fact` and `register`, and also the old task var `cm01_hhmm`, so each of those could be forged; a lookup cannot. A git error fails the lookup, so the run stops (fail closed) |
 | Test | `scripts/test-cm01-guard.sh` (CI and pre-push gate): static, every assert `that` reads no name but `lookup`/`range` and its `when` only `cm01_override`; behaviour, on a temp repo, a dirty tree, a HEAD ahead of origin/main and 03:00 each stop with forged `cm01_problems`, `cm01_git` and `cm01_hhmm`, while a clean tree passes and `cm01_override` still runs with the banner. Against the old guard it fails (all three forged runs exit 0) |
 | Known limits | The 2026-11-29 extra-vars limit is withdrawn once the owner's live `--check` proof is logged. Unchanged: `--skip-tags always`, and `-e cm01_override` (the intended emergency path, with banner and a CM-01-E entry) |
+
+## 2026-11-30: update, live proof logged (B-70, E-160)
+
+| | |
+|---|---|
+| Live proof | Owner, ExpertBook, after 19:31 +07: HEAD = local origin/main = `4309d83`, one untracked file, `software-drift.yml --limit gatus --check --diff -e '{"cm01_problems": []}' -e cm01_hhmm=1200`: the origin/main assert stopped the run ("CM-01: 1 uncommitted or untracked files"), no task ran on the host. Forged `cm01_problems` proven ignored live; forged `cm01_hhmm` (the run was outside the windows either way) is covered by `scripts/test-cm01-guard.sh` |
+| Known limits | The 2026-11-29 extra-vars limit is withdrawn. Unchanged: `--skip-tags always`, and `-e cm01_override` with its banner and a CM-01-E entry |
+
