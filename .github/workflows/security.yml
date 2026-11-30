@@ -112,6 +112,13 @@ jobs:
       - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
       - run: ../scripts/test-vault-encrypted-check.sh # A-06: a plaintext vault.yml in a middle commit fails the check
       - run: ../scripts/test-cm01-guard.sh # B-70: guard asserts read no variable; forged -e cannot pass a dirty tree
+      - run: ../scripts/context-size-check.sh # B-72: CLAUDE.md and .claude rules/skills/agents under their size caps
+      - name: Context-size check fails on an oversize file (B-72)
+        run: |
+          t=$(mktemp -d); cp -r ../CLAUDE.md ../.claude "$t/"
+          yes x | head -12 >> "$t/CLAUDE.md"
+          if out=$(../scripts/context-size-check.sh "$t" 2>&1); then echo "accepted: $out"; exit 1; fi
+          echo "$out"; grep -q 'CLAUDE.md has 101 lines' <<<"$out"
       - name: CM-01 guard still runs with --tags (F-01, parse only, no host contact)
         run: |
           for pb in host services update software-drift; do

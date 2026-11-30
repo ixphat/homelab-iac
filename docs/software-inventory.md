@@ -146,11 +146,11 @@ Supported: `unknown` unless the repo proves it.
 | checkov (PyPI, deps unpinned) | 3.4.5 | version | `.github/workflows/security.yml:62` | CI | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
 | ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:91` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:174` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:181` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:184` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:214` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:230` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:181` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:188` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:191` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:221` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:237` | CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.docker | 5.4.0 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

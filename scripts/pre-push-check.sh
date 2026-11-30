@@ -34,6 +34,8 @@ step "tailscale policy"
 python3 scripts/tailscale-policy-check.py
 step "policy (conftest)"
 scripts/policy-check.sh
+step "context size"
+scripts/context-size-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
 step "guard hook, scan gate, vault check, comment constraint and CM-01 guard tests"
