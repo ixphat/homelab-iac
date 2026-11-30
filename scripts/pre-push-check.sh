@@ -38,8 +38,9 @@ step "context size"
 scripts/context-size-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
-step "guard hook, scan gate, vault check, comment constraint and CM-01 guard tests"
+step "guard hook, reviewer hook, scan gate, vault check, comment constraint and CM-01 guard tests"
 scripts/test-guard-bash.sh
+scripts/test-reviewer-bash.sh
 scripts/test-scan-gate.sh
 scripts/test-vault-encrypted-check.sh
 scripts/test-comment-constraints.sh
