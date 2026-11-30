@@ -1,6 +1,6 @@
 # INC-005: pre-push gate fixtures committed into the repo and pushed to PR #2
 
-Blameless postmortem. Date: 2026-11-30 (round part 36). Handler: AI coding agent, owner approved each repair step (see [incident response](../incident-response.md)). Evidence: E-161 addendum in the [evidence log](../evidence-log.md); control: [ITGC-CM-01](../audit/itgc-change-management-2026-11.md) observation CM-01-O2; fix: B-73.
+Blameless postmortem. Date: 2026-11-30 (round part 36). Handler: AI coding agent, owner approved each repair step (see [incident response](../incident-response.md)). Evidence: E-161 addendum and E-162 in the [evidence log](../evidence-log.md); control: [ITGC-CM-01](../audit/itgc-change-management-2026-11.md) observation CM-01-O2; fix: B-73.
 
 ## Summary
 
@@ -42,8 +42,8 @@ The agent read the gate's last line: the SHA it named was not the pushed commit.
 | # | Action | Owner | Status |
 |---|---|---|---|
 | 1 | Local repair: `core.bare=false`, fetch, scratch branch reset; sweep of refs, stash, config, hooks, worktrees, remote | Agent (owner OK) | Done 2026-11-30 21:28 |
-| 2 | B-73: the gate and both fixture tests unset `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR`; `scripts/test-git-env.sh` (gate + CI) runs the fixture tests with `GIT_DIR` pointing at a throwaway repo and fails if its refs or config change | Agent (owner OK) | In progress |
-| 3 | Restore GitHub's PR branch to `80d3b02` with `git push --force-with-lease` from the main checkout, after B-73 is on main and CI is green | Owner OK, agent runs | Open |
+| 2 | B-73: the gate and both fixture tests unset `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, `GIT_COMMON_DIR`; `scripts/test-git-env.sh` (gate + CI) runs the fixture tests with `GIT_DIR` pointing at a throwaway repo and fails if its refs or config change | Agent (owner OK) | Done 2026-11-30: `8503822` on main, CI 46443750006 green |
+| 3 | Restore GitHub's PR branch to `80d3b02` with `git push --force-with-lease` from the main checkout, after B-73 is on main and CI is green | Owner OK, agent runs | Done 2026-11-30 22:04:25 +07 (reflog), as `43f7138`, not `80d3b02`: the B-73 gate refused `80d3b02` (its tree, based on `3145d8c`, has no `scripts/test-git-env.sh`), so the 4 PR commits were rebased onto `058d254` (owner OK; patches identical, the inventory regenerated for shifted line numbers) and pushed with the lease on `44c822d`; gate and `git ls-remote` both name `43f7138`; PR CI 46446049796 and 46446065311 green |
 | 4 | Process: push only from the main checkout, never from a linked worktree; after every push, `git ls-remote` must show the intended SHA (B-73 row, agent memory) | Agent | Done 2026-11-30 |
 
 ## What went well

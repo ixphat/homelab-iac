@@ -110,3 +110,5 @@ Correction: the round part 27 interim report counted "13 true positives, includi
 | Remediation | Local repair 2026-11-30 21:28 (owner OK); B-73: the gate and fixture tests unset the inherited git environment, `scripts/test-git-env.sh` in CI and the gate; pushes only from the main checkout; PR branch restored by force-with-lease after B-73 is on CI-green main (owner OK) |
 | Status | Open until the PR branch is restored |
 
+Update 2026-11-30: CM-01-O2 closed (E-162). B-73 on main (`8503822`, CI 46443750006 green); PR #2's branch restored by force-with-lease from the main checkout at 22:04:25 +07 as `43f7138` (the 4 commits rebased onto `058d254`, because the new gate refused the old base); gate and `git ls-remote` name `43f7138`; PR CI green. Nothing was merged in between ([INC-005](../incidents/INC-005-gate-fixtures-pushed-to-pr-branch.md))
+
