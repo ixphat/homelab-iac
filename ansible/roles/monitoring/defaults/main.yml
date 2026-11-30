@@ -1,5 +1,5 @@
 # Pinned; bump deliberately (pypi.org/project/prometheus-pve-exporter), services.yml then upgrades the venv
-monitoring_pve_exporter_version: 3.11.0
+monitoring_pve_exporter_version: 3.12.0
 # API token secret lives in vault.yml (vault_pve_exporter_token); user/token created by host.yml
 
 # Pinned via /etc/apt/preferences.d/grafana (update.yml's full-upgrade keeps it); bump deliberately
