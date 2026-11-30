@@ -13,7 +13,7 @@ Supported: `unknown` unless the repo proves it.
 | Pin type | Count |
 |---|---|
 | checksum | 19 |
-| checksum (27 hashes in lock file) | 1 |
+| checksum (26 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 5 |
@@ -34,10 +34,10 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| docker.io/mayswind/ezbookkeeping | 2.1.1 @sha256:584e4d7f6fc1 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
+| docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
 | ghcr.io/gethomepage/homepage | v2.8.0 @sha256:019d8f063a72 | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
-| ghcr.io/immich-app/immich-server | v3.4.1 @sha256:7c489add298f | digest | `ansible/roles/immich/templates/compose.yml.j2:7` | docker | unknown |
-| ghcr.io/immich-app/immich-machine-learning | v3.4.1 @sha256:8adebf414256 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
+| ghcr.io/immich-app/immich-server | v3.4.2 @sha256:fc880c1bf665 | digest | `ansible/roles/immich/templates/compose.yml.j2:7` | docker | unknown |
+| ghcr.io/immich-app/immich-machine-learning | v3.4.2 @sha256:739405742a79 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
 | docker.io/valkey/valkey | 9 @sha256:418652cfb58e | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |
 | ghcr.io/immich-app/postgres | 14-vectorchord0.4.3-pgvectors0.2.0 @sha256:bcf63357191b | digest | `ansible/roles/immich/defaults/main.yml:5` | docker | unknown |
 | docker.io/syncthing/syncthing | 2.1.7 @sha256:2b71da7c0d0a | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
@@ -86,7 +86,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| prometheus-pve-exporter (PyPI, deps unpinned) | 3.11.0 | version | `ansible/roles/monitoring/tasks/main.yml:45` | monitoring | unknown |
+| prometheus-pve-exporter (PyPI, deps unpinned) | 3.12.0 | version | `ansible/roles/monitoring/tasks/main.yml:45` | monitoring | unknown |
 
 ## Downloads (get_url)
 
@@ -125,8 +125,8 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| provider registry.opentofu.org/bpg/proxmox | 0.122.0 | checksum (27 hashes in lock file) | `terraform/.terraform.lock.hcl:4` | admin PCs, CI | unknown |
-| OpenTofu CLI on the admin PCs | = 1.13.9 | version | `terraform/versions.tf:2` | admin PCs | unknown |
+| provider registry.opentofu.org/bpg/proxmox | 0.124.0 | checksum (26 hashes in lock file) | `terraform/.terraform.lock.hcl:4` | admin PCs, CI | unknown |
+| OpenTofu CLI on the admin PCs | = 1.13.10 | version | `terraform/versions.tf:2` | admin PCs | unknown |
 | image debian-13-standard_13.6-1_amd64.tar.zst | - | checksum | `terraform/templates.tf:6` | pve (guest templates) | yes: Debian 13 |
 | image debian-13-generic-amd64-20261111-2659.qcow2 | - | checksum | `terraform/templates.tf:16` | pve (guest templates) | yes: Debian 13 |
 
@@ -138,19 +138,19 @@ Supported: `unknown` unless the repo proves it.
 | action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
 | gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:24` | CI | unknown |
 | action opentofu/setup-opentofu | v2.0.2 | digest (commit SHA) | `.github/workflows/security.yml:40` | CI | unknown |
-| tofu | 1.13.9 | version | `.github/workflows/security.yml:42` | CI | unknown |
+| tofu | 1.13.10 | version | `.github/workflows/security.yml:42` | CI | unknown |
 | action terraform-linters/setup-tflint | v6.3.2 | digest (commit SHA) | `.github/workflows/security.yml:47` | CI | unknown |
 | tflint | v0.66.0 | version | `.github/workflows/security.yml:49` | CI | unknown |
 | action actions/setup-python | v7.1.0 | digest (commit SHA) | `.github/workflows/security.yml:59` | CI | unknown |
 | python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
-| checkov (PyPI, deps unpinned) | 3.4.5 | version | `.github/workflows/security.yml:62` | CI | unknown |
+| checkov (PyPI, deps unpinned) | 3.4.11 | version | `.github/workflows/security.yml:62` | CI | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
-| ansible-lint (PyPI, deps unpinned) | 26.11.0 | version | `.github/workflows/security.yml:91` | CI | unknown |
+| ansible-lint (PyPI, deps unpinned) | 26.11.1 | version | `.github/workflows/security.yml:91` | CI | unknown |
 | lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:183` | CI | unknown |
 | prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:190` | CI | unknown |
 | alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:193` | CI | unknown |
 | grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:225` | CI | unknown |
 | action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:241` | CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
-| Ansible collection community.docker | 5.4.0 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
+| Ansible collection community.docker | 5.4.1 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

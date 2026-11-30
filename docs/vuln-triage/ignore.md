@@ -9,16 +9,15 @@ Basis, one of:
 
 | Vulnerability | Image | Basis | Expires | Note |
 |---|---|---|---|---|
-| GO-2026-6612 | docker.io/mayswind/ezbookkeeping:2.1.1 | R-040 | 2026-12-21 | Go stdlib + x/net, HTTP/2 server ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-4738 | docker.io/mayswind/ezbookkeeping:2.1.1 | N/A | 2027-02-15 | zlib `contrib/infback9`, not in libz ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-4738 | docker.io/mayswind/ezbookkeeping:2.2.0 | N/A | 2027-02-15 | zlib `contrib/infback9`, not in libz ([2026-11-21](2026-11-21.md)); re-keyed from 2.1.1 2026-11-30, matched by vulnerability ID only |
 | CVE-2026-4738 | ghcr.io/gethomepage/homepage:v2.8.0 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.1 | R-041 | 2026-12-21 | libopenexr |
-| CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.1 | R-041 | 2026-12-21 | libopenexr |
-| GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.1 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-115557 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-21 | python ssl denylist, internal |
-| GHSA-82r6-8w77-94w6 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-21 | anyio, internal |
-| CVE-2026-135736 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28 (not in the 2026-11-21 triage), internal 30 days |
-| CVE-2026-135743 | ghcr.io/immich-app/immich-machine-learning:v3.4.1 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28, internal 30 days |
+| CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2026-12-21 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1) |
+| CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2026-12-21 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1) |
+| GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.2 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here ([2026-11-21](2026-11-21.md)); re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
+| CVE-2026-115557 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-21 | python ssl denylist, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
+| GHSA-82r6-8w77-94w6 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-21 | anyio, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
+| CVE-2026-135736 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28 (not in the 2026-11-21 triage), internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
+| CVE-2026-135743 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28, internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
 | CVE-2025-9230 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl, internal |
 | CVE-2025-15467 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |
 | CVE-2026-31789 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |

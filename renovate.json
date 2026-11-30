@@ -92,7 +92,7 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "setup-opentofu's tofu_version is written without the release tag's v, like the 1.13.9 already there",
+      "description": "setup-opentofu's tofu_version is written without the release tag's v, like the version already there",
       "matchManagers": ["github-actions"],
       "matchDepNames": ["opentofu"],
       "extractVersion": "^v(?<version>.+)$"

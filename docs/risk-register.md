@@ -515,6 +515,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Controls**: only Caddy reaches :8082 (DOCKER-USER); Caddy speaks plain HTTP/1.1 to it, so HTTP/2 is never negotiated; login via Authelia OIDC
 - **Exit**: bump to the first ezBookkeeping release built with the fix; or re-triage at the December monthly check
+- **Update 2026-11-30** (E-162, PR #2): fixed in ezBookkeeping 2.2.0 (CI image scan of the pinned 2.2.0 digest: no GO-2026-6612); its ignore.md row is removed. Closes when 2.2.0 runs on VM 120; closure confirmed after the owner's services.yml `--limit docker` run
 
 ### R-041
 **immich-server v3.4.1 ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
@@ -525,6 +526,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: uploads need an Immich login (Authelia OIDC + 2FA, single user); only Caddy reaches 2283/2284; the container runs as uid 1101/1102 (not root), no docker.sock
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Exit**: bump to the first Immich release whose image has the fixed libopenexr; or re-triage at the December monthly check
+- **Update 2026-11-30** (E-162, PR #2, owner decision): exception extended to immich-server v3.4.2, same CVEs, same expiry 2026-12-21. Verified read-only: grype 0.122.1 (CI's pinned release) on the pinned v3.4.2 index digest (`fc880c1bf665…`) finds `libopenexr-3-1-30` 3.1.13-2, the same version as v3.4.1, with CVE-2026-42216/42217, fix 3.2.12-1~deb13u1
 
 ### R-042
 **syncthing 2.1.7 image has brotli-libs CVE-2026-111497 (CISA KEV) and curl/libcurl criticals, fixed in Alpine but not in a Syncthing image**
