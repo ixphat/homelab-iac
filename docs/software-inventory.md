@@ -13,7 +13,7 @@ Supported: `unknown` unless the repo proves it.
 | Pin type | Count |
 |---|---|
 | checksum | 19 |
-| checksum (26 hashes in lock file) | 1 |
+| checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 5 |
@@ -125,7 +125,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| provider registry.opentofu.org/bpg/proxmox | 0.124.0 | checksum (26 hashes in lock file) | `terraform/.terraform.lock.hcl:4` | admin PCs, CI | unknown |
+| provider registry.opentofu.org/bpg/proxmox | 0.124.0 | checksum (27 hashes in lock file) | `terraform/.terraform.lock.hcl:4` | admin PCs, CI | unknown |
 | OpenTofu CLI on the admin PCs | = 1.13.10 | version | `terraform/versions.tf:2` | admin PCs | unknown |
 | image debian-13-standard_13.6-1_amd64.tar.zst | - | checksum | `terraform/templates.tf:6` | pve (guest templates) | yes: Debian 13 |
 | image debian-13-generic-amd64-20261111-2659.qcow2 | - | checksum | `terraform/templates.tf:16` | pve (guest templates) | yes: Debian 13 |
