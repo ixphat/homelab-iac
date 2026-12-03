@@ -61,8 +61,8 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 | [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
-| [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612) unfixed upstream (exception, B-32) | 6 | 3 | Accept (expires 2026-12-21) |
-| [R-041](#r-041) | immich-server v3.4.1: OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2026-12-21) |
+| [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612), fixed in 2.2.0 (exception, B-32) | 6 | — | Closed 2026-12-04 (E-163) |
+| [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2026-12-21) |
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
@@ -507,7 +507,8 @@ Signed: Phat (owner), 2026-11-15
 - **Fix if needed**: GitHub Pro (rulesets: block force push and deletion, require the `security` checks via pull requests), or a pre-push hook that runs the same linters locally
 
 ### R-040
-**ezbookkeeping 2.1.1 ships Go 1.27.1 and x/net v0.59.0 with GO-2026-6612 (critical), no fixed release**
+**ezbookkeeping 2.1.1 ships Go 1.27.1 and x/net v0.59.0 with GO-2026-6612 (critical), fixed in 2.2.0**
+**Closed 2026-12-04** (E-163): ezBookkeeping 2.2.0 runs on VM 120 since 2026-12-01 00:07 (the pulled image digest equals the pinned 2.2.0 digest). History below
 - **Asset**: ezBookkeeping (finances) on VM 120
 - **Threat**: the HTTP/2 server flow-control bug in Go is used against the app (resource exhaustion or worse)
 - **Weakness**: the fix needs Go 1.27.2 / x/net 0.60.0 in a new upstream build; 2.1.1 is the newest release and its tag is unchanged; the reachable-critical SLA (7 days, due 2026-11-28) can't be met ([triage](vuln-triage/2026-11-21.md))
@@ -518,7 +519,7 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-11-30** (E-162, PR #2): fixed in ezBookkeeping 2.2.0 (CI image scan of the pinned 2.2.0 digest: no GO-2026-6612); its ignore.md row is removed. Closes when 2.2.0 runs on VM 120; closure confirmed after the owner's services.yml `--limit docker` run
 
 ### R-041
-**immich-server v3.4.1 ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
+**immich-server v3.4.2 (was v3.4.1) ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
 - **Asset**: both Immich instances (family and camellia photos) on VM 120
 - **Threat**: a crafted EXR file, when decoded for thumbnails, runs code in the immich-server container
 - **Weakness**: the fix (3.2.12-1~deb13u1) needs an upstream image rebuild; v3.4.2 still has 3.1.13-2; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))

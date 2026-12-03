@@ -28,7 +28,7 @@ ADR_OPEN = r"(?i)^- Status: proposed|not installed|not built|not deployed|behind
 GENERATED = {"roadmap.md", "evidence-index.md", "software-inventory.md"}
 # What the owner asked to see; missing ones go to "Needs a source" instead of being made up
 EXPECT = [
-    ("Exceptions R-040–R-042 expiry", r"R-040"),
+    ("Exceptions R-041–R-042 expiry", r"R-041"),
     ("R-044 exception expiry / B-35 decision", r"R-044"),
     ("Quarterly review", r"risk-register\.md.*review|review.*risk-register"),
     ("Yearly tabletop", r"(?i)tabletop"),
