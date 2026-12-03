@@ -89,6 +89,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ansible-lint==26.11.1
+      - run: pip install ansible-core==2.21.6 && pip check # same core as the admin PCs; pip check fails if ansible-lint needs another
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)

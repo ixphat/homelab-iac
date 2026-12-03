@@ -30,7 +30,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - `ansible-playbook` without `--check` (localhost CI tests excepted): the owner runs the real playbook; every playbook asks first.
 - `git push`, `gh api`, `gh pr merge`, `gh release`, `gh repo edit`: ask the owner.
 - The hook uses `onFailure: block` (needs Claude Code >= 2.1.295): on the Fedora PC check `claude --version` at its next use (E-151). Hook cases: `.claude/hooks/guard-bash.cases`, run in CI.
-- Fedora PC, before its next push: conftest 0.71.1 in `~/.local/bin` (release SHA-256 in `.github/workflows/security.yml`), or the pre-push gate refuses (E-152).
+- Fedora PC, before its next push: conftest in `~/.local/bin` at the version and SHA-256 pinned in `.github/workflows/security.yml`, or the pre-push gate refuses (E-152).
 - Changes to `.claude/settings.json` or `.claude/hooks/`: show the full diff and wait for the owner's explicit OK before writing.
 
 ## Hard rules
@@ -50,7 +50,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - Root on pve: `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "<cmd>"'; rbw lock`; interactive: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` typed.
 - SSH tunnels (Prometheus 9090 / Alertmanager 9093 on root@.16, Syncthing GUI 8384 on phat@.20): `… 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16'`.
 - Fallback without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass`, `-K`. The ssh-agent lives only for that one command.
-- Before a commit: `for g in software-inventory evidence-index roadmap compliance-sync; do python3 scripts/$g.py --check; done`, `cd ansible && ansible-lint --profile production`, `shellcheck scripts/*.sh hooks/pre-push`, `scripts/policy-check.sh` (B-62), checkov 3.4.11 as CI pins it. The pre-push gate (`git config core.hooksPath hooks` once per clone; needs ShellCheck, gitleaks 8.30.1 and conftest 0.71.1 in `~/.local/bin`) runs all of it: `scripts/pre-push-check.sh HEAD origin/main..HEAD`.
+- Before a commit: `for g in software-inventory evidence-index roadmap compliance-sync; do python3 scripts/$g.py --check; done`, `cd ansible && ansible-lint --profile production`, `shellcheck scripts/*.sh hooks/pre-push`, `scripts/policy-check.sh` (B-62), checkov as CI pins it. CI tool versions: only `.github/workflows/security.yml` (the pre-push gate repeats conftest/gitleaks, A-46). The pre-push gate (`git config core.hooksPath hooks` once per clone; needs ShellCheck, gitleaks and conftest in `~/.local/bin`) runs all of it: `scripts/pre-push-check.sh HEAD origin/main..HEAD`.
 
 ## Commits, evidence, IDs
 - Conventional Commits, one item each, no AI co-author line. Show messages + files and commit only after the owner's OK; never push unasked. "ok ok ok" = commit what was shown, push, watch CI to green.
