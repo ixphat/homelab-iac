@@ -70,6 +70,7 @@
           - "'offsite_vm=120' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "\"--exclude '/opt/backups/*/*.tmp'\" in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
           - "'/opt/backups /mnt/immich-camellia' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
+          - "'if ! mountpoint -q /mnt/immich-camellia; then' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
       vars:
         script: >-
           {{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup')

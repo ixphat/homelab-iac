@@ -13,6 +13,13 @@ case ${1:-} in
     (( 10#$now < 200 || 10#$now >= 330 ))
     ;;
   backup)
+{% for m in offsite_backup_required_mounts %}
+    if ! mountpoint -q {{ m }}; then
+      echo "offsite-backup: {{ m }} is not mounted, backup refused (A-07)" >&2
+      curl -fsS -m 10 --retry 3 -o /dev/null "${HC_PING}/offsite-backup/fail" || true
+      exit 1
+    fi
+{% endfor %}
     # Missing repo (exit 10) fails like any other error: a wrong URL must not start a new repo
     restic cat config >/dev/null
     restic backup --host {{ inventory_hostname }} --tag daily \
