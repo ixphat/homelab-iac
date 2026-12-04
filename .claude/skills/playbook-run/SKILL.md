@@ -5,7 +5,7 @@ description: Check and hand over an Ansible playbook run (host.yml, services.yml
 
 # Playbook run: agent checks, owner runs
 
-1. Commit, push and wait for CI green first: the CM-01 guard stops any run (even `--check`) unless the tree is clean and HEAD == local origin/main. Remind the owner to `git pull --ff-only` on the PC they use.
+1. Commit, push and wait for CI green first: the CM-01 guard stops any run (even `--check`) unless the tree is clean and HEAD == local origin/main == GitHub's main (A-43). Remind the owner to `git pull --ff-only` on the PC they use.
 2. Pick the limit and tags: smallest `--limit` that covers the change; host.yml config-only runs add `--skip-tags upgrade`.
 3. Give the owner the check command (the agent cannot start an ssh-agent or read rbw):
    `cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook <pb>.yml --limit <host> --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock`

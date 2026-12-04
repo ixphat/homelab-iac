@@ -1,7 +1,8 @@
 # ITGC-CM-01, preventive: imported first by host.yml, services.yml, update.yml and software-drift.yml.
 # Runs once on the controller (also in --check) and stops the run unless the tree is clean and HEAD == origin/main
 # and the clock is outside the no-touch windows (A-22, docs/backup-policy.md).
-# No git fetch here: compares to the local origin/main ref, so `git pull --ff-only` first.
+# No git fetch here: compares to the local origin/main ref, so `git pull --ff-only` first; a read-only
+# `git ls-remote` also checks it against GitHub's main, so a stale PC stops too (A-43). CI green stays a manual check.
 # Emergency only: -e cm01_override='<reason>' runs anyway; log it as a CM-01 exception (docs/audit).
 # hosts: all + delegate_to: a localhost play would be skipped by --limit
 - name: CM-01 guard (clean tree, HEAD == origin/main)
@@ -24,15 +25,17 @@
       run_once: true
       delegate_to: localhost
 
-    - name: Stop unless the run is from origin/main (no fetch done; git pull --ff-only and check CI is green first)
+    - name: Stop unless the run is from origin/main, also on GitHub (git pull --ff-only and check CI is green first)
       ansible.builtin.assert:
-        that: # a git error fails the lookup, so the run stops
+        that: # a git error fails the lookup or gives an empty string; the run stops either way
           - lookup('pipe', 'git status --porcelain') == ''
           - lookup('pipe', 'git rev-parse HEAD') == lookup('pipe', 'git rev-parse --verify origin/main')
+          - lookup('pipe', 'git rev-parse HEAD') == lookup('pipe', 'git ls-remote origin refs/heads/main | cut -c1-40')
         fail_msg: >-
           CM-01: {{ lookup('pipe', 'git status --porcelain | wc -l') }} uncommitted or untracked files,
-          HEAD {{ lookup('pipe', 'git rev-parse --short HEAD') }}, local origin/main {{ lookup('pipe', 'git rev-parse --short origin/main') }}.
-          Run only from a pushed, CI-green commit (compared to the LOCAL origin/main ref, not fetched).
+          HEAD {{ lookup('pipe', 'git rev-parse --short HEAD') }}, local origin/main {{ lookup('pipe', 'git rev-parse --short origin/main') }},
+          remote main {{ lookup('pipe', 'git ls-remote origin refs/heads/main | cut -c1-7', errors='ignore') }}.
+          Run only from a pushed, CI-green commit: git pull --ff-only first.
           Emergency: -e cm01_override='<reason>', then log the exception in docs/audit/itgc-change-management-2026-11.md
         quiet: true
       when: cm01_override | default('') | trim | length == 0

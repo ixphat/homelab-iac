@@ -112,3 +112,11 @@ Correction: the round part 27 interim report counted "13 true positives, includi
 
 Update 2026-11-30: CM-01-O2 closed (E-162). B-73 on main (`8503822`, CI 46443750006 green); PR #2's branch restored by force-with-lease from the main checkout at 22:04:25 +07 as `43f7138` (the 4 commits rebased onto `058d254`, because the new gate refused the old base); gate and `git ls-remote` name `43f7138`; PR CI green. Nothing was merged in between ([INC-005](../incidents/INC-005-gate-fixtures-pushed-to-pr-branch.md))
 
+
+## 2026-12-04: update, guard also compares with GitHub (B-66, A-43, round part 41, E-170)
+
+| | |
+|---|---|
+| Change | The second assert in `ansible/cm01-guard.yml` adds `HEAD == git ls-remote origin refs/heads/main` (read-only, nothing fetched or changed locally), so a PC whose local origin/main is stale stops too. The run now needs GitHub reachable; offline only `-e cm01_override` |
+| Test | `scripts/test-cm01-guard.sh`: a bare fixture "GitHub"; new case "HEAD == local origin/main but GitHub main differs" stops (fails against the old guard) |
+| Known limits | CI green is still checked by the owner, not the guard. Unchanged: `--skip-tags always`, `-e cm01_override` with its banner and a CM-01-E entry |

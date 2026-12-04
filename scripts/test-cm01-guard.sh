@@ -34,8 +34,12 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir "$t/bin" "$t/repo"
 g() { git -C "$t/repo" -c user.name=test -c user.email=test@example.invalid -c commit.gpgsign=false "$@"; }
 g init -q
+# A-43: a bare "GitHub" for ls-remote, sharing the fixture's objects
+git init -q --bare "$t/origin.git"; echo "$t/repo/.git/objects" > "$t/origin.git/objects/info/alternates"
+g remote add origin "$t/origin.git"
+remote() { git --git-dir="$t/origin.git" update-ref refs/heads/main "$(g rev-parse HEAD)"; }
 cp "$guard" "$t/repo/"
-g add -A; g commit -q -m guard; g update-ref refs/remotes/origin/main HEAD
+g add -A; g commit -q -m guard; g update-ref refs/remotes/origin/main HEAD; remote
 clock() { printf '#!/bin/sh\necho %s\n' "$1" > "$t/bin/date"; chmod +x "$t/bin/date"; }
 forged='{"cm01_problems": [], "cm01_hhmm": 1200, "cm01_git": {"results": [{"rc": 0, "stdout": ""}, {"rc": 0, "stdout": "a"}, {"rc": 0, "stdout": "a"}]}}'
 run() { # want-exit want-text name ansible-playbook-args...
@@ -52,7 +56,9 @@ run 2 'CM-01: 1 uncommitted' 'dirty tree + forged extra vars stops' -e "$forged"
 run 0 'CM-01 OVERRIDE' 'dirty tree + cm01_override runs with the banner' -e cm01_override=test
 rm "$t/repo/dirty.txt"; g commit -q --allow-empty -m ahead
 run 2 'CM-01: 0 uncommitted' 'HEAD ahead of origin/main + forged extra vars stops' -e "$forged"
-g update-ref refs/remotes/origin/main HEAD; clock 0300
+g update-ref refs/remotes/origin/main HEAD
+run 2 'remote main' 'HEAD == local origin/main but GitHub main differs (stale PC) stops' -e "$forged"
+remote; clock 0300
 run 2 'inside no-touch window' '03:00 + forged cm01_hhmm stops' -e "$forged"
 echo "cm01-guard tests: fail=$fail"
 exit "$fail"
