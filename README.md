@@ -44,6 +44,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 <!-- tree:start -->
 ```text
 README.md                this page
+LICENSE                  MIT for the repo's own work (third-party files keep theirs)
 CLAUDE.md                operating rules for the agent and the owner
 ansible/                 playbooks and roles for the guests and pve
   roles/                 one role per service (Caddy, Pi-hole, Authelia, monitoring, apps, off-site backup)
@@ -81,4 +82,4 @@ Backups and restore tests: [docs/backup-policy.md](docs/backup-policy.md). Risks
 
 ## License and contact
 
-Private repository, no license: all rights reserved. Contact through the owner's GitHub profile.
+MIT ([LICENSE](LICENSE)) for this repo's own work. Third-party files keep their own licenses, recorded next to them: the community Grafana dashboards (`ansible/roles/monitoring/files/dashboards-upstream/`: manifest plus `LICENSE-<id>`) and the diagram icons ([docs/assets/icons/](docs/assets/icons/README.md), Apache-2.0; the logos stay their projects' trademarks). Contact through the owner's GitHub profile.

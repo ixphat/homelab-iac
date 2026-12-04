@@ -1,5 +1,6 @@
 # path | one-line description (E-167). Order is the order shown; every top-level tracked entry except dotfiles (.github/ and .claude/ are listed) must be listed.
 README.md | this page
+LICENSE | MIT for the repo's own work (third-party files keep theirs)
 CLAUDE.md | operating rules for the agent and the owner
 ansible/ | playbooks and roles for the guests and pve
 ansible/roles/ | one role per service (Caddy, Pi-hole, Authelia, monitoring, apps, off-site backup)
