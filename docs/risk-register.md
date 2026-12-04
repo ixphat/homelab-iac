@@ -75,7 +75,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 | [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
-| [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (review 2027-02-15) |
+| [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -668,7 +668,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I2 = 4, residual L1 × I2 = 2 (impact low: reading another process's argv needs code running on CT 114 or pve, which can already change DNS or post to Discord directly)
 - **Controls**: each runs once, not every play: the web password only while none is set, the TOTP secret only while empty (R-005 note), the webhook only when the endpoint is created; no interactive users besides the owner, though service users (e.g. `alloy`) could read it in those seconds; `no_log` keeps them out of Ansible output. The Tailscale auth key, the third A-25 case, moved off argv (`file:` under /run, 0600, removed after `tailscale up`)
 - **Why accepted**: no tool option avoids it; the exposure window is seconds, once per rotation
-- **Treatment**: accept (owner decision in chat 2026-12-04, recorded in E-170; signed addendum pending the owner). **Review 2027-02-15** with the register
+- **Treatment**: accept (owner decision in chat 2026-12-04, recorded in E-170; **signed** by the owner 2026-12-05, addendum at the end). **Review 2027-02-15** with the register
 - Accepted by the owner in chat, 2026-12-05.
 
 ### Addendum 2026-11-15
@@ -774,3 +774,9 @@ Signed: Phat (owner), 2026-11-27
 R-054 (Backblaze B2 holds the encrypted off-site backup, residual L1 × I5 = 5) was added with [ADR-012](decisions/ADR-012-offsite-backup-b2.md), deployed with a first restore from B2 (E-142); its deletion gap gets the offline USB copy of [ADR-013](decisions/ADR-013-usb-offline-copy.md). I have reviewed R-054 with its controls and gaps and accept its residual risk until the 2027-02-15 review. The first USB copy and its restore test against B2 are done (E-143). With B2 and the USB copy, both restore-tested, I also sign R-009's new rating, residual L1 × I3 = 3.
 
 Signed: Phat (owner), 2026-11-27
+
+### Addendum 2026-12-05 (secrets on a command line, R-055)
+
+R-055 (secrets briefly on a process command line, residual L1 × I2 = 2) was added from the part 28 audit (A-25, E-170). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-12-05
