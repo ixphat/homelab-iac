@@ -46,7 +46,7 @@ VM 120 is the one host that reads both sources: `/opt/backups` is on VM 120's ow
 
 | Job | When | What |
 |---|---|---|
-| `offsite-backup` | Daily 04:30 + up to 5 min (15 min until A-18, 2026-12-04), `Persistent=true` | Check the repo exists (`restic cat config`, any error fails; init is manual, amendment 2026-11-28), `backup`, `forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6` |
+| `offsite-backup` | Daily 04:30 + up to 5 min (15 min until A-18, 2026-12-04), `Persistent=true` | Check the repo exists (`restic cat config`, any error fails; init is manual, amendment 2026-11-28), `backup`, `forget --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6` (A-20) |
 | `offsite-check` | Sunday 10:00 + up to 5 min | `prune`, then `check --read-data-subset 5%` |
 
 - Both refuse to start inside 02:00–03:30 (`ExecCondition`: skipped, not failed), so a `Persistent` catch-up after a reboot can't run in the backup window. `TimeoutStartSec=20h` ends a hung run before 02:00.

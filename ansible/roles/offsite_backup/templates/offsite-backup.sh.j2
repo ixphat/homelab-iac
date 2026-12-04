@@ -28,7 +28,8 @@ case ${1:-} in
       --exclude '{{ e }}' \
 {% endfor %}
       {{ offsite_backup_paths | join(' ') }}
-    restic --retry-lock 1h forget --host {{ inventory_hostname }} {{ offsite_backup_keep }}
+    # A-20: one retention pool per host, so a changed path list does not orphan old snapshots
+    restic --retry-lock 1h forget --host {{ inventory_hostname }} --group-by host {{ offsite_backup_keep }}
     ;;
   check)
     restic --retry-lock 1h prune
