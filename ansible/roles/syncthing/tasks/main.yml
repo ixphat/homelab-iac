@@ -24,7 +24,7 @@
   community.docker.docker_compose_v2:
     project_src: "{{ syncthing_dir }}"
     pull: missing
-    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new log driver (B-38)
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new daemon.json defaults (B-38, A-31)
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
 # Hardening: config.xml exists once the container has started

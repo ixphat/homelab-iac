@@ -29,6 +29,7 @@ services:
     env_file: .env
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
+    mem_limit: {{ immich_ml_mem_limit }}
     restart: always
     healthcheck:
       disable: false

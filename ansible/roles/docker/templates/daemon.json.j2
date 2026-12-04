@@ -1,10 +1,12 @@
+{# A-31: no container gains privileges through setuid binaries #}
 {% if inventory_hostname in groups['alloy'] | default([]) %}
 {# B-38(1): container logs go to the journal (Alloy ships it, B-33 caps its age); tag = container name #}
 {
   "log-driver": "journald",
   "log-opts": {
     "tag": "{{ '{{.Name}}' }}"
-  }
+  },
+  "no-new-privileges": true
 }
 {% else %}
 {
@@ -12,7 +14,7 @@
   "log-opts": {
     "max-size": "20m",
     "max-file": "5"
-  }{% endif %}
-
+  }{% endif %},
+  "no-new-privileges": true
 }
 {% endif %}

@@ -70,7 +70,7 @@
 
 # "local" driver rotates logs by default (json-file default never rotates). B-33 writes its
 # defaults (20m x 5) explicitly; in group alloy: journald (B-38). A change restarts dockerd here
-- name: Docker log driver
+- name: Docker daemon config (log driver, no-new-privileges)
   ansible.builtin.template:
     src: daemon.json.j2
     dest: /etc/docker/daemon.json
@@ -79,7 +79,7 @@
   register: docker_daemon_json
   ignore_errors: "{{ ansible_check_mode }}" # /etc/docker comes with the package
 
-# Restart before the apps run: they recreate their containers when daemon.json changed (new log driver)
+# Restart before the apps run: they recreate their containers when daemon.json changed (new defaults)
 - name: Restart dockerd now if daemon.json changed
   ansible.builtin.meta: flush_handlers
 
