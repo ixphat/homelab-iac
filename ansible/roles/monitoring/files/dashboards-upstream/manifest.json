@@ -7,7 +7,7 @@
       "title": "Node Exporter Full",
       "file": "Hosts/node-exporter-full.json",
       "original": "1860-r46.json",
-      "license": "Apache-2.0 (upstream repo rfmoz/grafana-dashboards)",
+      "license": "Apache-2.0, upstream repo rfmoz/grafana-dashboards (linked from the grafana.com page; Apache since 45fbb83, 2022-04-29; rev 46 equals its prometheus/node-exporter-full.json at d66cfaf apart from gnetId; no NOTICE file, no copyright holder named); text in LICENSE-1860",
       "publish_check": "confirmed",
       "patches": [
         {
