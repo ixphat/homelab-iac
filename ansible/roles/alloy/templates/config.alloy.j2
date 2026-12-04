@@ -52,6 +52,30 @@ loki.process "redact" {
 {% endfor %}
 }
 
+{% if alloy_push_relay %}
+// R-035: senders push here; Loki itself listens on loopback only, so no sender can read logs
+loki.source.api "relay" {
+  http {
+    listen_address = {{ ansible_host | to_json }}
+    listen_port    = 3100
+
+    tls {
+      cert_file = "/etc/loki/tls.crt"
+      key_file  = "/etc/loki/tls.key"
+    }
+  }
+  // keep each sender's timestamps: run times in evidence come from Loki
+  use_incoming_timestamp = true
+  forward_to             = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
+
+{% endif %}
 loki.write "loki" {
   endpoint {
     url = {{ alloy_loki_url | to_json }}

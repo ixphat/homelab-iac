@@ -102,6 +102,17 @@
   notify: Restart alloy
   ignore_errors: "{{ ansible_check_mode }}" # first --check: /etc/alloy comes with the package
 
+# The relay serves Loki's cert (R-035); Loki itself no longer uses the key
+- name: Relay may read the Loki key
+  ansible.builtin.file:
+    path: /etc/loki/tls.key
+    owner: root
+    group: alloy
+    mode: "0440"
+  when: alloy_push_relay
+  notify: Restart alloy
+  ignore_errors: "{{ ansible_check_mode }}" # first --check: group alloy comes with the package
+
 # No usage reports to Grafana Labs; UI stays on localhost. Package conffile, kept on upgrade
 - name: Alloy flags
   ansible.builtin.copy:
@@ -153,3 +164,51 @@
     enabled: true
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package
+
+- name: Restart Alloy now if needed, before the relay test
+  ansible.builtin.meta: flush_handlers
+
+# R-035 proof on every real run (skipped in --check, where the relay may not exist yet):
+# a push through the relay lands in Loki, and the LAN IP has no query API
+- name: Relay test
+  when: alloy_push_relay and not ansible_check_mode
+  block:
+    - name: Relay test timestamp
+      ansible.builtin.set_fact:
+        alloy_relay_ts: "{{ (now(utc=true).timestamp() * 1000000000) | int }}"
+
+    - name: Push a test line through the relay
+      ansible.builtin.uri:
+        url: https://{{ ansible_host }}:3100/loki/api/v1/push
+        ca_path: /etc/loki/tls.crt
+        method: POST
+        body_format: json
+        body:
+          streams:
+            - stream: { host: "{{ alloy_host_label }}", job: relay-test }
+              values: [["{{ alloy_relay_ts }}", "relay test {{ alloy_relay_ts }}"]]
+        status_code: 204
+
+    # Up to 20 min: Loki may still be starting after its own restart (E-076, E-082)
+    - name: The test line reached Loki
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:3100/loki/api/v1/query_range?query={{ alloy_relay_query_str | urlencode }}&start={{ alloy_relay_ts | int - 60000000000 }}"
+        return_content: true
+      vars:
+        alloy_relay_query_str: '{job="relay-test"}'
+      register: alloy_relay_query
+      until: alloy_relay_query.status == 200 and ('relay test ' ~ alloy_relay_ts) in alloy_relay_query.content
+      retries: 80
+      delay: 15
+
+    # Prometheus probes this too (blackbox-loki, instance loki-relay)
+    - name: Relay answers /ready
+      ansible.builtin.uri:
+        url: https://{{ ansible_host }}:3100/ready
+        ca_path: /etc/loki/tls.crt
+
+    - name: No query API on the LAN IP
+      ansible.builtin.uri:
+        url: https://{{ ansible_host }}:3100/loki/api/v1/labels
+        ca_path: /etc/loki/tls.crt
+        status_code: [404, 405]

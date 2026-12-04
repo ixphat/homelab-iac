@@ -269,9 +269,9 @@
   ignore_errors: "{{ ansible_check_mode }}" # user loki comes with the package
 
 # The package makes user loki in nogroup (adduser --system, no --group), so nothing here uses a loki group
-# Self-signed cert for senders and Grafana; they trust exactly this cert.
-# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (monitoring, then the senders) to replace it,
-# then refresh files/loki-tls.crt (repo copy for API reads)
+# Self-signed cert for senders; they trust exactly this cert. The Alloy push relay serves it (R-035), roles/alloy
+# sets the key's permissions. shortcut: 10-year cert, no rotation; delete both files and rerun services.yml
+# (monitoring, then the senders) to replace it, then refresh files/loki-tls.crt (repo copy)
 - name: Loki TLS key and cert
   ansible.builtin.command: >-
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650
@@ -279,17 +279,13 @@
     -keyout /etc/loki/tls.key -out /etc/loki/tls.crt
   args:
     creates: /etc/loki/tls.crt
-  notify: Restart loki
 
-- name: Loki TLS file permissions
+- name: Loki TLS cert permissions
   ansible.builtin.file:
-    path: /etc/loki/{{ item.name }}
-    owner: "{{ item.owner }}"
+    path: /etc/loki/tls.crt
+    owner: root
     group: root
-    mode: "{{ item.mode }}"
-  loop:
-    - { name: tls.key, owner: loki, mode: "0400" }
-    - { name: tls.crt, owner: root, mode: "0444" }
+    mode: "0444"
   ignore_errors: "{{ ansible_check_mode }}" # not created in --check
 
 - name: Loki config
@@ -343,13 +339,6 @@
     enabled: true
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package
-
-# Grafana's Loki datasource pins this cert
-- name: Read Loki cert
-  ansible.builtin.slurp:
-    src: /etc/loki/tls.crt
-  register: monitoring_loki_cert
-  ignore_errors: "{{ ansible_check_mode }}" # not created in --check
 
 # Both go into a systemd EnvironmentFile, which mangles quotes, $ and backslashes
 - name: Grafana OIDC client secret and admin password are plain alphanumeric
@@ -444,13 +433,8 @@
         - name: Loki
           uid: loki
           type: loki
-          url: https://{{ ansible_host }}:3100
+          url: http://127.0.0.1:3100 # Loki is loopback-only (R-035)
           editable: false
-          jsonData:
-            tlsAuthWithCACert: true
-          secureJsonData:
-            tlsCACert: |
-              {{ (monitoring_loki_cert.content | default('') | b64decode) | indent(8) }}
   notify: Restart grafana-server
 
 - name: Enable Grafana

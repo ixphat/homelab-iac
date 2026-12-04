@@ -1,12 +1,10 @@
 # Managed by Ansible (roles/monitoring). Single binary, filesystem storage (ADR-004)
 auth_enabled: false
 
+# Loopback only: senders reach the Alloy push-only relay on {{ ansible_host }}:3100, which has no query API (R-035)
 server:
-  http_listen_address: {{ ansible_host }}
+  http_listen_address: 127.0.0.1
   http_listen_port: 3100
-  http_tls_config:
-    cert_file: /etc/loki/tls.crt
-    key_file: /etc/loki/tls.key
   grpc_listen_address: 127.0.0.1
   grpc_listen_port: 9096
   log_level: info
@@ -55,7 +53,7 @@ limits_config:
   max_line_size: 256KB
   reject_old_samples: true
   reject_old_samples_max_age: 168h
-  # No delete API: every sender reaches 3100 and auth is off (A-01, R-035); retention still runs
+  # No delete API: auth is off, so any local process could delete (A-01, R-035); retention still runs
   deletion_mode: disabled
 
 analytics:

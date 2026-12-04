@@ -33,8 +33,8 @@ groups:
           host: monitoring
         annotations:
           title: "Loki not ready"
-          summary: "Loki /ready fails for 20 min"
-          action: "journalctl -u loki on CT 116"
+          summary: "{{ $labels.instance }} /ready fails for 20 min (loki-relay = Alloy's push relay)"
+          action: "journalctl -u loki (loki-relay: -u alloy) on CT 116"
           link: "https://grafana.ixphat.xyz"
 
       - alert: CertExpiringSoon # Caddy renews at 30 days left, so this means renewal is broken

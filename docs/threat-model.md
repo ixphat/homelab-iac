@@ -139,7 +139,7 @@ Current top 5, re-ranked after the part 28 whole-repo audit (E-154, B-66):
 1. **An admin PC and the AI agent are the root of trust**: the guard hook and deny list are a denylist with known gaps (A-03 `git push` forms, A-04 shell forms and wrappers, A-05 Monitor tool, A-33 `--check` exemption, A-35); the agent runs as the owner (R-028), the ExpertBook daily account is a local admin (R-024), one rbw master guards key passphrase and pve sudo (R-038). → B-66 item 4, B-22.
 2. **Flat LAN**: household and IoT devices share L2 with the guests and can try to intercept the plain-HTTP Caddy → backend legs. → R-027, B-21 then B-20, B-25.
 3. **Failures that stay silent**: a backup that can go green with an empty folder (A-07) and alert paths with no failure signal of their own (A-08..A-10). → B-66 items 6 and 7.
-4. **Every Loki sender can read all logs**: any host that can push on 3100 can also query (R-035 residual). → B-66 item 5.
+4. **Every Loki sender can read all logs**: any host that can push on 3100 can also query (R-035 residual). → B-66 item 5. Fixed in the repo 2026-12-05 (E-170): 3100 is a push-only Alloy relay, Loki is loopback-only; live after the owner's services.yml run. Label spoofing stays (R-035)
 5. **Guest backups on one disk in one place**: B2 (ADR-012) and the USB copy (ADR-013) hold the app data that can't be rebuilt; vzdumps stay on site (R-009). → B-29.
 
 Next in line: Pi-hole installer unpinned as root (R-005), no Tailnet Lock (B-11), server disks not encrypted at rest (R-043).

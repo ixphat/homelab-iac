@@ -33,11 +33,11 @@ Per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md). **Deployed 2026-11-
 
 - **Hosts, in order**: CT 117 (first, home visit 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
 - **Source**: journald only (`loki.source.journal`, 12 h back-fill on first start). Container logs arrive through journald (VM 120's `journald` log driver since E-113); no docker.sock
-- **Labels**: `host` (inventory name), `job="journal"`, `unit`, `identifier`, `level`. Never secrets, user names or IPs; those stay in the line
+- **Labels**: `host` (inventory name), `job="journal"`, `unit`, `identifier`, `level`; `job="relay-test"` holds one test line per real monitoring run (R-035). Never secrets, user names or IPs; those stay in the line
 - **Redaction**: query values of `key|token|access_token|id_token|code|state|password|secret|api_key`, `Bearer`/`Basic` credentials and `PVEAPIToken=` become `REDACTED` on the host (`alloy_redact`; `roles/alloy/tests/render.yml` proves each regex captures exactly the secret, run in CI)
-- **Transport**: `https://192.168.1.16:3100/loki/api/v1/push`, trusting only Loki's self-signed cert (copied from CT 116 to `/etc/alloy/loki.crt`, no skip-verify)
+- **Transport**: `https://192.168.1.16:3100/loki/api/v1/push`, trusting only Loki's self-signed cert (copied from CT 116 to `/etc/alloy/loki.crt`, no skip-verify). Since R-035's fix (E-170) that address is Alloy's push-only relay on CT 116 (`loki.source.api`, `use_incoming_timestamp = true`, `alloy_push_relay`); Loki itself listens on 127.0.0.1:3100 only, so senders cannot query or delete. Grafana, the blackbox probe and the health check use loopback. Reading logs from a PC: Grafana Explore, or an SSH tunnel to 127.0.0.1:3100 on CT 116
 - **Least privilege**: package user `alloy`, groups reduced to `systemd-journal` on every run (the package also adds `adm`; `homelab-check` alerts if alloy on a CT or pve is in any other group); `/etc/alloy` root:alloy 0750, config 0640; systemd drop-in `ProtectSystem=strict`, `NoNewPrivileges`, writes only `/var/lib/alloy`; UI on 127.0.0.1:12345; `--disable-reporting` (no usage stats to Grafana Labs)
-- **Firewall**: unchanged; CT 116 already accepts 3100 only from `loki_senders` (pve and every other guest, stage 1). Alloy opens no port
+- **Firewall**: unchanged; CT 116 already accepts 3100 only from `loki_senders` (pve and every other guest, stage 1). Alloy opens no port, except the relay on CT 116 (3100, the same rule)
 - **Pinning**: `alloy_version` 1.21.3-1 from apt.grafana.com (key pinned by sha256), via `/etc/apt/preferences.d/alloy`
 
 ## Alert rules (B-23 stage 3)

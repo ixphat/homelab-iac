@@ -32,6 +32,7 @@ all:
         monitoring:
           ansible_host: 192.168.1.16
           # Loki push (ADR-004): pve and every other guest; .13 also carries every tailnet client (R-035)
+          alloy_push_relay: true # they reach only Alloy's push relay, never Loki's query API (R-035)
           loki_senders: "{{ [pve_lan_ip] + (groups.containers + groups.vms) | difference(['monitoring']) | map('extract', hostvars, 'ansible_host') | sort }}"
           firewall_rules:
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # Grafana, only via Caddy

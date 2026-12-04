@@ -24,6 +24,7 @@
         that:
           - conf is not search('[{][{]|[{][%]')
           - "'https://' ~ test_vars.ansible_host ~ ':3100/ready' in conf"
+          - "'http://127.0.0.1:3100/ready' in conf" # R-035: Loki itself, loopback
           - "'192.168.1.42:9100' in conf"
       vars:
         conf: "{{ lookup('ansible.builtin.file', '/tmp/prometheus.yml') }}"

@@ -3,6 +3,8 @@
 alloy_version: 1.21.3-1
 
 alloy_host_label: "{{ inventory_hostname }}"
+# CT 116 only (inventory): push-only relay on its LAN IP:3100 in front of loopback-only Loki, no query API (R-035)
+alloy_push_relay: false
 alloy_loki_url: https://{{ hostvars['monitoring']['ansible_host'] }}:3100/loki/api/v1/push
 
 # Log files besides the journal, as {path, job} (B-38(2): pve's pveproxy access log, set in the inventory).

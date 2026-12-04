@@ -79,16 +79,22 @@ scrape_configs:
       - target_label: __address__
         replacement: 127.0.0.1:9115
 
-  # Loki answers /ready (health.yml only checks it during a playbook run)
+  # Loki and its push relay answer /ready (health.yml only checks them during a playbook run); R-035
   - job_name: blackbox-loki
     metrics_path: /probe
-    params: { module: [loki_ready] }
     static_configs:
+      - targets: ["http://127.0.0.1:3100/ready"]
+        labels: { name: loki, module: loki_local }
       - targets: ["https://{{ ansible_host }}:3100/ready"]
+        labels: { name: loki-relay, module: loki_ready }
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
-      - target_label: instance
-        replacement: loki
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [name]
+        target_label: instance
+      - regex: name|module
+        action: labeldrop
       - target_label: __address__
         replacement: 127.0.0.1:9115

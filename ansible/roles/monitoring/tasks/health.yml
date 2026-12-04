@@ -19,11 +19,10 @@
     - http://{{ ansible_host }}:3000/api/health
   check_mode: false # read-only
 
-# Pinned cert, no skip-verify. Up to 20 min: after a cold boot Loki took ~14-16 min to get ready (E-076, E-082)
+# Loopback-only (R-035). Up to 20 min: after a cold boot Loki took ~14-16 min to get ready (E-076, E-082)
 - name: Loki is ready
   ansible.builtin.uri:
-    url: https://{{ ansible_host }}:3100/ready
-    ca_path: /etc/loki/tls.crt
+    url: http://127.0.0.1:3100/ready
   register: monitoring_loki_ready
   until: monitoring_loki_ready.status == 200
   retries: 80
