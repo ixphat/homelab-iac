@@ -14,3 +14,21 @@
   retries: 6
   delay: 5
   check_mode: false # read-only
+
+# A saved admin_token in config.json overrides the env, so /admin would stay on (A-13, R-023); prints yes/no only
+- name: Read whether config.json holds an admin token
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - "import json, pathlib, sys; p = pathlib.Path(sys.argv[1]); print('yes' if p.exists() and 'admin_token' in json.loads(p.read_text()) else 'no')"
+      - "{{ vaultwarden_dir }}/data/config.json"
+  register: vaultwarden_cfg_admin
+  changed_when: false
+  check_mode: false # read-only
+
+- name: Vaultwarden /admin is off unless enabled on purpose
+  ansible.builtin.assert:
+    that: vaultwarden_cfg_admin.stdout == 'no' or vaultwarden_admin_enabled | bool
+    fail_msg: "{{ vaultwarden_dir }}/data/config.json sets admin_token while vaultwarden_admin_enabled is false: remove it there (R-023)"
+    quiet: true
