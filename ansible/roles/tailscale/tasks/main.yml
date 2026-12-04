@@ -46,19 +46,32 @@
   failed_when: false
   check_mode: false
 
-# Auth key is only needed for the first login
+# Auth key is only needed for the first login; from a root-only file, never on argv (A-25)
 - name: Join tailnet
-  ansible.builtin.command: >-
-    tailscale up
-    --auth-key={{ tailscale_authkey | quote }}
-    --hostname={{ tailscale_hostname }}
-    --advertise-routes={{ tailscale_routes }}
-    --advertise-tags={{ tailscale_tags }}
-    --accept-routes=false
-    --accept-dns=false
   when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
-  changed_when: true
-  no_log: true
+  block:
+    - name: Write auth key file
+      ansible.builtin.copy:
+        content: "{{ tailscale_authkey }}"
+        dest: /run/tailscale-authkey
+        mode: "0600"
+      no_log: true
+
+    - name: Log in
+      ansible.builtin.command: >-
+        tailscale up
+        --auth-key=file:/run/tailscale-authkey
+        --hostname={{ tailscale_hostname }}
+        --advertise-routes={{ tailscale_routes }}
+        --advertise-tags={{ tailscale_tags }}
+        --accept-routes=false
+        --accept-dns=false
+      changed_when: true
+  always:
+    - name: Remove auth key file
+      ansible.builtin.file:
+        path: /run/tailscale-authkey
+        state: absent
 
 # set only changes the flags given (docs: kb/1080/cli), so later edits to routes/hostname apply
 # shortcut: always runs and reports ok; `tailscale get` could detect real changes if that matters

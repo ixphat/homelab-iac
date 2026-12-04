@@ -75,6 +75,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 | [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
+| [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -129,6 +130,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Controls**: an unprivileged LXC (no root on the host); snapshot before every update (`ansible/update.yml`); the router hands out 1.1.1.1 as fallback DNS; f5ccd2e
 - **Fix if needed**: pin a release tag and check the script's hash
 - **Update 2026-12-04** (B-66, A-26, E-170): the installer script is pinned to tag `v6.6` + sha256 (`pihole_installer_tag`/`_sha256`, `roles/pihole`), its HL-02 exception removed. Still unpinned: what the script fetches (the repos' default branch, the latest FTL release) and `pihole -up`, so the treatment stays accept. No rating change
+- **Update 2026-12-04** (B-66, A-25, E-170): the web password is now set only while none is set (a set/empty check, the hash is never registered); `pihole` passes it on `pihole-FTL`'s argv even when read from stdin, so it is exposed once instead of every play. Rotate with `pihole setpassword` on CT 114 after updating the vault. Recorded with the rest of A-25 in [R-055](#r-055)
 - **Note 2026-11-27** (audit F-07, E-139): the web password (`pihole setpassword`, every play) and the TOTP secret (only when empty) are passed as arguments in `roles/pihole`, so they are readable in `/proc/<pid>/cmdline` by any process on CT 114 while the command runs; `no_log` only hides Ansible's output. Stdin does not help: Pi-hole v6.6's `pihole setpassword` can read it from stdin but then runs `pihole-FTL --config webserver.api.password <value>` itself, and FTL v6.9 takes the value only from its arguments (upstream source read 2026-11-27). Accepted under this risk, no new risk
 
 ### R-006
@@ -655,6 +657,17 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-11-27** (audit part 12, F-04, E-144): "Why accepted" above calls the offline USB copy later (ADR-012, Later); it was built and restore-tested the same day ([ADR-013](decisions/ADR-013-usb-offline-copy.md), E-143). No rating change
 - **Update 2026-11-28** (B-56, E-147): the bucket-setting gap in *Weakness* is closed. VM 120's key is now files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`): no `deleteFiles`, no bucket-write rights. Root on VM 120 can hide current files but can't remove prior versions or the 30-day lifecycle, so a deletion through VM 120 is recoverable for 30 days; only the B2 account (own password + 2FA) can delete for good. Residual unchanged at 5 (already L1)
 - **Update 2026-11-28** (B-66, A-14, E-155): *Threat* (1) "deletes it, including prior versions" and the first sentence of *Weakness* describe the old key. With the files-only key (E-147) root on VM 120 can read the backup and hide current files, but not remove prior versions; a `forget`/`prune` run from VM 120 only hides files, which the lifecycle rule keeps for 30 days. No rating change
+
+### R-055
+**Secrets briefly on a process command line (CIS 3.11, audit A-25)**
+- **Asset**: the Pi-hole web password and TOTP secret (CT 114), the Discord webhook token of the PVE notification endpoint (pve)
+- **Threat**: a local process on CT 114 or pve reads `/proc/<pid>/cmdline` while the command runs and learns the secret (post fake alerts to Discord, log in to Pi-hole's web UI)
+- **Weakness**: `pihole setpassword` hands the password to `pihole-FTL` on argv even when read from stdin; `pvesh` has no file option for the endpoint secret; FTL takes the TOTP secret only as an argument (R-005 note 2026-11-27)
+- **Score**: inherent L2 × I2 = 4, residual L1 × I2 = 2 (impact low: reading another process's argv needs code running on CT 114 or pve, which can already change DNS or post to Discord directly)
+- **Controls**: each runs once, not every play: the web password only while none is set, the TOTP secret only while empty (R-005 note), the webhook only when the endpoint is created; no interactive users besides the owner, though service users (e.g. `alloy`) could read it in those seconds; `no_log` keeps them out of Ansible output. The Tailscale auth key, the third A-25 case, moved off argv (`file:` under /run, 0600, removed after `tailscale up`)
+- **Why accepted**: no tool option avoids it; the exposure window is seconds, once per rotation
+- **Treatment**: accept (owner decision in chat 2026-12-04, recorded in E-170; signed addendum pending the owner). **Review 2027-02-15** with the register
+- Accepted by the owner in chat, 2026-12-05.
 
 ### Addendum 2026-11-15
 

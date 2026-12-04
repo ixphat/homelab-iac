@@ -580,6 +580,7 @@
         pve_endpoints: "{{ pve_notif.results[0].stdout | from_json }}"
       block:
         # shortcut: the secret is create-only; to change it, delete the endpoint in the GUI and rerun
+        # A-25 accepted (R-055): pvesh has no file option, so the token is on argv once, at endpoint creation
         - name: Create it (body/header/secret values are base64 per pvesh usage)  # noqa: jinja[invalid]
           ansible.builtin.command:
             argv:
