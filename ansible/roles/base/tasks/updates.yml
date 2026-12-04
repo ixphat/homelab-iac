@@ -15,3 +15,23 @@
     src: 20auto-upgrades
     dest: /etc/apt/apt.conf.d/20auto-upgrades
     mode: "0644"
+
+- name: Drop-in folder for the upgrade timer
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.timer.d
+    state: directory
+    mode: "0755"
+
+# Debian's own: 06:00 + up to 60 min, Persistent=true. Set in code (A-23); no catch-up at a boot inside a no-touch window
+- name: Upgrade window 06:00-07:00, no catch-up
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/apt-daily-upgrade.timer.d/homelab.conf
+    content: |
+      # Managed by Ansible (roles/base)
+      [Timer]
+      OnCalendar=
+      OnCalendar=*-*-* 06:00
+      RandomizedDelaySec=60m
+      Persistent=false
+    mode: "0644"
+  notify: Reload systemd
