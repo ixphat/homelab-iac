@@ -20,18 +20,19 @@ case ${1:-} in
       exit 1
     fi
 {% endfor %}
+    # A-17: wait up to 1 h for the repo lock (the Sunday prune holds it) instead of failing
     # Missing repo (exit 10) fails like any other error: a wrong URL must not start a new repo
-    restic cat config >/dev/null
-    restic backup --host {{ inventory_hostname }} --tag daily \
+    restic --retry-lock 1h cat config >/dev/null
+    restic --retry-lock 1h backup --host {{ inventory_hostname }} --tag daily \
 {% for e in offsite_backup_excludes %}
       --exclude '{{ e }}' \
 {% endfor %}
       {{ offsite_backup_paths | join(' ') }}
-    restic forget --host {{ inventory_hostname }} {{ offsite_backup_keep }}
+    restic --retry-lock 1h forget --host {{ inventory_hostname }} {{ offsite_backup_keep }}
     ;;
   check)
-    restic prune
-    restic check --read-data-subset 5%
+    restic --retry-lock 1h prune
+    restic --retry-lock 1h check --read-data-subset 5%
     ;;
   *)
     echo "usage: offsite-backup backup|check|window" >&2
