@@ -16,7 +16,7 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 | router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1; Pi-hole DHCP off) |
 
 ## Admin PCs (ADR-002, R-028)
-- ExpertBook: Fedora WSL, bash, Windows interop off; travels with the owner (home or dorm).
+- ExpertBook: Fedora WSL, bash, Windows interop off; travels with the owner.
 - Fedora PC (off-site): native Fedora, niri + DMS, fish: owner commands must work in fish or be wrapped in `bash -c '...'`.
 - Each PC: its own SSH key (passphrase), PVE token, Tailscale node, rbw item names in `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM`. No tfvars or token files; secrets come from rbw per command (`scripts/rbw-*`, fail closed when locked), `read -s` as fallback, never in shell config. The owner unlocks rbw only while the agent is idle and locks it right after; only the rbw master is typed in normal work (ADR-005, R-038; [runbooks/rbw.md](docs/runbooks/rbw.md)).
 
