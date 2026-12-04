@@ -19,3 +19,34 @@ Work from the clone in `~/homelab-iac` on either admin PC (ExpertBook Fedora WSL
 Install the Ansible collections first: `ansible-galaxy collection install -r ansible/requirements.yml`
 
 Backups and restore tests: [docs/backup-policy.md](docs/backup-policy.md). Risks: [docs/risk-register.md](docs/risk-register.md).
+
+## Repo layout
+
+<!-- tree:start -->
+```text
+README.md                this page
+CLAUDE.md                operating rules for the agent and the owner
+ansible/                 playbooks and roles for the guests and pve
+  roles/                 one role per service (Caddy, Pi-hole, Authelia, monitoring, apps, off-site backup)
+  tests/                 render and failure-path tests run in CI
+terraform/               OpenTofu: LXC guests and VM 120 on Proxmox (state committed, encrypted)
+policy/                  Conftest (Rego) policies and their unit tests
+caddy/                   pinned Caddy build source (ADR-008)
+admin-pc/                Fedora admin PC setup files
+scripts/                 generators, checks and fixture tests run by hand, hooks and CI
+hooks/                   git pre-push gate
+docs/                    policies, risk register, evidence, decisions
+  evidence-log.md        append-only evidence entries (E-IDs)
+  risk-register.md       risks (R-IDs) and accepted exceptions
+  cis-ig1-assessment.md  CIS IG1 ratings and the backlog (B-IDs)
+  compliance/            NIST CSF 2.0 profile, ISO 27001 SoA, policy as code
+  decisions/             architecture decision records (ADR-IDs)
+  incidents/             incident reports (INC-IDs)
+  audit/                 ITGC audit reports
+  runbooks/              standing runbooks
+  archive/               finished one-off runbooks
+.github/                 CI workflow (security.yml)
+.claude/                 agent rules, hooks, skills, settings
+renovate.json            dependency update config (ADR-009)
+```
+<!-- tree:end -->
