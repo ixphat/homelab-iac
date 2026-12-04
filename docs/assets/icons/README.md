@@ -1,0 +1,3 @@
+# Icons
+
+Service logos for the architecture diagram (homelab.d2), from [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons) at commit `a3b1928ca23eb004d33577c7473474aeb0d58bef` (Apache-2.0; each logo remains the trademark of its project). The `-light` variants of GitHub, Tailscale and Vaultwarden are used so they show on the dark canvas. Edited only so D2 can import them: spaces added between `transform` functions and unsupported `aria-*`, `role` and font style attributes removed. `homepage.png`, `ezbookkeeping.png` and `restic.png` come from the same set (PNG only there), downscaled to 128 px. `offsite-storage.svg` and `usb-stick.svg` are drawn for this repo (no vendor logo, the off-site target is not named).

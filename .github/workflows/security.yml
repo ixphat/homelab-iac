@@ -113,6 +113,13 @@ jobs:
       - run: ../scripts/test-scan-gate.sh # decision 9.4: image gate fails on an N/A row without its triage note
       - run: ../scripts/test-vault-encrypted-check.sh # A-06: a plaintext vault.yml in a middle commit fails the check
       - run: ../scripts/test-cm01-guard.sh # B-70: guard asserts read no variable; forged -e cannot pass a dirty tree
+      - name: Install d2 0.10.1 (checksum from the release's SHA256SUMS)
+        run: |
+          curl -sSLo "$RUNNER_TEMP/d2.tgz" https://github.com/terrastruct/d2/releases/download/v0.10.1/d2-v0.10.1-linux-amd64.tar.gz
+          echo "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403  $RUNNER_TEMP/d2.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/d2.tgz" -C "$RUNNER_TEMP" d2-v0.10.1/bin/d2
+          echo "$RUNNER_TEMP/d2-v0.10.1/bin" >> "$GITHUB_PATH"
+      - run: ../scripts/render-diagram.sh --check # E-168: README architecture SVG matches homelab.d2
       - run: python3 ../scripts/gen-repo-tree.py --check # E-167: README repo tree matches scripts/repo-tree.map
       - run: python3 ../scripts/check-md-links.py # E-167: internal links and anchors in every .md (offline)
       - run: ../scripts/test-gen-repo-tree.sh # E-167: tree generator fixtures

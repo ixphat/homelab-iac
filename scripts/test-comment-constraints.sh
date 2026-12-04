@@ -47,5 +47,9 @@ grep -nE '^\s*alerting:' $a/roles/gatus/templates/config.yaml.j2 && fail "gatus 
 # A-22: no-touch window, also for a Persistent catch-up
 grep -qx 'ExecCondition=/usr/local/sbin/offsite-backup window' $a/roles/offsite_backup/templates/offsite.service.j2 \
   || fail "offsite.service.j2 lost its window ExecCondition (A-22)"
+# E-168: render-diagram.sh and the CI install step pin the same d2 version
+v=$(grep -oP "^want=\K\S+" scripts/render-diagram.sh)
+grep -qF "releases/download/$v/d2-$v-linux-amd64.tar.gz" .github/workflows/security.yml \
+  || fail "d2 version in render-diagram.sh ($v) differs from security.yml (E-168)"
 
 exit $fails

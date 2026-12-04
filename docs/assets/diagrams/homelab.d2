@@ -1,0 +1,110 @@
+# Architecture overview (E-168); render: scripts/render-diagram.sh
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme-overrides: {
+      B1: "#e9ebe9"
+      B2: "#a1ada3"
+      N1: "#e9ebe9"
+      N7: "#0f1410"
+    }
+  }
+}
+direction: down
+
+classes: {
+  card: {
+    width: 160
+    height: 150
+    label.near: bottom-center
+    style: {
+      fill: "#191f1a"
+      stroke: "#2a382c"
+      font-color: "#e9ebe9"
+      font-size: 14
+      border-radius: 6
+    }
+  }
+  group: {
+    label.near: top-left
+    style: {
+      fill: "#0f1410"
+      stroke: "#2a382c"
+      font-color: "#a1ada3"
+      font-size: 18
+      border-radius: 8
+    }
+  }
+  edge: {
+    style: {
+      stroke: "#65a16e"
+      font-color: "#a1ada3"
+      font-size: 13
+    }
+  }
+  ctl: {
+    style: {
+      stroke: "#65a16e"
+      stroke-dash: 4
+      font-color: "#a1ada3"
+      font-size: 13
+    }
+  }
+}
+
+admin: Admin PCs {
+  class: group
+  grid-columns: 2
+  expertbook: ExpertBook (WSL) {class: card; icon: ../icons/fedora.svg}
+  fedora: Fedora PC (off-site) {class: card; icon: ../icons/fedora.svg}
+}
+github: GitHub {
+  class: group
+  repo: "Repo + CI gates" {class: card; icon: ../icons/github.svg}
+}
+tailnet: Tailscale tailnet {
+  class: group
+  ts: "CT tailscale\nsubnet router, split DNS" {class: card; icon: ../icons/tailscale.svg}
+}
+
+pve: Proxmox host pve {
+  class: group
+  edge: "Edge and identity (CTs)" {
+    class: group
+    grid-columns: 3
+    pihole: "pihole\nDNS" {class: card; icon: ../icons/pi-hole.svg}
+    caddy: "caddy\nwildcard TLS proxy" {class: card; icon: ../icons/caddy.svg}
+    authelia: "authelia\nSSO + MFA" {class: card; icon: ../icons/authelia.svg}
+  }
+  vm: "VM docker: apps and backups" {
+    class: group
+    grid-columns: 3
+    vw: Vaultwarden {class: card; icon: ../icons/vaultwarden.svg}
+    immich: Immich x2 {class: card; icon: ../icons/immich.svg}
+    sync: Syncthing {class: card; icon: ../icons/syncthing.svg}
+    home: Homepage {class: card; icon: ../icons/homepage.png}
+    ezb: ezBookkeeping {class: card; icon: ../icons/ezbookkeeping.png}
+    bk: "App backup +\noff-site backup" {class: card; icon: ../icons/restic.png}
+  }
+  mon: "Monitoring (CTs)" {
+    class: group
+    grid-columns: 2
+    prom: "Prometheus\n+ Alertmanager" {class: card; icon: ../icons/prometheus.svg}
+    loki: "Loki\n(logs via Alloy)" {class: card; icon: ../icons/loki.svg}
+    graf: Grafana {class: card; icon: ../icons/grafana.svg}
+    gatus: "gatus\nstatus page" {class: card; icon: ../icons/gatus.svg}
+  }
+}
+
+discord: Discord {class: card; icon: ../icons/discord.svg}
+offsite: "Off-site storage\n(encrypted restic)" {class: card; icon: ../icons/offsite-storage.svg}
+usb: "Offline USB copy\n(monthly, by hand)" {class: card; icon: ../icons/usb-stick.svg}
+
+admin -> github: push {class: edge}
+admin -> tailnet: "tofu, ansible, SSH, apps" {class: edge}
+tailnet -> pve.edge: "split DNS, HTTPS" {class: edge}
+pve.edge -> pve.vm: "proxies, forward auth + OIDC" {class: edge}
+pve.edge <- pve.mon: "probes, scrapes" {class: edge}
+pve.mon -> discord: alerts {class: ctl}
+pve.vm -> offsite: daily {class: edge}
+pve.vm -> usb: monthly {class: ctl}

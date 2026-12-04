@@ -6,40 +6,9 @@ Single-node Proxmox homelab as code (OpenTofu + Ansible) and an IT audit / GRC p
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  subgraph admin[Admin PCs, 2]
-    pcs[ExpertBook + Fedora PC<br/>tofu, ansible, rbw]
-  end
-  subgraph pve[Proxmox host pve: one unprivileged LXC per service]
-    ts[CT tailscale<br/>subnet router]
-    dns[CT pihole<br/>DNS]
-    caddy[CT caddy<br/>wildcard TLS]
-    auth[CT authelia<br/>SSO + MFA]
-    subgraph mon[CT monitoring]
-      prom[Prometheus + Alertmanager]
-      loki[Loki]
-      graf[Grafana]
-    end
-    gatus[CT gatus<br/>status page]
-    subgraph vm[VM docker]
-      apps[Vaultwarden, Immich, Syncthing,<br/>Homepage, ezBookkeeping]
-      bk[app backup + off-site backup]
-    end
-  end
-  pcs -- tailnet --> ts
-  ts -- split DNS --> dns
-  ts --> caddy
-  caddy -- forward auth / OIDC --> auth
-  caddy --> apps
-  caddy --> graf
-  prom -- scrapes --> pve
-  auth -- journal via Alloy --> loki
-  prom -- alerts --> discord[Discord]
-  gatus -- probes --> caddy
-  bk -- encrypted restic --> offsite[(off-site storage)]
-  bk -.monthly, by hand.-> usb[(offline USB copy)]
-```
+<p align="center"><img src="docs/assets/diagrams/homelab.svg" alt="Architecture: admin PCs reach the Proxmox host over the tailnet; caddy and authelia front the apps VM; monitoring probes and alerts; backups go off-site and to an offline USB copy" width="900"></p>
+
+Solid lines are traffic and data, dashed lines are control and alert flows. Source: [homelab.d2](docs/assets/diagrams/homelab.d2).
 
 ## Stack and why
 
@@ -93,6 +62,7 @@ docs/                    policies, risk register, evidence, decisions
   decisions/             architecture decision records (ADR-IDs)
   incidents/             incident reports (INC-IDs)
   audit/                 ITGC audit reports
+  assets/                architecture diagram source (D2) and rendered SVG
   runbooks/              standing runbooks
   archive/               finished one-off runbooks
 .github/                 CI workflow (security.yml)

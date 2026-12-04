@@ -49,6 +49,7 @@ scripts/test-comment-constraints.sh
 scripts/test-cm01-guard.sh
 scripts/test-git-env.sh
 python3 scripts/gen-repo-tree.py --check
+if command -v d2 >/dev/null; then scripts/render-diagram.sh --check; else echo "pre-push: WARN d2 not found, diagram check skipped (CI still checks)" >&2; fi
 python3 scripts/check-md-links.py
 scripts/test-gen-repo-tree.sh
 scripts/test-check-md-links.sh
