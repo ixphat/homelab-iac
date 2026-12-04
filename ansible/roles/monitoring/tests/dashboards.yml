@@ -1,48 +1,37 @@
 # Dashboard checks, no host or vault needed (B-40). From ansible/:
 #   ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml
-# Every panel and query uses a provisioned datasource uid; the alert panels run the deployed rule query
+# The alert panels (Logs and Overview) run the deployed rule query; file layout, hashes and datasource uids: scripts/dashboards.py (E-169)
 - name: Check the provisioned Grafana dashboards
   hosts: localhost
   connection: local
   gather_facts: false
   vars_files: ../defaults/main.yml # rule thresholds and regexes as deployed
   vars:
+    logs: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Logs/logs-security.json') | from_json }}"
+    overview: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Overview/homelab-overview.json') | from_json }}"
     re: "{{ monitoring_loki_re }}"
-    files: "{{ query('ansible.builtin.fileglob', playbook_dir ~ '/../files/dashboards/*.json') }}"
-    # uids in the "Grafana datasource" task (lookup text is never templated)
-    provisioned: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | regex_findall('\\n +uid: (\\S+)') }}"
     alloy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.keys() | list }}"
     rules: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
       template_vars={'groups': {'alloy': alloy}}) | from_yaml).groups[0].rules }}"
   tasks:
-    - name: One dashboard, its datasources exist
+    - name: Alert panels on Logs run exactly the deployed Loki rule
       ansible.builtin.assert:
-        that:
-          - files | map('basename') | list == ['overview.json']
-          - provisioned | sort == ['loki', 'prometheus']
-      vars:
-        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
-
-    - name: Every panel, query and variable uses a provisioned datasource
-      ansible.builtin.assert:
-        that: item.uid in provisioned
-        quiet: true
-      loop: "{{ (dash.panels | selectattr('datasource', 'defined') | map(attribute='datasource') | list)
-        + (dash.panels | selectattr('targets', 'defined') | map(attribute='targets') | flatten | map(attribute='datasource') | list)
-        + (dash.templating.list | map(attribute='datasource') | list) }}"
-      vars:
-        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
-
-    - name: Alert panels run exactly the deployed Loki rule
-      ansible.builtin.assert:
-        that: (dash.panels | selectattr('title', 'eq', item.alert ~ ' now') | first).targets[0].expr == item.expr
+        that: (logs.panels | selectattr('title', 'eq', item.alert ~ ' now') | first).targets[0].expr == item.expr
         fail_msg: "{{ item.alert }}: panel query differs from loki-rules.yml.j2; copy the rendered rule expr into the panel"
       loop: "{{ rules }}"
       loop_control:
         label: "{{ item.alert }}"
+
+    - name: The overview's Log alerts tile runs the same rules
+      ansible.builtin.assert:
+        that: (tile.targets | selectattr('legendFormat', 'eq', item.alert) | map(attribute='expr') | list) == [item.expr]
+        fail_msg: "{{ item.alert }}: overview tile query differs from loki-rules.yml.j2; copy the rendered rule expr into the tile"
+      loop: "{{ rules }}"
+      loop_control:
+        label: "{{ item.alert }}"
       vars:
-        dash: "{{ lookup('ansible.builtin.file', files[0]) | from_json }}"
+        tile: "{{ overview.panels | selectattr('title', 'eq', 'Log alerts now') | first }}"
 
     - name: No raw URIs from the Caddy access log, counts only
       ansible.builtin.assert:
-        that: lookup('ansible.builtin.file', files[0]) is not search('request[.]uri')
+        that: lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Logs/logs-security.json') is not search('request[.]uri')

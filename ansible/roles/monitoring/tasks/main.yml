@@ -379,6 +379,8 @@
       # B-39: a login (break-glass admin too) ends after 1 day idle, 7 days at most
       GF_AUTH_LOGIN_MAXIMUM_INACTIVE_LIFETIME_DURATION=1d
       GF_AUTH_LOGIN_MAXIMUM_LIFETIME_DURATION=7d
+      # E-169: the overview is the landing page (path on the host, from the Dashboards task)
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/dashboards/Overview/homelab-overview.json
       GF_ANALYTICS_REPORTING_ENABLED=false
       GF_ANALYTICS_CHECK_FOR_UPDATES=false
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
@@ -467,18 +469,25 @@
       apiVersion: 1
       providers:
         - name: homelab
-          folder: Homelab
           type: file
           allowUiUpdates: false
           options:
             path: /etc/grafana/dashboards
+            foldersFromFilesStructure: true # E-169: Overview, Hosts, Sites, Logs, Monitoring = the directories
   notify: Restart grafana-server
+
+# copy never deletes: the pre-folders file would give uid homelab-overview twice (E-169)
+- name: Remove the flat overview dashboard
+  ansible.builtin.file:
+    path: /etc/grafana/dashboards/overview.json
+    state: absent
 
 - name: Dashboards
   ansible.builtin.copy:
     src: dashboards/
     dest: /etc/grafana/dashboards/
     mode: "0644"
+    directory_mode: "0755" # the folder directories must stay traversable for grafana
 
 - name: Storage dashboard is merged into overview.json (B-40)
   ansible.builtin.file:

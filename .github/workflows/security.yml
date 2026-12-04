@@ -103,7 +103,9 @@ jobs:
         run: python3 ../scripts/software-inventory.py --eol | tee -a "$GITHUB_STEP_SUMMARY"
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
-      - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: datasource uids, alert panels = rules
+      - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
+      - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
+      - run: ../scripts/test-dashboards.sh # E-169: dashboards check fails on each kind of tampering
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check, app-backup, offsite-backup: bash -n, shellcheck (preinstalled)

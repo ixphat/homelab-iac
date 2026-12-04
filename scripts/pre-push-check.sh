@@ -53,6 +53,8 @@ if command -v d2 >/dev/null; then scripts/render-diagram.sh --check; else echo "
 python3 scripts/check-md-links.py
 scripts/test-gen-repo-tree.sh
 scripts/test-check-md-links.sh
+python3 scripts/dashboards.py --check
+scripts/test-dashboards.sh
 step "fish -n"
 # fish is optional on an admin PC (ExpertBook has none); CI always runs this step
 if command -v fish >/dev/null; then
