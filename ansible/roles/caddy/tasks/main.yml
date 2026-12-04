@@ -178,3 +178,9 @@
       register: caddy_auth_outside
       changed_when: false
       failed_when: caddy_auth_outside.rc != 0 or caddy_auth_outside.stdout != '403'
+  rescue:
+    - name: Auth access check failed
+      ansible.builtin.fail:
+        msg: >-
+          A-28 check failed (see the task above): VM 120 must reach auth.{{ proxy_domain }} (Immich, ezBookkeeping OIDC)
+          and other sources must get 403. Check caddy_auth_sources and journalctl -u caddy on CT 115.

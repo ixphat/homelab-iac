@@ -67,6 +67,10 @@
         --accept-routes=false
         --accept-dns=false
       changed_when: true
+  rescue:
+    - name: Tailnet join failed
+      ansible.builtin.fail:
+        msg: Tailnet join failed on CT 113 (see the task above); check the auth key in the vault, then rerun.
   always:
     - name: Remove auth key file
       ansible.builtin.file:

@@ -1,6 +1,6 @@
 # B-33 retention test, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, roles/base/tests/retention.yml
-# Flag off must leave every managed file exactly as before; flag on must add the limits.
+# Flag off must leave every managed file unchanged in content; flag on must add the limits.
 - name: Retention changes render only with retention_enforce
   hosts: localhost
   connection: local
@@ -8,10 +8,7 @@
   vars_files: ../../pihole/defaults/main.yml # pihole_retention_settings
   vars:
     roles_dir: "{{ playbook_dir }}/../.."
-    daemon_json_before: | # inline content before B-33
-      {
-        "log-driver": "local"
-      }
+    daemon_json_before: {log-driver: local, no-new-privileges: true} # content before B-33, plus A-31
     immich_vars: # dummies for the Immich template
       inst: {name: family}
       proxy_domain: example.test
@@ -34,7 +31,7 @@
     - name: Flag off changes nothing, flag on adds the limits
       ansible.builtin.assert:
         that:
-          - daemon_off == daemon_json_before
+          - (daemon_off | from_json) == daemon_json_before
           - "(daemon_on | from_json)['log-opts'] == {'max-size': '20m', 'max-file': '5'}"
           - "'backup' not in (immich_off | from_json)"
           - "(immich_on | from_json).backup.database == {'enabled': true, 'cronExpression': '0 02 * * *', 'keepLastAmount': 14}"
@@ -44,7 +41,7 @@
     - name: In group alloy, Docker logs to journald
       ansible.builtin.assert:
         that: "(lookup('ansible.builtin.template', roles_dir ~ '/docker/templates/daemon.json.j2', template_vars=item) | from_json)
-          == {'log-driver': 'journald', 'log-opts': {'tag': '{' ~ '{.Name}' ~ '}'}}"
+          == {'log-driver': 'journald', 'log-opts': {'tag': '{' ~ '{.Name}' ~ '}'}, 'no-new-privileges': true}"
       loop:
         - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: false}
         - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: true}

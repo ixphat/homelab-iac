@@ -212,3 +212,7 @@
         url: https://{{ ansible_host }}:3100/loki/api/v1/labels
         ca_path: /etc/loki/tls.crt
         status_code: [404, 405]
+  rescue:
+    - name: Relay test failed
+      ansible.builtin.fail:
+        msg: R-035 relay test failed (see the task above); check journalctl -u alloy -u loki on CT 116. Senders cannot ship logs until it works.

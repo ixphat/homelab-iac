@@ -20,7 +20,7 @@
   check_mode: false # read-only
 
 # Loopback-only (R-035). Up to 20 min: after a cold boot Loki took ~14-16 min to get ready (E-076, E-082)
-- name: Loki is ready
+- name: Loki is ready  # checkov:skip=CKV2_ANSIBLE_1: never leaves this CT
   ansible.builtin.uri:
     url: http://127.0.0.1:3100/ready
   register: monitoring_loki_ready
