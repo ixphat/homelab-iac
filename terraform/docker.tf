@@ -66,6 +66,7 @@ resource "proxmox_virtual_environment_vm" "docker" {
 
   # Image and cloud-init user only seed the first boot (keys: Ansible roles/base)
   lifecycle {
-    ignore_changes = [disk[0].import_from, initialization[0].user_account]
+    ignore_changes  = [disk[0].import_from, initialization[0].user_account]
+    prevent_destroy = true # `protection` alone can be cleared by the token (A-24)
   }
 }
