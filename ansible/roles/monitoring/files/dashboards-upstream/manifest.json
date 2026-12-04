@@ -1,5 +1,5 @@
 {
-  "note": "Community dashboards pinned by revision. originals are the grafana.com download bytes; file = original plus patches, nothing else. Not deployed (outside files/dashboards). scripts/dashboards.py checks and refetches.",
+  "note": "Community dashboards pinned by revision. originals are the grafana.com download bytes; file = original plus patches, nothing else. LICENSE-<gnetId> = upstream license text, where present. Not deployed (outside files/dashboards). scripts/dashboards.py checks and refetches.",
   "dashboards": [
     {
       "gnetId": 1860,
@@ -29,8 +29,8 @@
       "title": "Proxmox via Prometheus",
       "file": "Hosts/proxmox.json",
       "original": "10347-r5.json",
-      "license": "unstated on grafana.com",
-      "publish_check": "pending",
+      "license": "MIT, Copyright (c) 2023 Mittelab (upstream repo mittelab/proxmox-via-prometheus-dashboard, linked from the grafana.com page; its JSON equals rev 5 minus gnetId); text in LICENSE-10347",
+      "publish_check": "confirmed",
       "patches": [
         {
           "old": "${DS_PROMETHEUS}",
