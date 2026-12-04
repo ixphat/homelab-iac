@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "refresh": "1m",
   "time": {
@@ -550,7 +550,7 @@
       "gridPos": {
         "x": 0,
         "y": 23,
-        "w": 12,
+        "w": 24,
         "h": 8
       },
       "targets": [
@@ -561,12 +561,20 @@
           },
           "expr": "label_replace((probe_ssl_earliest_cert_expiry{job=\"blackbox\"} - time()) / 86400, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
           "legendFormat": "{{site}}",
-          "refId": "A"
+          "refId": "A",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "d",
+          "unit": "suffix: d",
+          "decimals": 0,
+          "min": 0,
+          "max": 90,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -583,68 +591,23 @@
                 "value": 30
               }
             ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
         "orientation": "horizontal",
+        "displayMode": "basic",
         "showUnfilled": true,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 16,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        }
-      }
-    },
-    {
-      "id": 10,
-      "type": "timeseries",
-      "title": "HTTP status code per site",
-      "description": "Which HTTP status does each site return? 200 = fine; 0 = no answer at all.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 23,
-        "w": 12,
-        "h": 8
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "label_replace(probe_http_status_code{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
-          "legendFormat": "{{site}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
         }
       }
     }

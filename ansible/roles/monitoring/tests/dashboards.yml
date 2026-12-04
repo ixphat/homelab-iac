@@ -30,7 +30,7 @@
       loop_control:
         label: "{{ item.alert }}"
       vars:
-        tile: "{{ overview.panels | selectattr('title', 'eq', 'Log alerts now') | first }}"
+        tile: "{{ overview.panels | selectattr('title', 'eq', 'Log alerts') | first }}"
 
     - name: No raw URIs from the Caddy access log, counts only
       ansible.builtin.assert:

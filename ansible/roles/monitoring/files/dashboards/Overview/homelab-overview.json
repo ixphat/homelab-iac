@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "refresh": "1m",
   "time": {
@@ -49,8 +49,8 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Alerts firing",
-      "description": "Is any Prometheus alert firing? Counts ALERTS{firing} except Watchdog; Prometheus rules only, Loki alerts are the next tile.",
+      "title": "Is everything OK?",
+      "description": "One answer: ALL OK when no Prometheus alert fires, no probe fails, no guest is down and no backup/check unit failed. Loki log alerts are the tile to the right.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -58,8 +58,8 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 4,
-        "h": 4
+        "w": 7,
+        "h": 5
       },
       "targets": [
         {
@@ -67,8 +67,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"}) or vector(0)",
-          "legendFormat": "",
+          "expr": "(count(ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"}) or vector(0)) + (count(probe_success == 0) or vector(0)) + (count(pve_up{id=~\"lxc/.*|qemu/.*\"} == 0) or vector(0)) + (count(node_systemd_unit_state{state=\"failed\"} == 1) or vector(0))",
+          "legendFormat": "Homelab",
           "refId": "A"
         }
       ],
@@ -90,7 +90,30 @@
           "color": {
             "mode": "thresholds"
           },
-          "noValue": "0"
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": 0,
+                "to": 0,
+                "result": {
+                  "text": "ALL OK",
+                  "color": "green"
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 1,
+                "to": 1000,
+                "result": {
+                  "text": "LOOK",
+                  "color": "red"
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -104,24 +127,24 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "auto"
       }
     },
     {
       "id": 2,
       "type": "stat",
-      "title": "Log alerts now",
+      "title": "Log alerts",
       "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord.",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
-        "x": 4,
+        "x": 7,
         "y": 0,
         "w": 5,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -204,17 +227,17 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Sites failing",
-      "description": "How many HTTPS sites fail their blackbox probe right now? 0 = all answer. See Sites and network for which one.",
+      "title": "Alerts firing",
+      "description": "Is any Prometheus alert firing right now? Counts ALERTS{firing} except Watchdog. Prometheus rules only; Loki alerts are the tile to the left.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 9,
+        "x": 12,
         "y": 0,
         "w": 4,
-        "h": 4
+        "h": 5
       },
       "targets": [
         {
@@ -222,8 +245,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count(probe_success{job=\"blackbox\"} == 0) or vector(0)",
-          "legendFormat": "",
+          "expr": "count(ALERTS{alertstate=\"firing\", alertname!=\"Watchdog\"}) or vector(0)",
+          "legendFormat": "firing",
           "refId": "A"
         }
       ],
@@ -259,91 +282,15 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
         "justifyMode": "auto"
       }
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Pi-hole DNS",
-      "description": "Does Pi-hole resolve the local records to Caddy right now?",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 13,
-        "y": 0,
-        "w": 3,
-        "h": 4
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "probe_success{job=\"blackbox-dns\"}",
-          "legendFormat": "",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "justifyMode": "auto"
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Status page",
-      "description": "Does the Gatus status page itself answer? (second vantage point; Gatus exports no metrics here)",
+      "title": "Failed backup/check units",
+      "description": "Did a backup or check job fail on pve or VM 120? Counts failed systemd units; they stay failed until the next good run.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -351,146 +298,8 @@
       "gridPos": {
         "x": 16,
         "y": 0,
-        "w": 3,
-        "h": 4
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "probe_success{job=\"blackbox\", instance=~\"https://status[.].*\"}",
-          "legendFormat": "",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "green",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "red"
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "green"
-                }
-              }
-            }
-          ]
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "justifyMode": "auto"
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "Guests down",
-      "description": "How many CTs or VMs does Proxmox report as not running? 0 = all up.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 19,
-        "y": 0,
-        "w": 3,
-        "h": 4
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "count(pve_up{id=~\"lxc/.*|qemu/.*\"} == 0) or vector(0)",
-          "legendFormat": "",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "noValue": "0"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "background",
-        "graphMode": "none",
-        "textMode": "value_and_name",
-        "justifyMode": "auto"
-      }
-    },
-    {
-      "id": 7,
-      "type": "stat",
-      "title": "Failed units",
-      "description": "Did a backup or check job fail on pve or VM 120? Counts failed systemd units; they stay failed until the next good run.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "x": 22,
-        "y": 0,
-        "w": 2,
-        "h": 4
+        "w": 4,
+        "h": 5
       },
       "targets": [
         {
@@ -499,7 +308,7 @@
             "uid": "prometheus"
           },
           "expr": "count(node_systemd_unit_state{state=\"failed\"} == 1) or vector(0)",
-          "legendFormat": "",
+          "legendFormat": "failed",
           "refId": "A"
         }
       ],
@@ -535,7 +344,200 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value_and_name",
+        "textMode": "value",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Not backed up",
+      "description": "How many guests has Proxmox found without a recent vzdump backup? 0 = all covered.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "pve_not_backed_up_total",
+          "legendFormat": "guests",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Guests",
+      "description": "Is each CT and VM running? Green = up as Proxmox sees it, red = stopped or unreachable.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "pve_up{id=~\"lxc/.*|qemu/.*\"} * on(id) group_left(name) pve_guest_info",
+          "legendFormat": "{{name}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Sites and DNS",
+      "description": "Does each site answer over HTTPS, and does Pi-hole resolve the local names? Green = probe passes now, red = fails. Blackbox on CT 116.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(probe_success{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
+          "legendFormat": "{{site}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "probe_success{job=\"blackbox-dns\"}",
+          "legendFormat": "dns",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "name",
         "justifyMode": "auto"
       }
     },
@@ -550,7 +552,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -617,7 +619,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 4,
+        "y": 9,
         "w": 6,
         "h": 7
       },
@@ -676,16 +678,16 @@
     {
       "id": 10,
       "type": "bargauge",
-      "title": "Days until full (7-day trend)",
-      "description": "When does the first filesystem fill up at the current 7-day trend? Small number = act soon.",
+      "title": "Days until full",
+      "description": "When does each filesystem and Proxmox storage fill up at the 7-day trend? Capped at 365. A small number means act soon.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
-        "w": 6,
+        "y": 9,
+        "w": 7,
         "h": 7
       },
       "targets": [
@@ -694,7 +696,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "node_filesystem_avail_bytes{fstype=\"ext4\", instance=~\".+\"} / (node_filesystem_avail_bytes - predict_linear(node_filesystem_avail_bytes[7d], 86400)) > 0",
+          "expr": "clamp_max(node_filesystem_avail_bytes{fstype=\"ext4\"} / (node_filesystem_avail_bytes - predict_linear(node_filesystem_avail_bytes[7d], 86400)) > 0, 365)",
           "legendFormat": "{{instance}} {{mountpoint}}",
           "refId": "A"
         },
@@ -703,14 +705,20 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes) / ((pve_disk_size_bytes - pve_disk_usage_bytes) - predict_linear((pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes)[7d:1h], 86400)) > 0",
+          "expr": "clamp_max((pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes) / ((pve_disk_size_bytes - pve_disk_usage_bytes) - predict_linear((pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes)[7d:1h], 86400)) > 0, 365)",
           "legendFormat": "{{id}}",
           "refId": "B"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "d",
+          "unit": "suffix: d",
+          "decimals": 0,
+          "min": 0,
+          "max": 365,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -727,19 +735,17 @@
                 "value": 90
               }
             ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "noValue": "not shrinking",
-          "decimals": 0
+          }
         },
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
         "orientation": "horizontal",
+        "displayMode": "basic",
         "showUnfilled": true,
+        "namePlacement": "left",
+        "sizing": "manual",
+        "minVizHeight": 16,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -751,17 +757,17 @@
     },
     {
       "id": 11,
-      "type": "bargauge",
-      "title": "Certificate days left (lowest)",
+      "type": "stat",
+      "title": "Certificate days left",
       "description": "How long until the soonest certificate expires? Caddy renews at 30 days; CertExpiringSoon alerts below 14.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 18,
-        "y": 4,
-        "w": 6,
+        "x": 19,
+        "y": 9,
+        "w": 5,
         "h": 7
       },
       "targets": [
@@ -770,14 +776,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "min((probe_ssl_earliest_cert_expiry{job=\"blackbox\"} - time()) / 86400)",
+          "expr": "min(((probe_ssl_earliest_cert_expiry{job=\"blackbox\"} > 0 and probe_success{job=\"blackbox\"} == 1) - time()) / 86400)",
           "legendFormat": "lowest",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "d",
+          "unit": "suffix: d",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -794,39 +804,36 @@
                 "value": 30
               }
             ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
       "options": {
-        "displayMode": "gradient",
-        "orientation": "horizontal",
-        "showUnfilled": true,
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
           ],
           "fields": "",
           "values": false
-        }
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
       "id": 12,
       "type": "bargauge",
-      "title": "Site availability (30 days)",
-      "description": "What share of probes passed per site over 30 days? Failed probes count as down, including resolver faults; see the note.",
+      "title": "Site availability (24 h)",
+      "description": "What share of probes passed per site in the last 24 hours? The 30- and 90-day figures are on Sites and network, with the B-74 note.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 16,
         "w": 8,
         "h": 8
       },
@@ -836,7 +843,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "label_replace(100 * avg_over_time(probe_success{job=\"blackbox\"}[30d]) and on(instance) probe_success{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
+          "expr": "label_replace(100 * avg_over_time(probe_success{job=\"blackbox\"}[24h]) and on(instance) probe_success{job=\"blackbox\"}, \"site\", \"$1\", \"instance\", \"https://([^.]+)[.].*\")",
           "legendFormat": "{{site}}",
           "refId": "A",
           "instant": true,
@@ -900,8 +907,8 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 11,
-        "w": 8,
+        "y": 16,
+        "w": 10,
         "h": 8
       },
       "targets": [
@@ -954,17 +961,17 @@
     },
     {
       "id": 14,
-      "type": "timeseries",
-      "title": "/mnt/data1tb used (photos + backups)",
-      "description": "How full is the photos and backups disk on pve? (/mnt/data1tb; data-disk and backup alerts come from homelab-check)",
+      "type": "stat",
+      "title": "/mnt/data1tb used",
+      "description": "How full is the photos and backups disk on pve? (data-disk and backup alerts come from homelab-check)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
       },
       "gridPos": {
-        "x": 16,
-        "y": 11,
-        "w": 8,
+        "x": 18,
+        "y": 16,
+        "w": 6,
         "h": 8
       },
       "targets": [
@@ -973,27 +980,52 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "node_filesystem_size_bytes{instance=\"pve\", mountpoint=\"/mnt/data1tb\"} - node_filesystem_avail_bytes{instance=\"pve\", mountpoint=\"/mnt/data1tb\"}",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{instance=\"pve\", mountpoint=\"/mnt/data1tb\"} / node_filesystem_size_bytes{instance=\"pve\", mountpoint=\"/mnt/data1tb\"})",
           "legendFormat": "used",
           "refId": "A"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "percent",
+          "decimals": 0,
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 80
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "auto"
       }
     },
     {
@@ -1003,7 +1035,7 @@
       "description": "Why this note is here and when to remove it.",
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 24,
         "w": 24,
         "h": 3
       },

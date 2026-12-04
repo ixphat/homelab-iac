@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "refresh": "1m",
   "time": {
@@ -270,7 +270,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "ops",
-          "min": 0
+          "min": 0,
+          "custom": {
+            "axisSoftMax": 1
+          }
         },
         "overrides": []
       },
@@ -307,7 +310,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (integration) (increase(alertmanager_notifications_total[$__rate_interval]))",
+          "expr": "sum by (integration) (increase(alertmanager_notifications_total{integration=~\"discord|webhook\"}[$__rate_interval]))",
           "legendFormat": "sent {{integration}}",
           "refId": "A"
         },
@@ -316,7 +319,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (integration) (increase(alertmanager_notifications_failed_total[$__rate_interval]))",
+          "expr": "sum by (integration) (increase(alertmanager_notifications_failed_total{integration=~\"discord|webhook\"}[$__rate_interval]))",
           "legendFormat": "failed {{integration}}",
           "refId": "B"
         }
@@ -326,20 +329,7 @@
           "unit": "short",
           "min": 0
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byRegexp",
-              "options": "head series"
-            },
-            "properties": [
-              {
-                "id": "custom.axisPlacement",
-                "value": "right"
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "options": {
         "legend": {
@@ -357,7 +347,7 @@
       "id": 6,
       "type": "timeseries",
       "title": "Prometheus storage",
-      "description": "How much disk does Prometheus data take, and is it growing? (90 days or 8 GB, whichever comes first)",
+      "description": "How much disk do the stored Prometheus blocks take, and is it growing? (kept 90 days or 8 GB, whichever comes first)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -377,20 +367,11 @@
           "expr": "prometheus_tsdb_storage_blocks_bytes",
           "legendFormat": "blocks",
           "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "prometheus_tsdb_head_series",
-          "legendFormat": "head series",
-          "refId": "B"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "bytes",
           "min": 0
         },
         "overrides": []
