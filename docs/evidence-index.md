@@ -35,7 +35,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | — |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134, E-146 | — | B-11 |
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134, E-145 | R-023, R-026 | B-22, B-25, B-59 |
-| 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153, E-155, E-161, E-162, E-163 | — | B-64, B-74 |
+| 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153, E-155, E-161, E-162, E-163, E-165 | — | B-64, B-74 |
 | 7.2 | Remediation process | ✅ | [vulnerability-management](vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091, E-139, E-150, E-153, E-155 | R-040, R-041, R-042 | B-66 |
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131, E-138, E-140 | R-051, R-053 | B-02 |
 | 7.4 | Automated application patching | 🟡 | — | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-041, E-075, E-118, E-150, E-152 | R-004, R-005 | B-35 |
@@ -48,7 +48,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.2 | Automatic signature updates | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](backup-policy.md) | — | E-078, E-081, E-082, E-156, E-157 | — | B-68 |
-| 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164 | — | B-46, B-48, B-49, B-66 |
+| 11.2 | Automated backups | ✅ | [backup-policy](backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165 | — | B-46, B-48, B-49, B-66 |
 | 11.3 | Protect recovery data | ✅ | [inventory](inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164 | R-017, R-054 | B-08 |
 | 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144 | R-009, R-054 | B-09, B-29, B-46 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | B-25 |
