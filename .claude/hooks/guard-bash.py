@@ -198,7 +198,7 @@ def git_sub(words):
 def check(cmd):
     if SECRET_PATH.search(cmd):
         deny("reading ~/.ssh, gh config, rbw files or *.tfvars is not allowed")
-    segs, ask = [], False
+    segs, ask = [], set()
     parse(cmd, 0, segs)
     for words in segs:
         prog, words = program(words)
@@ -229,7 +229,11 @@ def check(cmd):
                     deny("changing core.hooksPath away from hooks/ skips the pre-push gate")
             if sub == "credential" or sub.startswith("credential-"):
                 deny("git credential prints the gh token; owner-only")
-            ask |= sub == "push"
+            if sub == "push":
+                ask.add("git push")
+        # R-028, E-170: every form asks, not only the settings.json prefix
+        if prog == "gh" and (words[1:2] in (["api"], ["release"]) or words[1:3] in (["pr", "merge"], ["repo", "edit"])):
+            ask.add(" ".join(words[:3] if words[1] in ("pr", "repo") else words[:2]))
         # gh auth token / status -t / --show-token / git-credential print the repo+workflow token (A-02)
         if prog == "gh" and words[1:2] == ["auth"] and any(
                 w in ("token", "git-credential") or w.startswith("--show-token") or re.fullmatch(r"-[A-Za-z]*t[A-Za-z]*", w)
@@ -244,9 +248,9 @@ def check(cmd):
         local_test = inv and set(inv) == {"localhost,"} and any("tests/" in w for w in words)
         if prog == "ansible-playbook" and not (NO_RUN & set(words) or local_test):
             deny("ansible-playbook only with --check --diff; the owner runs the real playbook")
-    if ask:  # A-03: every git push form, not only the `git push` prefix in settings.json
+    if ask:  # A-03, R-028: every git push and gh api/release/pr merge/repo edit form
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
-                                                 "permissionDecisionReason": "guard-bash (R-028): git push needs the owner's OK"}}))
+                                                 "permissionDecisionReason": f"guard-bash (R-028): {', '.join(sorted(ask))} needs the owner's OK"}}))
 
 
 if __name__ == "__main__":
