@@ -122,7 +122,7 @@ Ranked by what an attacker gains and how likely the path is in this lab.
 2. **An admin PC is the root of trust**: the AI agent runs as the owner (R-028), the ExpertBook daily account is a local admin (R-024), one rbw master guards key passphrase and pve sudo (R-038). → R-024, R-028, R-038; hardware keys B-22.
 3. **Flat LAN**: any household or IoT device reaches every guest's SSH, Caddy, DNS and Syncthing, and can try to intercept the plain-HTTP Caddy → backend legs. → R-027, B-20 (internal bridge), B-21 (backend TLS), B-25 (own router); root SSH on CTs B-28 (ADR-007).
 4. **Every guest backup sits on one disk in one place**. → R-009, B-29 (in progress, ADR-006).
-5. **Tailnet trust is wide** (LAN → PCs grant removed by B-30, 2026-11-23, E-102): no Tailnet Lock, member devices reach all LAN ports. → B-11; [B-30](cis-ig1-assessment.md) (opened 2026-11-21): narrow `192.168.1.0/24 → expertbook, fedora` from `*` to Syncthing (tcp/udp 22000). Policy tests can't take a LAN source, so it is tested by hand from VM 120 before and after (runbook admin-pc-session-2026-11-24.md, B-30).
+5. **Tailnet trust is wide** (LAN → PCs grant removed by B-30, 2026-11-23, E-102): no Tailnet Lock, member devices reach all LAN ports. → B-11; [B-30](cis-ig1-assessment.md) (opened 2026-11-21): narrow `192.168.1.0/24 → expertbook, fedora` from `*` to Syncthing (tcp/udp 22000). Policy tests can't take a LAN source, so it is tested by hand from VM 120 before and after (runbook docs/archive/admin-pc-session-2026-11-24.md, B-30).
 
 Next in line: central logs from every host (B-23, R-035), Pi-hole installer unpinned as root (R-005).
 

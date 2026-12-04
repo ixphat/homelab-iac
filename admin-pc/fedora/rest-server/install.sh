@@ -1,6 +1,6 @@
 #!/bin/bash
 # Installs the pinned rest-server and its unit on the Fedora PC (ADR-006, B-29). Run as root from this folder.
-# Does not start it: htpasswd and restic init come first (admin-pc-session-2026-11-24.md, B-29).
+# Does not start it: htpasswd and restic init come first (docs/archive/admin-pc-session-2026-11-24.md, B-29).
 set -euo pipefail
 cd "$(dirname "$0")"
 
