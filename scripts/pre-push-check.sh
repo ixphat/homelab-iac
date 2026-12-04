@@ -49,7 +49,9 @@ scripts/test-comment-constraints.sh
 scripts/test-cm01-guard.sh
 scripts/test-git-env.sh
 python3 scripts/gen-repo-tree.py --check
+python3 scripts/check-md-links.py
 scripts/test-gen-repo-tree.sh
+scripts/test-check-md-links.sh
 step "fish -n"
 # fish is optional on an admin PC (ExpertBook has none); CI always runs this step
 if command -v fish >/dev/null; then

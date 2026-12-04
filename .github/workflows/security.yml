@@ -114,7 +114,9 @@ jobs:
       - run: ../scripts/test-vault-encrypted-check.sh # A-06: a plaintext vault.yml in a middle commit fails the check
       - run: ../scripts/test-cm01-guard.sh # B-70: guard asserts read no variable; forged -e cannot pass a dirty tree
       - run: python3 ../scripts/gen-repo-tree.py --check # E-167: README repo tree matches scripts/repo-tree.map
+      - run: python3 ../scripts/check-md-links.py # E-167: internal links and anchors in every .md (offline)
       - run: ../scripts/test-gen-repo-tree.sh # E-167: tree generator fixtures
+      - run: ../scripts/test-check-md-links.sh # E-167: link checker fixtures
       - run: ../scripts/test-git-env.sh # B-73: fixture tests never write to the repo an inherited GIT_DIR names (INC-005)
       - run: ../scripts/test-reviewer-bash.sh # B-71: reviewer subagent's Bash hook allows only read-only commands
       - run: ../scripts/context-size-check.sh # B-72: CLAUDE.md and .claude rules/skills/agents under their size caps
