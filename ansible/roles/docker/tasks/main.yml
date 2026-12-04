@@ -83,6 +83,13 @@
 - name: Restart dockerd now if daemon.json changed
   ansible.builtin.meta: flush_handlers
 
+- name: DOCKER-USER rules
+  ansible.builtin.template:
+    src: docker-user.rules.j2
+    dest: /etc/docker-user.rules
+    mode: "0644"
+  notify: Restart docker-user-firewall
+
 # Re-applied by systemd on every Docker (re)start
 - name: DOCKER-USER firewall unit
   ansible.builtin.template:

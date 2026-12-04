@@ -1,7 +1,5 @@
 # Managed by Ansible
-# Published container ports: only Caddy may connect from the LAN, except docker_lan_ports: from the LAN subnet, to this VM's own IP only
-# Source stays the LAN, not .13: home PCs may sync directly, and whether Tailscale's subnet route captures LAN traffic depends on routing
-# Docker skips INPUT/ufw for them; DOCKER-USER runs first (docs.docker.com/engine/network/firewall-iptables)
+# Rules in /etc/docker-user.rules (docker-user.rules.j2), loaded in one commit (A-30)
 [Unit]
 Description=DOCKER-USER rules: only Caddy reaches published ports
 After=docker.service
@@ -10,14 +8,7 @@ PartOf=docker.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/sbin/iptables -F DOCKER-USER
-ExecStart=/usr/sbin/iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
-{% for port in docker_lan_ports | default([]) %}
-{% for proto in ['tcp', 'udp'] %}
-ExecStart=/usr/sbin/iptables -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} -s {{ ansible_facts['default_ipv4']['network'] }}/{{ ansible_facts['default_ipv4']['prefix'] }} -p {{ proto }} -m conntrack --ctorigdst {{ ansible_host }} --ctorigdstport {{ port }} -j ACCEPT
-{% endfor %}
-{% endfor %}
-ExecStart=/usr/sbin/iptables -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} ! -s {{ hostvars['caddy']['ansible_host'] }} -j REJECT
+ExecStart=/usr/sbin/iptables-restore --noflush /etc/docker-user.rules
 
 [Install]
 WantedBy=docker.service
