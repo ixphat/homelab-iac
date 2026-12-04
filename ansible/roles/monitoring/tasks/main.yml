@@ -1,4 +1,23 @@
 # Prometheus from Debian (updates with apt); UI only via SSH tunnel: ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16
+# B-74: 1.1.1.1 alone timed out (Alertmanager retries, ~3% of blackbox probes)
+- name: PVE leaves resolv.conf alone (it rewrites it on every start otherwise)
+  ansible.builtin.copy:
+    dest: /etc/.pve-ignore.resolv.conf
+    content: ""
+    force: false
+    mode: "0644"
+
+# timeout 2 x attempts 2: a dead Pi-hole costs 2 s before 1.1.1.1 answers, inside the blackbox 9.5 s probe timeout
+- name: DNS with fallback (Pi-hole, then 1.1.1.1)
+  ansible.builtin.copy:
+    dest: /etc/resolv.conf
+    mode: "0644"
+    content: |
+      search lan
+      nameserver {{ hostvars['pihole']['ansible_host'] }}
+      nameserver 1.1.1.1
+      options timeout:2 attempts:2
+
 - name: Install Prometheus
   ansible.builtin.apt:
     name: [prometheus, curl]
