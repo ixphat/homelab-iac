@@ -186,7 +186,8 @@
         body:
           streams:
             - stream: { host: "{{ alloy_host_label }}", job: relay-test }
-              values: [["{{ alloy_relay_ts }}", "relay test {{ alloy_relay_ts }}"]]
+              # Push API wants the timestamp as a JSON string; ansible-core 2.19+ keeps the int type
+              values: [["{{ alloy_relay_ts | string }}", "relay test {{ alloy_relay_ts }}"]]
         status_code: 204
 
     # Up to 20 min: Loki may still be starting after its own restart (E-076, E-082)
