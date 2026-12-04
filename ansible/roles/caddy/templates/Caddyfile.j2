@@ -20,7 +20,7 @@
 	}
 }
 
-{{ proxy_domain }}, *.{{ proxy_domain }} {
+*.{{ proxy_domain }} {
 	# Access log to journald (docs/log-management.md); query values hidden, keys kept (share-link keys, B-34),
 	# also in Referer: it carries the previous page's full URL
 	log {
