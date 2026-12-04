@@ -128,6 +128,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Treatment**: accept
 - **Controls**: an unprivileged LXC (no root on the host); snapshot before every update (`ansible/update.yml`); the router hands out 1.1.1.1 as fallback DNS; f5ccd2e
 - **Fix if needed**: pin a release tag and check the script's hash
+- **Update 2026-12-04** (B-66, A-26, E-170): the installer script is pinned to tag `v6.6` + sha256 (`pihole_installer_tag`/`_sha256`, `roles/pihole`), its HL-02 exception removed. Still unpinned: what the script fetches (the repos' default branch, the latest FTL release) and `pihole -up`, so the treatment stays accept. No rating change
 - **Note 2026-11-27** (audit F-07, E-139): the web password (`pihole setpassword`, every play) and the TOTP secret (only when empty) are passed as arguments in `roles/pihole`, so they are readable in `/proc/<pid>/cmdline` by any process on CT 114 while the command runs; `no_log` only hides Ansible's output. Stdin does not help: Pi-hole v6.6's `pihole setpassword` can read it from stdin but then runs `pihole-FTL --config webserver.api.password <value>` itself, and FTL v6.9 takes the value only from its arguments (upstream source read 2026-11-27). Accepted under this risk, no new risk
 
 ### R-006

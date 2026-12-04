@@ -12,19 +12,18 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 20 |
+| checksum | 21 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 5 |
 | distro | 24 |
-| unpinned | 5 |
+| unpinned | 4 |
 | version | 21 |
 | version (label; image updated by GitHub) | 1 |
 
 ## Findings (unpinned or tag only)
 
-- **unpinned**: https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh (-), `ansible/roles/pihole/tasks/main.yml:43`
 - **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:25`
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
 - **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
@@ -98,7 +97,7 @@ Supported: `unknown` unless the repo proves it.
 | https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | docker | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:212` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
-| https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh | - | unpinned | `ansible/roles/pihole/tasks/main.yml:43` | pihole | unknown |
+| https://raw.githubusercontent.com/pi-hole/pi-hole/v6.6/automated%20install/basic-install.sh | - | checksum | `ansible/roles/pihole/tasks/main.yml:43` | pihole | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale | unknown |
 
 ## Built from source

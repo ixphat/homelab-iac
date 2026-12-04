@@ -41,8 +41,9 @@
 
     - name: Download installer
       ansible.builtin.get_url:
-        # Same script as install.pi-hole.net, which rejects HEAD (breaks --check)
-        url: "https://raw.githubusercontent.com/pi-hole/pi-hole/master/automated%20install/basic-install.sh"
+        # Same script as install.pi-hole.net, which rejects HEAD (breaks --check); A-26, R-005
+        url: "https://raw.githubusercontent.com/pi-hole/pi-hole/{{ pihole_installer_tag }}/automated%20install/basic-install.sh"
+        checksum: "sha256:{{ pihole_installer_sha256 }}"
         dest: /root/pihole-install.sh
         mode: "0700"
 

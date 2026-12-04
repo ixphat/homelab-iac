@@ -1,5 +1,9 @@
 pihole_upstreams: [1.1.1.1, 1.0.0.1]
 
+# Fresh installs only (A-26); the installer still clones the repos' default branch and the latest FTL release (R-005)
+pihole_installer_tag: v6.6
+pihole_installer_sha256: 4627fc5209064039a3b2ee615119db93b2c9ca8f9d69dea7967b7fdf67df71c8
+
 # Proxied names -> Caddy, from caddy_proxies (group_vars); dns: false skips one
 pihole_caddy_ip: "{{ hostvars['caddy']['ansible_host'] }}"
 pihole_caddy_names: >-
