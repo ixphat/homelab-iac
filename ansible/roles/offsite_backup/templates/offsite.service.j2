@@ -34,6 +34,10 @@ Environment=RESTIC_CACHE_DIR=/var/cache/offsite-backup
 EnvironmentFile=/etc/offsite-backup.env
 EnvironmentFile=/etc/healthchecks.env
 Nice=10
+{% if unit.mode == 'backup' %}
+# A-19: throttles above 4G, no kill; systemd logs "memory peak" at stop (Loki keeps it)
+MemoryHigh=4G
+{% endif %}
 IOSchedulingClass=idle
 # No-touch window, also as a Persistent catch-up (A-22)
 ExecCondition=/usr/local/sbin/offsite-backup window
