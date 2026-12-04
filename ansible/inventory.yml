@@ -27,6 +27,8 @@ all:
             - udp dport 41641 accept # direct WireGuard; tailnet SSH arrives on lo (userspace mode)
         caddy:
           ansible_host: 192.168.1.15
+          # A-28: auth.* only from tailnet clients (via .13), Grafana and probes, Gatus, and VM 120's OIDC apps
+          caddy_auth_sources: "{{ ['tailscale', 'monitoring', 'gatus', 'docker'] | map('extract', hostvars, 'ansible_host') | sort }}"
           firewall_rules:
             - tcp dport { 80, 443 } ip saddr {{ firewall_lan }} accept
         monitoring:

@@ -141,3 +141,40 @@
     mode: "0644"
     validate: caddy validate --adapter caddyfile --envfile /etc/caddy/cloudflare.env --config %s
   notify: Reload caddy
+
+- name: Reload Caddy now if needed, before the auth checks
+  ansible.builtin.meta: flush_handlers
+
+# A-28 proof on every real run: VM 120's OIDC clients (Immich, ezBookkeeping) still reach auth.*, the rest gets 403
+- name: Auth access check
+  when: not ansible_check_mode
+  vars:
+    caddy_auth_url: https://auth.{{ proxy_domain }}
+  block:
+    - name: OIDC discovery from VM 120
+      ansible.builtin.uri:
+        url: "{{ caddy_auth_url }}/.well-known/openid-configuration"
+      delegate_to: docker
+      register: caddy_oidc
+
+    - name: JWKS from VM 120
+      ansible.builtin.uri:
+        url: "{{ caddy_oidc.json.jwks_uri }}"
+      delegate_to: docker
+
+    # No token: Authelia's error (not Caddy's 403) proves the request got through
+    - name: Userinfo endpoint reachable from VM 120
+      ansible.builtin.uri:
+        url: "{{ caddy_oidc.json.userinfo_endpoint }}"
+        status_code: [400, 401]
+      delegate_to: docker
+
+    # This CT's own LAN IP is not in caddy_auth_sources
+    - name: Any other source gets 403  # noqa: command-instead-of-module
+      ansible.builtin.command: >-
+        curl -sS -o /dev/null -w '%{http_code}'
+        --resolve auth.{{ proxy_domain }}:443:{{ ansible_host }}
+        {{ caddy_auth_url }}/
+      register: caddy_auth_outside
+      changed_when: false
+      failed_when: caddy_auth_outside.rc != 0 or caddy_auth_outside.stdout != '403'

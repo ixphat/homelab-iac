@@ -32,6 +32,11 @@
 {% for p in caddy_proxies %}
 	@{{ p.name }} host {{ p.name }}.{{ proxy_domain }}
 	handle @{{ p.name }} {
+{% if p.name == 'auth' %}
+		# A-28: no LAN device can lock out the only user; LAN devices log in through the tailnet
+		@{{ p.name }}_outside not remote_ip {{ caddy_auth_sources | join(' ') }}
+		respond @{{ p.name }}_outside 403
+{% endif %}
 {% if p.auth | default(false) and authelia_forward_auth | bool %}
 		import authelia
 {% endif %}
