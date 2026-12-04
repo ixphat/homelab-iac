@@ -42,7 +42,7 @@ phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEB4Vkwgybw++TewT8BhquU7vjwFiFxuwLA6b5Rg30n phat@fedora"
 # phat password hash lives in vault.yml (vault_phat_password_hash)
 
-# OpenTofu: least-privilege role, on / and repeated on /vms/<id> (host.yml)
+# OpenTofu: least-privilege role, on / and repeated on /vms/<id> and /nodes/pve (host.yml)
 tofu_privs:
   - VM.Allocate
   - VM.Audit
@@ -57,7 +57,10 @@ tofu_privs:
   - Datastore.Audit
   - SDN.Use
   - Sys.Audit
-  - Sys.Modify # needed by download-url (templates)
+
+# download-url (templates) takes Sys.AccessNetwork on /nodes/pve instead of Sys.Modify on / (A-11, R-003)
+tofu_node_privs:
+  - Sys.AccessNetwork
 
 # Extra VM-only privileges, granted only on /vms/<id> for the VMs below
 tofu_vm_privs:
