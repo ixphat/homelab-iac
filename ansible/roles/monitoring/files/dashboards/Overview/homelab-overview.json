@@ -679,7 +679,7 @@
       "id": 10,
       "type": "bargauge",
       "title": "Storage used %",
-      "description": "How full is each disk right now? pve and docker root disks, /mnt/data1tb and the Proxmox storages. RootDiskFull and the storage alert fire at 85%.",
+      "description": "How full is each disk right now? pve and docker root disks, /mnt/data1tb and the Proxmox storages. RootDiskFull fires at 85% on the CT and pve root disks; the other disks have no Prometheus alert (homelab-check covers the data disk).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
