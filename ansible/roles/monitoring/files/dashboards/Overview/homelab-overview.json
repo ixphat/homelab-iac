@@ -678,8 +678,8 @@
     {
       "id": 10,
       "type": "bargauge",
-      "title": "Days until full",
-      "description": "When does each filesystem and Proxmox storage fill up at the 7-day trend? Capped at 365. A small number means act soon.",
+      "title": "Storage used %",
+      "description": "How full is each disk right now? pve and docker root disks, /mnt/data1tb and the Proxmox storages. RootDiskFull and the storage alert fire at 85%.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -696,7 +696,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_max(node_filesystem_avail_bytes{fstype=\"ext4\"} / (node_filesystem_avail_bytes - predict_linear(node_filesystem_avail_bytes[7d], 86400)) > 0, 365)",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{fstype=\"ext4\"} / node_filesystem_size_bytes)",
           "legendFormat": "{{instance}} {{mountpoint}}",
           "refId": "A"
         },
@@ -705,17 +705,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "clamp_max((pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes) / ((pve_disk_size_bytes - pve_disk_usage_bytes) - predict_linear((pve_disk_size_bytes{id=~\"storage/.*\"} - pve_disk_usage_bytes)[7d:1h], 86400)) > 0, 365)",
+          "expr": "100 * pve_disk_usage_bytes{id=~\"storage/.*\"} / pve_disk_size_bytes{id=~\"storage/.*\"}",
           "legendFormat": "{{id}}",
           "refId": "B"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix: d",
+          "unit": "percent",
           "decimals": 0,
           "min": 0,
-          "max": 365,
+          "max": 100,
           "color": {
             "mode": "thresholds"
           },
@@ -723,16 +723,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "red",
+                "color": "green",
                 "value": null
               },
               {
                 "color": "yellow",
-                "value": 30
+                "value": 75
               },
               {
-                "color": "green",
-                "value": 90
+                "color": "red",
+                "value": 85
               }
             ]
           }
