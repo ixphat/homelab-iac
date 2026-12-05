@@ -16,11 +16,13 @@ grep -qE '^\s*- /mnt/immich-camellia:/var/syncthing/camellia:ro\b' $a/roles/sync
   || fail "syncthing camellia mount is not :ro"
 grep -rqi 'insecure_skip_verify' $a/roles/caddy \
   && fail "caddy role uses insecure_skip_verify (backends trust only their own cert)"
-# pve resolves without Pi-hole, which runs on it
-pihole=$(grep -A1 '^        pihole:$' $a/inventory.yml | grep -oP 'ansible_host: \K\S+')
-[ -n "$pihole" ] || fail "pihole ansible_host not found in inventory.yml"
-grep -E '^dns_servers:' $a/group_vars/all/main.yml | grep -qF "$pihole" \
-  && fail "dns_servers in group_vars/all/main.yml contains the Pi-hole IP $pihole"
+# pve resolves without Pi-hole or AdGuard Home (ADR-017), which run on it
+for h in pihole adguard; do
+  ip=$(grep -A1 "^        $h:\$" $a/inventory.yml | grep -oP 'ansible_host: \K\S+')
+  [ -n "$ip" ] || fail "$h ansible_host not found in inventory.yml"
+  grep -E '^dns_servers:' $a/group_vars/all/main.yml | grep -qF "$ip" \
+    && fail "dns_servers in group_vars/all/main.yml contains the $h IP $ip"
+done
 # R-008: no partition, filesystem or wipe tool anywhere in Ansible
 grep -rnE --include='*.yml' 'community\.general\.(parted|filesystem|lvg|lvol)\b|^\s*-?\s*(parted|filesystem|lvg|lvol):\s*$|\b(parted|mkfs(\.[a-z0-9]+)?|wipefs|sgdisk|fdisk)\b' $a \
   && fail "disk tool in ansible/ (R-008)"

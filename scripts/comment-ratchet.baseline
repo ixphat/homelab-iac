@@ -164,7 +164,7 @@
 2	scripts/tailscale-policy-check.py
 1	scripts/test-check-md-links.sh
 3	scripts/test-cm01-guard.sh
-7	scripts/test-comment-constraints.sh
+6	scripts/test-comment-constraints.sh
 2	scripts/test-dashboards.sh
 1	scripts/test-gen-repo-tree.sh
 1	scripts/test-guard-bash.sh
