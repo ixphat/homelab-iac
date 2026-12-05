@@ -76,6 +76,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 | [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
 | [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
+| [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -670,6 +671,16 @@ Signed: Phat (owner), 2026-11-15
 - **Why accepted**: no tool option avoids it; the exposure window is seconds, once per rotation
 - **Treatment**: accept (owner decision in chat 2026-12-04, recorded in E-170; **signed** by the owner 2026-12-05, addendum at the end). **Review 2027-02-15** with the register
 - Accepted by the owner in chat, 2026-12-05.
+
+### R-056
+**Traffic without a measured hybrid key exchange open to harvest-now-decrypt-later (tailnet until Tailscale 1.106+ everywhere, two LAN TLS legs; CIS 3.10, B-88)**
+- **Asset**: tailnet DNS queries, whose only encryption is WireGuard; the Caddy → Authelia leg (carries the Authelia password) and the Alloy → Loki leg (logs), LAN TLS that is hybrid only by inference (crypto inventory, B-88)
+- **Threat**: an adversary records this traffic today (the WireGuard path between an owner device and the homelab, or the flat LAN) and decrypts it later with a quantum computer that breaks X25519
+- **Weakness**: Tailscale uses its hybrid ML-KEM-768 handshake only when both devices run 1.106 or later and otherwise falls back silently to classical WireGuard; on 2026-12-05 the ExpertBook, Fedora PC, iPhone and iPad ran 1.104.7 (pve and CT 113: 1.106.4, E-178). The control plane is classical X25519 Noise, PQ still in progress at the vendor; no WireGuard PSK can be set. The two LAN legs can be reached only from Caddy and the log senders, so their handshake is not measured
+- **Score**: inherent L1 × I3 = 3, residual L1 × I2 = 2 (likelihood: the attacker must record this traffic now and also hold a quantum computer able to break X25519 later; impact: years later, DNS names and logs are of little value, and the Authelia password alone does not log in, every site needs a second factor)
+- **Controls**: hybrid key exchange measured on SSH (pve, CT 115), Caddy and the pve GUI (E-178), so admin shells and web sessions inside the tunnels are covered; Authelia `two_factor` on every site; Tailscale auto-updates on pve and CT 113 (R-053); B-89 brings the four owner devices to 1.106+
+- **Why accepted**: low likelihood and low value of what is exposed; the remaining classical parts (Tailscale control plane, signatures) wait for the vendors
+- **Treatment**: mitigate with B-89, accept the residual (owner decision in chat 2026-12-05, part 46). **Review 2027-02-15** with the register, earlier if Tailscale ships PQ for its control plane, a node is found below 1.106, B-29 puts the rest-server login on the tailnet (ADR-006, not built), or the NIST or CIRG timeline for quantum-relevant attacks moves
 
 ### Addendum 2026-11-15
 
