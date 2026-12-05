@@ -87,6 +87,7 @@ None.
 | B-85: AdGuard Home phase 2c, remove Pi-hole (ADR-017): unset protection, owner destroys CT… | Open | [cis-ig1-assessment.md:174](cis-ig1-assessment.md?plain=1#L174) |
 | B-87: Phone sign-in at home (part 44, E-176): on home Wi-Fi the iPhone reaches Caddy over the… | Open | [cis-ig1-assessment.md:176](cis-ig1-assessment.md?plain=1#L176) |
 | B-88: Cryptography inventory (part 45): list where the homelab uses encryption (SSH key… | Open | [cis-ig1-assessment.md:177](cis-ig1-assessment.md?plain=1#L177) |
+| B-89: Tailscale 1.106+ on the four owner devices (part 46, E-178): the ExpertBook, Fedora PC,… | Open | [cis-ig1-assessment.md:178](cis-ig1-assessment.md?plain=1#L178) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
