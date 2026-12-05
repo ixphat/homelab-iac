@@ -46,6 +46,13 @@
 - Phase 1: nothing depends on CT 119: revert the commits, unset `protection`, and the owner destroys the one tofu resource.
 - Phase 2: set the Tailscale global nameserver back to .14 (and CT 116's resolv.conf); Pi-hole stays running for the fallback window (B-84) before it is removed (B-85).
 
+## Phase 2 note (2026-12-05, part 44)
+
+- B-83: phone and iPad get `192.168.1.19:53` in the tailnet policy (the .14 grant stays until B-85); the Tailscale global nameserver becomes .19 alone and the `ixphat.xyz` split DNS moves to .19 ([ADR-001 update](ADR-001-pihole-tailscale-dns.md#update-2026-12-05-adguard-home-is-the-global-nameserver-adr-017-b-83)); CT 116 resolves through .19, then .14, then 1.1.1.1. pve and the other guests keep 1.1.1.1 (they need neither filtering nor local names, and must resolve while CT 119 is down).
+- Why not .19 then .14 at Tailscale: it queries global nameservers in parallel, so .14 would be no true fallback and Pi-hole's query count could not fall to about 0 (quote in the ADR-001 update). Accepted trade-off: no automatic failover; `DnsDown` and Gatus alert, rollback is one admin console change back to .14.
+- Rollback (replaces the phase 2 line under Rollback): global nameserver and `ixphat.xyz` split DNS back to .14 in the admin console; CT 116 needs nothing, .14 is its second resolver.
+- B-84 starts at the switch (time in E-176) and lasts 7 days. Exit to B-85: no `DnsDown` or Gatus failure caused by AdGuard, Pi-hole's query count about 0 apart from CT 116's fallback, and no missing or wrongly blocked name seen by the owner.
+
 ## Revisit when
 
 - AdGuard Home stops shipping releases with checksums, or the 0.107 line stops getting security fixes;

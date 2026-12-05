@@ -1,18 +1,18 @@
 # homelab-iac
 
-OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owner's IT audit portfolio: every change leaves auditable evidence. Single user: the owner is the only user of every app and of Pi-hole; the household only uses DNS from the router (R-032).
+OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owner's IT audit portfolio: every change leaves auditable evidence. Single user: the owner is the only user of every app and of the DNS filter; the household only uses DNS from the router (R-032).
 
 ## Hosts (service IPs .11–.49, VMID = 100 + last octet, one unprivileged LXC per service)
 | Host | IP | Role |
 |---|---|---|
 | pve | 192.168.1.42 (`pve_lan_ip`), node "pve" | Proxmox; admin only via the tailnet, `pve.tail35e118.ts.net` (B-10) |
-| CT 113 tailscale | .13 | subnet router (userspace), advertises 192.168.1.0/24, split DNS ixphat.xyz → .14 |
-| CT 114 pihole | .14 | DNS only, owner devices via Tailscale global nameserver (ADR-001) |
+| CT 113 tailscale | .13 | subnet router (userspace), advertises 192.168.1.0/24, split DNS ixphat.xyz → .19 |
+| CT 114 pihole | .14 | warm standby DNS until B-85 (ADR-017); CT 116's second resolver |
 | CT 115 caddy | .15 | reverse proxy, wildcard *.ixphat.xyz |
 | CT 116 monitoring | .16 | Prometheus, Alertmanager, Grafana, Loki |
 | CT 117 gatus | .17 | status page |
 | CT 118 authelia | .18 | SSO + MFA |
-| CT 119 adguard | .19 | AdGuard Home, replaces Pi-hole (ADR-017); phase 1: no clients yet |
+| CT 119 adguard | .19 | AdGuard Home: DNS only, owner devices via Tailscale global nameserver (ADR-001, ADR-017) |
 | VM 120 docker | .20 | Vaultwarden, Immich ×2, Syncthing, Homepage, ezBookkeeping, off-site backup |
 | router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1; Pi-hole DHCP off) |
 

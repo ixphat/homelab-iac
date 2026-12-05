@@ -18,7 +18,7 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 | SEV3 | One non-core service down, a failed backup or check | `vzdump/fail`, SiteDown for one app, JobFailed | Within 2 days | Evidence entry |
 | SEV4 | Near miss or process slip, no impact | Unreviewed `upgrade` tag run (E-086) | Next review | Evidence entry |
 
-Start at the higher level when unsure; lower it once facts are in. Core services: Pi-hole DNS (CTs 113/114), Vaultwarden, Authelia, Caddy.
+Start at the higher level when unsure; lower it once facts are in. Core services: AdGuard Home DNS (CTs 113/119), Vaultwarden, Authelia, Caddy.
 
 ### Yearly tabletop exercise
 
@@ -159,7 +159,7 @@ SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recov
 1. Recover the account (password reset, recovery code or provider support, 17.2), then sign out every other session and replace 2FA.
 2. Per provider, check and undo:
    - **GitHub**: security log; new SSH/deploy keys, tokens, OAuth apps; commits and workflow changes on `main` compared with a PC clone (`git log origin/main` vs local); the Tailscale login goes through GitHub, so do Tailscale next.
-   - **Tailscale**: unknown devices (remove), ACL changes (compare with [tailscale-policy.hujson](tailscale-policy.hujson)), Funnel/serve, DNS settings (Pi-hole global nameserver, ADR-001), auth keys (revoke all, new `vault_tailscale_*`).
+   - **Tailscale**: unknown devices (remove), ACL changes (compare with [tailscale-policy.hujson](tailscale-policy.hujson)), Funnel/serve, DNS settings (global nameserver and `ixphat.xyz` split DNS both .19 only, ADR-001 update), auth keys (revoke all, new `vault_tailscale_*`).
    - **Cloudflare**: DNS records (a changed A record could send names to an attacker), new API tokens (revoke `vault_cloudflare_api_token` and make a new one), certificates issued for the zone (crt.sh, baseline E-036).
    - **healthchecks.io**: checks deleted or paused (the dead man's switch would go silent), new ping key.
    - **Discord**: webhook deleted or changed; new webhook URL into ansible-vault.

@@ -8,12 +8,12 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 |---|---|---|---|
 | pve (Proxmox host; Dell OptiPlex 5060, BIOS 1.29.0, RAM DIMM1/2 8 GB + DIMM3/4 4 GB: keep this layout, INC-003) | 192.168.1.42 | Hypervisor, backups to `backup-hdd` | `ansible/host.yml` |
 | CT 113 tailscale | 192.168.1.13 | Tailscale subnet router | `terraform/tailscale.tf`, `roles/tailscale` |
-| CT 114 pihole | 192.168.1.14 | DNS | `terraform/pihole.tf`, `roles/pihole` |
+| CT 114 pihole | 192.168.1.14 | DNS, warm standby until B-85 (ADR-017) | `terraform/pihole.tf`, `roles/pihole` |
 | CT 115 caddy | 192.168.1.15 | Reverse proxy, TLS | `terraform/caddy.tf`, `roles/caddy` |
 | CT 116 monitoring | 192.168.1.16 | Prometheus, Grafana, Alertmanager | `terraform/monitoring.tf`, `roles/monitoring` |
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
-| CT 119 adguard | 192.168.1.19 | DNS filter replacing Pi-hole (AdGuard Home, ADR-017); phase 1: built alongside, no clients yet | `terraform/adguard.tf`, `roles/adguard` |
+| CT 119 adguard | 192.168.1.19 | DNS filter for the owner's devices (AdGuard Home, ADR-017; Tailscale global nameserver since B-83) | `terraform/adguard.tf`, `roles/adguard` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
