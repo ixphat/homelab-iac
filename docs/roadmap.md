@@ -85,6 +85,7 @@ None.
 | B-83: AdGuard Home phase 2a, switch (ADR-017, part 43, E-174): add 192.168.1.19:53 for phone… | Open | [cis-ig1-assessment.md:172](cis-ig1-assessment.md?plain=1#L172) |
 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Open | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
 | B-85: AdGuard Home phase 2c, remove Pi-hole (ADR-017): unset protection, owner destroys CT… | Open | [cis-ig1-assessment.md:174](cis-ig1-assessment.md?plain=1#L174) |
+| B-86: LogsMissing false alert for a new alloy host (part 44, E-175): the rule had no for:, so… | Open | [cis-ig1-assessment.md:175](cis-ig1-assessment.md?plain=1#L175) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |

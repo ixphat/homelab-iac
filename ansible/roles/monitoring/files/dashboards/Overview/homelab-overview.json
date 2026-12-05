@@ -135,7 +135,7 @@
       "id": 2,
       "type": "stat",
       "title": "Log alerts",
-      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord.",
+      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord (LogsMissing only after 15 more min).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -182,7 +182,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[1h])\nor absent_over_time({host=\"pihole\"}[1h])\nor absent_over_time({host=\"tailscale\"}[1h])\nor absent_over_time({host=\"caddy\"}[1h])\nor absent_over_time({host=\"monitoring\"}[1h])\nor absent_over_time({host=\"authelia\"}[1h])\nor absent_over_time({host=\"adguard\"}[1h])\nor absent_over_time({host=\"pve\"}[1h])\nor absent_over_time({host=\"docker\"}[1h])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"pihole\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\n",
           "legendFormat": "LogsMissing",
           "queryType": "instant",
           "refId": "D"

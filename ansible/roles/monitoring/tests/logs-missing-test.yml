@@ -1,0 +1,41 @@
+# LogsMissing timing (B-86); after tests/loki-rules.yml wrote the rule file: promtool test rules roles/monitoring/tests/logs-missing-test.yml
+rule_files: [/tmp/logs-missing-rules.yml]
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series: # B-86: old logs until 30m, then dead; new logs from 10m; never logs nothing
+      - series: log_lines{host="old"}
+        values: 1x30
+      - series: log_lines{host="new"}
+        values: _x10 1x110
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: LogsMissing
+      - eval_time: 16m
+        alertname: LogsMissing
+        exp_alerts: &never
+          - exp_labels: { host: never }
+            exp_annotations:
+              title: "No logs from a host"
+              summary: "no log lines from never in Loki for 1 h"
+              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 89m
+        alertname: LogsMissing
+        exp_alerts: *never
+      - eval_time: 92m # old silent just over 1 h: firing, as before B-86
+        alertname: LogsMissing
+        exp_alerts:
+          - exp_labels: { host: never }
+            exp_annotations:
+              title: "No logs from a host"
+              summary: "no log lines from never in Loki for 1 h"
+              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
+              link: "https://grafana.ixphat.xyz"
+          - exp_labels: { host: old }
+            exp_annotations:
+              title: "No logs from a host"
+              summary: "no log lines from old in Loki for 1 h"
+              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
+              link: "https://grafana.ixphat.xyz"

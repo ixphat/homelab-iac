@@ -31,8 +31,9 @@ groups:
       - alert: LogsMissing # A-09: a dead Alloy silences the log alerts for its host
         expr: |
 {% for host in groups['alloy'] %}
-          {{ 'or ' if not loop.first }}absent_over_time({host="{{ host }}"}[1h])
+          {{ 'or ' if not loop.first }}absent_over_time({host="{{ host }}"}[45m])
 {% endfor %}
+        for: 15m # B-86: 45m + 15m = 1 h as before; a new host gets 15 min for Alloy to start
         annotations:
           title: "No logs from a host"
           summary: "no log lines from {% raw %}{{ $labels.host }}{% endraw %} in Loki for 1 h"

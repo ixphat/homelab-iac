@@ -65,10 +65,22 @@
           - alloy | length > 0
           - logs_missing.count('absent_over_time(') == alloy | length
           - logs_missing.count('or absent_over_time(') == alloy | length - 1
-          - alloy | map('regex_replace', '^', 'absent_over_time({host="') | map('regex_replace', '$', '"}[1h])')
+          - alloy | map('regex_replace', '^', 'absent_over_time({host="') | map('regex_replace', '$', '"}[45m])')
             | reject('in', logs_missing) | list == []
       vars:
         logs_missing: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'LogsMissing') | first).expr }}"
+
+    # B-86: valid PromQL too, so promtool proves the timing; the metric name keeps promtool's ALERTS{host=...} out of the selector
+    - name: Write LogsMissing alone, for three test hosts, for promtool
+      ansible.builtin.copy:
+        content: "{{ {'groups': [{'name': 'logs-missing', 'rules': [rule | combine({'expr': rule.expr | replace('{host=', 'log_lines{host=')})]}]}
+          | to_nice_yaml }}"
+        dest: "{{ logs_missing_out | default('/tmp/logs-missing-rules.yml') }}"
+        mode: "0644"
+      vars:
+        rule: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
+          template_vars={'groups': {'alloy': ['old', 'new', 'never']}}) | from_yaml).groups[0].rules
+          | selectattr('alert', 'eq', 'LogsMissing') | first }}"
 
     - name: Authelia failures count and give the user
       ansible.builtin.assert:
