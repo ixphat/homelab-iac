@@ -270,8 +270,7 @@
 
 # The package makes user loki in nogroup (adduser --system, no --group), so nothing here uses a loki group
 # Self-signed cert for senders; they trust exactly this cert. The Alloy push relay serves it (R-035), roles/alloy
-# sets the key's permissions. shortcut: 10-year cert, no rotation; delete both files and rerun services.yml
-# (monitoring, then the senders) to replace it, then refresh files/loki-tls.crt (repo copy)
+# sets the key's permissions. B-79: 10-year cert, no rotation
 - name: Loki TLS key and cert
   ansible.builtin.command: >-
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650

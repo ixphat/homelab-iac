@@ -32,7 +32,7 @@ def hujson_to_json(text):
         else:
             out.append(c)
             i += 1
-    # shortcut: a string holding ",}" or ",]" would be changed too; none in the policy, use a HuJSON lib if one appears
+    # B-82: a string holding ",}" or ",]" would be changed too
     return re.sub(r",(\s*[}\]])", r"\1", "".join(out))
 
 

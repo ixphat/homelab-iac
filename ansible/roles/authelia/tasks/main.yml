@@ -101,7 +101,7 @@
   notify: Restart authelia
 
 # Self-signed cert for the Caddy -> Authelia hop; Caddy trusts exactly this cert (caddy_proxies backend_cert).
-# shortcut: 10-year cert, no rotation; delete both files and rerun services.yml (authelia, then caddy) to replace it
+# B-79: 10-year cert, no rotation
 - name: TLS key and cert
   ansible.builtin.command: >-
     openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650

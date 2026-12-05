@@ -78,7 +78,7 @@
         state: absent
 
 # set only changes the flags given (docs: kb/1080/cli), so later edits to routes/hostname apply
-# shortcut: always runs and reports ok; `tailscale get` could detect real changes if that matters
+# B-80: always runs and reports ok
 - name: Keep hostname and routes in sync
   ansible.builtin.command: >-
     tailscale set
@@ -89,7 +89,7 @@
   changed_when: false
 
 # Needs MagicDNS + HTTPS certificates on in the tailnet, else serve waits forever (hence timeout)
-# shortcut: always runs and reports ok; compare `tailscale serve status --json` if that matters
+# B-80: always runs and reports ok
 - name: Publish local URL on the tailnet
   ansible.builtin.command: timeout 60 tailscale serve --bg {{ tailscale_serve }}
   when:

@@ -20,8 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/software-inventory.md"
 ANS = ROOT / "ansible"
 
-# shortcut: third-party apt packages listed by hand; self_check() fails if a file adds an apt repo
-# without installing one of these, so a new repo can't slip in as "Debian archive"
+# B-81: listed by hand; self_check() fails on an apt repo without one of these
 THIRD_PARTY = {
     "docker-ce": "download.docker.com", "docker-ce-cli": "download.docker.com",
     "containerd.io": "download.docker.com", "docker-compose-plugin": "download.docker.com",

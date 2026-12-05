@@ -92,7 +92,7 @@
         name: alloy
       when: "'pve' in groups['alloy']"
 
-    # shortcut: pings when apt-daily-upgrade ran, not per-package errors; read /var/log/unattended-upgrades if it goes quiet
+    # B-77: pings after every run that exits 0, not per package
     - name: Drop-in folder for apt-daily-upgrade
       ansible.builtin.file:
         path: /etc/systemd/system/apt-daily-upgrade.service.d
@@ -574,7 +574,7 @@
           "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Open Proxmox", "url": "https://pve.tail35e118.ts.net"}]}]}
         pve_endpoints: "{{ pve_notif.results[0].stdout | from_json }}"
       block:
-        # shortcut: the secret is create-only; to change it, delete the endpoint in the GUI and rerun
+        # B-78: secret is create-only; to change it, delete the endpoint in the GUI and rerun
         # A-25 accepted (R-055): pvesh has no file option, so the token is on argv once, at endpoint creation
         - name: Create it (body/header/secret values are base64 per pvesh usage)  # noqa: jinja[invalid]
           ansible.builtin.command:
