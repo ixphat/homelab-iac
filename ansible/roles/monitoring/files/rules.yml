@@ -16,14 +16,12 @@ groups:
           link: "https://status.ixphat.xyz"
 
       - alert: DnsDown
-        expr: probe_success{job="blackbox-dns"} == 0
+        expr: probe_success{job="blackbox-dns"} == 0 # host label from the scrape target: pihole or adguard (ADR-017)
         for: 5m
-        labels:
-          host: pihole
         annotations:
           title: "Local DNS broken"
           summary: "local DNS answers are wrong or missing"
-          action: "systemctl status pihole-FTL on CT 114; break-glass in incident-response.md"
+          action: "pihole: systemctl status pihole-FTL on CT 114; adguard: systemctl status adguardhome on CT 119; break-glass in incident-response.md"
           link: "https://status.ixphat.xyz"
 
       - alert: LokiNotReady # 20m: Loki needs ~14-16 min after a cold boot (E-076, E-082)

@@ -65,17 +65,21 @@ scrape_configs:
       - target_label: __address__
         replacement: 127.0.0.1:9115
 
-  # Pi-hole answers DNS with the local records (closes "DNS not probed")
+  # Pi-hole and AdGuard Home (ADR-017) answer DNS with the local records (closes "DNS not probed")
   - job_name: blackbox-dns
     metrics_path: /probe
     params: { module: [dns_local] }
     static_configs:
-      - targets: ["{{ hostvars['pihole']['ansible_host'] }}:53"]
+{% for h in ['pihole', 'adguard'] %}
+      - targets: ["{{ hostvars[h]['ansible_host'] }}:53"]
+        labels: { host: {{ h }} }
+{% endfor %}
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
-      - target_label: instance
-        replacement: pihole-dns
+      - source_labels: [host]
+        target_label: instance
+        replacement: ${1}-dns
       - target_label: __address__
         replacement: 127.0.0.1:9115
 

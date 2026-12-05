@@ -94,7 +94,7 @@
 30	ansible/roles/monitoring/tasks/main.yml
 4	ansible/roles/monitoring/templates/blackbox.yml.j2
 2	ansible/roles/monitoring/templates/loki-rules.yml.j2
-6	ansible/roles/monitoring/templates/prometheus.yml.j2
+5	ansible/roles/monitoring/templates/prometheus.yml.j2
 1	ansible/roles/monitoring/templates/pve.yml.j2
 2	ansible/roles/monitoring/tests/dashboards.yml
 13	ansible/roles/monitoring/tests/loki-rules.yml

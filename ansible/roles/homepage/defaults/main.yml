@@ -32,7 +32,7 @@ homepage_grafana_metrics:
     query: 'sum(pve_up{id=~"lxc/.*|qemu/.*"})'
     format: { type: number, suffix: " / {{ groups['containers'] | length + groups['vms'] | length }}" }
   - { label: Sites down, query: 'count(probe_success{job="blackbox"} == 0) or vector(0)' }
-  - { label: DNS down, query: '1 - probe_success{job="blackbox-dns"}' }
+  - { label: DNS down, query: 'count(probe_success{job="blackbox-dns"} == 0) or vector(0)' }
   - { label: Alerts, query: 'count(ALERTS{alertstate="firing", alertname!="Watchdog"}) or vector(0)' }
 
 # Secrets in vault.yml: vault_homepage_immich_family_key / _camellia_key (Immich API keys with only server.statistics),
