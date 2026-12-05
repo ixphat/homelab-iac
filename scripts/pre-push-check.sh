@@ -40,13 +40,14 @@ step "context size"
 scripts/context-size-check.sh
 step "shellcheck"
 shellcheck scripts/*.sh hooks/pre-push
-step "guard hook, reviewer hook, scan gate, vault check, comment constraint, CM-01 guard and git env tests"
+step "guard hook, reviewer hook, scan gate, vault check, comment constraint, CM-01 guard, upgrade verdict and git env tests"
 scripts/test-guard-bash.sh
 scripts/test-reviewer-bash.sh
 scripts/test-scan-gate.sh
 scripts/test-vault-encrypted-check.sh
 scripts/test-comment-constraints.sh
 scripts/test-cm01-guard.sh
+scripts/test-upgrade-result.sh
 scripts/test-git-env.sh
 python3 scripts/comment-ratchet.py
 scripts/test-comment-ratchet.sh

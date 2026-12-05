@@ -92,13 +92,7 @@
         name: alloy
       when: "'pve' in groups['alloy']"
 
-    # B-77: pings after every run that exits 0, not per package
-    - name: Drop-in folder for apt-daily-upgrade
-      ansible.builtin.file:
-        path: /etc/systemd/system/apt-daily-upgrade.service.d
-        state: directory
-        mode: "0755"
-
+    # B-77: roles/base's upgrade-result pings apt-daily-upgrade, or apt-daily-upgrade/fail when the run failed
     - name: Ping healthchecks.io (ntfy) after the daily upgrade run
       ansible.builtin.copy:
         dest: /etc/systemd/system/apt-daily-upgrade.service.d/healthchecks.conf
@@ -106,7 +100,7 @@
         content: |
           [Service]
           EnvironmentFile=/etc/healthchecks.env
-          ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/apt-daily-upgrade
+          Environment=HC_CHECK=apt-daily-upgrade
 
     - name: Enable apt-daily-upgrade timer
       ansible.builtin.systemd_service:

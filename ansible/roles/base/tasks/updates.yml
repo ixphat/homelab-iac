@@ -35,3 +35,26 @@
       Persistent=false
     mode: "0644"
   notify: Reload systemd
+
+- name: Verdict script for each upgrade run (B-77)
+  ansible.builtin.copy:
+    src: upgrade-result
+    dest: /usr/local/sbin/upgrade-result
+    mode: "0755"
+
+- name: Drop-in folder for the upgrade service
+  ansible.builtin.file:
+    path: /etc/systemd/system/apt-daily-upgrade.service.d
+    state: directory
+    mode: "0755"
+
+# B-77: ExecStopPost also runs after a failed or killed run; "-" so the verdict never changes the run's result
+- name: Log a verdict after every upgrade run
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/apt-daily-upgrade.service.d/upgrade-result.conf
+    content: |
+      # Managed by Ansible (roles/base)
+      [Service]
+      ExecStopPost=-/usr/local/sbin/upgrade-result
+    mode: "0644"
+  notify: Reload systemd

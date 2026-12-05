@@ -1,6 +1,7 @@
 # Split so host.yml can use the update policy and time zone without the keys task (tasks_from)
 - name: Security updates
   ansible.builtin.import_tasks: updates.yml
+  tags: updates
 
 - name: Time zone
   ansible.builtin.import_tasks: timezone.yml
