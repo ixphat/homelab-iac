@@ -182,7 +182,7 @@ D	false; or sudo true
 D	not ssh -V
 D	begin; scp a b; end
 A	git log --grep "and or not"
-# Part 41: gh api, pr merge, release and repo edit ask in every form, not only as the settings.json prefix
+# E-170: gh api, pr merge, release and repo edit ask in every form, not only as the settings.json prefix
 Q	cd /tmp && gh repo view o/r --json url; gh api repos/o/r/git/trees/main --jq '.tree[].path' 2>&1 | head
 Q	gh api repos/o/r
 Q	env GH_PAGER=cat gh api repos/o/r

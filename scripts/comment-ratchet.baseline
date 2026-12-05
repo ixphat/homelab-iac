@@ -1,4 +1,4 @@
-2	.claude/hooks/guard-bash.cases
+1	.claude/hooks/guard-bash.cases
 12	.claude/hooks/guard-bash.py
 2	.claude/hooks/reviewer-bash.py
 1	.gitattributes
