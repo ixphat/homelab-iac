@@ -38,8 +38,7 @@
   notify: Restart alloy
   ignore_errors: "{{ ansible_check_mode }}" # first --check: the repo isn't added yet
 
-# The package's postinst adds alloy to adm (all of /var/log) on every install/upgrade. Runs every time and right
-# after Install: the pin means only this role upgrades Alloy, so adm never outlives the run. homelab-check flags drift
+# ADR-004 (update 2026-12-05): the package re-adds alloy to adm; runs every time, right after Install
 - name: Alloy reads only the journal
   ansible.builtin.user:
     name: alloy

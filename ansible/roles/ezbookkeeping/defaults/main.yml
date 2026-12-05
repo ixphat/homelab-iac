@@ -5,7 +5,6 @@ ezbookkeeping_port: 8082 # on the VM's LAN IP; Caddy proxies to it
 ezbookkeeping_uid: 1103 # own uid, not the image's 1000 (phat on the VM)
 ezbookkeeping_domain: "ezb.{{ proxy_domain }}"
 # secret_key lives in vault.yml (vault_ezbookkeeping_secret_key), reused from the old install
-# Login: Authelia OIDC, matched by username (phat); first OIDC login asks the ezb password once to link.
-# Password login is break-glass: rerun with -e ezbookkeeping_password_login=true
+# ADR-010 (update 2026-12-05): Authelia OIDC login; password login is break-glass via -e
 ezbookkeeping_password_login: false # account linked to Authelia (2026-11-18)
 # OIDC client secret lives in vault.yml (vault_ezbookkeeping_oidc_client_secret)

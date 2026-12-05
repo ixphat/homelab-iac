@@ -693,8 +693,7 @@
         TofuVM --privs {{ tofu_vm_privs | join(',') }}
       changed_when: "'\"TofuVM\"' not in pve_roles.stdout"
 
-    # scoped per VM, not /, so these privs never reach other guests.
-    # A deeper ACL replaces the one from /, so TofuLXC must be repeated here
+    # ADR-016 D3: scoped per VM, not /; TofuLXC repeated because a deeper ACL replaces /
     - name: Give tofu@pve the TofuVM role on its VMs
       ansible.builtin.command: pveum acl modify /vms/{{ item }} --users tofu@pve --roles TofuLXC,TofuVM
       loop: "{{ tofu_vm_ids }}"
@@ -706,7 +705,7 @@
         TofuNode --privs {{ tofu_node_privs | join(',') }}
       changed_when: "'\"TofuNode\"' not in pve_roles.stdout"
 
-    # Same rule as /vms: the deeper ACL replaces the one from /, so TofuLXC is repeated
+    # ADR-016 D3: same rule as /vms
     - name: Give tofu@pve the TofuNode role on the node
       ansible.builtin.command: pveum acl modify /nodes/pve --users tofu@pve --roles TofuLXC,TofuNode
       changed_when: false

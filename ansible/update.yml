@@ -21,8 +21,7 @@
 
     - name: Update and check
       block:
-        # An upgrade can drop the SSH link (tailscaled restart on CT 113 carries the session); unreachable
-        # skips rescue, so it is ignored here and the reconnect below decides (fails into rescue)
+        # ADR-016 D1: a dropped SSH link is ignored here; the reconnect below decides (fails into rescue)
         - name: Apt full-upgrade
           ansible.builtin.apt:
             update_cache: true

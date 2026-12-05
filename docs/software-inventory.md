@@ -47,7 +47,7 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, pve | unknown |
-| acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:54` | alloy:!pve, pve | yes: Debian 13 security updates (unattended-upgrades) |
+| acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:53` | alloy:!pve, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | authelia (apt.authelia.com) | 4.39.28-1 | version | `ansible/roles/authelia/tasks/main.yml:41` | authelia | unknown |
 | openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/authelia/tasks/main.yml:41` | authelia | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/base/tasks/sudo-user.yml:3` | containers:vms, pve | yes: Debian 13 security updates (unattended-upgrades) |
