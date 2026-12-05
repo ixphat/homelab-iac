@@ -47,3 +47,7 @@
 | Zitadel | Go identity server with OIDC, SAML and passkeys | Needs Postgres, built for multi-tenant use, and forward-auth to Caddy needs a helper |
 
 Decision unchanged: Authelia. Caddy's forward_auth works with it natively, its file config is managed by Ansible, and it is small.
+
+## Update 2026-12-05 (part 42 comment audit, E-172): app login through Authelia OIDC, password login break-glass
+
+Moved here from a code comment in `roles/ezbookkeeping/defaults/main.yml`. ezBookkeeping and both Immich instances (B-17b) log in through Authelia OIDC. ezBookkeeping matches the account by username (phat) and asks its own password once, at the first OIDC login, to link it; Immich's daily account was linked by hand. Their password login stays off and is break-glass only: rerun the app's role with `-e ezbookkeeping_password_login=true` or `-e immich_password_login=true`. Grafana differs: its break-glass is the local `admin` account (Vaultwarden).

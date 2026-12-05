@@ -70,3 +70,7 @@ The score is recalculated only after the rollout evidence exists.
 | Promtail | End of life |
 | rsyslog on pve → Alloy syslog receiver on CT 116 | Fallback if no agent on the hypervisor is wanted |
 | Off-site copy (Grafana Cloud free tier) | Rejected for now: sends auth logs to a SaaS; revisit for R-035 |
+
+## Update 2026-12-05 (part 42 comment audit, E-172): Alloy never keeps the adm group
+
+Moved here from a code comment in `roles/alloy/tasks/main.yml`. The Alloy package's postinst adds user `alloy` to `adm` (all of /var/log) on every install or upgrade. The role removes it on every run, right after the install task; the version pin means only this role upgrades Alloy, so `adm` never outlives a run. homelab-check flags drift (user alloy in any group besides systemd-journal).
