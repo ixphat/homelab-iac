@@ -46,7 +46,7 @@
 |---|---|---|---|---|---|
 | Authelia: 5 min idle, 1 h max, no remember-me, `same_site: strict` | `configuration.yml.j2:49-57` | — | — | — | CIS 4.3; CSF PR.AA-05 |
 | Apps keep their own sessions after the OIDC login (ezBookkeeping 30 days, Immich until logout) | R-050 | A disabled SSO account does not end them | Low | Accepted (R-050) | R-050 |
-| OpenTofu tokens have no expiry; revoked per PC instead | ITGC-AM-01 AM-06 and section 9; `ansible/host.yml:661-665` | Long-lived API credentials | Low | Accepted at ITGC-AM-01 follow-up; reviewed quarterly (inventory 5.3) | B-51 |
+| OpenTofu tokens have no expiry; revoked per PC instead | ITGC-AM-01 AM-06 and section 9; `ansible/host.yml:720-743` | Long-lived API credentials | Low | Accepted at ITGC-AM-01 follow-up; reviewed quarterly (inventory 5.3) | B-51 |
 | Network access is **not** per resource: any tailnet member (both PCs and the phone) reaches every port of the whole LAN through CT 113 | `docs/tailscale-policy.hujson:19` | The phone can open SSH on every CT and VM 120; a stolen, unlocked phone or a compromised app on it gets a LAN foothold | Medium | **Proposed B-57**: phone grant only to Caddy `:443` and Pi-hole `:53`; PCs keep what Ansible needs; add `tests` lines that deny the phone port 22 | R-007; CIS 4.4, 12.2 (IG2); CSF PR.IR-01 |
 | Guest SSH (port 22) is open to the whole LAN on every firewalled CT; VM 120 has no host input filter at all (only DOCKER-USER for published ports) | `ansible/roles/firewall/templates/nftables.conf.j2:13`; `ansible/services.yml:43-54` (no `firewall` role on VM 120); `ansible/roles/docker/templates/docker-user-firewall.service.j2:20` | Any household or IoT device can reach SSH on the guests (key-only, so a second control holds) | Medium | **Proposed B-58**: SSH only from the admin path (CT 113 and the PCs' reserved LAN IPs, needs check N-4), and a default-drop input filter on VM 120 that leaves Docker's chains alone | R-027; CIS 4.4; CSF PR.IR-01 |
 
@@ -56,7 +56,7 @@
 |---|---|---|---|---|---|
 | Authelia: `default_policy: deny`; `group:admins` + `two_factor` for every site; OIDC clients use the same rule with PKCE S256 | `configuration.yml.j2:35-47,76-99`; `ansible/roles/authelia/defaults/main.yml:15-36` | Policy uses identity and group only, no device state | Low | Accept: one user, few devices; device posture would need a paid MDM or Tailscale posture integration | CSF PR.AA-05 |
 | Authelia bypass for the probe path of `auth: true` sites, by source IP (CT 116, CT 117), GET/HEAD, exact path | `configuration.yml.j2:38-44`; `group_vars/all/main.yml:97-100` | Trust by IP. Today it covers one path, `home` `/api/healthcheck` (no data). Spoofing .16/.17 on the flat LAN (R-027) reaches only that path | Low | Accept; keep the exact-path rule. Re-check when a new `auth: true` site gets a `probe:` | R-027 |
-| pve firewall lets CT 116 reach 8006 and 9100 from the LAN | `ansible/host.yml:761`; [pve-firewall-plan.md](pve-firewall-plan.md) | A compromised CT 116 reaches the pve login page (still needs password + TOTP) and holds a read-only token | Low | Accept; re-test at the 2027-02-15 review (ITGC-AM-01 section 9) | R-052; CIS 4.4 |
+| pve firewall lets CT 116 reach 8006 and 9100 from the LAN | `ansible/host.yml:829`; [pve-firewall-plan.md](pve-firewall-plan.md) | A compromised CT 116 reaches the pve login page (still needs password + TOTP) and holds a read-only token | Low | Accept; re-test at the 2027-02-15 review (ITGC-AM-01 section 9) | R-052; CIS 4.4 |
 | Tailscale device approval, key expiry and posture | E-134 (owner saw key expiry off only on the two servers) | Device approval and posture settings are **not verified (needs owner)**, check N-2 | — | — | CIS 6.4 |
 | Tailscale policy kept in the repo, applied by hand; console `tests` block on save | `docs/tailscale-policy.hujson:1-2,37-42`; ITGC-AM-01 AM-08 (live = repo on 2026-11-27) | No CI check and no drift alert: a console edit is seen only at the next manual compare | Medium | Part of **proposed B-57**: compare the live policy with the repo copy at each quarterly review and keep the result under `docs/evidence/`. A GitOps action is possible but adds a write credential to GitHub Actions (today: none, R-051), so it is not proposed | B-52 |
 
@@ -64,7 +64,7 @@
 
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
-| Daily `homelab-check` on pve: disks, backups, monitoring health, alloy groups, token expiry, firewall drift (B-43) | `ansible/host.yml:277-345`; E-119 | — | — | — | CIS 8.2; CSF DE.CM-09 |
+| Daily `homelab-check` on pve: disks, backups, monitoring health, alloy groups, token expiry, firewall drift (B-43) | `ansible/host.yml:298-461`; E-119 | — | — | — | CIS 8.2; CSF DE.CM-09 |
 | Software drift and versions as code; image scans in CI; unattended security updates | `ansible/software-drift.yml`; [vulnerability-management.md](vulnerability-management.md); `scripts/scan-images.sh` | — | — | — | CIS 7.x; CSF ID.RA-01 |
 | No alert when pve users, tokens, ACLs or any `authorized_keys` file change | ITGC-AM-01 AM-10-E1 | An added credential stays unseen until the quarterly review | Medium | **B-52** (existing): daily access-drift check | B-52; CIS 5.3, 6.2 |
 | Admin PCs' posture is checked at points in time, not continuously | E-009, E-126, E-128 | A PC drifting out of baseline is seen at the next manual run | Low | Accept; rerun `scripts/pc-evidence.sh` / `.ps1` at each quarterly review | R-024, R-028 |
@@ -74,7 +74,7 @@
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
 | MFA on every human login: pve GUI TOTP, Authelia passkey/TOTP, Pi-hole TOTP, Vaultwarden TOTP, GitHub (also Tailscale) | ITGC-AM-01 AM-05; E-001, E-004, E-006, E-072 | Break-glass logins without MFA (Grafana `admin`, Vaultwarden `/admin`), off by default | Low | Accepted (R-023) | R-023; CIS 6.5 |
-| SSH is key-only with a passphrase; pve root SSH off; Ansible `become` on pve needs a password | `ansible/host.yml:781-790`; ADR-005 | A key alone gives root on the CTs (root login) and on CT 117 / VM 120 (passwordless sudo) | Medium | **B-28** (existing, ADR-007): sudo user and no root login on the CTs; **B-22** (existing): FIDO2 keys | R-038; CIS 5.4, 6.5 |
+| SSH is key-only with a passphrase; pve root SSH off; Ansible `become` on pve needs a password | `ansible/host.yml:849-860`; ADR-005 | A key alone gives root on the CTs (root login) and on CT 117 / VM 120 (passwordless sudo) | Medium | **B-28** (existing, ADR-007): sudo user and no root login on the CTs; **B-22** (existing): FIDO2 keys | R-038; CIS 5.4, 6.5 |
 | Sites without Authelia in front: `status` (Gatus) has **no login at all**; `pihole` has its own password + TOTP; Vaultwarden, Immich, ezBookkeeping, Grafana use their own login or OIDC | `group_vars/all/main.yml:79-100` (only `home` has `auth: true`) | Any LAN or tailnet device can read the status page: every host name, IP and health result | Low | **Proposed B-59**: `auth: true` on `status`, with its `/health` probe path left open to CT 116/117 as for `home` | R-027; CIS 3.3 |
 | Published container ports reachable only from Caddy (except Syncthing 22000 from the LAN) | `docker-user-firewall.service.j2:13-20`; `ansible/inventory.yml:74` | — | — | — | CIS 4.4 |
 
@@ -84,8 +84,8 @@
 |---|---|---|---|---|---|
 | Central logs from all 8 servers to Loki (30 days); auth alerts (AutheliaLoginFailures, PveSshNotFromTailnet, SudoUnexpected, AuthFailures, AuthBanned); Caddy access log | ADR-004; E-094, E-096, E-113; `ansible/inventory.yml:50-59` | — | — | — | CIS 8.2; CSF DE.CM-03 |
 | Every tailnet client shows as 192.168.1.13 in guest and app logs | R-006 | Per-device attribution lost below CT 113 | Low | Accepted (R-006) | R-006 |
-| Firewalls drop silently: no log rule in the CT nftables template or pve's host.fw | `nftables.conf.j2:6-17`; `ansible/host.yml:749-762` | Blocked probes from a LAN device leave no trace | Low | Accept for now; reconsider with B-25 (own router, where flow logs belong) | CSF DE.CM-01 |
-| No outbound filter anywhere (`policy_out: ACCEPT` on pve; CT nftables has only an input chain) | `ansible/host.yml:744`; `nftables.conf.j2:7-8` | A compromised guest can send data anywhere | Low | Accept for now; reconsider with B-25 | R-027 |
+| Firewalls drop silently: no log rule in the CT nftables template or pve's host.fw | `nftables.conf.j2:6-17`; `ansible/host.yml:799-834` | Blocked probes from a LAN device leave no trace | Low | Accept for now; reconsider with B-25 (own router, where flow logs belong) | CSF DE.CM-01 |
+| No outbound filter anywhere (`policy_out: ACCEPT` on pve; CT nftables has only an input chain) | `ansible/host.yml:812`; `nftables.conf.j2:7-8` | A compromised guest can send data anywhere | Low | Accept for now; reconsider with B-25 | R-027 |
 | Logs live on the host they watch | R-035 | — | — | Accepted (R-035) | R-035 |
 
 ## 3. Least-privilege review of identities
@@ -94,13 +94,13 @@
 
 | Identity | Kind | Granted | Needed | Gap | Ref |
 |---|---|---|---|---|---|
-| `phat` (owner) everywhere | Human, single operator | PVE `Administrator` on `/`, sudo on pve, Authelia group `admins`, GitHub admin | Same: one operator | No separation of duties | `ansible/host.yml:607-609`; R-012 (accepted) |
+| `phat` (owner) everywhere | Human, single operator | PVE `Administrator` on `/`, sudo on pve, Authelia group `admins`, GitHub admin | Same: one operator | No separation of duties | `ansible/host.yml:652-653`; R-012 (accepted) |
 | `root@pam` | Built-in | GUI only, TOTP, SSH off | Break-glass | — | ITGC-AM-01 AM-05 |
 | `root` on CTs 113–116, 118 | Admin login | SSH with either PC key | A sudo user | Direct root login | `ansible/inventory.yml:13-17`; B-28 |
 | `phat` on CT 117 and VM 120 | Admin login | Passwordless sudo | sudo | Key alone = root | `ansible/inventory.yml:41,61-64`; ITGC-AM-01 AM-04 (observation, revisit 2027-02-15) |
 | SSH keys (2, ed25519, one per PC) | Credential | Root or sudo on every guest; phat on pve | Same | Passphrase in rbw, no hardware factor | `group_vars/all/main.yml:40-42`; R-038; B-22 |
-| `tofu@pve!expertbook`, `!fedora` | API tokens, privsep 0 | Role TofuLXC on `/` (incl. `VM.Allocate`, `Datastore.AllocateTemplate`), TofuVM on `/vms/120`, TofuNode (`Sys.AccessNetwork`, template download) on `/nodes/pve`, PVEMappingUser on the two mappings | Same (no `Sys.Modify` since A-11, E-170) | No expiry | `group_vars/all/main.yml:45-71`; `ansible/host.yml:662-749`; accepted at ITGC-AM-01 section 9 |
-| `prometheus@pve!exporter` | API token, privsep 1 | PVEAuditor on `/` | Read-only | — | `ansible/host.yml:752-774`; R-052 |
+| `tofu@pve!expertbook`, `!fedora` | API tokens, privsep 0 | Role TofuLXC on `/` (incl. `VM.Allocate`, `Datastore.AllocateTemplate`), TofuVM on `/vms/120`, TofuNode (`Sys.AccessNetwork`, template download) on `/nodes/pve`, PVEMappingUser on the two mappings | Same (no `Sys.Modify` since A-11, E-170) | No expiry | `group_vars/all/main.yml:45-71`; `ansible/host.yml:656-743`; accepted at ITGC-AM-01 section 9 |
+| `prometheus@pve!exporter` | API token, privsep 1 | PVEAuditor on `/` | Read-only | — | `ansible/host.yml:745-773`; R-052 |
 | `alloy` (log shipper, every host) | Service user | Group `systemd-journal`; ACL on pve's pveproxy log | Same | — | `ansible/inventory.yml:9-11`; drift checked by homelab-check |
 | `offsite-backup` (VM 120) | Service user | `CAP_DAC_READ_SEARCH` only, `ProtectSystem=strict`, sandboxed | Same | — | `ansible/roles/offsite_backup/templates/offsite.service.j2:9-29`; E-144 |
 | B2 key on VM 120 | Cloud key | One bucket, "Read and Write" incl. bucket-setting rights | Files only (list, read, write, delete) | Root on VM 120 could change bucket settings, then delete prior versions | R-054; ADR-012; **B-56** (existing), Medium |

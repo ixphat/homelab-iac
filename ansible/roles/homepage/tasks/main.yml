@@ -52,7 +52,7 @@
     src: homepage.env.j2
     dest: "{{ homepage_dir }}/homepage.env"
     mode: "0600"
-  diff: false # keep the secrets out of --diff output
+  diff: false
 
 # Recreates the container when the image or files change
 - name: Start Homepage

@@ -48,7 +48,7 @@
     src: env.j2
     dest: /opt/immich-{{ inst.name }}/.env
     mode: "0600"
-  diff: false # keep the password out of --diff output
+  diff: false
 
 # Settings and login (OIDC client secret inside); readable by the server's uid only
 - name: Immich config of instance {{ inst.name }}
@@ -58,7 +58,7 @@
     owner: root
     group: "{{ inst.uid }}"
     mode: "0640"
-  diff: false # keep the client secret out of --diff output
+  diff: false
   register: immich_config_file
 
 # Recreates containers when the image tags or files change

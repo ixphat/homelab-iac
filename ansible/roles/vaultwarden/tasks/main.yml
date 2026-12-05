@@ -22,7 +22,7 @@
     src: vaultwarden.env.j2
     dest: "{{ vaultwarden_dir }}/vaultwarden.env"
     mode: "0600"
-  diff: false # keep the token hash out of --diff output
+  diff: false
 
 # Recreates the container when the image tag or files change
 - name: Vaultwarden up

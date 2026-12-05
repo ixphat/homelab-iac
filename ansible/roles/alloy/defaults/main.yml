@@ -1,5 +1,5 @@
 # Alloy from apt.grafana.com, pinned via /etc/apt/preferences.d/alloy; bump deliberately, services.yml --tags alloy installs it (ADR-004:
-# newest patch release, not a fresh .0). 1.21.3 checked 2026-11-20, 1.22.0 was a week-old .0
+# newest patch release, not a fresh .0)
 alloy_version: 1.21.3-1
 
 alloy_host_label: "{{ inventory_hostname }}"

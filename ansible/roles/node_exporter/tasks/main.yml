@@ -13,7 +13,7 @@
       # Managed by Ansible (roles/node_exporter)
       ARGS="{{ node_exporter_args | join(' ') }}"
   vars:
-    node_exporter_args: # same file as before, split for line length
+    node_exporter_args:
       - --collector.filesystem.mount-points-exclude=^/(dev|proc|run|sys|media|var/lib/docker/.+|var/lib/containers/storage/.+)($|/)
       - --collector.systemd
       - --collector.systemd.unit-include=.+-(check|backup)\.service # ADR-012: failed check/backup units alert
