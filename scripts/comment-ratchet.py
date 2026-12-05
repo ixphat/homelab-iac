@@ -8,7 +8,8 @@ scripts/comment-ratchet.baseline ("count<TAB>path"). Fails when a file's count i
 or a file missing from it has any; then prints those comments. A count below its baseline only warns.
 A framework reference counts only with a control number (CIS 7.3, NIST PR.AA-01, ISO A.8.9,
 ITGC-CM-01). A directive followed by any other text is an ordinary comment.
-A "shortcut:" comment without a B-nn ID always fails, whatever the baseline.
+Always fails, whatever the baseline: a "shortcut:" comment without a B-nn ID, and a B-, E-, R-, ADR- or
+INC- ID with no row or file in docs/ (RECORDS); an ID held for later (ADR-015) gets its record before code cites it.
 
 --update lowers the baseline to the current counts and drops files at 0; it never raises a line or
 adds a file; only a missing baseline file is created from the current counts. Raising a line is a
@@ -46,6 +47,14 @@ DIRECTIVE = re.compile(
 JINJA = re.compile(r"(?<![{$])\{#")
 SHORTCUT = re.compile(r"shortcut:", re.I)
 BACKLOG = re.compile(r"\bB-\d+")
+REF = re.compile(r"(?<![\w-])(?<![^.]\.)(ADR|INC|[BER])-(\d+)\b")
+RECORDS = (
+    ("B", "docs/cis-ig1-assessment.md", r"^\| *(?:~~)?B-(\d+)(?:~~)? *\|"),
+    ("E", "docs/evidence-log.md", r"^\| *E-(\d+) *\|"),
+    ("R", "docs/risk-register.md", r"^### R-(\d+)$"),
+    ("ADR", "docs/decisions", r"^ADR-(\d+)-"),
+    ("INC", "docs/incidents", r"^INC-(\d+)-"),
+)
 
 
 def comments(path, text):
@@ -112,8 +121,18 @@ def comments(path, text):
             i += 1
 
 
+def known(root):
+    ids = set()
+    for kind, rel, pat in RECORDS:
+        p = Path(root, rel)
+        text = "\n".join(f.name for f in p.iterdir()) if p.is_dir() else p.read_text() if p.is_file() else ""
+        ids |= {(kind, int(m)) for m in re.findall(pat, text, re.M)}
+    return ids
+
+
 def disallowed(root):
     files = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
+    ids = known(root)
     found, hard = {}, []
     for path in filter(None, files):
         p = Path(root, path)
@@ -124,7 +143,10 @@ def disallowed(root):
         except UnicodeDecodeError:
             continue
         found_here = list(comments(path, text))
-        hard += [(path, n, t) for n, t in found_here if SHORTCUT.search(t) and not BACKLOG.search(t)]
+        for n, t in found_here:
+            if SHORTCUT.search(t) and not BACKLOG.search(t):
+                hard.append((path, n, f"shortcut: comment without its B-nn backlog row: {t}"))
+            hard += [(path, n, f"{k}-{v} has no row or file in docs/: {t}") for k, v in REF.findall(t) if (k, int(v)) not in ids]
         bad = [(n, t) for n, t in found_here if not IDS.search(t) and not DIRECTIVE.fullmatch(t)]
         if bad:
             found[path] = bad
@@ -150,9 +172,9 @@ def main():
         bl_path.write_text("".join(f"{c}\t{p}\n" for p, c in sorted(new.items()) if c))
         base = {p: c for p, c in new.items() if c}
     fail = 0
-    for path, n, t in hard:
+    for path, n, msg in hard:
         fail = 1
-        print(f"::error::comment-ratchet: {path}:{n}: shortcut: comment without its B-nn backlog row: {t}")
+        print(f"::error::comment-ratchet: {path}:{n}: {msg}")
     for path in sorted(set(found) | set(base)):
         have, want = len(found.get(path, [])), base.get(path, 0)
         if have > want:

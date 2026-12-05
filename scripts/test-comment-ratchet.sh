@@ -5,8 +5,13 @@ set -uo pipefail
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 rat=$(cd "$(dirname "$0")" && pwd)/comment-ratchet.py
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-mkdir -p "$t/scripts" "$t/docs" "$t/r/templates"
+mkdir -p "$t/scripts" "$t/docs/decisions" "$t/docs/incidents" "$t/r/templates"
 git -C "$t" init -q
+printf '| B-12 | open |\n| ~~B-13~~ | done |\n' > "$t/docs/cis-ig1-assessment.md"
+printf '| E-001 | 2026-01-01 |\n' > "$t/docs/evidence-log.md"
+printf '### R-008\n' > "$t/docs/risk-register.md"
+: > "$t/docs/decisions/ADR-001-x.md"
+: > "$t/docs/incidents/INC-001-x.md"
 # shellcheck disable=SC2016 # E-172: a literal ${#a[@]} the ratchet must not count
 printf '#!/bin/sh\n# why one\necho "a # b" "c \\" # d" http://x/#y ${#a[@]}\n' > "$t/a.sh"
 printf '{# why two #}\n{{#if x}}\n{#\n  B-12: id\n#}\nx: 1 # B-12: id\n' > "$t/r/templates/c.yml.j2"
@@ -68,5 +73,16 @@ want 0 exact-directives -
 printf '# shellcheck is fine here\nx # noqa because prose\n# shellcheck disable=SC2086 # why\n# CKV_AWS_1 prose\n# Managed by Ansible. prose\n# checkov:skip=CKV2_ANSIBLE_1: prose\n# SPDX-License-Identifier: MIT\n' >> "$t/k.sh"
 want 1 directive-with-prose k.sh
 grep -q '^::error::comment-ratchet: k\.sh has 7' "$t/out" || { echo "::error::comment-ratchet: prose next to a directive not counted"; fail=1; }
+printf '7\tk.sh\n' >> "$t/scripts/comment-ratchet.baseline"
+printf '# B-12, B-13, E-001, R-008, ADR-001, INC-001\n# ITGC-CM-01-E3 x\n' > "$t/i.sh"; git -C "$t" add i.sh
+want 0 existing-ids -
+printf '# B-12..B-99: x\n' > "$t/i.sh"
+want 1 range-end-checked i.sh
+grep -q '^::error::comment-ratchet: i\.sh:1: B-99 has no row' "$t/out" || { echo "::error::comment-ratchet: range end B-99 not checked"; fail=1; }
+for id in B-99 B-27 E-133 R-999 ADR-015 INC-999; do
+  printf '# %s: x\n' "$id" > "$t/i.sh"
+  want 1 "missing-$id" i.sh
+  grep -q "^::error::comment-ratchet: i\.sh:1: $id has no row" "$t/out" || { echo "::error::comment-ratchet: $id without a record not named"; fail=1; }
+done
 echo "comment-ratchet fixtures: fail=$fail"
 exit "$fail"
