@@ -87,7 +87,7 @@
   vars:
     live: "{{ adguard_live.content | default('') | b64decode | from_yaml or {} }}"
     desired: "{{ lookup('ansible.builtin.template', 'AdGuardHome.yaml.j2') | from_yaml }}"
-  when: live and live | combine(desired, recursive=True) != live
+  when: live | length > 0 and live | combine(desired, recursive=True) != live
   changed_when: true
   notify: Restart adguardhome
   no_log: true

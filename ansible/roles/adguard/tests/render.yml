@@ -38,11 +38,14 @@
           - conf.dhcp.enabled == false and conf.filtering.safe_search.enabled == false
           - conf.users | length == 1
 
-    - name: No-flap compare, runtime extras are in sync, a changed managed key is not
+    # The drift task's when: per case; a dict-valued guard on no live file fails here (E-174)
+    - name: No-flap compare, no live file and runtime extras are in sync, a changed managed key is not
       ansible.builtin.assert:
         that:
-          - extra | combine(conf, recursive=True) == extra
-          - drift | combine(conf, recursive=True) != drift
+          - (empty | length > 0 and empty | combine(conf, recursive=True) != empty) == false
+          - (extra | length > 0 and extra | combine(conf, recursive=True) != extra) == false
+          - drift | length > 0 and drift | combine(conf, recursive=True) != drift
       vars:
+        empty: "{{ '' | from_yaml or {} }}"
         extra: "{{ conf | combine({'dns': {'cache_size': 4194304}, 'theme': 'auto'}, recursive=True) }}"
         drift: "{{ conf | combine({'filtering': {'safe_search': {'enabled': true}}}, recursive=True) }}"
