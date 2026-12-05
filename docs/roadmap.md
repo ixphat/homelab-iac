@@ -105,10 +105,10 @@ None.
 | quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [backup-policy.md:79](backup-policy.md?plain=1#L79) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [data-inventory.md:3](data-inventory.md?plain=1#L3) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [data-management.md:3](data-management.md?plain=1#L3) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:101](inventory.md?plain=1#L101) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventory.md:102](inventory.md?plain=1#L102) |
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventory.md:28](inventory.md?plain=1#L28) |
-| quarterly | Certificate Transparency (quarterly) | [inventory.md:83](inventory.md?plain=1#L83) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventory.md:95](inventory.md?plain=1#L95) |
+| quarterly | Certificate Transparency (quarterly) | [inventory.md:84](inventory.md?plain=1#L84) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventory.md:96](inventory.md?plain=1#L96) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:26](log-management.md?plain=1#L26) |
 | quarterly | Quarterly re-check | [router-baseline.md:36](router-baseline.md?plain=1#L36) |
 | quarterly | Quarterly restore test (one CT + Vaultwarden) | [runbooks/restore-test.md:1](runbooks/restore-test.md?plain=1#L1) |

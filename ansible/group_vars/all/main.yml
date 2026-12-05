@@ -78,7 +78,7 @@ pve_dir_mappings:
 # Break-glass: false removes every Authelia check from Caddy (docs/incident-response.md)
 authelia_forward_auth: true
 
-# Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and Pi-hole DNS
+# Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy, Pi-hole and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 proxy_domain: ixphat.xyz
 caddy_proxies:
@@ -108,3 +108,7 @@ caddy_proxies:
     backend: https://192.168.1.18:9091
     backend_cert: { host: authelia, path: /etc/authelia/tls.crt } # Caddy trusts only this self-signed cert
     probe: /api/health
+  - name: adguard # AdGuard Home (CT 119, ADR-017), LAN/tailnet only; Authelia in front: it has no 2FA
+    backend: 192.168.1.19:3000
+    probe: /login.html # open without login (E-174)
+    auth: true
