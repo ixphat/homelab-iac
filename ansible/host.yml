@@ -298,6 +298,7 @@
           # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
           # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
           # user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
+          # a self-signed cert (Authelia, Loki relay) expires within 90 days or pve's tailnet cert within 14 (B-79),
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
           # VM 120 has no successful off-site backup in 48 h (ADR-012),
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1).
@@ -337,6 +338,15 @@
           (( $(date +%s) >= $(date -d '2027-11-16 -30 days' +%s) )) && msgs+=("Grafana homepage token expires 2027-11-16: renew it (B-13)")
           # Grafana apt key (pinned in roles/monitoring + roles/alloy) expires 2027-08-22; after refreshing both pins, put the new date here
           (( $(date +%s) >= $(date -d '2027-08-22 -30 days' +%s) )) && msgs+=("Grafana apt key expires 2027-08-22: refresh both pins (B-36)")
+          # B-79: the 10-year self-signed certs, read from their CTs (9091 accepts only Caddy); rotation in docs/runbooks/self-signed-certs.md
+          for c in "$mon:/etc/loki/tls.crt" "{{ 100 + (hostvars['authelia']['ansible_host'].split('.')[-1] | int) }}:/etc/authelia/tls.crt"; do
+            pct exec "${c%%:*}" -- openssl x509 -checkend $((90 * 86400)) -noout -in "${c#*:}" >/dev/null 2>&1 \
+              || msgs+=("CT ${c%%:*}: ${c#*:} expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79)")
+          done
+          # B-79: tailscale serve renews this cert itself, so 14 days left means renewal is broken; it listens only on the tailnet IP
+          ts_cert=$(openssl s_client -connect "$(tailscale ip -4):443" -servername {{ ansible_host }} </dev/null 2>/dev/null || true)
+          openssl x509 -checkend $((14 * 86400)) -noout <<<"$ts_cert" >/dev/null 2>&1 \
+            || msgs+=("{{ ansible_host }}: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79)")
           # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
           # VMs via the guest agent: qm guest exec prints JSON with out-data and exitcode
           vm_out='import json, sys; d = json.load(sys.stdin); print(d.get("out-data", ""), end=""); sys.exit(d.get("exitcode", 1))'

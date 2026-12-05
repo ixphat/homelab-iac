@@ -68,6 +68,8 @@
           - "'/tailnet/-/acl' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/app-backup')"
           - "'offsite_vm=120' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'\"$mon:/etc/loki/tls.crt\" \"118:/etc/authelia/tls.crt\"' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'-servername pve.tail35e118.ts.net' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "\"--exclude '/opt/backups/*/*.tmp'\" in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
           - "'/opt/backups /mnt/immich-camellia' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
           - "'if ! mountpoint -q /mnt/immich-camellia; then' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
