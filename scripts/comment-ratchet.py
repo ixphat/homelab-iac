@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Comment ratchet (E-172): no file may gain a comment that carries no record ID or tool directive.
+
+Counts, per tracked file, the comments that match none of the allowed patterns (record or control ID,
+tool directive, shebang, SPDX, "Managed by Ansible", Renovate "# vX.Y.Z") and compares them with
+scripts/comment-ratchet.baseline ("count<TAB>path"). Fails when a file's count is above its baseline
+or a file missing from it has any; then prints those comments. A count below its baseline only warns.
+
+--update lowers the baseline to the current counts and drops files at 0; it never raises a line or
+adds a file; only a missing baseline file is created from the current counts. Raising a line is a
+hand edit of the baseline, justified in that commit's message.
+
+Limits: one line at a time ('#'/'//' at line start or after a blank, outside quotes); no /* */, heredocs or multi-line strings.
+"""
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+BASELINE = "scripts/comment-ratchet.baseline"
+EXCLUDE = re.compile(
+    r"^docs/|\.md$|(^|/)LICENSE|dashboards-upstream/|software-baseline/|^scripts/comment-ratchet\.baseline$"
+    r"|\.terraform\.lock\.hcl$|\.(png|ico|pem|crt|json|tfstate|sum|mod)$"
+)
+SLASH = re.compile(r"(\.alloy(\.j2)?|\.go|/20auto-upgrades|/52homelab-security)$")
+ALLOWED = re.compile(
+    r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\b(?:CIS|NIST|ISO|ITGC)\b|\bCKV2?_[A-Z]+_\d+"
+    r"|^#!|^(?:#|//)\s*(?:shellcheck|noqa|nosec|checkov:skip|tflint-ignore|type:|pylint:|yamllint|-\*-|SPDX|syntax=)"
+    r"|\bnoqa\b|Managed by Ansible|^#\s*v\d+(?:\.\d+)*$"
+)
+JINJA = re.compile(r"(?<![{$])\{#")
+
+
+def comments(path, text):
+    """Yield (line number, comment text) for every comment in one file."""
+    tok = "//" if SLASH.search("/" + path) else "#"
+    jinja = path.endswith(".j2")
+    full_only = path.endswith(".cases")  # E-172: inline '#' in a .cases command is data
+    in_jinja = False
+    for n, line in enumerate(text.split("\n"), 1):
+        if jinja:
+            if in_jinja:
+                in_jinja = "#}" not in line
+                body = line.split("#}")[0].strip()
+                if body:
+                    yield n, body
+                continue
+            for m in re.finditer(r"(?<![{$])\{#(.*?)#\}", line):
+                yield n, m.group(1).strip()
+            line = re.sub(r"(?<![{$])\{#.*?#\}", "", line)
+            m = JINJA.search(line)
+            if m:
+                in_jinja = True
+                if line[m.end():].strip():
+                    yield n, line[m.end():].strip()
+                continue
+        if full_only:
+            if line.lstrip().startswith("#"):
+                yield n, line.strip()
+            continue
+        quote = None
+        escaped = False
+        for i, c in enumerate(line):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif c == "\\" and quote == '"':
+                    escaped = True
+                elif c == quote:
+                    quote = None
+            elif c in "\"'" and not (c == "'" and i and line[i - 1].isalnum()):
+                quote = c
+            elif line.startswith(tok, i) and (i == 0 or line[i - 1] in " \t"):
+                yield n, line[i:].strip()
+                break
+
+
+def disallowed(root):
+    files = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
+    found = {}
+    for path in filter(None, files):
+        p = Path(root, path)
+        if EXCLUDE.search(path) or not p.is_file():
+            continue
+        try:
+            text = p.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        bad = [(n, t) for n, t in comments(path, text) if not ALLOWED.search(t)]
+        if bad:
+            found[path] = bad
+    return found
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--update", action="store_true", help="lower the baseline to the current counts (never raises)")
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="repo root (default: this repo)")
+    args = ap.parse_args()
+    bl_path = Path(args.root, BASELINE)
+    base = {}
+    if bl_path.exists():
+        for row in bl_path.read_text().splitlines():
+            count, path = row.split("\t")
+            base[path] = int(count)
+    found = disallowed(args.root)
+    if args.update:
+        # E-172: only a missing baseline starts from the current counts
+        new = {p: len(b) for p, b in found.items()} if not bl_path.exists() else {
+            p: min(len(found.get(p, [])), c) for p, c in base.items()}
+        bl_path.write_text("".join(f"{c}\t{p}\n" for p, c in sorted(new.items()) if c))
+        base = {p: c for p, c in new.items() if c}
+    fail = 0
+    for path in sorted(set(found) | set(base)):
+        have, want = len(found.get(path, [])), base.get(path, 0)
+        if have > want:
+            fail = 1
+            print(f"::error::comment-ratchet: {path} has {have} comments without an ID, baseline {want}")
+            for n, t in found[path]:
+                print(f"  {path}:{n}: {t}")
+        elif have < want:
+            print(f"::warning::comment-ratchet: {path} has {have}, baseline {want}: run --update")
+    print(f"comment-ratchet: {sum(map(len, found.values()))} comments without an ID in {len(found)} files; fail={fail}")
+    return fail
+
+
+if __name__ == "__main__":
+    sys.exit(main())

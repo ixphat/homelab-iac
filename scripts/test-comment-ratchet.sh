@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Fixture test for comment-ratchet.py (E-172): added comment fails, removed one passes and lowers the baseline, ID comment passes.
+set -uo pipefail
+# B-73: an inherited GIT_DIR would point the fixture repo at a real one (INC-005)
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+rat=$(cd "$(dirname "$0")" && pwd)/comment-ratchet.py
+t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+mkdir -p "$t/scripts" "$t/docs" "$t/r/templates"
+git -C "$t" init -q
+# shellcheck disable=SC2016 # E-172: a literal ${#a[@]} the ratchet must not count
+printf '#!/bin/sh\n# why one\necho "a # b" "c \\" # d" http://x/#y ${#a[@]}\n' > "$t/a.sh"
+printf '{# why two #}\n{{#if x}}\n{#\n  B-12: id\n#}\nx: 1 # B-12: id\n' > "$t/r/templates/c.yml.j2"
+printf 'A\techo hi # data, not a comment\n' > "$t/x.cases"
+printf '// why three\nx := 1\n' > "$t/g.go"
+printf 'k: v # not counted: docs/ is out of scope\n' > "$t/docs/d.yml"
+printf '1\ta.sh\n1\tg.go\n1\tr/templates/c.yml.j2\n' > "$t/scripts/comment-ratchet.baseline"
+git -C "$t" add -A
+fail=0
+want() {
+  w=$1; n=$2; p=$3; shift 3
+  python3 "$rat" --root "$t" "$@" > "$t/out" 2>&1; g=$?
+  [ "$g" = "$w" ] || { echo "::error::comment-ratchet: $n exit $g, want $w"; cat "$t/out"; fail=1; }
+  [ "$w" = 0 ] || grep -q "^::error::comment-ratchet: $p has" "$t/out" || { echo "::error::comment-ratchet: $n failed without an error line for $p"; fail=1; }
+}
+base() { cat "$t/scripts/comment-ratchet.baseline"; }
+want 0 at-baseline -
+printf '# why four\n' >> "$t/a.sh"
+want 1 added-comment a.sh
+want 1 update-never-raises a.sh --update
+grep -qx '1	a.sh' <(base) || { echo "::error::comment-ratchet: --update raised a.sh"; fail=1; }
+printf '#!/bin/sh\necho ok # CIS 4.1\n' > "$t/a.sh"
+printf '{# why five #}\n' >> "$t/r/templates/c.yml.j2"
+want 1 added-jinja-comment r/templates/c.yml.j2
+printf '{# why two #}\n{{#if x}}\nx: 1 # B-12: id\n' > "$t/r/templates/c.yml.j2"
+want 0 removed-and-id-comment -
+grep -q 'run --update' "$t/out" || { echo "::error::comment-ratchet: no stale-baseline warning"; fail=1; }
+want 0 update-lowers - --update
+grep -q 'a.sh' <(base) && { echo "::error::comment-ratchet: --update kept a.sh at 0"; fail=1; }
+grep -qx '1	r/templates/c.yml.j2' <(base) || { echo "::error::comment-ratchet: --update lost the jinja comment"; fail=1; }
+grep -qx '1	g.go' <(base) || { echo "::error::comment-ratchet: --update lost the // comment"; fail=1; }
+printf '# shellcheck disable=SC2086\n# v1.2.3\n# R-008: never format\n' > "$t/e.sh"; git -C "$t" add e.sh
+want 0 new-file-allowed-only -
+printf '# new why\n' >> "$t/e.sh"
+want 1 new-file-disallowed e.sh
+echo "comment-ratchet fixtures: fail=$fail"
+exit "$fail"

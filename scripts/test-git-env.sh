@@ -11,7 +11,7 @@ git -C "$t/victim" worktree add -q "$t/w" -b w
 snap() { (cd "$t/victim/.git" && find HEAD config config.worktree refs packed-refs worktrees/w/HEAD worktrees/w/config worktrees/w/config.worktree -type f 2>/dev/null | sort | xargs sha256sum); }
 before=$(snap)
 fail=0
-for s in test-vault-encrypted-check.sh test-cm01-guard.sh; do
+for s in test-vault-encrypted-check.sh test-cm01-guard.sh test-comment-ratchet.sh; do
   GIT_DIR="$t/victim/.git/worktrees/w" "$here/$s" >/dev/null 2>&1 || { echo "::error::git-env: $s failed with GIT_DIR set"; fail=1; }
 done
 [ "$(snap)" = "$before" ] || { echo "::error::git-env: the fixture tests changed the repo GIT_DIR points at"; diff <(echo "$before") <(snap); fail=1; }

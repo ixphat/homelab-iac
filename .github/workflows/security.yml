@@ -126,6 +126,8 @@ jobs:
       - run: python3 ../scripts/check-md-links.py # E-167: internal links and anchors in every .md (offline)
       - run: ../scripts/test-gen-repo-tree.sh # E-167: tree generator fixtures
       - run: ../scripts/test-check-md-links.sh # E-167: link checker fixtures
+      - run: python3 ../scripts/comment-ratchet.py # E-172: no file gains a comment without a record ID
+      - run: ../scripts/test-comment-ratchet.sh # E-172: comment ratchet fixtures
       - run: ../scripts/test-git-env.sh # B-73: fixture tests never write to the repo an inherited GIT_DIR names (INC-005)
       - run: ../scripts/test-reviewer-bash.sh # B-71: reviewer subagent's Bash hook allows only read-only commands
       - run: ../scripts/context-size-check.sh # B-72: CLAUDE.md and .claude rules/skills/agents under their size caps
