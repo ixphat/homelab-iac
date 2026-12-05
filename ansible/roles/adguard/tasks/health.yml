@@ -1,0 +1,14 @@
+- name: AdGuard Home is running
+  ansible.builtin.systemd_service:
+    name: adguardhome
+  register: adguard_unit
+  failed_when: adguard_unit.status.ActiveState != 'active'
+
+- name: Local DNS answers
+  ansible.builtin.command: dig +short @127.0.0.1 {{ caddy_proxies[0].name }}.{{ proxy_domain }}
+  register: adguard_dig
+  until: adguard_dig.stdout == adguard_caddy_ip
+  retries: 6
+  delay: 5
+  changed_when: false
+  check_mode: false # read-only, so --check tests it too

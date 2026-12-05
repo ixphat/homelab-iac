@@ -1,0 +1,3 @@
+# Called by update.yml: deploys the pinned release (bump adguard_version + adguard_sha256 first)
+- name: Deploy the pinned AdGuard Home release
+  ansible.builtin.import_tasks: main.yml

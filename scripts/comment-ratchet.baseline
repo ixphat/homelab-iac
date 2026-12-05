@@ -13,6 +13,12 @@
 63	ansible/host.yml
 17	ansible/inventory.yml
 4	ansible/requirements.yml
+1	ansible/roles/adguard/defaults/main.yml
+1	ansible/roles/adguard/handlers/main.yml
+1	ansible/roles/adguard/tasks/health.yml
+7	ansible/roles/adguard/tasks/main.yml
+1	ansible/roles/adguard/tasks/update.yml
+4	ansible/roles/adguard/tests/render.yml
 3	ansible/roles/alloy/defaults/main.yml
 1	ansible/roles/alloy/handlers/main.yml
 19	ansible/roles/alloy/tasks/main.yml

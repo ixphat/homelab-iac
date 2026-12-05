@@ -12,12 +12,12 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 21 |
+| checksum | 22 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 5 |
-| distro | 24 |
+| distro | 25 |
 | unpinned | 4 |
 | version | 21 |
 | version (label; image updated by GitHub) | 1 |
@@ -46,6 +46,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
+| bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/adguard/tasks/main.yml:9` | not deployed | yes: Debian 13 security updates (unattended-upgrades) |
 | alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, pve | unknown |
 | acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:53` | alloy:!pve, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | authelia (apt.authelia.com) | 4.39.28-1 | version | `ansible/roles/authelia/tasks/main.yml:41` | authelia | unknown |
@@ -91,6 +92,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
+| https://github.com/AdguardTeam/AdGuardHome/releases/download/v0.107.80/AdGuardHome_linux_amd64.tar.gz | - | checksum | `ansible/roles/adguard/tasks/main.yml:29` | not deployed | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/alloy/tasks/main.yml:5` | alloy:!pve, pve | unknown |
 | https://www.authelia.com/keys/authelia-security.gpg | - | checksum | `ansible/roles/authelia/tasks/main.yml:13` | authelia | unknown |
 | https://dl.cloudsmith.io/public/caddy/stable/gpg.key | - | checksum | `ansible/roles/caddy/tasks/main.yml:4` | caddy | unknown |
@@ -146,12 +148,12 @@ Supported: `unknown` unless the repo proves it.
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
 | ansible-lint (PyPI, deps unpinned) | 26.11.1 | version | `.github/workflows/security.yml:91` | CI | unknown |
 | ansible-core (PyPI, deps unpinned) | 2.21.6 | version | `.github/workflows/security.yml:92` | CI | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:120` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:199` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:206` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:209` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:241` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:257` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:121` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:200` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:207` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:210` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:242` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:258` | CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.docker | 5.4.1 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

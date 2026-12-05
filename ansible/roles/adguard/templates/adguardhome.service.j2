@@ -1,0 +1,29 @@
+# Managed by Ansible (roles/adguard)
+[Unit]
+Description=AdGuard Home DNS filter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=adguardhome
+Group=adguardhome
+# ADR-017: desired.yaml wins at every start; "+" runs this one step as root
+ExecStartPre=+/usr/bin/install -m 0600 -o adguardhome -g adguardhome /etc/adguardhome/desired.yaml /var/lib/adguardhome/AdGuardHome.yaml
+ExecStart={{ adguard_dir }}/AdGuardHome --no-check-update -c /var/lib/adguardhome/AdGuardHome.yaml -w /var/lib/adguardhome
+WorkingDirectory=/var/lib/adguardhome
+Restart=on-failure
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/adguardhome
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+# AdGuard Home (ADR-017): pinned release, sha256 of AdGuardHome_linux_amd64.tar.gz from checksums.txt; update = bump both, then update.yml
+adguard_version: v0.107.80
+adguard_sha256: 28593bc761d71469abdbc6f39ca42cbed763ec92b63082c729177b037ed51d18
+adguard_dir: /opt/adguardhome/{{ adguard_version }}
+adguard_web_port: 3000 # ADR-017: nftables lets only Caddy connect
+
+# ADR-017: Cloudflare over DoT, same provider as Pi-hole's plain upstreams
+adguard_upstreams: [tls://1.1.1.1, tls://1.0.0.1]
+adguard_bootstrap: [1.1.1.1, 1.0.0.1]
+
+# ADR-017: same as Pi-hole's gravity.db adlist and domainlist (read 2026-12-05): one list, no allow/deny entries
+adguard_filters:
+  - { name: StevenBlack hosts, url: "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts" }
+adguard_user_rules: []
+
+# ADR-017 data minimisation: query log 1 day, statistics (counts only) 30 days; AdGuard writes durations in days
+adguard_querylog_interval: 1d
+adguard_statistics_interval: 30d
+
+# ADR-017: proxied names -> Caddy (template loop over caddy_proxies; dns: false skips one, as in roles/pihole)
+adguard_caddy_ip: "{{ hostvars['caddy']['ansible_host'] }}"
+
+# Secret in vault.yml: vault_adguard_password_hash (bcrypt of the web password, Vaultwarden item in main)

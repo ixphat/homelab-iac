@@ -1,0 +1,61 @@
+# Managed by Ansible (roles/adguard). AdGuard adds its defaults at runtime; keys set here win (ADR-017)
+http:
+  address: 0.0.0.0:{{ adguard_web_port }}
+  session_ttl: 12h
+users:
+  - name: phat
+    password: "{{ vault_adguard_password_hash }}"
+dns:
+  bind_hosts:
+    - 0.0.0.0
+  port: 53
+  upstream_dns: {{ adguard_upstreams | to_json }}
+  bootstrap_dns: {{ adguard_bootstrap | to_json }}
+  fallback_dns: []
+  # E-174: tailnet clients all arrive from CT 113; limit per address, not per /24 (AdGuard default)
+  ratelimit_subnet_len_ipv4: 32
+  ratelimit_whitelist:
+    - {{ hostvars['tailscale']['ansible_host'] }}
+  enable_dnssec: false # E-174: as Pi-hole, so phase 1 answers compare like for like
+  hostsfile_enabled: false # ADR-017: never serve this CT's own /etc/hosts
+querylog:
+  interval: {{ adguard_querylog_interval }}
+  enabled: true
+  file_enabled: true
+statistics:
+  interval: {{ adguard_statistics_interval }}
+  enabled: true
+filters:
+{% for f in adguard_filters %}
+  - enabled: true
+    url: {{ f.url }}
+    name: {{ f.name }}
+    id: {{ loop.index }}
+{% endfor %}
+whitelist_filters: []
+user_rules: {{ adguard_user_rules | to_json }}
+dhcp:
+  enabled: false
+filtering:
+  blocking_mode: null_ip # ADR-017: 0.0.0.0, as Pi-hole
+  safe_search:
+    enabled: false # E-174: Pi-hole rewrites no search engines
+  rewrites:
+{% for p in caddy_proxies if p.dns | default(true) %}
+    - domain: {{ p.name }}.{{ proxy_domain }}
+      answer: {{ adguard_caddy_ip }}
+      enabled: true # E-174: schema 34 writes back false when missing
+{% endfor %}
+  filtering_enabled: true
+  rewrites_enabled: true
+  parental_enabled: false
+  safebrowsing_enabled: false
+  protection_enabled: true
+clients:
+  runtime_sources:
+    whois: false # E-174: no WHOIS lookups of client addresses
+    arp: true
+    rdns: false
+    dhcp: false
+    hosts: false
+schema_version: 34
