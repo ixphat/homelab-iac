@@ -22,7 +22,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152, E-153, E-154, E-156, E-157, E-158, E-159, E-160, E-162, E-170, E-171, E-172, E-173, E-174, E-175 | — | B-36, B-54, B-55, B-60, B-66, B-68, B-78, B-80, B-82, B-85 |
 | 4.2 | Secure config for network infrastructure | 🟡 | [router-baseline](router-baseline.md) | [`ansible/roles/pihole`](../ansible/roles/pihole), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053 | R-032, R-034 | B-25 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
-| 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152, E-156, E-157, E-170, E-171 | R-027 | B-20, B-21, B-67 |
+| 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152, E-156, E-157, E-170, E-171 | R-027 | B-20, B-21, B-67, B-87 |
 | 4.5 | Firewall on end-user devices | ✅ | — | — | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | B-02 |
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111 | R-026, R-034 | B-25, B-28 |
@@ -32,7 +32,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151, E-154, E-159, E-170 | R-024 | B-13, B-28, B-60, B-66 |
 | 6.1 | Access granting process | ✅ | [inventory](inventory.md) | — | E-016, E-134 | — | — |
 | 6.2 | Access revoking process | ✅ | [inventory](inventory.md) | — | E-016, E-035, E-134, E-135 | R-050 | B-52 |
-| 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | — |
+| 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068 | — | B-87 |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134, E-146 | — | B-11 |
 | 6.5 | MFA for administrative access | 🟡 | — | — | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134, E-145 | R-023, R-026 | B-22, B-25, B-59 |
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management](vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153, E-155, E-161, E-162, E-163, E-165, E-167, E-168, E-169, E-170 | — | B-64, B-74, B-76 |
