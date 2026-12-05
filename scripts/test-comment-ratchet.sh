@@ -20,7 +20,7 @@ want() {
   w=$1; n=$2; p=$3; shift 3
   python3 "$rat" --root "$t" "$@" > "$t/out" 2>&1; g=$?
   [ "$g" = "$w" ] || { echo "::error::comment-ratchet: $n exit $g, want $w"; cat "$t/out"; fail=1; }
-  [ "$w" = 0 ] || grep -q "^::error::comment-ratchet: $p has" "$t/out" || { echo "::error::comment-ratchet: $n failed without an error line for $p"; fail=1; }
+  [ "$w" = 0 ] || grep -qE "^::error::comment-ratchet: $p( has|:)" "$t/out" || { echo "::error::comment-ratchet: $n failed without an error line for $p"; fail=1; }
 }
 base() { cat "$t/scripts/comment-ratchet.baseline"; }
 want 0 at-baseline -
@@ -38,9 +38,20 @@ want 0 update-lowers - --update
 grep -q 'a.sh' <(base) && { echo "::error::comment-ratchet: --update kept a.sh at 0"; fail=1; }
 grep -qx '1	r/templates/c.yml.j2' <(base) || { echo "::error::comment-ratchet: --update lost the jinja comment"; fail=1; }
 grep -qx '1	g.go' <(base) || { echo "::error::comment-ratchet: --update lost the // comment"; fail=1; }
-printf '# shellcheck disable=SC2086\n# v1.2.3\n# R-008: never format\n' > "$t/e.sh"; git -C "$t" add e.sh
+printf '# shellcheck disable=SC2086\n# v1.2.3\n# R-008: never format\n# CIS 7.3 x\n# NIST PR.AA-01 x\n# NIST CSF 2.0 GV.OC-01 x\n# ISO A.8.9 x\n# ISO 27001:2022 A.5.15 x\n# ITGC-CM-01 x\n# shortcut: slow path, B-12\n' > "$t/e.sh"; git -C "$t" add e.sh
 want 0 new-file-allowed-only -
 printf '# new why\n' >> "$t/e.sh"
 want 1 new-file-disallowed e.sh
+printf '# shellcheck disable=SC2086\n# see CIS and NIST\n' > "$t/e.sh"
+want 1 bare-framework-name e.sh
+printf '# shortcut: no row, only R-008\n' > "$t/h.sh"; git -C "$t" add h.sh
+printf '5\th.sh\n' >> "$t/scripts/comment-ratchet.baseline"
+rm "$t/e.sh"; git -C "$t" rm -q --cached e.sh
+want 1 shortcut-without-backlog-row h.sh
+grep -q '^::error::comment-ratchet: h\.sh:1: shortcut:' "$t/out" || { echo "::error::comment-ratchet: shortcut rule did not name h.sh:1"; fail=1; }
+printf '# Shortcut: capitalised, only R-008\n' > "$t/h.sh"
+want 1 capitalised-shortcut h.sh
+printf '# shortcut: no row yet, B-12\n' > "$t/h.sh"
+want 0 shortcut-with-backlog-row -
 echo "comment-ratchet fixtures: fail=$fail"
 exit "$fail"

@@ -5,6 +5,8 @@ Counts, per tracked file, the comments that match none of the allowed patterns (
 tool directive, shebang, SPDX, "Managed by Ansible", Renovate "# vX.Y.Z") and compares them with
 scripts/comment-ratchet.baseline ("count<TAB>path"). Fails when a file's count is above its baseline
 or a file missing from it has any; then prints those comments. A count below its baseline only warns.
+A framework reference counts only with a control number (CIS 7.3, NIST PR.AA-01, ISO A.8.9,
+ITGC-CM-01). A "shortcut:" comment without a B-nn ID always fails, whatever the baseline.
 
 --update lowers the baseline to the current counts and drops files at 0; it never raises a line or
 adds a file; only a missing baseline file is created from the current counts. Raising a line is a
@@ -25,11 +27,14 @@ EXCLUDE = re.compile(
 )
 SLASH = re.compile(r"(\.alloy(\.j2)?|\.go|/20auto-upgrades|/52homelab-security)$")
 ALLOWED = re.compile(
-    r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\b(?:CIS|NIST|ISO|ITGC)\b|\bCKV2?_[A-Z]+_\d+"
+    r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\bCKV2?_[A-Z]+_\d+|\bCIS \d+\.\d+|\bNIST(?: CSF(?: 2\.0)?)? [A-Z]{2}\.[A-Z]{2}-\d+"
+    r"|\bISO(?: 27001(?::2022)?)? A\.\d+(?:\.\d+)*|\bITGC-[A-Z]{2}-\d+"
     r"|^#!|^(?:#|//)\s*(?:shellcheck|noqa|nosec|checkov:skip|tflint-ignore|type:|pylint:|yamllint|-\*-|SPDX|syntax=)"
     r"|\bnoqa\b|Managed by Ansible|^#\s*v\d+(?:\.\d+)*$"
 )
 JINJA = re.compile(r"(?<![{$])\{#")
+SHORTCUT = re.compile(r"shortcut:", re.I)
+BACKLOG = re.compile(r"\bB-\d+")
 
 
 def comments(path, text):
@@ -78,7 +83,7 @@ def comments(path, text):
 
 def disallowed(root):
     files = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
-    found = {}
+    found, hard = {}, []
     for path in filter(None, files):
         p = Path(root, path)
         if EXCLUDE.search(path) or not p.is_file():
@@ -87,10 +92,12 @@ def disallowed(root):
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        bad = [(n, t) for n, t in comments(path, text) if not ALLOWED.search(t)]
+        found_here = list(comments(path, text))
+        hard += [(path, n, t) for n, t in found_here if SHORTCUT.search(t) and not BACKLOG.search(t)]
+        bad = [(n, t) for n, t in found_here if not ALLOWED.search(t)]
         if bad:
             found[path] = bad
-    return found
+    return found, hard
 
 
 def main():
@@ -104,7 +111,7 @@ def main():
         for row in bl_path.read_text().splitlines():
             count, path = row.split("\t")
             base[path] = int(count)
-    found = disallowed(args.root)
+    found, hard = disallowed(args.root)
     if args.update:
         # E-172: only a missing baseline starts from the current counts
         new = {p: len(b) for p, b in found.items()} if not bl_path.exists() else {
@@ -112,6 +119,9 @@ def main():
         bl_path.write_text("".join(f"{c}\t{p}\n" for p, c in sorted(new.items()) if c))
         base = {p: c for p, c in new.items() if c}
     fail = 0
+    for path, n, t in hard:
+        fail = 1
+        print(f"::error::comment-ratchet: {path}:{n}: shortcut: comment without its B-nn backlog row: {t}")
     for path in sorted(set(found) | set(base)):
         have, want = len(found.get(path, [])), base.get(path, 0)
         if have > want:

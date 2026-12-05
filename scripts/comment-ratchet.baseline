@@ -2,7 +2,7 @@
 12	.claude/hooks/guard-bash.py
 2	.claude/hooks/reviewer-bash.py
 1	.gitattributes
-21	.github/workflows/security.yml
+22	.github/workflows/security.yml
 2	.gitignore
 2	.gitleaksignore
 2	admin-pc/fedora/rest-server/install.sh
@@ -135,7 +135,7 @@
 4	scripts/build-caddy.sh
 4	scripts/build-gatus.sh
 1	scripts/check-md-links.py
-1	scripts/compliance-sync.py
+2	scripts/compliance-sync.py
 2	scripts/context-size-check.sh
 2	scripts/evidence-index.py
 19	scripts/fedora-pc-hardening.sh
