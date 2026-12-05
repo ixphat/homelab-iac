@@ -12,7 +12,9 @@ ITGC-CM-01). A "shortcut:" comment without a B-nn ID always fails, whatever the 
 adds a file; only a missing baseline file is created from the current counts. Raising a line is a
 hand edit of the baseline, justified in that commit's message.
 
-Limits: one line at a time ('#'/'//' at line start or after a blank, outside quotes); no /* */, heredocs or multi-line strings.
+Comments: '#' or '//' at line start or after a blank, outside quotes; Jinja {#...#} in *.j2 and ansible/**/*.yml;
+/* */ (also Go template {{/* */}}) in BLOCK files; each non-empty line of a multi-line comment counts.
+Limits: heredocs and multi-line strings are not tracked; a '#' line inside one counts.
 """
 import argparse
 import re
@@ -26,6 +28,8 @@ EXCLUDE = re.compile(
     r"|\.terraform\.lock\.hcl$|\.(png|ico|pem|crt|json|tfstate|sum|mod)$"
 )
 SLASH = re.compile(r"(\.alloy(\.j2)?|\.go|/20auto-upgrades|/52homelab-security)$")
+BLOCK = re.compile(r"\.(css|js|go|alloy|tmpl|tf|hcl)(\.j2)?$")
+JINJA_FILE = re.compile(r"\.j2$|^ansible/.*\.yml$")
 ALLOWED = re.compile(
     r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\bCKV2?_[A-Z]+_\d+|\bCIS \d+\.\d+|\bNIST(?: CSF(?: 2\.0)?)? [A-Z]{2}\.[A-Z]{2}-\d+"
     r"|\bISO(?: 27001(?::2022)?)? A\.\d+(?:\.\d+)*|\bITGC-[A-Z]{2}-\d+"
@@ -40,9 +44,10 @@ BACKLOG = re.compile(r"\bB-\d+")
 def comments(path, text):
     """Yield (line number, comment text) for every comment in one file."""
     tok = "//" if SLASH.search("/" + path) else "#"
-    jinja = path.endswith(".j2")
+    jinja = JINJA_FILE.search(path)
+    block = BLOCK.search(path)
     full_only = path.endswith(".cases")  # E-172: inline '#' in a .cases command is data
-    in_jinja = False
+    in_jinja = in_block = False
     for n, line in enumerate(text.split("\n"), 1):
         if jinja:
             if in_jinja:
@@ -64,9 +69,18 @@ def comments(path, text):
             if line.lstrip().startswith("#"):
                 yield n, line.strip()
             continue
+        if in_block:
+            in_block = "*/" not in line
+            body, _, line = line.partition("*/")
+            if body.strip(" *-"):
+                yield n, body.strip(" *-")
+            if in_block:
+                continue
         quote = None
         escaped = False
-        for i, c in enumerate(line):
+        i = 0
+        while i < len(line):
+            c = line[i]
             if quote:
                 if escaped:
                     escaped = False
@@ -76,9 +90,19 @@ def comments(path, text):
                     quote = None
             elif c in "\"'" and not (c == "'" and i and line[i - 1].isalnum()):
                 quote = c
+            elif block and line.startswith("/*", i):
+                end = line.find("*/", i + 2)
+                body = line[i + 2:end if end >= 0 else None].strip(" *-")
+                if body:
+                    yield n, body
+                if end < 0:
+                    in_block = True
+                    break
+                i = end + 1
             elif line.startswith(tok, i) and (i == 0 or line[i - 1] in " \t"):
                 yield n, line[i:].strip()
                 break
+            i += 1
 
 
 def disallowed(root):

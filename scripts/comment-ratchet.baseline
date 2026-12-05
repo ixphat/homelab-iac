@@ -87,6 +87,7 @@
 3	ansible/roles/immich/templates/compose.yml.j2
 1	ansible/roles/immich/templates/env.j2
 8	ansible/roles/monitoring/defaults/main.yml
+2	ansible/roles/monitoring/files/alertmanager-discord.tmpl
 1	ansible/roles/monitoring/files/alertmanager.yml
 6	ansible/roles/monitoring/files/rules.yml
 1	ansible/roles/monitoring/handlers/main.yml

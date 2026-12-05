@@ -53,5 +53,15 @@ printf '# Shortcut: capitalised, only R-008\n' > "$t/h.sh"
 want 1 capitalised-shortcut h.sh
 printf '# shortcut: no row yet, B-12\n' > "$t/h.sh"
 want 0 shortcut-with-backlog-row -
+mkdir -p "$t/ansible"
+printf '{{/* B-12: id\n     why six */}}\nx: "a/*b" /* why seven */\n' > "$t/m.tmpl"
+printf '/* why eight */ a {}\n' > "$t/s.css"
+printf 'x: 1 {# why nine\n  why ten #}\n' > "$t/ansible/p.yml"
+git -C "$t" add m.tmpl s.css ansible/p.yml
+want 1 block-comment-lines m.tmpl
+grep -q '^::error::comment-ratchet: s\.css has 1' "$t/out" || { echo "::error::comment-ratchet: /* */ in s.css not counted"; fail=1; }
+grep -q '^::error::comment-ratchet: ansible/p\.yml has 2' "$t/out" || { echo "::error::comment-ratchet: {# #} in ansible/p.yml not counted per line"; fail=1; }
+printf '2\tm.tmpl\n1\ts.css\n2\tansible/p.yml\n' >> "$t/scripts/comment-ratchet.baseline"
+want 0 block-comment-at-baseline -
 echo "comment-ratchet fixtures: fail=$fail"
 exit "$fail"
