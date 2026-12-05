@@ -175,7 +175,8 @@
   block:
     - name: Relay test timestamp
       ansible.builtin.set_fact:
-        alloy_relay_ts: "{{ (now(utc=true).timestamp() * 1000000000) | int }}"
+        # now(), not now(utc=true): both are naive and .timestamp() assumes local time (R-035)
+        alloy_relay_ts: "{{ (now().timestamp() * 1000000000) | int }}"
 
     - name: Push a test line through the relay
       ansible.builtin.uri:
