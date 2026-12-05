@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Comment ratchet (E-172): no file may gain a comment that carries no record ID or tool directive.
 
-Counts, per tracked file, the comments that match none of the allowed patterns (record or control ID,
-tool directive, shebang, SPDX, "Managed by Ansible", Renovate "# vX.Y.Z") and compares them with
+Counts, per tracked file, the comments that carry no record or control ID (IDS) and are not exactly one
+tool directive in its tool's syntax (DIRECTIVE: shebang, shellcheck, noqa, checkov:skip=CKV..., renovate:,
+gitleaks:allow, "Managed by Ansible" header, Renovate "# vX.Y.Z"), and compares them with
 scripts/comment-ratchet.baseline ("count<TAB>path"). Fails when a file's count is above its baseline
 or a file missing from it has any; then prints those comments. A count below its baseline only warns.
 A framework reference counts only with a control number (CIS 7.3, NIST PR.AA-01, ISO A.8.9,
-ITGC-CM-01). A "shortcut:" comment without a B-nn ID always fails, whatever the baseline.
+ITGC-CM-01). A directive followed by any other text is an ordinary comment.
+A "shortcut:" comment without a B-nn ID always fails, whatever the baseline.
 
 --update lowers the baseline to the current counts and drops files at 0; it never raises a line or
 adds a file; only a missing baseline file is created from the current counts. Raising a line is a
@@ -30,11 +32,16 @@ EXCLUDE = re.compile(
 SLASH = re.compile(r"(\.alloy(\.j2)?|\.go|/20auto-upgrades|/52homelab-security)$")
 BLOCK = re.compile(r"\.(css|js|go|alloy|tmpl|tf|hcl)(\.j2)?$")
 JINJA_FILE = re.compile(r"\.j2$|^ansible/.*\.yml$")
-ALLOWED = re.compile(
-    r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\bCKV2?_[A-Z]+_\d+|\bCIS \d+\.\d+|\bNIST(?: CSF(?: 2\.0)?)? [A-Z]{2}\.[A-Z]{2}-\d+"
+IDS = re.compile(
+    r"\b(?:ADR|INC|CM|HL|[EBRAF])-\d+|\bCIS \d+\.\d+|\bNIST(?: CSF(?: 2\.0)?)? [A-Z]{2}\.[A-Z]{2}-\d+"
     r"|\bISO(?: 27001(?::2022)?)? A\.\d+(?:\.\d+)*|\bITGC-[A-Z]{2}-\d+"
-    r"|^#!|^(?:#|//)\s*(?:shellcheck|noqa|nosec|checkov:skip|tflint-ignore|type:|pylint:|yamllint|-\*-|SPDX|syntax=)"
-    r"|\bnoqa\b|Managed by Ansible|^#\s*v\d+(?:\.\d+)*$"
+)
+DIRECTIVE = re.compile(
+    r"#!/[\w/.-]+(?: [\w.-]+)?"
+    r"|(?:#|//)? *(?:shellcheck (?:(?:disable|enable)=SC\d{4}(?:,SC\d{4})*|(?:source|shell)=\S+)"
+    r"|noqa(?:: (?:[A-Z]+\d+(?:, ?[A-Z]+\d+)*|[a-z]+(?:-[a-z]+)*(?:\[[a-z-]+\])?))?"
+    r"|checkov:skip=CKV2?_[A-Z]+_\d+|renovate: datasource=[\w-]+ depName=\S+(?: (?:packageName|versioning|extractVersion|registryUrl)=\S+)*|gitleaks:allow"
+    r"|v\d+(?:\.\d+)*|Managed by Ansible(?: \(roles/\w+\))?\.?)"
 )
 JINJA = re.compile(r"(?<![{$])\{#")
 SHORTCUT = re.compile(r"shortcut:", re.I)
@@ -118,7 +125,7 @@ def disallowed(root):
             continue
         found_here = list(comments(path, text))
         hard += [(path, n, t) for n, t in found_here if SHORTCUT.search(t) and not BACKLOG.search(t)]
-        bad = [(n, t) for n, t in found_here if not ALLOWED.search(t)]
+        bad = [(n, t) for n, t in found_here if not IDS.search(t) and not DIRECTIVE.fullmatch(t)]
         if bad:
             found[path] = bad
     return found, hard

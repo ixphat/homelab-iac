@@ -63,5 +63,10 @@ grep -q '^::error::comment-ratchet: s\.css has 1' "$t/out" || { echo "::error::c
 grep -q '^::error::comment-ratchet: ansible/p\.yml has 2' "$t/out" || { echo "::error::comment-ratchet: {# #} in ansible/p.yml not counted per line"; fail=1; }
 printf '2\tm.tmpl\n1\ts.css\n2\tansible/p.yml\n' >> "$t/scripts/comment-ratchet.baseline"
 want 0 block-comment-at-baseline -
+printf '#!/usr/bin/env bash\n# shellcheck disable=SC2086,SC2016\n# shellcheck source=/dev/null\nx # noqa: S310\n# noqa: jinja[invalid]\n# checkov:skip=CKV2_ANSIBLE_1\n# renovate: datasource=docker depName=caddy\nx # gitleaks:allow\n# v1.2.3\n# Managed by Ansible (roles/x)\n' > "$t/k.sh"; git -C "$t" add k.sh
+want 0 exact-directives -
+printf '# shellcheck is fine here\nx # noqa because prose\n# shellcheck disable=SC2086 # why\n# CKV_AWS_1 prose\n# Managed by Ansible. prose\n# checkov:skip=CKV2_ANSIBLE_1: prose\n# SPDX-License-Identifier: MIT\n' >> "$t/k.sh"
+want 1 directive-with-prose k.sh
+grep -q '^::error::comment-ratchet: k\.sh has 7' "$t/out" || { echo "::error::comment-ratchet: prose next to a directive not counted"; fail=1; }
 echo "comment-ratchet fixtures: fail=$fail"
 exit "$fail"
