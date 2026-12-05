@@ -135,7 +135,7 @@
       "id": 2,
       "type": "stat",
       "title": "Log alerts",
-      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord (LogsMissing only after 15 more min).",
+      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord (LogsMissing only after 15 more min, SecurityUpdateMissing after 24 more hours).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -186,6 +186,26 @@
           "legendFormat": "LogsMissing",
           "queryType": "instant",
           "refId": "D"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host) (count_over_time({identifier=\"upgrade-result\"} |= \"run FAILED\" [1h])) > 0\n",
+          "legendFormat": "SecurityUpdateFailed",
+          "queryType": "instant",
+          "refId": "E"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pihole\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
+          "legendFormat": "SecurityUpdateMissing",
+          "queryType": "instant",
+          "refId": "F"
         }
       ],
       "fieldConfig": {

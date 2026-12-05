@@ -50,11 +50,11 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Four alerts, valid YAML, Prometheus templates kept, no Jinja left
+    - name: Six alerts, valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
-            == ['AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected']
+            == ['AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -81,6 +81,37 @@
         rule: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
           template_vars={'groups': {'alloy': ['old', 'new', 'never']}}) | from_yaml).groups[0].rules
           | selectattr('alert', 'eq', 'LogsMissing') | first }}"
+
+    - name: SecurityUpdateMissing covers every Alloy host, one absent_over_time each (B-77)
+      ansible.builtin.assert:
+        that:
+          - missing.count('absent_over_time(') == alloy | length
+          - missing.count('or absent_over_time(') == alloy | length - 1
+          - alloy | map('regex_replace', '^', 'absent_over_time({host="')
+            | map('regex_replace', '$', '", identifier="upgrade-result"} |= "run ok" [26h])') | reject('in', missing) | list == []
+      vars:
+        missing: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'SecurityUpdateMissing') | first).expr }}"
+
+    # B-77: both rules as PromQL for promtool (one sample = one verdict line), like LogsMissing above
+    - name: Write the two security update rules, for five test hosts, for promtool
+      ansible.builtin.copy:
+        content: "{{ {'groups': [{'name': 'security-update', 'rules': [failed | combine({'expr': failed_expr}), missing | combine({'expr': missing_expr})]}]}
+          | to_nice_yaml }}"
+        dest: "{{ security_update_out | default('/tmp/security-update-rules.yml') }}"
+        mode: "0644"
+      vars:
+        failed_expr: "{{ failed.expr | replace('{identifier=\"upgrade-result\"} |= \"run FAILED\" [1h]', 'upgrade_failed[1h]') }}"
+        missing_expr: "{{ missing.expr | replace(', identifier=\"upgrade-result\"} |= \"run ok\" [26h]', '}[26h]') | replace('{host=', 'upgrade_ok{host=') }}"
+        rules: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
+          template_vars={'groups': {'alloy': ['daily', 'skip', 'stopped', 'new', 'never']}}) | from_yaml).groups[0].rules }}"
+        failed: "{{ rules | selectattr('alert', 'eq', 'SecurityUpdateFailed') | first }}"
+        missing: "{{ rules | selectattr('alert', 'eq', 'SecurityUpdateMissing') | first }}"
+
+    - name: The translated rules are plain PromQL (no LogQL left)
+      ansible.builtin.assert:
+        that:
+          - "'|=' not in lookup('ansible.builtin.file', security_update_out | default('/tmp/security-update-rules.yml'))"
+          - "'upgrade_failed[1h]' in lookup('ansible.builtin.file', security_update_out | default('/tmp/security-update-rules.yml'))"
 
     - name: Authelia failures count and give the user
       ansible.builtin.assert:

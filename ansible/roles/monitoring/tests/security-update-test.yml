@@ -1,0 +1,59 @@
+# B-77 timing; after tests/loki-rules.yml wrote the rule file: promtool test rules roles/monitoring/tests/security-update-test.yml
+rule_files: [/tmp/security-update-rules.yml]
+evaluation_interval: 1m
+
+tests:
+  - interval: 1h
+    input_series: # B-77: one sample = one verdict line; "never" has none
+      - series: upgrade_ok{host="daily"}
+        values: 1 _x23 1 _x23 1 _x23 1
+      - series: upgrade_ok{host="skip"} # B-77: host off during one 06:00-07:00 window, next run 49 h later
+        values: 1 _x48 1 _x23
+      - series: upgrade_ok{host="stopped"}
+        values: "1"
+      - series: upgrade_ok{host="new"} # B-77: first run 23 h after rollout
+        values: _x23 1 _x23 1 _x23 1
+      - series: upgrade_failed{host="stopped"}
+        values: _x5 1
+    alert_rule_test:
+      - eval_time: 4h
+        alertname: SecurityUpdateFailed
+      - eval_time: 5h10m
+        alertname: SecurityUpdateFailed
+        exp_alerts:
+          - exp_labels: { host: stopped }
+            exp_annotations:
+              title: "Security update failed"
+              summary: "the security update run on stopped failed"
+              action: "journalctl -t upgrade-result and /var/log/unattended-upgrades/ there"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 6h30m # B-77: the line left the 1 h window
+        alertname: SecurityUpdateFailed
+      - eval_time: 23h # B-77: never and new pending, neither for 24 h yet
+        alertname: SecurityUpdateMissing
+      - eval_time: 25h # B-77: new reported at 23 h: quiet; never fires
+        alertname: SecurityUpdateMissing
+        exp_alerts:
+          - &never
+            exp_labels: { host: never }
+            exp_annotations:
+              title: "No good security update run"
+              summary: "no successful security update run on never for 2 days"
+              action: "journalctl -u apt-daily-upgrade and /var/log/unattended-upgrades/ there"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 49h # B-77: stopped pending since 26 h; skip pending too, cleared by its 49 h run
+        alertname: SecurityUpdateMissing
+        exp_alerts: [*never]
+      - eval_time: 51h
+        alertname: SecurityUpdateMissing
+        exp_alerts: &two
+          - *never
+          - exp_labels: { host: stopped }
+            exp_annotations:
+              title: "No good security update run"
+              summary: "no successful security update run on stopped for 2 days"
+              action: "journalctl -u apt-daily-upgrade and /var/log/unattended-upgrades/ there"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 75h # B-77: one missed day (skip) never fired; daily never fired
+        alertname: SecurityUpdateMissing
+        exp_alerts: *two

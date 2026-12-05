@@ -216,6 +216,7 @@ jobs:
       - run: ./promtool check rules roles/monitoring/files/rules.yml
       - run: ./promtool test rules roles/monitoring/tests/rules-test.yml # A-08, A-10
       - run: ./promtool test rules roles/monitoring/tests/logs-missing-test.yml # B-86, rule file from the loki-rules step
+      - run: ./promtool test rules roles/monitoring/tests/security-update-test.yml # B-77, rule file from the loki-rules step
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord
