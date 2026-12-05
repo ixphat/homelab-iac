@@ -12,6 +12,7 @@ None.
 
 | Date | Item | Status | Source |
 |---|---|---|---|
+| after 2026-12-12 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Running since 2026-12-05 20:02 | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
 | due 2026-12-13 | B-66: Part 28 audit remediation (whole-repo audit 2026-11-28, 47 findings A-01..A-47; A-01 and… | Open | [cis-ig1-assessment.md:155](cis-ig1-assessment.md?plain=1#L155) |
 
 ## Later
@@ -82,10 +83,7 @@ None.
 | B-80: Drift detection for Tailscale settings (comment audit 2026-12-05, part 42, E-172):… | Open | [cis-ig1-assessment.md:169](cis-ig1-assessment.md?plain=1#L169) |
 | B-81: Derive third-party apt packages in scripts/software-inventory.py (comment audit… | Open | [cis-ig1-assessment.md:170](cis-ig1-assessment.md?plain=1#L170) |
 | B-82: Trailing-comma removal in scripts/tailscale-policy-check.py (comment audit 2026-12-05,… | Open | [cis-ig1-assessment.md:171](cis-ig1-assessment.md?plain=1#L171) |
-| B-83: AdGuard Home phase 2a, switch (ADR-017, part 43, E-174): add 192.168.1.19:53 for phone… | Open | [cis-ig1-assessment.md:172](cis-ig1-assessment.md?plain=1#L172) |
-| B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Open | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
 | B-85: AdGuard Home phase 2c, remove Pi-hole (ADR-017): unset protection, owner destroys CT… | Open | [cis-ig1-assessment.md:174](cis-ig1-assessment.md?plain=1#L174) |
-| B-86: LogsMissing false alert for a new alloy host (part 44, E-175): the rule had no for:, so… | Open | [cis-ig1-assessment.md:175](cis-ig1-assessment.md?plain=1#L175) |
 | B-87: Phone sign-in at home (part 44, E-176): on home Wi-Fi the iPhone reaches Caddy over the… | Open | [cis-ig1-assessment.md:176](cis-ig1-assessment.md?plain=1#L176) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
