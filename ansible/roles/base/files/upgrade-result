@@ -4,7 +4,8 @@ set -u
 stamp=$(sed -n 's/^[[:space:]]*UPGRADE_STAMP=//p' "${APT_DAILY:-/usr/lib/apt/apt.systemd.daily}")
 start=$(systemctl show --timestamp=unix -P ExecMainStartTimestamp apt-daily-upgrade.service)
 # B-77: apt touches the stamp only after a good run and skips a run when the stamp's day is already today, so stamp day >= start day = ok
-if [[ ${SERVICE_RESULT:-} == success && -n $stamp ]] && day=$(date -r "$stamp" +%F) && [[ ! $day < $(date -d "${start:-now}" +%F) ]]; then
+day=$(date -r "$stamp" +%F 2>/dev/null)
+if [[ ${SERVICE_RESULT:-} == success && -n $day && ! $day < $(date -d "${start:-now}" +%F) ]]; then
   msg="security update run ok" fail=
 else
   msg="security update run FAILED: service ${SERVICE_RESULT:-unknown}, stamp ${day:-unreadable}" fail=/fail

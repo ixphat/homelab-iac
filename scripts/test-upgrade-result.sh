@@ -35,6 +35,7 @@ for tz in Asia/Bangkok UTC; do
       START="$start" HC_CHECK="$hc" HC_PING=https://hc.invalid/k bash "$script" 2>/dev/null
     got=$(cat "$t/log" 2>/dev/null); sent=$(cat "$t/curl" 2>/dev/null)
     [[ $got == "-t upgrade-result security update run $want"* ]] || { echo "::error::upgrade-result ($tz) $name: got '$got'"; fail=1; }
+    [[ -n $stamp && $got == *unreadable* ]] && { echo "::error::upgrade-result ($tz) $name: stamp exists but logged unreadable"; fail=1; }
     [[ $sent == "$ping" ]] || { echo "::error::upgrade-result ($tz) $name: ping '$sent', want '$ping'"; fail=1; }
   done
 done
