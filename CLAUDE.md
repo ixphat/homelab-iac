@@ -12,6 +12,7 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 | CT 116 monitoring | .16 | Prometheus, Alertmanager, Grafana, Loki |
 | CT 117 gatus | .17 | status page |
 | CT 118 authelia | .18 | SSO + MFA |
+| CT 119 adguard | .19 | AdGuard Home, replaces Pi-hole (ADR-017); phase 1: no clients yet |
 | VM 120 docker | .20 | Vaultwarden, Immich ×2, Syncthing, Homepage, ezBookkeeping, off-site backup |
 | router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1; Pi-hole DHCP off) |
 

@@ -12,6 +12,12 @@
     - pihole
     - firewall
 
+- name: AdGuard Home (ADR-017)
+  hosts: adguard
+  roles:
+    - adguard
+    - firewall
+
 - name: Tailscale subnet router
   hosts: tailscale
   roles:

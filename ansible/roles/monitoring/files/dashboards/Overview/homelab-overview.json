@@ -182,7 +182,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[1h])\nor absent_over_time({host=\"pihole\"}[1h])\nor absent_over_time({host=\"tailscale\"}[1h])\nor absent_over_time({host=\"caddy\"}[1h])\nor absent_over_time({host=\"monitoring\"}[1h])\nor absent_over_time({host=\"authelia\"}[1h])\nor absent_over_time({host=\"pve\"}[1h])\nor absent_over_time({host=\"docker\"}[1h])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[1h])\nor absent_over_time({host=\"pihole\"}[1h])\nor absent_over_time({host=\"tailscale\"}[1h])\nor absent_over_time({host=\"caddy\"}[1h])\nor absent_over_time({host=\"monitoring\"}[1h])\nor absent_over_time({host=\"authelia\"}[1h])\nor absent_over_time({host=\"adguard\"}[1h])\nor absent_over_time({host=\"pve\"}[1h])\nor absent_over_time({host=\"docker\"}[1h])\n",
           "legendFormat": "LogsMissing",
           "queryType": "instant",
           "refId": "D"

@@ -49,6 +49,11 @@ all:
           firewall_rules:
             - tcp dport 9091 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # portal + forward_auth, only via Caddy
             - tcp dport 9959 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # metrics, only Prometheus
+        adguard:
+          ansible_host: 192.168.1.19
+          firewall_rules: # ADR-017: same exposure as Pi-hole
+            - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
+            - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy (ADR-017)
     # Log shippers (roles/alloy, ADR-004): add a host here as the B-23 rollout reaches it
     alloy:
       hosts:
@@ -58,6 +63,7 @@ all:
         caddy:
         monitoring:
         authelia:
+        adguard:
         pve: # host.yml (become), not services.yml
         docker: # B-38(1), deployed with B-33 (E-113)
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
