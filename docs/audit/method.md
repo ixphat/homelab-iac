@@ -43,6 +43,12 @@ The skill prints these in the CLAUDE.md command forms (rbw, `scripts/rbw-pve-sud
 3. Give all candidates to the `disprover` subagent in one run; wait until it finishes.
 4. **Confirmed** goes in the findings table with the disprover's severity; **disproved** and **unverified** go in their own sections with its reason. Never drop a candidate silently.
 
+## L4 test candidates
+
+Owner-run, under a signed engagement in the [rules of engagement](../security/rules-of-engagement.md); none run yet.
+
+1. [S-5](security-authelia-2026-12-06.md#unverified) of the Authelia dry run (2026-12-06): from a tailnet device, request an auth site's probe path with `X-Forwarded-For` set to CT 116's address; pass = a redirect to the Authelia login, not 200.
+
 ## L3 mapping
 
 Map to the CIS IG1 safeguard first ([assessment](../cis-ig1-assessment.md)), then to CSF 2.0 and ISO 27001 through the CIS links already used in the [CSF profile](../compliance/nist-csf-2.0-profile.md) and the [SoA](../compliance/iso27001-soa.md) (owner decision 2026-11-23: CIS's links only). Each confirmed finding gets one proposal: a B- row (fix) or an R- row (accept or track) with the next free ID at the time. Proposals stay in the report until the owner says yes.

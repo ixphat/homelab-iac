@@ -49,7 +49,12 @@ Side points the disprover could not settle from the repo: whether Immich's serve
 - S-5: the L4 header test above, at the first L4 engagement.
 - Optional **B-91**: a rotation step for the OIDC signing key in [self-signed-certs.md](../runbooks/self-signed-certs.md) (hygiene from S-2).
 
-None of these is created yet.
+Owner decisions 2026-12-06 (part 48), all approved and created:
+
+- S-1: [R-057](../risk-register.md#r-057), accepted and signed, review 2027-02-15.
+- S-7: Grafana added to [R-050](../risk-register.md#r-050)'s Asset line as a dated update.
+- S-2: [B-91](../cis-ig1-assessment.md#prioritized-backlog), Low, hygiene.
+- S-5: listed as the first L4 test candidate in [method.md](method.md#l4-test-candidates); stays Unverified until that owner-run test.
 
 ## Dry-run notes
 
