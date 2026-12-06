@@ -31,8 +31,17 @@ Same scale as the part 28 audit, so results stay comparable. Scanner CVEs keep t
 The agent runs the CI scanners as pinned in `.github/workflows/security.yml` (gitleaks, checkov, `scripts/policy-check.sh`, ansible-lint, shellcheck, tflint) and reads the latest `image-scan` (grype) job summary with `gh run view`. Host tools are owner-run: download the tool's release, check it against the published checksum or the git tag, and record version and SHA-256 in the report. Raw output goes to a folder outside the repo on the owner's PC (`~/audit-out/<date>/`).
 
 - Lynis (pve; a CT through `pct push` / `pct exec`), as root from a temporary folder: `./lynis audit system --quick --no-colors --report-file /tmp/lynis-report.dat --logfile /tmp/lynis.log`, then remove the folder.
-- docker-bench-security (VM 120), as root from a clone at a tag: `sh docker-bench-security.sh -b -l /tmp/dbs.log` (JSON next to it as `/tmp/dbs.log.json`), then remove the clone.
-- testssl.sh, from the owner's PC: `./testssl.sh --quiet --color 0 --warnings batch --jsonfile <out>.json <url>` for each `*.ixphat.xyz` name in scope and the pve GUI on its tailnet name, port 8006.
+- docker-bench-security (VM 120), as `phat` with sudo, from a `mktemp -d` folder on the VM, the only place it writes: download the pinned tarball, check its SHA-256, run `sudo sh docker-bench-security.sh -b -e check_5_7 -l <tmp>/dbs.log`, print `<tmp>/dbs.log.json` to stdout over the ssh session into `~/audit-out/<date>/`, remove the folder. Check 5.7 (sshd in containers) is excluded because it runs `docker exec … ps` in every container; L2 covers its intent from the compose templates.
+- testssl.sh, from the owner's PC, one target at a time (no `--parallel` or `--mass`): `./testssl.sh --quiet --color 0 --warnings batch --connect-timeout 10 --openssl-timeout 10 --jsonfile <out>.json <target>`. Targets: each `*.ixphat.xyz` name in scope with `--ip 192.168.1.15` (no DNS query); the pve GUI as served, `https://pve.tail35e118.ts.net/` (port 443, `tailscale serve`), and pveproxy behind it on the same name, port 8006 (open only on `tailscale0`, `ansible/host.yml:828`).
+
+### Pinned host tools
+
+Verified 2026-12-06 from the upstream tag; on a bump, verify the same way and replace the row. The owner's commands check the tarball SHA-256 before running it.
+
+| Tool | Version | Source | How verified | SHA-256 of the tag tarball |
+|---|---|---|---|---|
+| docker-bench-security | v1.6.1 (2023-12-20); checks CIS Docker Benchmark 1.6.0 (June 2023, written for Docker Engine 20.10); its JSON still reports `1.6.0` | `https://github.com/docker/docker-bench-security/archive/refs/tags/v1.6.1.tar.gz`, tag commit `ba0b402` | all 15 files match the release's `docker-bench-security.sha256` | `736111db91d5c11808e015d3980c8cb199dce4d03bf35d897e23b7d87cc25844` |
+| testssl.sh | 3.2.5 (2026-11-04) | `https://github.com/testssl/testssl.sh/archive/refs/tags/v3.2.5.tar.gz`, tag `711a07a`, commit `4f17be9` | tag GPG signature good, key `D834 2DA2 F504 1387 E17F 4CA1 4D9C A7F2 E2FA 20B3` (same fingerprint from GitHub's key list for the maintainer and from keyserver.ubuntu.com, valid to 2030-12-12); tarball files equal the signed tag's tree | `23bb53d50ae093b89631e9fff547c087f632bf35f7a3d7dc78dd4ffff56cd779` |
 
 The skill prints these in the CLAUDE.md command forms (rbw, `scripts/rbw-pve-sudo`); the agent never runs ssh, scp or a host tool.
 
