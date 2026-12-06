@@ -605,7 +605,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-050
 **App sessions outlive the Authelia account (CIS 6.2)**
-- **Asset**: ezBookkeeping (finance records) and Immich family and camellia (photos), all logging in through Authelia OIDC
+- **Asset**: ezBookkeeping (finance records) and Immich family and camellia (photos), all logging in through Authelia OIDC. Update 2026-12-06 (audit S-7, ADR-018): Grafana also logs in through Authelia OIDC and is in scope; the lost-admin-PC playbook already signs out its sessions
 - **Threat**: a device with an open app session (phone app, PWA, browser) is lost or stolen, or the Authelia account is disabled after a compromise, and the app session keeps working
 - **Weakness**: after the OIDC login each app issues its own session; disabling the Authelia user or its 5 min / 1 h SSO session does not end it. ezBookkeeping's token lasts 30 days; Immich sessions last until logout. Found in ITGC-AM-01 (AM-02-E2, E-134)
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
