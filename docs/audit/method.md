@@ -32,7 +32,7 @@ The agent runs the CI scanners as pinned in `.github/workflows/security.yml` (gi
 
 - Lynis (pve; a CT through `pct push` / `pct exec`), as root from a temporary folder: `./lynis audit system --quick --no-colors --report-file /tmp/lynis-report.dat --logfile /tmp/lynis.log`, then remove the folder.
 - docker-bench-security (VM 120), as `phat` with sudo, from a `mktemp -d` folder on the VM, the only place it writes: download the pinned tarball, check its SHA-256, run `sudo sh docker-bench-security.sh -b -e check_5_7 -l <tmp>/dbs.log`, print `<tmp>/dbs.log.json` to stdout over the ssh session into `~/audit-out/<date>/`, remove the folder. Check 5.7 (sshd in containers) is excluded because it runs `docker exec … ps` in every container; L2 covers its intent from the compose templates.
-- testssl.sh, from the owner's PC, one target at a time (no `--parallel` or `--mass`): `./testssl.sh --quiet --color 0 --warnings batch --connect-timeout 10 --openssl-timeout 10 --jsonfile <out>.json <target>`. Targets: each `*.ixphat.xyz` name in scope with `--ip 192.168.1.15` (no DNS query); the pve GUI as served, `https://pve.tail35e118.ts.net/` (port 443, `tailscale serve`), and pveproxy behind it on the same name, port 8006 (open only on `tailscale0`, `ansible/host.yml:828`).
+- testssl.sh, from the owner's PC, one target at a time (no `--parallel` or `--mass`): `./testssl.sh --quiet --color 0 --warnings batch --connect-timeout 10 --openssl-timeout 10 --jsonfile <out>.json <target>`. Targets: each `*.ixphat.xyz` name in scope with `--ip 192.168.1.15` (no A-record lookup; testssl still looks up CAA through the PC's resolver); the pve GUI as served, `https://pve.tail35e118.ts.net/` (port 443, `tailscale serve`), and pveproxy behind it on the same name, port 8006 (open only on `tailscale0`, `ansible/host.yml:828`).
 
 ### Pinned host tools
 
@@ -93,4 +93,4 @@ File: `docs/audit/security-<area>-<YYYY-MM-DD>.md`. No secrets or their digests,
 <B-/R- rows to open, one line each; none created yet>
 ```
 
-Finding IDs are local to the report (`S-<n>`); they become B- or R- IDs only when the owner opens the rows.
+Finding IDs are local to the report (`S-<n>`; when one round has several reports, an area prefix such as `DS-<n>` or `TS-<n>`, never a prefix that is already an ID series like A-, B-, E- or R-); they become B- or R- IDs only when the owner opens the rows.
