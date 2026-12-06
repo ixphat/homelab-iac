@@ -78,7 +78,6 @@ None.
 | B-68: protection = true on CT 115 caddy and CT 117 gatus (comment scan 2026-11-29, E-156): VM… | Open | [cis-ig1-assessment.md:157](cis-ig1-assessment.md?plain=1#L157) |
 | B-74: CT 116 DNS resilience (owner accepted 2026-12-04, part 38): CT 116 resolves only through… | Open | [cis-ig1-assessment.md:163](cis-ig1-assessment.md?plain=1#L163) |
 | B-75: Corrupt photos in the Immich library break the nightly 00:00 thumbnail job (26 assets… | Open | [cis-ig1-assessment.md:164](cis-ig1-assessment.md?plain=1#L164) |
-| B-77: Per-package result for pve's unattended upgrades (comment audit 2026-12-05, part 42,… | Open | [cis-ig1-assessment.md:166](cis-ig1-assessment.md?plain=1#L166) |
 | B-78: Rotate the Proxmox discord webhook secret from code (comment audit 2026-12-05, part 42,… | Open | [cis-ig1-assessment.md:167](cis-ig1-assessment.md?plain=1#L167) |
 | B-80: Drift detection for Tailscale settings (comment audit 2026-12-05, part 42, E-172):… | Open | [cis-ig1-assessment.md:169](cis-ig1-assessment.md?plain=1#L169) |
 | B-81: Derive third-party apt packages in scripts/software-inventory.py (comment audit… | Open | [cis-ig1-assessment.md:170](cis-ig1-assessment.md?plain=1#L170) |
