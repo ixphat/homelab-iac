@@ -13,7 +13,6 @@ None.
 | Date | Item | Status | Source |
 |---|---|---|---|
 | after 2026-12-12 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Running since 2026-12-05 20:02 | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
-| due 2026-12-13 | B-66: Part 28 audit remediation (whole-repo audit 2026-11-28, 47 findings A-01..A-47; A-01 and… | Open | [cis-ig1-assessment.md:155](cis-ig1-assessment.md?plain=1#L155) |
 
 ## Later
 
