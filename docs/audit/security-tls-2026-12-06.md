@@ -14,4 +14,4 @@ Round part 49 of the [audit method](method.md) (ADR-018): L1 testssl.sh, L2 revi
 | Rollback | None needed (no state change); a service that stops answering: rules of engagement section 6 |
 | Raw output | `~/audit-out/<date>/` on the ExpertBook, deleted once the owner accepts this report |
 
-Sign-off: Phat (owner) ______________________ Date and time ____________
+Sign-off: Phat (owner), entered by the agent on the owner's one-time written instruction in chat. Date and time 2026-12-06 14:04 +07
