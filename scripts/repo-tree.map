@@ -19,6 +19,7 @@ docs/compliance/ | NIST CSF 2.0 profile, ISO 27001 SoA, policy as code
 docs/decisions/ | architecture decision records (ADR-IDs)
 docs/incidents/ | incident reports (INC-IDs)
 docs/audit/ | ITGC audit reports
+docs/security/ | rules of engagement for in-lab security tests
 docs/assets/ | architecture diagram source (D2) and rendered SVG
 docs/runbooks/ | standing runbooks
 docs/archive/ | finished one-off runbooks

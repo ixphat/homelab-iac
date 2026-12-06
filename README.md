@@ -63,6 +63,7 @@ docs/                    policies, risk register, evidence, decisions
   decisions/             architecture decision records (ADR-IDs)
   incidents/             incident reports (INC-IDs)
   audit/                 ITGC audit reports
+  security/              rules of engagement for in-lab security tests
   assets/                architecture diagram source (D2) and rendered SVG
   runbooks/              standing runbooks
   archive/               finished one-off runbooks
