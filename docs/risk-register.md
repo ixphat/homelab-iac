@@ -77,6 +77,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
 | [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
+| [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -682,6 +683,17 @@ Signed: Phat (owner), 2026-11-15
 - **Why accepted**: low likelihood and low value of what is exposed; the remaining classical parts (Tailscale control plane, signatures) wait for the vendors
 - **Treatment**: mitigate with B-89, accept the residual (owner decision in chat 2026-12-05, part 46). **Review 2027-02-15** with the register, earlier if Tailscale ships PQ for its control plane, a node is found below 1.106, B-29 puts the rest-server login on the tailnet (ADR-006, not built), or the NIST or CIRG timeline for quantum-relevant attacks moves
 
+### R-057
+**Login lockout of the only user from the tailnet or a guest (CIS 4.1; audit S-1, ADR-018)**
+- **Asset**: the owner's Authelia login, which guards `home` and `adguard` (forward_auth) and the OIDC logins of Grafana, both Immich instances and ezBookkeeping
+- **Threat**: a lost or compromised tailnet device (every tailnet client reaches Caddy as .13, R-006) or a compromised guest that Caddy lets reach `auth.*` (CT 116, CT 117, VM 120; A-28) sends wrong passwords for the owner's username
+- **Weakness**: the only username is public in the repo (`roles/authelia/templates/users.yml.j2`) and regulation bans per user only (5 failures in 15 min, 1 h ban; a ban per IP would lock out every tailnet client, R-006), so the attacker can keep the owner banned, again every hour
+- **Score**: inherent L2 × I2 = 4, residual L1 × I2 = 2 (likelihood: needs a tailnet device or a guest under attacker control; impact: availability only, no data or login gained; pve, Gatus and Vaultwarden are not behind Authelia)
+- **Controls**: AuthFailures and AuthBanned alerts (`roles/monitoring/files/rules.yml`); LAN devices get 403 on `auth.*` (A-28)
+- **Recovery**: `authelia storage bans` on CT 118 lifts a ban at once; if the attack goes on, the break-glass ([incident response](incident-response.md#authelia-down-or-locked-out-break-glass)): `-e authelia_forward_auth=false` reopens `home` and `adguard`, Immich and ezBookkeeping need their password-login flags from its step 2, Grafana its local break-glass `admin` (R-023); then cut off the source (a tailnet device: remove it in Tailscale; a guest: incident response)
+- **Why accepted**: availability only, alerted within minutes, recovery documented; a ban per IP would lock out every tailnet client
+- **Treatment**: accept (owner decision in chat 2026-12-06, part 48; [audit report](audit/security-authelia-2026-12-06.md) S-1), **signed** by the owner 2026-12-06 (addendum at the end). **Review 2027-02-15** with the register, earlier if a second user is added or AuthBanned fires without the owner's own typos
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -791,3 +803,9 @@ Signed: Phat (owner), 2026-11-27
 R-055 (secrets briefly on a process command line, residual L1 × I2 = 2) was added from the part 28 audit (A-25, E-170). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-05
+
+### Addendum 2026-12-06 (login lockout, R-057)
+
+R-057 (login lockout of the only user from the tailnet or a guest, residual L1 × I2 = 2) was added from the first audit with the `/audit` skill (S-1, ADR-018). I have reviewed it with its controls and recovery path and accept its residual risk until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-12-06
