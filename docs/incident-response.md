@@ -107,6 +107,7 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 2. Unlock: in Fedora WSL, from `ansible/`, run `services.yml --limit caddy` with `-e authelia_forward_auth=false` (`--check --diff` first; the diff must only remove the `import authelia` lines). The apps then answer with only their own logins. Tested 2026-11-16 (E-038): Homepage answered with its own sign-in page, and the normal run restored the Authelia check.
    Immich is not behind forward_auth but logs in through Authelia (OIDC). Once password login is off: `services.yml --limit docker` with `-e immich_password_login=true` turns it back on for both instances (recreates their containers). `immich-admin enable-password-login` does not help: Immich reads its settings only from the config file
    ezBookkeeping also logs in through Authelia (OIDC): `services.yml --limit docker` with `-e ezbookkeeping_password_login=true` turns its password login back on (recreates the container)
+   Grafana also logs in through Authelia (OIDC) but keeps its local login form: sign in at grafana.ixphat.xyz as the local `admin` (password-only break-glass from Vaultwarden, R-023); no run needed
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
 
