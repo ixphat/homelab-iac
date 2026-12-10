@@ -112,3 +112,5 @@ caddy_proxies:
     backend: 192.168.1.19:3000
     probe: /login.html # open without login (E-174)
     auth: true
+# Minecraft whitelist, Java profile names (ADR-019): empty = nobody can join
+minecraft_whitelist: [PhatisSus]

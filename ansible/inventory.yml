@@ -75,12 +75,13 @@ all:
       hosts:
         docker:
           ansible_host: 192.168.1.20
-          docker_apps: [vaultwarden, immich, syncthing, ezbookkeeping, homepage] # one role per compose app
+          docker_apps: [vaultwarden, immich, syncthing, ezbookkeeping, homepage, minecraft] # one role per compose app
           # Nightly app backups (<app>/YYYY-MM-DD), sent to the PCs by Syncthing (read-only, via its group)
           backup_dir: /opt/backups
           backup_keep: 14 # days on the VM; the PCs keep all (ignoreDelete)
           backup_gid: "{{ (immich_instances | selectattr('name', 'equalto', 'camellia') | first).uid }}"
           docker_lan_ports: [22000] # Syncthing sync (tcp+udp); all other published ports are Caddy-only
+          docker_tailnet_ports: [25565] # Minecraft (tcp), tailnet only (ADR-019)
           # roles/firewall: host input only; published ports go through DOCKER-USER, not input (B-58)
           firewall_rules:
             - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # node_exporter, only Prometheus

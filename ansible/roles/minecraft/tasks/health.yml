@@ -1,0 +1,9 @@
+# ADR-019: the first start downloads the modpack, so allow 10 min
+- name: Minecraft container is healthy
+  ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Health.Status{{ "}}" }}' minecraft
+  register: minecraft_health
+  until: minecraft_health.stdout == 'healthy'
+  retries: 30
+  delay: 20
+  changed_when: false
+  check_mode: false

@@ -1,6 +1,6 @@
 # Managed by Ansible (roles/docker): DOCKER-USER chain, refilled in one commit (A-30)
-# Published container ports: only Caddy may connect from the LAN, except docker_lan_ports: from the LAN subnet, to this VM's own IP only
-# Source stays the LAN, not .13: home PCs may sync directly, and whether Tailscale's subnet route captures LAN traffic depends on routing
+# Published container ports: only Caddy may connect from the LAN, except docker_lan_ports (LAN subnet) and docker_tailnet_ports (CT 113), to this VM's own IP only
+# docker_lan_ports: source stays the LAN, not .13: home PCs may sync directly, and whether Tailscale's subnet route captures LAN traffic depends on routing
 # Docker skips INPUT/ufw for them; DOCKER-USER runs first (docs.docker.com/engine/network/firewall-iptables)
 *filter
 :DOCKER-USER - [0:0]
@@ -9,6 +9,10 @@
 {% for proto in ['tcp', 'udp'] %}
 -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} -s {{ ansible_facts['default_ipv4']['network'] }}/{{ ansible_facts['default_ipv4']['prefix'] }} -p {{ proto }} -m conntrack --ctorigdst {{ ansible_host }} --ctorigdstport {{ port }} -j ACCEPT
 {% endfor %}
+{% endfor %}
+{# ADR-019: CT 113 is a userspace subnet router, so tailnet clients arrive from its LAN IP #}
+{% for port in docker_tailnet_ports | default([]) %}
+-A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} -s {{ hostvars['tailscale']['ansible_host'] }} -p tcp -m conntrack --ctorigdst {{ ansible_host }} --ctorigdstport {{ port }} -j ACCEPT
 {% endfor %}
 -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} ! -s {{ hostvars['caddy']['ansible_host'] }} -j REJECT
 COMMIT
