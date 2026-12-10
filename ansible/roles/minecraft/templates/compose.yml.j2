@@ -11,6 +11,8 @@ services:
       MODRINTH_MODPACK: {{ minecraft_modpack }}
       MODRINTH_VERSION: {{ minecraft_modpack_version }}
       MODRINTH_LOADER: fabric
+      MODRINTH_EXCLUDE_FILES: subtleeffects # ADR-019: its 1.15.0 server mixin crashes players in water
+      MODRINTH_FORCE_SYNCHRONIZE: "TRUE" # ADR-019: each start re-syncs mods and pack config to the code, removing excluded jars
       VERSION: "{{ minecraft_version }}"
       MEMORY: {{ minecraft_memory }}
       UID: "{{ minecraft_uid }}"
