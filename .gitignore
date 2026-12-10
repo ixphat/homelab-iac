@@ -12,5 +12,7 @@ graphify-out/
 
 .claude/settings.local.json
 
+ansible/.ansible/
+
 # Locally built binaries (scripts/build-caddy.sh, build-gatus.sh); only their SHA-256 is committed
 build/
