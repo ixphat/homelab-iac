@@ -1,2 +1,0 @@
-- name: Apply pinned Minecraft version
-  ansible.builtin.include_tasks: main.yml

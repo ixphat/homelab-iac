@@ -49,7 +49,6 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 ## Off-site copy to Backblaze B2 (ADR-012)
 
 - Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](decisions/ADR-012-offsite-backup-b2.md))
-- Not the Minecraft world (Docker volume `minecraft-data`, outside the backup paths; only VM 120's vzdump holds it, [ADR-019](decisions/ADR-019-minecraft-server.md))
 - Alerts: failed unit (JobFailed, `syncthing-check`), missed run (healthchecks.io `offsite-backup`, `offsite-check`), last good run older than 48 h (`homelab-check`)
 - **Off-site restore test, quarterly** with the restore test: restore the newest Vaultwarden app backup from B2 into a temp folder on VM 120 and compare it with the local copy by SHA-256; first by 2027-02-15 (the first single-file restore is E-142, at rollout)
 
