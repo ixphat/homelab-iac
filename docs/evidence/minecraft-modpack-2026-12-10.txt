@@ -1,0 +1,37 @@
+E-183: Simply Crafted modpack read for ADR-019 (agent, 2026-12-10)
+
+Source: Modrinth API v2, project kzUBL6uf (slug simply-crafted), license MIT, server_side required
+Version: 1.7.0, id B64rjUSw, release 2026-10-10, game 26.2, loader fabric
+mrpack: "Simply Crafted v1.7.0 - 26.2.mrpack", SHA-512 prefix b2e769e7b359e78e (matches the API),
+        SHA-256 8baa518221547123387d295675d97881a7898e6ec1c98e91a62082b5b2082305
+modrinth.index.json dependencies: minecraft 26.2, fabric-loader 0.19.5
+Files: 131 (54 server-side mods, 66 client-only mods, 9 resource packs, 2 shader packs); overrides: config/
+
+Server-side mods (env.server != unsupported):
+Axiom-6.1.3-for-MC26.2.jar, Clumps-fabric-26.2-26.2.1.jar, CreativeCore_FABRIC_v2.14.16_mc26.2.jar,
+DistantHorizons-3.3.3-26.2-fabric-neoforge.jar, EasyAnvils-v26.2.3-mc26.2.x-Fabric.jar,
+ForgeConfigAPIPort-v26.2.1-mc26.2.x-Fabric.jar, Iceberg-26.2-fabric-1.4.2.2.jar, NoChatReports-FABRIC-26.2-v2.20.2.jar,
+PickUpNotifier-v26.2.0-mc26.2.x-Fabric.jar, PrickleMC-fabric-MC26.2-26.2.0.3.jar, PuzzlesLib-v26.2.4-mc26.2.x-Fabric.jar,
+SubtleEffects-fabric-26.2-1.15.0.jar, Terralith_26.2_v2.6.4.jar, VisualWorkbench-v26.2.1-mc26.2.x-Fabric.jar,
+appleskin-fabric-mc26.2-3.0.10.jar, architectury-fabric-21.1.11.jar, baguettelib-26.2-Fabric-2.0.7.jar,
+balm-fabric-26.2-26.2.0.9.jar, betterstats-5.5.6+fn-26.2.jar, carryon-fabric-26.2-2.11.2.jar, cloth-config-26.2.155.jar,
+collective-26.2.0-8.42.jar, controlify-3.5.3+mc26.2-universal.jar, cryingportals-26.2.0-3.0.jar, cyclepaintings-26.2.0-4.4.jar,
+fabric-api-0.161.0+26.2.jar, fabric-language-kotlin-1.14.1+kotlin.2.4.20.jar, ferritecore-9.0.0-fabric.jar,
+fzzy_config-0.7.7+26.2.jar, icepreventscropgrowth-26.2.0-3.7.jar, jamlib-fabric-2.3.1+26.2.x.jar, leafmealone-1.2.0.jar,
+lib-5555ff-v1.1.5.jar, lithium-fabric-0.25.3+mc26.2.jar, lithostitched-1.8.0-fabric-26.2.jar, midnightlib-fabric-1.9.3+26.2.jar,
+mob-heads-v5.1.1.jar, piglinnames-26.2.0-1.5.jar, placeholder-api-3.1.0-beta.1+26.2.jar, polymer-bundled-0.17.5+26.2.jar,
+ridetogether-fabric-1.0.3-26.2.jar, right_click_chest_boat-fabric-26.2-1.0.6.jar, rightclickharvest-fabric-4.6.2+26.2.x.jar,
+shulkerboxtooltip-fabric-5.4.1+26.2.jar, sit-fabric-26.1.1-1.5.1.jar, sound-physics-remastered-fabric-1.5.1+26.2.jar,
+superflatworldnoslimes-26.2.0-3.7.jar, supermartijn642configlib-1.1.8a-fabric-mc26.2.jar, tcdcommons-5.5.6+fn-26.2.jar,
+vanilla-refresh-1.4.31.jar, villagernames-26.2.0-8.7.jar, worldedit-mod-7.4.5.jar, xaeroworldmap-fabric-26.2-1.47.0.jar,
+yet_another_config_lib_v3-3.9.7+26.2-fabric.jar
+
+Performance mods asked for:
+- lithium: in the pack (0.25.3+mc26.2), not added
+- ferritecore: in the pack (9.0.0), not added
+- c2me-fabric (LGPL-3.0-only): 26.2 builds are alpha only (newest 0.4.2-alpha.0.73+26.2, id LUiKaxGQ);
+  skipped, also because the pack's Distant Horizons generates chunks server-side (chunk/threading overlap)
+MODRINTH_PROJECTS: not set
+
+Image: docker.io/itzg/minecraft-server:2026.12.0-java25, digest sha256:a24eddcd8030a3d1debf24ab0a569203838481abf77bcf8225c9ee4254b066b1
+       (Docker Hub tags API, 2026-12-10; same digest as stable-java25 and 2026.12.0)
