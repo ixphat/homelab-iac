@@ -78,6 +78,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
+| [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (not yet signed, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -693,6 +694,16 @@ Signed: Phat (owner), 2026-11-15
 - **Recovery**: `authelia storage bans` on CT 118 lifts a ban at once; if the attack goes on, the break-glass ([incident response](incident-response.md#authelia-down-or-locked-out-break-glass)): `-e authelia_forward_auth=false` reopens `home` and `adguard`, Immich and ezBookkeeping need their password-login flags from its step 2, Grafana its local break-glass `admin` (R-023); then cut off the source (a tailnet device: remove it in Tailscale; a guest: incident response)
 - **Why accepted**: availability only, alerted within minutes, recovery documented; a ban per IP would lock out every tailnet client
 - **Treatment**: accept (owner decision in chat 2026-12-06, part 48; [audit report](audit/security-authelia-2026-12-06.md) S-1), **signed** by the owner 2026-12-06 (addendum at the end). **Review 2027-02-15** with the register, earlier if a second user is added or AuthBanned fires without the owner's own typos
+
+### R-058
+**Docker daemon defaults kept on VM 120 (CIS 4.1, 8.2; CSF PR.PS-01, PR.PS-04; ISO 8.9, 8.15; audit DS-5, DS-6, DS-7, DS-8, part 49, ADR-018)**
+- **Asset**: every app on VM 120 and its data (R-011)
+- **Threat**: a compromised container escapes to the VM through a second fault (kernel or runtime bug); a root process on the VM changes Docker's setup unseen; an owner-planned dockerd restart stops the apps
+- **Weakness**: four CIS Docker Benchmark 1.6.0 recommendations left at Docker's defaults ([audit report](audit/security-docker-2026-12-06.md)): no user-namespace remapping, so root in a container is uid 0 on the VM (2.9, DS-5); no auditd or audit rules for dockerd, containerd, runc, `/etc/docker`, `daemon.json` or the Docker units (1.1.3–1.1.18, DS-6); every container's root filesystem writable (5.13, DS-7); live restore off, so a dockerd restart stops every container (2.15, DS-8)
+- **Score**: inherent L2 × I5 = 10, residual L1 × I4 = 4 (likelihood: an escape needs a compromised container and a second fault; impact: the VM-wide compromise R-011 already carries; DS-6 to DS-8 add only detection and availability gaps)
+- **Controls**: AppArmor, the default seccomp profile, `no-new-privileges` daemon-wide, restricted capabilities, no privileged container, no Docker socket or sensitive host folder in a container (docker-bench 5.2, 5.4–5.6, 5.22, 5.26, 5.32 passed); images pinned by digest; Docker packages held at pinned versions, so dockerd restarts only on a `daemon.json` change; sudo use reaches Loki through Alloy; a `daemon.json` change shows in the next Ansible `--check`
+- **Why accepted**: `userns-remap` changes the ownership of every volume; a read-only root filesystem would not stop persistence, since each app's data volume stays writable; live restore matters only on an owner-planned restart; the residual stays inside R-011
+- **Treatment**: accept, as proposed by the part 49 audit (L3); record opened on the owner's instruction 2026-12-11 (part 50b), **not yet signed**: the owner signs with an addendum at the end. **Review 2027-02-15** with the register, earlier if Docker's defaults change or B-93 finds an image that must run as root
 
 ### Addendum 2026-11-15
 
