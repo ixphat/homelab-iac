@@ -78,7 +78,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
-| [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (not yet signed, review 2027-02-15) |
+| [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -703,7 +703,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I5 = 10, residual L1 × I4 = 4 (likelihood: an escape needs a compromised container and a second fault; impact: the VM-wide compromise R-011 already carries; DS-6 to DS-8 add only detection and availability gaps)
 - **Controls**: AppArmor, the default seccomp profile, `no-new-privileges` daemon-wide, restricted capabilities, no privileged container, no Docker socket or sensitive host folder in a container (docker-bench 5.2, 5.4–5.6, 5.22, 5.26, 5.32 passed); images pinned by digest; Docker packages held at pinned versions, so dockerd restarts only on a `daemon.json` change; sudo use reaches Loki through Alloy; a `daemon.json` change shows in the next Ansible `--check`
 - **Why accepted**: `userns-remap` changes the ownership of every volume; a read-only root filesystem would not stop persistence, since each app's data volume stays writable; live restore matters only on an owner-planned restart; the residual stays inside R-011
-- **Treatment**: accept, as proposed by the part 49 audit (L3); record opened on the owner's instruction 2026-12-11 (part 50b), **not yet signed**: the owner signs with an addendum at the end. **Review 2027-02-15** with the register, earlier if Docker's defaults change or B-93 finds an image that must run as root
+- **Treatment**: accept, as proposed by the part 49 audit (L3); record opened on the owner's instruction 2026-12-11 (part 50b), **signed** by the owner 2026-12-11 (addendum at the end). **Review 2027-02-15** with the register, earlier if Docker's defaults change or B-93 finds an image that must run as root
 
 ### Addendum 2026-11-15
 
@@ -820,3 +820,9 @@ Signed: Phat (owner), 2026-12-05
 R-057 (login lockout of the only user from the tailnet or a guest, residual L1 × I2 = 2) was added from the first audit with the `/audit` skill (S-1, ADR-018). I have reviewed it with its controls and recovery path and accept its residual risk until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-06
+
+### Addendum 2026-12-11 (Docker daemon defaults, R-058)
+
+R-058 (Docker daemon defaults kept on VM 120, residual L1 × I4 = 4) was added from the part 49 audit (DS-5 to DS-8, ADR-018). I have reviewed it with its controls and accept its residual risk until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-12-11
