@@ -76,3 +76,5 @@ Stop at once, note the time, and go to section 6 if any of these happens:
 Each layer 4 engagement adds to its report: targets, techniques, date and time window, and the owner's sign-off before the first test.
 
 Approved for the scope above: Phat (owner), entered by the agent on the owner's one-time written instruction in chat. Date 2026-12-06
+
+Re-signed 2026-12-11 by the owner in person for the scope above; it replaces the agent-entered sign-off for future engagements. Signed: Phat (owner), 2026-12-11
