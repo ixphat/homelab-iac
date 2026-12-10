@@ -54,7 +54,7 @@ None.
 
 ## Proposals for the owner
 
-None created yet; IDs are the next free ones today, after the Docker report's B-92–B-94 and R-058.
+Owner decision 2026-12-11 (part 50b): [B-95](../cis-ig1-assessment.md#prioritized-backlog) created as proposed; the crypto-inventory and R-001 notes below are not yet made.
 
 - **B-95** (TS-1, TS-3): a `header` block in the Caddy wildcard site: `Strict-Transport-Security "max-age=31536000"`, `X-Content-Type-Options nosniff`, `X-Frame-Options SAMEORIGIN` unless an app needs framing (check Homepage and Grafana); apps that set their own headers keep them.
 - **Crypto inventory** (TS-4): add tailscaled's TLS 1.2 CBC-SHA1 suites and the extra hybrid groups to the pve row, with this report as the source.

@@ -57,6 +57,7 @@ The skill prints these in the CLAUDE.md command forms (rbw, `scripts/rbw-pve-sud
 Owner-run, under a signed engagement in the [rules of engagement](../security/rules-of-engagement.md); none run yet.
 
 1. [S-5](security-authelia-2026-12-06.md#unverified) of the Authelia dry run (2026-12-06): from a tailnet device, request an auth site's probe path with `X-Forwarded-For` set to CT 116's address; pass = a redirect to the Authelia login, not 200.
+2. [DS-9](security-docker-2026-12-06.md#unverified) of the part 49 Docker audit (2026-12-06): from a container on VM 120, connect to `192.168.1.20:<published port>`; records whether local or hairpin traffic to published ports bypasses DOCKER-USER with userland-proxy on.
 
 ## L3 mapping
 

@@ -57,7 +57,7 @@ CIS IG1 first; CSF 2.0 and ISO 27001 through the CIS links in the [CSF profile](
 
 ## Proposals for the owner
 
-None created yet; IDs are the next free ones today.
+Owner decision 2026-12-11 (part 50b): all created as proposed, [B-92](../cis-ig1-assessment.md#prioritized-backlog), B-93, B-94 and [R-058](../risk-register.md#r-058) (not yet signed); the image scan's Highs past the SLA became B-96; DS-9 is the second L4 test candidate in [method.md](method.md#l4-test-candidates).
 
 - **B-92** (DS-1): `mem_limit` and `pids_limit` for every compose service, sized from `docker stats` over a week.
 - **B-93** (DS-2, DS-16): run Immich ML, database and redis under their own uids (ML as the instance uid; database and redis not sharing a uid with a host user such as `alloy`) where the images allow it, otherwise record why not; correct `docs/zero-trust-gap-assessment.md:114`.
