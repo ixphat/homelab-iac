@@ -39,7 +39,7 @@ Supported: `unknown` unless the repo proves it.
 | ghcr.io/immich-app/immich-machine-learning | v3.4.2 @sha256:739405742a79 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
 | docker.io/valkey/valkey | 9 @sha256:418652cfb58e | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |
 | ghcr.io/immich-app/postgres | 14-vectorchord0.4.3-pgvectors0.2.0 @sha256:bcf63357191b | digest | `ansible/roles/immich/defaults/main.yml:5` | docker | unknown |
-| docker.io/syncthing/syncthing | 2.1.7 @sha256:2b71da7c0d0a | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
+| docker.io/syncthing/syncthing | 2.2.0 @sha256:49a99e4b6c13 | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
 | docker.io/vaultwarden/server | 1.37.5 @sha256:4fe17f415f90 | digest | `ansible/roles/vaultwarden/defaults/main.yml:2` | docker | unknown |
 
 ## apt packages

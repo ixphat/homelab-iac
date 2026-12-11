@@ -548,6 +548,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: `/bin/syncthing` is statically linked and does not load brotli or libcurl; curl only runs in the compose healthcheck against `127.0.0.1:8384` (Syncthing's own GUI); port 22000 (Syncthing protocol over TLS) is the only LAN-reachable one
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Exit**: bump to the first Syncthing image with the fixed Alpine packages; or re-triage at the December monthly check
+- **Update 2026-12-11** (B-96, [triage](vuln-triage/2026-12-11.md)): exit met in the repo: syncthing 2.2.0 (`49a99e4b6c13…`, released 2026-12-08, has a security fix of its own) is pinned; grype 0.122.1 finds no fixable Critical or High in it, so its `ignore.md` rows are removed. The exception closes when 2.2.0 runs on VM 120, which must be before 2026-12-21
 
 ### R-043
 **Server disks are not encrypted at rest**

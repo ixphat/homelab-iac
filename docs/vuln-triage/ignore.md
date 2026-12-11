@@ -24,15 +24,6 @@ Basis, one of:
 | CVE-2026-34182 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
 | CVE-2026-75803 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
 | CVE-2026-12087 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
-| CVE-2026-111497 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | brotli-libs, KEV |
-| CVE-2026-86411 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-86413 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-86414 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-87861 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-87866 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-92388 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-94265 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
-| CVE-2026-4738 | docker.io/syncthing/syncthing:2.1.7 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-13221 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
 | CVE-2026-42496 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
 | CVE-2026-57433 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
