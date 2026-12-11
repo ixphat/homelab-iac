@@ -34,7 +34,7 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
-| ghcr.io/gethomepage/homepage | v2.8.0 @sha256:019d8f063a72 | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
+| ghcr.io/gethomepage/homepage | v2.9.1 @sha256:62d91aa40aaa | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
 | ghcr.io/immich-app/immich-server | v3.4.2 @sha256:fc880c1bf665 | digest | `ansible/roles/immich/templates/compose.yml.j2:7` | docker | unknown |
 | ghcr.io/immich-app/immich-machine-learning | v3.4.2 @sha256:739405742a79 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
 | docker.io/valkey/valkey | 9 @sha256:418652cfb58e | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |

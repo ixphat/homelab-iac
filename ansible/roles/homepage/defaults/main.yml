@@ -1,5 +1,5 @@
 # Pinned (tag + digest from ghcr.io); bump deliberately, update.yml then pulls it. Releases: github.com/gethomepage/homepage/releases
-homepage_image: ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18
+homepage_image: ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e
 homepage_dir: /opt/homepage # config only (YAML from Ansible), no state: nothing to back up
 homepage_port: 8083 # on the VM's LAN IP; Caddy proxies to it
 homepage_uid: 1104 # own uid; the container starts as root only to drop to it (PUID)
