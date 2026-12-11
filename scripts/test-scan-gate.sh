@@ -23,7 +23,7 @@ cp "$root"/docs/vuln-triage/20*.md "$t/"
 ok=$root/docs/vuln-triage/ignore.md
 link='([2026-11-21](2026-11-21.md))'
 # One N/A row loses its link; every link points to a missing note; an SLA row has no link (allowed)
-python3 - "$ok" "$t" "$link" <<'PY'
+python3 - "$ok" "$t" "$link" <<'PY' || { echo "::error::scan gate: fixture build failed"; exit 1; }
 import sys
 s = open(sys.argv[1]).read(); t = sys.argv[2]; link = sys.argv[3]
 row = next(l for l in s.splitlines() if "| N/A |" in l and link in l)
@@ -32,9 +32,10 @@ open(f"{t}/badlink.md", "w").write(s.replace("(2026-11-21.md)", "(2026-01-01.md)
 # A-38: an R-nnn basis missing from the register; a row expiring within 14 days of AS_OF
 r = next(l for l in s.splitlines() if "| R-0" in l)
 open(f"{t}/norisk.md", "w").write(s.replace(r, r.replace("| R-0", "| R-9", 1), 1))
-open(f"{t}/soon.md", "w").write(s.replace(r, r.replace("| 2026-12-21 |", "| 2026-12-05 |", 1), 1))
-assert "| 2026-12-21 |" in r, "R row date changed: update this fixture"
-assert any("| SLA |" in l and "](" not in l for l in s.splitlines()), "no unlinked SLA row left to test"
+open(f"{t}/soon.md", "w").write(s.replace(r, r.replace("| 2027-02-15 |", "| 2026-12-05 |", 1), 1))
+assert "| 2027-02-15 |" in r, "R row date changed: update this fixture"
+u = next(l for l in s.splitlines() if "| R-0" in l and "](" not in l)
+open(f"{t}/sla.md", "w").write(s.replace(u, u.replace(f"|{u.split('|')[3]}|", "| SLA |", 1), 1))
 PY
 fail=0
 run() { # want-exit ignore-file [grype] [inventory] [text the gate must print]
@@ -44,6 +45,7 @@ run() { # want-exit ignore-file [grype] [inventory] [text the gate must print]
   [ -z "${5:-}" ] || grep -qF "$5" <<<"$err" || { echo "::error::scan gate: no \"$5\" in: $err"; fail=1; }
 }
 run 0 "$ok"
+run 0 "$t/sla.md"
 run 1 "$t/nolink.md"
 run 1 "$t/badlink.md"
 run 1 "$t/norisk.md" "$t/grype" "" "is not in the risk register"

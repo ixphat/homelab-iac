@@ -11,25 +11,19 @@ Basis, one of:
 |---|---|---|---|---|
 | CVE-2026-4738 | docker.io/mayswind/ezbookkeeping:2.2.0 | N/A | 2027-02-15 | zlib `contrib/infback9`, not in libz ([2026-11-21](2026-11-21.md)); re-keyed from 2.1.1 2026-11-30, matched by vulnerability ID only |
 | CVE-2026-4738 | ghcr.io/gethomepage/homepage:v2.8.0 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2026-12-21 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1) |
-| CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2026-12-21 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1) |
+| CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2027-02-15 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1); extended from 2026-12-21 on 2026-12-11 ([2026-12-11](2026-12-11.md)) |
+| CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.2 | R-041 | 2027-02-15 | libopenexr; re-keyed from v3.4.1 2026-11-30, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.2 digest (grype 0.122.1); extended from 2026-12-21 on 2026-12-11 ([2026-12-11](2026-12-11.md)) |
 | GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.2 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here ([2026-11-21](2026-11-21.md)); re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
-| CVE-2026-115557 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-21 | python ssl denylist, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
-| GHSA-82r6-8w77-94w6 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-21 | anyio, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
-| CVE-2026-135736 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28 (not in the 2026-11-21 triage), internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
-| CVE-2026-135743 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | SLA | 2026-12-28 | ffmpeg, first seen 2026-11-28, internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only |
-| CVE-2025-9230 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl, internal |
-| CVE-2025-15467 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |
-| CVE-2026-31789 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |
-| CVE-2026-34182 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |
-| CVE-2026-75803 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | openssl |
-| CVE-2026-12087 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | perl |
-| CVE-2026-13221 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | perl |
-| CVE-2026-42496 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | perl |
-| CVE-2026-57433 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | perl |
-| CVE-2026-8376 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | perl |
-| CVE-2026-33845 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | gnutls |
-| CVE-2026-42010 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | SLA | 2026-12-21 | gnutls |
+| CVE-2026-115557 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | R-059 | 2027-02-15 | python ssl denylist, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only; SLA → R-059 2026-12-11 ([2026-12-11](2026-12-11.md)) |
+| GHSA-82r6-8w77-94w6 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | R-059 | 2027-02-15 | anyio, internal; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only; SLA → R-059 2026-12-11 |
+| CVE-2026-135736 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | R-059 | 2027-02-15 | ffmpeg, first seen 2026-11-28 (not in the 2026-11-21 triage), internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only; SLA → R-059 2026-12-11 |
+| CVE-2026-135743 | ghcr.io/immich-app/immich-machine-learning:v3.4.2 | R-059 | 2027-02-15 | ffmpeg, first seen 2026-11-28, internal 30 days; re-keyed from v3.4.1 2026-11-30, matched by vulnerability ID only; SLA → R-059 2026-12-11 |
+| CVE-2025-9230 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl, internal; SLA → R-059 2026-12-11 ([2026-12-11](2026-12-11.md)) |
+| CVE-2025-15467 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
+| CVE-2026-31789 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
+| CVE-2026-34182 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
+| CVE-2026-75803 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | openssl; SLA → R-059 2026-12-11 |
+| CVE-2026-12087 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
 | CVE-2026-111497 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | brotli-libs, KEV |
 | CVE-2026-86411 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
 | CVE-2026-86413 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
@@ -39,6 +33,12 @@ Basis, one of:
 | CVE-2026-92388 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
 | CVE-2026-94265 | docker.io/syncthing/syncthing:2.1.7 | R-042 | 2026-12-21 | curl |
 | CVE-2026-4738 | docker.io/syncthing/syncthing:2.1.7 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-13221 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
+| CVE-2026-42496 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
+| CVE-2026-57433 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
+| CVE-2026-8376 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
+| CVE-2026-33845 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | gnutls; SLA → R-059 2026-12-11 |
+| CVE-2026-42010 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | gnutls; SLA → R-059 2026-12-11 |
 | CVE-2026-44172 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused (SQLite); Debian fix appeared after the triage ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-49261 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-85746 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | MariaDB server code, unused ([2026-11-21](2026-11-21.md)) |

@@ -14,7 +14,6 @@ None.
 |---|---|---|---|
 | after 2026-12-12 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Running since 2026-12-05 20:02 | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
 | due 2026-12-21 | B-96: Container image Highs past the SLA (audit part 49, E-182; vulnerability management): the… | Open | [cis-ig1-assessment.md:185](cis-ig1-assessment.md?plain=1#L185) |
-| expires 2026-12-21 | R-041: immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (expires 2026-12-21) | [risk-register.md:65](risk-register.md?plain=1#L65) |
 | expires 2026-12-21 | R-042: syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception,… | Accept (expires 2026-12-21) | [risk-register.md:66](risk-register.md?plain=1#L66) |
 
 ## Later
@@ -26,6 +25,8 @@ None.
 | due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:92](cis-ig1-assessment.md?plain=1#L92) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:109](cis-ig1-assessment.md?plain=1#L109) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
+| expires 2027-02-15 | R-041: immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (expires 2027-02-15; extension not yet signed) | [risk-register.md:65](risk-register.md?plain=1#L65) |
+| expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (expires 2027-02-15; not yet signed) | [risk-register.md:82](risk-register.md?plain=1#L82) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
 | expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:103](cis-ig1-assessment.md?plain=1#L103) |
 | first by 2027-01-15 | Follow-up: first DNS-01 renewal with the pinned binary | Not yet run | [decisions/ADR-008-pinned-caddy-build.md:63](decisions/ADR-008-pinned-caddy-build.md?plain=1#L63) |

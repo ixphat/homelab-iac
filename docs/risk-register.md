@@ -62,7 +62,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 | [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
 | [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612), fixed in 2.2.0 (exception, B-32) | 6 | — | Closed 2026-12-04 (E-163) |
-| [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2026-12-21) |
+| [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2027-02-15; extension not yet signed) |
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
@@ -79,6 +79,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
+| [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (expires 2027-02-15; not yet signed) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -536,6 +537,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Exit**: bump to the first Immich release whose image has the fixed libopenexr; or re-triage at the December monthly check
 - **Update 2026-11-30** (E-162, PR #2, owner decision): exception extended to immich-server v3.4.2, same CVEs, same expiry 2026-12-21. Verified read-only: grype 0.122.1 (CI's pinned release) on the pinned v3.4.2 index digest (`fc880c1bf665…`) finds `libopenexr-3-1-30` 3.1.13-2, the same version as v3.4.1, with CVE-2026-42216/42217, fix 3.2.12-1~deb13u1
+- **Update 2026-12-11** (B-96, [triage](vuln-triage/2026-12-11.md)): December re-triage: v3.4.2 is still the newest Immich release and its tag still points at `fc880c1bf665…`, so the fix has not reached an image. Proposed: extend to **2027-02-15** (quarterly review), same controls and score; not yet signed by the owner. If it is not signed by 2026-12-21, its two `ignore.md` rows go back to 2026-12-21
 
 ### R-042
 **syncthing 2.1.7 image has brotli-libs CVE-2026-111497 (CISA KEV) and curl/libcurl criticals, fixed in Alpine but not in a Syncthing image**
@@ -704,6 +706,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: AppArmor, the default seccomp profile, `no-new-privileges` daemon-wide, restricted capabilities, no privileged container, no Docker socket or sensitive host folder in a container (docker-bench 5.2, 5.4–5.6, 5.22, 5.26, 5.32 passed); images pinned by digest; Docker packages held at pinned versions, so dockerd restarts only on a `daemon.json` change; sudo use reaches Loki through Alloy; a `daemon.json` change shows in the next Ansible `--check`
 - **Why accepted**: `userns-remap` changes the ownership of every volume; a read-only root filesystem would not stop persistence, since each app's data volume stays writable; live restore matters only on an owner-planned restart; the residual stays inside R-011
 - **Treatment**: accept, as proposed by the part 49 audit (L3); record opened on the owner's instruction 2026-12-11 (part 50b), **signed** by the owner 2026-12-11 (addendum at the end). **Review 2027-02-15** with the register, earlier if Docker's defaults change or B-93 finds an image that must run as root
+
+### R-059
+**Fixable image CVEs past the SLA with no fixed upstream image (CIS 7.2; CSF ID.RA-08; ISO 8.8; B-96)**
+- **Asset**: the Immich instances (server, machine learning, Postgres), ezBookkeeping and Vaultwarden on VM 120
+- **Threat**: a fixed but unpatched library bug in one of these images is triggered: by an uploaded or imported file (ffmpeg, excelize), a malformed request (multer, starlette), or a man-in-the-middle on an outbound connection (undici, urllib3)
+- **Weakness**: at the 2026-12-11 triage ([note](vuln-triage/2026-12-11.md)), these images are already the newest upstream release and their tags are unchanged, so the fixes need an upstream rebuild: 24 fixable Criticals (16 in `vuln-triage/ignore.md` as R-059, the 2 libopenexr ones under R-041, 6 N/A by the 2026-11-21 triage) and 104 Highs with a fix older than 30 days, plus the starlette KEV CVE-2026-48710 in immich-machine-learning (KEV: 30 days internal, due 2026-12-21; accepted here past that date). Postgres's newer `pgvectors0.3.0` tag fixes none of them; leaving Postgres 14 is B-35 (R-044)
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3 (likelihood: the reachable apps sit behind Authelia login for a single user, the internal images publish no port; impact: one app's container, the VM-wide case stays in R-011)
+- **Controls**: only Caddy reaches the published ports (VM 120 DOCKER-USER); Immich and ezBookkeeping log in through Authelia OIDC with 2FA, Vaultwarden through its own login; immich-machine-learning, Postgres and Valkey publish no port, so only containers of the same compose project reach them (R-044); no Docker socket in a container; images pinned by digest; distro-only findings (apt, dpkg, gnupg) are in tools the containers never run
+- **Treatment**: accept as a vulnerability exception, proposed by the B-96 triage 2026-12-11 (part 51); **not yet signed** by the owner. **Expires 2027-02-15** (quarterly review); re-checked at the January monthly check. If it is not signed by 2026-12-21, its `ignore.md` rows go back to 2026-12-21
+- **Exit**: bump each image to the first upstream release whose scan clears its rows (Immich after v3.4.2, ezBookkeeping after 2.2.0, Vaultwarden after 1.37.5), then drop the rows; or re-decide at expiry
 
 ### Addendum 2026-11-15
 
