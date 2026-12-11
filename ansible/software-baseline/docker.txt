@@ -1,3 +1,4 @@
+apt alloy
 apt apparmor
 apt apt
 apt apt-listchanges
@@ -8,6 +9,7 @@ apt bash
 apt bash-completion
 apt bind9-host
 apt bsdutils
+apt bzip2
 apt ca-certificates
 apt cloud-guest-utils
 apt cloud-init
@@ -99,6 +101,7 @@ apt ncurses-base
 apt ncurses-bin
 apt netbase
 apt netplan.io
+apt nftables
 apt openssh-server
 apt openssl
 apt openssl-provider-legacy
@@ -146,6 +149,7 @@ container immich-family-immich-server-1
 container immich-family-redis-1
 container syncthing
 container vaultwarden
+service alloy.service
 service apparmor
 service cloud-config
 service cloud-final
@@ -161,7 +165,6 @@ service prometheus-node-exporter
 service prometheus-node-exporter.service
 service qemu-guest-agent
 service qemu-guest-agent.service
-service serial-getty@ttyS0.service
 service ssh
 service ssh.service
 service systemd-journald.service
