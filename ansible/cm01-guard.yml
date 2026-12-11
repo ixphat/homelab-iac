@@ -1,6 +1,6 @@
 # ITGC-CM-01, preventive: imported first by host.yml, services.yml, update.yml and software-drift.yml.
 # Runs once on the controller (also in --check) and stops the run unless the tree is clean and HEAD == origin/main
-# and the clock is outside the no-touch windows (A-22, docs/backup-policy.md).
+# and the clock is outside the no-touch windows (A-22, docs/policies/backup-policy.md).
 # No git fetch here: compares to the local origin/main ref, so `git pull --ff-only` first; a read-only
 # `git ls-remote` also checks it against GitHub's main, so a stale PC stops too (A-43). CI green stays a manual check.
 # Emergency only: -e cm01_override='<reason>' runs anyway; log it as a CM-01 exception (docs/audit).

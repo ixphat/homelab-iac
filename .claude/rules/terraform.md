@@ -5,7 +5,7 @@ paths:
 
 # OpenTofu (bpg/proxmox)
 
-Human doc: [inventory](../../docs/inventory.md), [ADR-011](../../docs/decisions/ADR-011-no-cd-by-design.md), [risk-register R-022](../../docs/risk-register.md#r-022)
+Human doc: [inventory](../../docs/inventories/asset-inventory.md), [ADR-011](../../docs/decisions/ADR-011-no-cd-by-design.md), [risk-register R-022](../../docs/risk-register.md#r-022)
 
 - The agent runs only `plan` (skill `tofu-plan`); the owner applies from a clean, up-to-date main and commits + pushes terraform.tfstate at once. `tofu init` also needs TF_VAR_state_passphrase (encryption block): `scripts/rbw-tofu init`.
 - Token tofu@pve: role TofuLXC on /, role TofuVM (Cloudinit, HWType; CDROM and GuestAgent.Audit tested unneeded) only on /vms/<id> from `tofu_vm_ids`, role TofuNode (`Sys.AccessNetwork`, template download; no `Sys.Modify`, A-11) on /nodes/pve. A deeper ACL replaces /, so TofuLXC is repeated there. New VM = add its ID to `tofu_vm_ids` and run host.yml first.

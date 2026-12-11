@@ -26,8 +26,8 @@
 
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
-| Every host, guest, app and owner device is listed; software and data have their own inventories | [inventory.md](inventory.md) 1.1, [software-inventory.md](software-inventory.md), [data-inventory.md](data-inventory.md); `ansible/inventory.yml:1-78` | None in the repo. Household and IoT devices are known but not managed (out of scope) | — | — | CIS 1.1, 2.1; CSF ID.AM-01, ID.AM-02 |
-| Network flows are written down | [threat-model.md](threat-model.md) sections 2–3 (TB1–TB8, F1–F8) | Flow list is prose, not checked against the firewall code | Low | None now; re-read at the quarterly review | CSF ID.AM-03 |
+| Every host, guest, app and owner device is listed; software and data have their own inventories | [inventory.md](inventories/asset-inventory.md) 1.1, [software-inventory.md](software-inventory.md), [data-inventory.md](inventories/data-inventory.md); `ansible/inventory.yml:1-78` | None in the repo. Household and IoT devices are known but not managed (out of scope) | — | — | CIS 1.1, 2.1; CSF ID.AM-01, ID.AM-02 |
+| Network flows are written down | [threat-model.md](security/threat-model.md) sections 2–3 (TB1–TB8, F1–F8) | Flow list is prose, not checked against the firewall code | Low | None now; re-read at the quarterly review | CSF ID.AM-03 |
 
 ### Tenet 2: all communication is secured regardless of network location
 
@@ -56,7 +56,7 @@
 |---|---|---|---|---|---|
 | Authelia: `default_policy: deny`; `group:admins` + `two_factor` for every site; OIDC clients use the same rule with PKCE S256 | `configuration.yml.j2:35-47,76-99`; `ansible/roles/authelia/defaults/main.yml:15-36` | Policy uses identity and group only, no device state | Low | Accept: one user, few devices; device posture would need a paid MDM or Tailscale posture integration | CSF PR.AA-05 |
 | Authelia bypass for the probe path of `auth: true` sites, by source IP (CT 116, CT 117), GET/HEAD, exact path | `configuration.yml.j2:38-44`; `group_vars/all/main.yml:97-100` | Trust by IP. Today it covers one path, `home` `/api/healthcheck` (no data). Spoofing .16/.17 on the flat LAN (R-027) reaches only that path | Low | Accept; keep the exact-path rule. Re-check when a new `auth: true` site gets a `probe:` | R-027 |
-| pve firewall lets CT 116 reach 8006 and 9100 from the LAN | `ansible/host.yml:828`; [pve-firewall-plan.md](pve-firewall-plan.md) | A compromised CT 116 reaches the pve login page (still needs password + TOTP) and holds a read-only token | Low | Accept; re-test at the 2027-02-15 review (ITGC-AM-01 section 9) | R-052; CIS 4.4 |
+| pve firewall lets CT 116 reach 8006 and 9100 from the LAN | `ansible/host.yml:828`; [pve-firewall-plan.md](security/pve-firewall-plan.md) | A compromised CT 116 reaches the pve login page (still needs password + TOTP) and holds a read-only token | Low | Accept; re-test at the 2027-02-15 review (ITGC-AM-01 section 9) | R-052; CIS 4.4 |
 | Tailscale device approval, key expiry and posture | E-134 (owner saw key expiry off only on the two servers) | Device approval and posture settings are **not verified (needs owner)**, check N-2 | — | — | CIS 6.4 |
 | Tailscale policy kept in the repo, applied by hand; console `tests` block on save | `docs/tailscale-policy.hujson:1-2,37-42`; ITGC-AM-01 AM-08 (live = repo on 2026-11-27) | No CI check and no drift alert: a console edit is seen only at the next manual compare | Medium | Part of **proposed B-57**: compare the live policy with the repo copy at each quarterly review and keep the result under `docs/evidence/`. A GitOps action is possible but adds a write credential to GitHub Actions (today: none, R-051), so it is not proposed | B-52 |
 
@@ -65,7 +65,7 @@
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
 | Daily `homelab-check` on pve: disks, backups, monitoring health, alloy groups, token expiry, firewall drift (B-43) | `ansible/host.yml:298-461`; E-119 | — | — | — | CIS 8.2; CSF DE.CM-09 |
-| Software drift and versions as code; image scans in CI; unattended security updates | `ansible/software-drift.yml`; [vulnerability-management.md](vulnerability-management.md); `scripts/scan-images.sh` | — | — | — | CIS 7.x; CSF ID.RA-01 |
+| Software drift and versions as code; image scans in CI; unattended security updates | `ansible/software-drift.yml`; [vulnerability-management.md](policies/vulnerability-management.md); `scripts/scan-images.sh` | — | — | — | CIS 7.x; CSF ID.RA-01 |
 | No alert when pve users, tokens, ACLs or any `authorized_keys` file change | ITGC-AM-01 AM-10-E1 | An added credential stays unseen until the quarterly review | Medium | **B-52** (existing): daily access-drift check | B-52; CIS 5.3, 6.2 |
 | Admin PCs' posture is checked at points in time, not continuously | E-009, E-126, E-128 | A PC drifting out of baseline is seen at the next manual run | Low | Accept; rerun `scripts/pc-evidence.sh` / `.ps1` at each quarterly review | R-024, R-028 |
 
@@ -172,4 +172,4 @@ Update 2026-11-28 (E-148): B-58 done. Guest SSH is accepted only from CT 113 (`.
 
 Update 2026-11-28 (E-146): B-57 done. Closed: tenet 3 row "Network access is not per resource" (grants are per device: PCs every LAN port, phone and iPad only Caddy 443 and Pi-hole 53, no `autogroup:member` grant), tenet 4 row "Tailscale device approval, key expiry and posture" for device approval (now on; no device posture stays accepted, as listed under "Accepted without a new item"), identity row "Tailscale members" (same grants), N-1 (live policy equals the repo copy, `diff -B` empty) and N-2 (device approval on). The rows above keep their 2026-11-27 text as the record of the finding.
 
-- 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventory.md#github-third-party-access-review) 5.3).
+- 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventories/asset-inventory.md#github-third-party-access-review) 5.3).

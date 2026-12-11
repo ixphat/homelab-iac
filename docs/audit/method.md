@@ -24,7 +24,7 @@ A finding names the position it needs: **P0** internet, **P1** device on the hom
 | Low | Defence in depth or hardening gap with a narrow precondition |
 | Info | No exposure today; watch item or hygiene |
 
-Same scale as the part 28 audit, so results stay comparable. Scanner CVEs keep the scanner's severity and follow [vulnerability management](../vulnerability-management.md).
+Same scale as the part 28 audit, so results stay comparable. Scanner CVEs keep the scanner's severity and follow [vulnerability management](../policies/vulnerability-management.md).
 
 ## L1 commands
 

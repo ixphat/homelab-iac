@@ -37,7 +37,7 @@ Side points the disprover could not settle from the repo: whether Immich's serve
 
 ## Evidence
 
-- Files read by the agent: the whole role, `Caddyfile.j2:1-70`, `caddy_proxies` in `group_vars/all/main.yml`, `inventory.yml` CT 118 rules, Authelia rules in `roles/monitoring/files/rules.yml`, `docs/crypto-inventory.md`, `docs/risk-register.md` R-050.
+- Files read by the agent: the whole role, `Caddyfile.j2:1-70`, `caddy_proxies` in `group_vars/all/main.yml`, `inventory.yml` CT 118 rules, Authelia rules in `roles/monitoring/files/rules.yml`, `docs/inventories/crypto-inventory.md`, `docs/risk-register.md` R-050.
 - Disprover: draft prompt of `.claude/agents/disprover.md`, run as a read-only subagent because the agent file was not yet written; its verdict lines are summarised above with its `file:line` evidence.
 - No host contact, no scanner run, no secret or vault file read.
 - This round (ADR-018, skill, disprover, rules of engagement, this report) gets its evidence entry after the push, with the commits and CI run.

@@ -1,1 +1,1 @@
-Per-host software baselines for `ansible/software-drift.yml` (CIS 2.3). Written only with `-e software_baseline_write=true` after review; process in [docs/inventory.md](../../docs/inventory.md#23-unauthorized-software-monthly).
+Per-host software baselines for `ansible/software-drift.yml` (CIS 2.3). Written only with `-e software_baseline_write=true` after review; process in [docs/inventories/asset-inventory.md](../../docs/inventories/asset-inventory.md#23-unauthorized-software-monthly).

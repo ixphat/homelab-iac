@@ -2,7 +2,7 @@
 
 - Status: **withdrawn** (owner, 2026-12-10): the server lagged too much in play for long-term use. `roles/minecraft`, `docker_tailnet_ports` and `minecraft_whitelist` removed from the code; removing the container, world volume and image and the DOCKER-USER rule on VM 120 is the owner's next run (recorded in the next evidence entry). The text below is kept as the record of what ran.
 - Was: accepted (owner, 2026-12-10)
-- Related: `roles/minecraft` (removed), `roles/docker` (DOCKER-USER), [backup-policy](../backup-policy.md), ADR-012, CIS 2.2, 4.4, 11.2
+- Related: `roles/minecraft` (removed), `roles/docker` (DOCKER-USER), [backup-policy](../policies/backup-policy.md), ADR-012, CIS 2.2, 4.4, 11.2
 
 - **Decision**: a personal Minecraft Java server as one more compose app on VM 120 (`docker_apps`): `itzg/minecraft-server` pinned by tag + digest, modpack Simply Crafted (Modrinth, MIT) pinned to one version id (`minecraft_modpack_version`), so the server never updates itself and clients install the same version. No extra mods: the pack ships Lithium and FerriteCore; C2ME is alpha-only for MC 26.2 and overlaps with the pack's Distant Horizons chunk generation.
 - **Update 2026-12-10**: Subtle Effects (`SubtleEffects-fabric-26.2-1.15.0.jar`) is excluded on the server (`MODRINTH_EXCLUDE_FILES`): its server mixin threw a ClassCastException (`FirstTickAccessor`) whenever a player touched water, which kicked the player with "Internal server error". Modrinth marks it server-optional; clients keep it. `MODRINTH_FORCE_SYNCHRONIZE` stays on: every start re-syncs mods and the pack's config overrides, so the server matches the code (no hand edits to server config).

@@ -2,7 +2,7 @@
 
 - Status: accepted 2026-11-27 (advisor decisions); deployed 2026-11-27, first backup and restore proven (E-142)
 - Date: 2026-11-27
-- Related: R-009, R-054, ADR-006 (B-09, B-29: Fedora PC copy, unchanged), CIS 11.4, [backup-policy.md](../backup-policy.md), [data-inventory.md](../data-inventory.md)
+- Related: R-009, R-054, ADR-006 (B-09, B-29: Fedora PC copy, unchanged), CIS 11.4, [backup-policy.md](../policies/backup-policy.md), [data-inventory.md](../inventories/data-inventory.md)
 
 ## Context
 
@@ -94,7 +94,7 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 
 - The $0 caps above allow 1 GB of downloads a day. The first USB copy (ADR-013) needs about 5 GB, so it was cut off at 71% (E-143), and any later copy shares that day (00:00–24:00 UTC = 07:00–07:00 Bangkok) with VM 120's 04:30 run.
 - Advisor decision, done by the owner the same day: payment card added to the B2 account; download cap $0.10 a day (11 GB); storage cap stays $0 (10 GB free). The Caps & Alerts page offers no transaction caps. Most it can cost: $0.10 a day, only on days past the free 1 GB (copy days). Caps are hard stops, as the cut-off showed.
-- This replaces "no card, $0 caps" in *Cost* and E-142 for downloads only; the storage rule (decide before 10 GB) is unchanged. Before every USB copy the owner checks Caps & Alerts ([backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
+- This replaces "no card, $0 caps" in *Cost* and E-142 for downloads only; the storage rule (decide before 10 GB) is unchanged. Before every USB copy the owner checks Caps & Alerts ([backup-policy.md](../policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
 - Key scope follow-up: VM 120's key is the B2 UI's bucket-restricted "Read and Write" key; replacing it with a files-only key is B-56 (R-054).
 
 ## Update 2026-11-27 (audit part 12, F-04)

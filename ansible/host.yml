@@ -791,7 +791,7 @@
         tailscale_authkey: "{{ vault_tailscale_pve_authkey }}"
         tailscale_serve: https+insecure://localhost:8006 # pve's self-signed cert, local hop only
 
-    # Firewall (B-10, docs/pve-firewall-plan.md)
+    # Firewall (B-10, docs/security/pve-firewall-plan.md)
     # pmxcfs (/etc/pve) refuses chmod/chown, so copy can't write there: render to /root, then cat
     - name: Firewall config staging folder
       ansible.builtin.file:

@@ -1,6 +1,6 @@
 # Asset and account inventory
 
-Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `ansible/inventory.yml`, which stay the source of truth; this page adds what is not in code. Risks are in the [risk register](risk-register.md). Review quarterly with the risk register; next review **2027-02-15**.
+Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` and `ansible/inventory.yml`, which stay the source of truth; this page adds what is not in code. Risks are in the [risk register](../risk-register.md). Review quarterly with the risk register; next review **2027-02-15**.
 
 ## 1.1 Devices
 
@@ -29,22 +29,22 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 
 1. From pve as root: `nmap -sn -n 192.168.1.0/24` (discovery only, no port scan; install, run, then `apt-get purge -y nmap nmap-common`: purging nmap alone left nmap-common, 2026-11-23). Then router → DHCP client list: every lease must be a device above or a known family device.
 2. `tailscale status` on CT 113 (or the admin console): every machine must be the owner's.
-3. Tailscale policy (B-57): https://login.tailscale.com/admin/acls/file must equal [tailscale-policy.hujson](tailscale-policy.hujson); copy the console text into a file and `diff -B` it with the repo copy (the repo file keeps the console's own layout, so in sync = no output; `-B` skips blank lines the paste adds). Keep the diff output (empty or not) under `docs/evidence/` as `tailscale-policy-<date>.txt`; any difference is a console-only change: put it back as code or revert it.
-4. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](incident-response.md).
+3. Tailscale policy (B-57): https://login.tailscale.com/admin/acls/file must equal [tailscale-policy.hujson](../tailscale-policy.hujson); copy the console text into a file and `diff -B` it with the repo copy (the repo file keeps the console's own layout, so in sync = no output; `-B` skips blank lines the paste adds). Keep the diff output (empty or not) under `docs/evidence/` as `tailscale-policy-<date>.txt`; any difference is a console-only change: put it back as code or revert it.
+4. Unknown device: block it (router MAC filter or remove from the tailnet), then follow [incident-response.md](../incident-response.md).
 
 ## 2.3 Unauthorized software (monthly)
 
-Authorized software = what the code declares ([software-inventory.md](software-inventory.md), generated from the repo) plus the Debian/PVE base system. Done at the monthly check in [vulnerability-management.md](vulnerability-management.md#cadence).
+Authorized software = what the code declares ([software-inventory.md](../software-inventory.md), generated from the repo) plus the Debian/PVE base system. Done at the monthly check in [vulnerability-management.md](../policies/vulnerability-management.md#cadence).
 
 1. From `ansible/`, read-only: `ansible-playbook software-drift.yml` (usual rbw/ssh-agent wrapper, `--check --diff` works the same; no become password needed). Per host it lists manually installed apt packages, running services and, on VM 120, running containers, and fails on any line that differs from `ansible/software-baseline/<host>.txt`.
-2. Each difference is either explained by a commit since the last review (then refresh the baseline: same command without `--check` and with `-e software_baseline_write=true`, which writes only on the admin PC, review `git diff ansible/software-baseline`, commit) or is unauthorized: remove it (as code where possible), or record a time-boxed exception in the [risk register](risk-register.md). Unknown and suspicious = [incident-response.md](incident-response.md).
+2. Each difference is either explained by a commit since the last review (then refresh the baseline: same command without `--check` and with `-e software_baseline_write=true`, which writes only on the admin PC, review `git diff ansible/software-baseline`, commit) or is unauthorized: remove it (as code where possible), or record a time-boxed exception in the [risk register](../risk-register.md). Unknown and suspicious = [incident-response.md](../incident-response.md).
 3. Log the result as one evidence entry (hosts checked, differences, action).
 
 Not covered: the two admin PCs (installed apps are listed only by `scripts/pc-evidence.*`, not compared). First run and baseline: 2026-11-23 (E-101).
 
 ## 5.1 Accounts
 
-Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential** = where the secret lives, by name only: `ops` items are the ten `homelab-*` items read by rbw ([rbw.md](runbooks/rbw.md)), `vault_*` keys are in ansible-vault (`ansible/group_vars/all/vault.yml`), "main vault" = the owner's own Vaultwarden account (item names there are not recorded in the repo: unverified); **Grant / revoke** = where the account is created and removed (process in [6.1](#61-granting-access) and [6.2](#62-revoking-access)).
+Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential** = where the secret lives, by name only: `ops` items are the ten `homelab-*` items read by rbw ([rbw.md](../runbooks/rbw.md)), `vault_*` keys are in ansible-vault (`ansible/group_vars/all/vault.yml`), "main vault" = the owner's own Vaultwarden account (item names there are not recorded in the repo: unverified); **Grant / revoke** = where the account is created and removed (process in [6.1](#61-granting-access) and [6.2](#62-revoking-access)).
 
 | System | Account | Kind | Login | MFA | Credential | Grant / revoke |
 |---|---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | pve | `tofu@pve`, tokens `!expertbook`, `!fedora` | Service (TofuLXC on /, TofuVM on `/vms/<id>`) | API token, one per admin PC (E-055, E-056) | n/a (token) | `homelab-pve-token-expertbook`, `homelab-pve-token-fedora` (`ops`) | `ansible/host.yml` (`tofu_token_ids`); revoke: delete the token in the GUI or `pveum user token remove` |
 | pve | `prometheus@pve!exporter` | Service (PVEAuditor, privsep) | API token | n/a (token) | `vault_pve_exporter_token` | `ansible/host.yml`; revoke as above |
 | CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) | Key + passphrase | `homelab-ssh-*` (`ops`) | OpenTofu seeds keys, `roles/base` keeps them exclusive; revoke = drop the key, run `services.yml` |
-| CT 117 | `phat` | Admin (passwordless sudo, B-28 phase 1, E-111) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | `roles/base` with `base_sudo_user: true` (`ansible/inventory.yml`); revoke as above, or `userdel -r phat` + `/etc/sudoers.d/90-phat` ([ADR-007](decisions/ADR-007-ct-sudo-user.md#rollback)) |
+| CT 117 | `phat` | Admin (passwordless sudo, B-28 phase 1, E-111) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | `roles/base` with `base_sudo_user: true` (`ansible/inventory.yml`); revoke as above, or `userdel -r phat` + `/etc/sudoers.d/90-phat` ([ADR-007](../decisions/ADR-007-ct-sudo-user.md#rollback)) |
 | VM 120 | `phat` | Admin (passwordless sudo) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | cloud-init (`terraform/docker.tf`), `roles/base`; revoke as above |
 | Vaultwarden | owner | User | Master password | TOTP (E-004) | Master password on paper (R-030) | Signups off; created via `/admin` |
 | Vaultwarden | `/admin` | Admin | Admin token | None, off by default (E-014, R-023) | `vault_vaultwarden_admin_token` (argon2 hash) | Off unless `-e vaultwarden_admin_enabled=true` for one run (`roles/vaultwarden`) |
@@ -91,7 +91,7 @@ Self-signup is off everywhere (Vaultwarden, ezBookkeeping, Immich). Only the own
 
 ## 6.2 Revoking access
 
-Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping and Grafana. A lost device follows [incident-response.md](incident-response.md).
+Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping and Grafana. A lost device follows [incident-response.md](../incident-response.md).
 
 ## 5.3 Dormant accounts (quarterly)
 
@@ -112,7 +112,7 @@ Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Ph
 
 Same review, outside GitHub: every `authorized_keys` file (all users, all hosts) and the PVE token list (`pveum user token list`), compared with `phat_ssh_keys` and `host.yml`. PVE tokens have no expiry (accepted, ITGC-AM-01); this list is their control.
 
-Cloudflare API token `caddy-ixphat-dns` (Cloudflare dashboard → API Tokens, names only): still Zone `Read` + DNS `Edit` on `ixphat.xyz` only. No expiry and no IP filter are accepted ([zero trust assessment](zero-trust-gap-assessment.md#6-owner-check-results-2026-11-27-appended) N-3, advisor 2026-11-27); this check is their control.
+Cloudflare API token `caddy-ixphat-dns` (Cloudflare dashboard → API Tokens, names only): still Zone `Read` + DNS `Edit` on `ixphat.xyz` only. No expiry and no IP filter are accepted ([zero trust assessment](../zero-trust-gap-assessment.md#6-owner-check-results-2026-11-27-appended) N-3, advisor 2026-11-27); this check is their control.
 
 Backblaze B2 application keys: the owner runs `scripts/b2-keys.sh list` (typed master key; the web console doesn't list keys made with the v4 API, E-147). Expected exactly `vm120-offsite-backup-files` (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`) and `usb-offline-readonly`, both on the one bucket; anything else is revoked (advisor decision after round 2026-11-28 part 18).
 

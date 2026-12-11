@@ -1,6 +1,6 @@
 # Quarterly restore test (one CT + Vaultwarden)
 
-Proves that a guest and the most critical app data come back from backup, and measures the real restore time (RTO) against the "same day" target in [backup-policy.md](../backup-policy.md#targets). Quarterly, with the secrets recovery test; next due 2027-02-15.
+Proves that a guest and the most critical app data come back from backup, and measures the real restore time (RTO) against the "same day" target in [backup-policy.md](../policies/backup-policy.md#targets). Quarterly, with the secrets recovery test; next due 2027-02-15.
 
 **First run: the first home visit after B-09/B-29** (ADR-006), so part A can restore from the off-site copy and a monitor and keyboard are at pve if a step goes wrong. Until then the method in backup-policy.md (Vaultwarden in a throwaway container) stays the tested path.
 
@@ -34,7 +34,7 @@ CT 117 is small, holds a SQLite DB and a config Ansible renders, and is not on t
 
 Not a full VM 120 restore: its 64 GB disk would fill most of the thin pool for little gain. Vaultwarden's data is restored from the app backup, which is what a real recovery would use.
 
-1. Follow the **Restore test method** in [backup-policy.md](../backup-policy.md#app-backup-design-vaultwarden-ezbookkeeping) with the newest dated folder under /opt/backups/vaultwarden; note the start time.
+1. Follow the **Restore test method** in [backup-policy.md](../policies/backup-policy.md#app-backup-design-vaultwarden-ezbookkeeping) with the newest dated folder under /opt/backups/vaultwarden; note the start time.
 2. **Checks**:
    - Container starts and the web vault loads over the tunnel
    - Integrity: `sqlite3 -readonly db.sqlite3 'PRAGMA integrity_check;'` on the copy prints `ok`
@@ -56,7 +56,7 @@ Both print only `match` or `mismatch` (SHA-256 equality); no digest, path conten
    [ "$(sha256sum <"$t$f")" = "$(sha256sum <"$f")" ] && echo "b2-restore $(date -Is) match" || echo "b2-restore $(date -Is) mismatch" )
    ```
    The parentheses keep `set -e`, the exported secrets and the trap inside a subshell; the temp folder is removed when it ends.
-2. **USB vs B2**, on the ExpertBook, agent idle, drive opened and mounted as in [backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013):
+2. **USB vs B2**, on the ExpertBook, agent idle, drive opened and mounted as in [backup-policy.md](../policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013):
    `cd ~/homelab-iac && rbw unlock && scripts/usb-offline-copy.sh --restore-test /mnt/usbcopy/restic-homelab; rbw lock`, then unmount, close and detach as there. It prints `usb-offline-copy restore-test: <time> file=<path> result=match|mismatch`
 
 ## Pass criteria
@@ -77,7 +77,7 @@ A failure is logged as it happened, then fixed; it is not retried until it passe
 
 ## Evidence template
 
-One row in the [restore test log](../backup-policy.md#restore-test-log) per part, plus one evidence entry (next free E-number) in [evidence-log.md](../evidence-log.md):
+One row in the [restore test log](../policies/backup-policy.md#restore-test-log) per part, plus one evidence entry (next free E-number) in [evidence-log.md](../evidence-log.md):
 
 ```
 | E-xxx | YYYY-MM-DD | 11.1, 11.4, R-009 | Quarterly restore test: CT 117 from <local|off-site> dump to scratch CT 999; Vaultwarden app backup | Owner, root shell on pve; dump <file name, no path>; start/end times | CT: active, config hash = live, DB ok, RTO <n> min; off-site hash = local <yes|n/a>; Vaultwarden: login OK, item checked, count = live, PC hash = VM, RTO <n> min; VM 120 zstd -t OK; cleanup done <time> |

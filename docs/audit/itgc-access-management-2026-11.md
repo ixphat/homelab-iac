@@ -7,9 +7,9 @@
 | Period under review | 2026-11-13 (first dated evidence, E-001) to 2026-11-27 |
 | Prepared by / date | Phat (owner), 2026-11-27; repo inspection and re-performance by the AI coding agent, live commands run by the owner (R-028) |
 | Reviewed by / date | |
-| Sources | Code at `fd2bbb0` (`ansible/`, `terraform/`, `.github/`, `hooks/`, `scripts/pre-push-check.sh`); [inventory.md](../inventory.md) (5.1 accounts, 6.1/6.2, review log); [risk register](../risk-register.md); [evidence log](../evidence-log.md); [CIS IG1 assessment](../cis-ig1-assessment.md); [ISO 27001 SoA](../compliance/iso27001-soa.md); live population [access-population-2026-11-27.txt](../evidence/access-population-2026-11-27.txt) (E-134); owner screenshots of GitHub, Tailscale, healthchecks.io and Discord settings, 2026-11-27 00:17–00:27 (not stored: they show e-mail addresses) |
+| Sources | Code at `fd2bbb0` (`ansible/`, `terraform/`, `.github/`, `hooks/`, `scripts/pre-push-check.sh`); [inventory.md](../inventories/asset-inventory.md) (5.1 accounts, 6.1/6.2, review log); [risk register](../risk-register.md); [evidence log](../evidence-log.md); [CIS IG1 assessment](../cis-ig1-assessment.md); [ISO 27001 SoA](../compliance/iso27001-soa.md); live population [access-population-2026-11-27.txt](../evidence/access-population-2026-11-27.txt) (E-134); owner screenshots of GitHub, Tailscale, healthchecks.io and Discord settings, 2026-11-27 00:17–00:27 (not stored: they show e-mail addresses) |
 
-Next review: 2027-02-15, with the quarterly account review in [inventory.md](../inventory.md#53-dormant-accounts-quarterly).
+Next review: 2027-02-15, with the quarterly account review in [inventory.md](../inventories/asset-inventory.md#53-dormant-accounts-quarterly).
 
 ## 1. Objective and scope
 
@@ -68,7 +68,7 @@ Population: one operator and a small, fully listed system set, so **the whole po
 |---|---|---|
 | AM-01 | Inspection of the provisioning code; re-performance: compare the live pve users, ACLs, Linux logins, `authorized_keys` and Authelia users (E-134) with what the code creates | Every live account and key is created by code or listed in inventory 5.1; signups off |
 | AM-02 | Inspection of revocation steps and code; re-performance: look for any revoked credential (old ExpertBook key, E-085; old `opentofu` token, E-056) in the live population | No revoked credential present anywhere |
-| AM-03 | Inspection of the review log in [inventory.md](../inventory.md#review-log); compare its coverage with the in-scope systems | A review within the last quarter that covers every in-scope account type, with retained evidence |
+| AM-03 | Inspection of the review log in [inventory.md](../inventories/asset-inventory.md#review-log); compare its coverage with the in-scope systems | A review within the last quarter that covers every in-scope account type, with retained evidence |
 | AM-04 | Inspection of `sshd`, sudo and ACL code; re-performance on the live population (sudo members, sudoers.d, `sshd -T`, ACL) | Privileged rights only as designed |
 | AM-05 | Inspection of Authelia policy; observation of the owner's settings pages; live 2FA list on pve | MFA on every human login listed in the control |
 | AM-06 | Inspection of service-token code and break-glass defaults; Tailscale and GitHub key/token pages | Each non-personal credential named, scoped and owned; break-glass off by default |
@@ -134,7 +134,7 @@ Other decisions:
 - VM 120 passwordless sudo (cloud-init) stays an observation, no risk entry; revisit at the 2027-02-15 review.
 - Screenshots stay out of the repo (owner-observed only).
 - App-internal user lists (Immich, ezBookkeeping, Vaultwarden, Grafana) and the CT 116 → pve exception are re-tested at the 2027-02-15 review.
-- healthchecks.io and Discord MFA marked verified in [inventory.md](../inventory.md#51-accounts) 5.1 (E-134).
+- healthchecks.io and Discord MFA marked verified in [inventory.md](../inventories/asset-inventory.md#51-accounts) 5.1 (E-134).
 
 ## 10. Update (2026-11-28, audit part 28, A-02)
 

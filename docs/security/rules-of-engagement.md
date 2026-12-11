@@ -4,7 +4,7 @@ Written authorization and limits for active security tests (layer 4 of the audit
 
 ## 1. Scope
 
-In scope, all owned and run by the owner (addresses as in [inventory.md](../inventory.md)):
+In scope, all owned and run by the owner (addresses as in [inventory.md](../inventories/asset-inventory.md)):
 
 | Target | Address |
 |---|---|
@@ -44,7 +44,7 @@ Forbidden:
 
 ## 4. Time windows
 
-- Never during the no-touch windows 02:00–03:30 and 04:15–04:50 Asia/Bangkok ([backup policy](../backup-policy.md#no-touch-windows)); start no test after 01:45.
+- Never during the no-touch windows 02:00–03:30 and 04:15–04:50 Asia/Bangkok ([backup policy](../policies/backup-policy.md#no-touch-windows)); start no test after 01:45.
 - Avoid the scheduled jobs: Sunday `offsite-check` 10:00–10:05, security updates 06:00–07:00, homelab-check 08:00.
 - Not on a component under an open watch window in the [backlog](../cis-ig1-assessment.md) (for example B-84 for DNS until it closes).
 - Only while the owner is at a keyboard and can stop the test.

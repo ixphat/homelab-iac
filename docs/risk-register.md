@@ -1,7 +1,7 @@
 # Risk register
 
 Single source of truth for risks in this homelab. Other docs link here instead of repeating them.
-Owner of every risk: Phat. Last review: 2026-11-15. Next review: **2027-02-15** (quarterly, with the restore test and secrets recovery test in [backup-policy.md](backup-policy.md)).
+Owner of every risk: Phat. Last review: 2026-11-15. Next review: **2027-02-15** (quarterly, with the restore test and secrets recovery test in [backup-policy.md](policies/backup-policy.md)).
 
 ## Method
 
@@ -325,7 +325,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Treatment**: accept (owner decision 2026-11-15). A changed password was lost to a truncated save and needed an ISP reset (E-011); the owner keeps the default afterwards
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
-- **Update 2026-11-17**: the ISP replaced the router ([R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](router-baseline.md)). Close this risk once the owner has set and tested a unique password
+- **Update 2026-11-17**: the ISP replaced the router ([R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](inventories/router-baseline.md)). Close this risk once the owner has set and tested a unique password
 - **Update 2026-11-19 (home visit)**: password change deferred (owner decision). The router is the ISP's CPE (R-034), and the last changed password ended in an ISP reset (E-011). Fix: the owner's own router (GL.iNet, B-25) with a unique password from Vaultwarden; then close this risk. Score unchanged (8), accepted until then
 
 ### R-027
@@ -363,7 +363,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
   - rbw: pinentry-curses (master password typed in the terminal, never the clipboard), `lock_timeout` 300 s. The owner unlocks only while the agent is idle (no Claude Code task running) and every documented command ends with `rbw lock`. This is the control for the socket gap: while unlocked, any process of the owner's user (the agent included) can ask rbw-agent's socket for these five secrets, and the deny rules only match command names. rbw keeps an encrypted copy of the `ops` vault on each PC (Argon2id KDF, LUKS while off); each PC can therefore read the other's PVE token, which grants nothing more (same roles) but blurs which PC used it; revoking one stays per PC
   - 2026-11-20 ([ADR-005](decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md)): each PC's SSH key passphrase (`homelab-ssh-*`, `scripts/rbw-ssh-add`) and pve sudo for one-off commands (`scripts/rbw-pve-sudo`) also come from rbw, so `ops` holds seven items and only the rbw master is typed in normal work; the concentration this adds is R-038
   - Secrets only in ansible-vault and the encrypted state; `/mnt/data1tb` and `protection` on VM 120 guard the worst cases
-  - Claude GitHub App installations restricted to selected repositories (`ixphat/homelab-iac`, `ixphat/claude-memory`), none with all-repository access; reviewed quarterly in [inventory.md](inventory.md#github-third-party-access-review) 5.3 (E-137)
+  - Claude GitHub App installations restricted to selected repositories (`ixphat/homelab-iac`, `ixphat/claude-memory`), none with all-repository access; reviewed quarterly in [inventory.md](inventories/asset-inventory.md#github-third-party-access-review) 5.3 (E-137)
 - **Controls (ExpertBook)**: BitLocker on C: (XTS-AES 128, TPM + recovery password, whole drive); Windows sign-in is Windows Hello only (face, fingerprint, TPM-bound PIN), the Microsoft account password a 4-word passphrase with two-step verification; WSL sudo password changed (E-071). The agent runs in Fedora WSL with Windows interop off (`/etc/wsl.conf`), so it can't start `ssh.exe`, `tofu.exe` or `wsl.exe` to get around the deny rules (E-026); sudo needs phat's password (E-057), so the agent can't become root to change that; Windows ssh-agent service disabled (E-019)
 - **Controls (Fedora PC, off-site)**: LUKS2 on / and /home, swap in zram only; DMS lock after 15 min and before suspend; Tailscale key expiry on, no Tailscale SSH; gcr-ssh-agent and ssh-agent units disabled (E-048, E-050). Other AI agents removed: Codex deleted, VS Code's Copilot shim removed and its AI features off (E-049)
 - **Gaps** (E-050): ~~G1~~ fixed 2026-11-17 (Wi-Fi in zone `public`, LLMNR off, E-054); G2 DMS clipboard history keeps copied secrets (Bitwarden does not set the password-manager hint, E-054): **mitigated for the seven rbw items** (never copied since E-069; SSH items E-087), **accepted** for any other copy, history cleared at each login, PC shut down when unattended, LUKS while off, agent Read denied on `~/.cache/dms`; G3 the deny rules missed `tofu -chdir=terraform apply` and ad-hoc `ansible` (added to `.claude/settings.json` 2026-11-17, with `ssh-agent`/`ssh-add` denied); ~~G4~~ known 2026-11-17: passphrase only, no TPM2/FIDO2 token (E-054); since 2026-11-18 a 6-word passphrase, no longer the login password (E-070; Vaultwarden + paper key sheet section C). ~~G5~~ the ExpertBook WSL had password-free sudo (`/etc/sudoers.d/wsluser`), so the agent could become root and undo the interop wall; removed 2026-11-17, `sudo` denied for the agent (E-057). Also: approval fatigue
@@ -400,8 +400,8 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L4 × I5 = 20 (it happened: [INC-001](incidents/INC-001-vault-password-loss.md)), residual L1 × I5 = 5
 - **Treatment**: mitigate; accept the rest
 - **Controls**:
-  - Every critical secret in Vaultwarden and on paper (key sheet, sections A–D, [backup policy](backup-policy.md#secrets-recovery-test)); Vaultwarden master password and 2FA recovery code on paper only (they can't be read from inside Vaultwarden when locked out)
-  - Quarterly [secrets recovery test](backup-policy.md#secrets-recovery-test): both copies found, tested where safe, result logged; baseline for the vault password 2026-11-16 (both copies OK)
+  - Every critical secret in Vaultwarden and on paper (key sheet, sections A–D, [backup policy](policies/backup-policy.md#secrets-recovery-test)); Vaultwarden master password and 2FA recovery code on paper only (they can't be read from inside Vaultwarden when locked out)
+  - Quarterly [secrets recovery test](policies/backup-policy.md#secrets-recovery-test): both copies found, tested where safe, result logged; baseline for the vault password 2026-11-16 (both copies OK)
   - Authelia passkey is stored in Vaultwarden, so it syncs to every device with Vaultwarden and is in its backups; it is not tied to one device. If Vaultwarden is down: Authelia TOTP (seed in Ente Auth, a separate app), then break-glass (`authelia_forward_auth=false`, Grafana local `admin`)
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password from rbw (`scripts/rbw-vault-pass`, E-069), `--ask-vault-pass` as fallback; no password file
 - **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and VM 120 are at home, so fire or theft there takes them; the Vaultwarden app backups also sit on the off-site Fedora PC (E-120), but they open only with a master password kept on paper ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
@@ -445,7 +445,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: the old router's pool was .33–.254; two Wi-Fi clients with randomized MACs kept .35 and .41 after the swap (E-044)
 - **Score**: inherent L3 × I2 = 6, residual L2 × I2 = 4
 - **Treatment**: accept; fix is cheap (B-15)
-- **Controls**: pool now .50–.99, lease 1 day (E-043), so the leases should not be renewed; no guest uses .35 or .41 today; the quarterly lease check in [inventory.md](inventory.md)
+- **Controls**: pool now .50–.99, lease 1 day (E-043), so the leases should not be renewed; no guest uses .35 or .41 today; the quarterly lease check in [inventory.md](inventories/asset-inventory.md)
 - **Fix**: rejoin Wi-Fi on those devices, or add reservations in .50+; confirm on the next lease list
 
 ### R-034
@@ -455,7 +455,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: the admin account the ISP hands out exposes no remote-management or WAN settings (E-042, E-051), the CPE is managed by the ISP over TR-069/ACS; firmware updates only from the ISP; WPS not exposed in the UI, so neither checkable nor controllable; IPv6 RA options limited (R-032)
 - **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
 - **Treatment**: accept (owner decision 2026-11-17); firmware, TR-069, remote management and WPS are the ISP's
-- **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](router-baseline.md) catches an ISP reset. These compensate for the settings the owner can't see or change
+- **Controls**: CGNAT: no public IPv4, so unsolicited inbound IPv4 can't reach the router or the LAN; firewall on with DoS protection, UPnP off, no port forwards, DMZ and DDNS off (E-043); services are not internet-facing, remote access only via Tailscale; quarterly re-check against [router-baseline.md](inventories/router-baseline.md) catches an ISP reset. These compensate for the settings the owner can't see or change
 - **Gaps**: admin password pending (R-026); user remote management not visible to this account, so not checkable (accepted); IPv6 inbound filtering untested (R-032, E-059)
 - **Fix if needed**: ONT in bridge mode with an own router the owner patches (also gives VLANs for R-027)
 
@@ -553,11 +553,11 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-043
 **Server disks are not encrypted at rest**
-- **Asset**: pve's system disk (local-lvm: VM 120 with the Vaultwarden DB and `rsa_key.pem`, ezBookkeeping, Immich Postgres; every CT incl. the Authelia DB and rendered secrets) and `/mnt/data1tb` (both photo libraries, every vzdump) ([data-inventory.md](data-inventory.md))
+- **Asset**: pve's system disk (local-lvm: VM 120 with the Vaultwarden DB and `rsa_key.pem`, ezBookkeeping, Immich Postgres; every CT incl. the Authelia DB and rendered secrets) and `/mnt/data1tb` (both photo libraries, every vzdump) ([data-inventory.md](inventories/data-inventory.md))
 - **Threat**: pve or one of its disks is stolen, or a disk leaves the house without being wiped; photos, finances and host secrets are read offline
 - **Weakness**: no LUKS on either disk; `/mnt/data1tb` is plain ext4 (`ansible/host.yml:139-149`)
 - **Score**: inherent L2 × I4 = 8, residual L2 × I4 = 8
-- **Controls**: Vaultwarden items are encrypted client-side with each master password, so a stolen DB does not reveal passwords (`rsa_key.pem` rotation steps in R-017); the off-site copy is restic-encrypted and its key is not stored at the destination (ADR-006, B-29); physical access is home-only; a disk that leaves is wiped first ([data-disposal.md](data-disposal.md)); host secrets can be rotated from ansible-vault
+- **Controls**: Vaultwarden items are encrypted client-side with each master password, so a stolen DB does not reveal passwords (`rsa_key.pem` rotation steps in R-017); the off-site copy is restic-encrypted and its key is not stored at the destination (ADR-006, B-29); physical access is home-only; a disk that leaves is wiped first ([data-disposal.md](policies/data-disposal.md)); host secrets can be rotated from ansible-vault
 - **Out of scope**: encrypting `/mnt/data1tb` would require reformatting it, which the "never format or wipe /mnt/data1tb" rule forbids. LUKS is possible only on a future new disk, as a planned migration with its own approval (data-disposal.md, hard rule)
 - **Treatment**: accept (owner, 2026-11-21). **Review 2027-11-21**, or earlier if pve moves or a disk is replaced
 
@@ -568,7 +568,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: `ghcr.io/immich-app/postgres:14-vectorchord…` (`ansible/roles/immich/defaults/main.yml:5`); upstream Immich v3.4.2 still ships 14; a major-version move needs a migration (B-35). Found by the EOL check (`scripts/software-inventory.py --eol`)
 - **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4
 - **Controls**: internal only: the `database` service publishes no port (`ansible/roles/immich/templates/compose.yml.j2:42-54`; the only `ports:` in the file is immich-server's, `:16`), so only the containers of the same compose project reach it; VM 120's DOCKER-USER lets only Caddy reach published ports; the DB password is in ansible-vault; nightly Immich dumps + vzdump; `--data-checksums`
-- **Treatment**: accept as an exception (owner, 2026-11-21), **expires 2027-02-21 or when B-35 closes, whichever is first**; reviewed at every monthly check ([vulnerability-management.md](vulnerability-management.md#exceptions))
+- **Treatment**: accept as an exception (owner, 2026-11-21), **expires 2027-02-21 or when B-35 closes, whichever is first**; reviewed at every monthly check ([vulnerability-management.md](policies/vulnerability-management.md#exceptions))
 - **Exit**: B-35 done (Postgres on a supported major per Immich's upgrade path), or re-decide at expiry; steps and watch list in [runbooks/immich-postgres-upgrade.md](runbooks/immich-postgres-upgrade.md)
 
 ### R-045
@@ -614,7 +614,7 @@ Signed: Phat (owner), 2026-11-15
 - **Threat**: a device with an open app session (phone app, PWA, browser) is lost or stolen, or the Authelia account is disabled after a compromise, and the app session keeps working
 - **Weakness**: after the OIDC login each app issues its own session; disabling the Authelia user or its 5 min / 1 h SSO session does not end it. ezBookkeeping's token lasts 30 days; Immich sessions last until logout. Found in ITGC-AM-01 (AM-02-E2, E-134)
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
-- **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
+- **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventories/asset-inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
 
 ### R-051
@@ -629,7 +629,7 @@ Signed: Phat (owner), 2026-11-15
   - The owner reviews and merges every PR; nothing is deployed by CI (no CD), hosts change only on the owner's next `update.yml` / `services.yml` / `tofu apply` after `--check --diff` or `plan`
   - CI on every PR and push (gitleaks, tofu validate, tflint, checkov, ansible-lint, image scan, Caddy rebuild-and-compare); the repo has no Actions secrets or variables, the default workflow token is read-only and cannot approve PRs (checked 2026-11-27)
   - Secrets in the repo are encrypted (ansible-vault, tofu state encryption); their keys are never in the repo
-  - Quarterly review of GitHub App installations ([inventory.md](inventory.md#github-third-party-access-review) 5.3)
+  - Quarterly review of GitHub App installations ([inventory.md](inventories/asset-inventory.md#github-third-party-access-review) 5.3)
 - **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
 - **Treatment**: mitigate and accept the rest; accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
 

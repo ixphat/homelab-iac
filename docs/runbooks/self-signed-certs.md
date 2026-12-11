@@ -12,7 +12,7 @@ Two internal TLS hops use a self-signed EC P-256 cert made by Ansible, valid 10 
 **When**: homelab-check on pve posts to Discord 90 days before either cert expires (or when it cannot read one). Rotate also after a suspected key leak (then treat it as an incident, [incident-response.md](../incident-response.md)).
 
 Rules:
-- Never inside the no-touch windows ([backup-policy.md](../backup-policy.md#no-touch-windows)); from a clean, pushed, CI-green main (CM-01).
+- Never inside the no-touch windows ([backup-policy.md](../policies/backup-policy.md#no-touch-windows)); from a clean, pushed, CI-green main (CM-01).
 - Delete both files (key and cert) together: the roles only make a new pair when the cert is missing.
 - Each playbook: `--check --diff` first, then the real run.
 

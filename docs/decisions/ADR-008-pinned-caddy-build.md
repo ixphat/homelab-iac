@@ -46,7 +46,7 @@ Not while off-site: Caddy fronts every web service, Vaultwarden included, so a f
 ## Consequences
 
 - R-004 drops in likelihood once deployed: the binary is built from public, hash-pinned source, the same on two machines, and Ansible won't install anything else. That is rated at deploy time, not now.
-- Caddy updates become deliberate pin bumps, like everything else. A Caddy security release then needs a bump within the SLA in [vulnerability-management.md](../vulnerability-management.md).
+- Caddy updates become deliberate pin bumps, like everything else. A Caddy security release then needs a bump within the SLA in [vulnerability-management.md](../policies/vulnerability-management.md).
 - CI is about 1–2 min longer, in a parallel job.
 
 ## Rollout result (2026-11-27)

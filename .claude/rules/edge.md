@@ -12,7 +12,7 @@ paths:
 
 # Edge: Caddy, Pi-hole, DNS, Tailscale
 
-Human doc: [inventory](../../docs/inventory.md), [ADR-001](../../docs/decisions/ADR-001-pihole-tailscale-dns.md), [ADR-008](../../docs/decisions/ADR-008-pinned-caddy-build.md), [incident-response](../../docs/incident-response.md), [tailscale-policy-b57](../../docs/runbooks/tailscale-policy-b57.md)
+Human doc: [inventory](../../docs/inventories/asset-inventory.md), [ADR-001](../../docs/decisions/ADR-001-pihole-tailscale-dns.md), [ADR-008](../../docs/decisions/ADR-008-pinned-caddy-build.md), [incident-response](../../docs/incident-response.md), [tailscale-policy-b57](../../docs/archive/tailscale-policy-b57.md)
 
 - AdGuard Home (CT 119) serves only the owner's devices: Tailscale DNS global nameserver .19 and split DNS `ixphat.xyz` → .19, "Override DNS servers" on (ADR-001 update, ADR-017). It is the only global nameserver on purpose: Tailscale queries them in parallel, so 1.1.1.1 would leak blocked domains and .14 would be no true fallback. If CT 113/119 is down, owner devices lose DNS. Pi-hole (CT 114) is a warm standby until B-85; rollback = global nameserver and split DNS back to .14.
 - Household: not filtered (router DNS 1.1.1.1/1.0.0.1, ISP IPv6 RA DNS accepted, R-032). DHCP stays on the router so the household never depends on pve.

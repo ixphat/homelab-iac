@@ -13,4 +13,4 @@ Applies the B-57 version of [tailscale-policy.hujson](../tailscale-policy.hujson
 3. ExpertBook check (agent may run it): Gatus API all green, `https://pve.<tailnet>.ts.net/` 200, `vault.ixphat.xyz/alive` 200, and `ssh phat@192.168.1.20 true` (owner).
 4. iPhone on mobile data, Tailscale on: open `https://vault.ixphat.xyz` (loads, so DNS + Caddy work); an SSH app (or `nc` in a shell app) to `192.168.1.20:22` must time out; `https://pve.<tailnet>.ts.net` must not load. iPad: one web app loads.
 5. https://login.tailscale.com/admin/settings/device-management: turn **Device approval** on. Existing devices stay approved; a new sign-in waits for the owner.
-6. Record: one evidence entry (next free E-number) with the save time, test result and steps 3–5; tick device approval in [inventory.md](../inventory.md) 5.1 (Tailscale row); B-57 is done only after that entry.
+6. Record: one evidence entry (next free E-number) with the save time, test result and steps 3–5; tick device approval in [inventory.md](../inventories/asset-inventory.md) 5.1 (Tailscale row); B-57 is done only after that entry.

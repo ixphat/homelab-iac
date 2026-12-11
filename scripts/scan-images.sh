@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scan every image in the software inventory with Grype; print a Markdown table of counts by severity.
-# Report-only (CIS 7.1, docs/vulnerability-management.md): exits 0, a failed scan shows as ERROR.
+# Report-only (CIS 7.1, docs/policies/vulnerability-management.md): exits 0, a failed scan shows as ERROR.
 # --gate (Monday CI, ADR-014 C3): exit 1 on a fixable Critical without a row in docs/vuln-triage/ignore.md,
 # an expired row, an N/A row without a link to its triage note, or a failed scan.
 # Fails closed (F-02): unreadable grype output, no images from the inventory, an empty or missing ignore.md.

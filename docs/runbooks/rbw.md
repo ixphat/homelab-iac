@@ -60,4 +60,4 @@ After changing the `ops` master password: on **each** PC, `rbw purge && rbw logi
 
 ## Fallback
 
-`--ask-vault-pass`, `-K`, and `read -s` for the tofu variables, as before. SSH: `ssh-add -t 30m ~/.ssh/id_ed25519` with the passphrase typed (paper section C). pve sudo: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` with the password typed. Admin-PC sudo and the quarterly paper test are always typed (E-057, docs/backup-policy.md).
+`--ask-vault-pass`, `-K`, and `read -s` for the tofu variables, as before. SSH: `ssh-add -t 30m ~/.ssh/id_ed25519` with the passphrase typed (paper section C). pve sudo: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` with the password typed. Admin-PC sudo and the quarterly paper test are always typed (E-057, docs/policies/backup-policy.md).

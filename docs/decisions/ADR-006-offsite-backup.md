@@ -2,7 +2,7 @@
 
 - Status: proposed (design only, not built; implementation is B-29)
 - Date: 2026-11-21
-- Related: B-09, B-29, R-009, R-028, R-038, CIS 11.4, [backup-policy.md](../backup-policy.md)
+- Related: B-09, B-29, R-009, R-028, R-038, CIS 11.4, [backup-policy.md](../policies/backup-policy.md)
 
 ## Context
 

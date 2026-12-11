@@ -7,7 +7,7 @@
 ## Context
 
 - ezBookkeeping (VM 120, ezb.ixphat.xyz) felt fiddly and not IaC-friendly: its data lives in a SQLite DB, not in files in the repo.
-- On closer look the real worry was "can I recover if a PC dies". That is already covered: nightly `app-backup` (SQLite `.backup` + integrity check), Syncthing to the home PCs, and vzdump (docs/backup-policy.md).
+- On closer look the real worry was "can I recover if a PC dies". That is already covered: nightly `app-backup` (SQLite `.backup` + integrity check), Syncthing to the home PCs, and vzdump (docs/policies/backup-policy.md).
 - The owner logs about 4 purchases a day, by hand, on the phone.
 
 ## Options considered

@@ -1,6 +1,6 @@
 # Backup policy (homelab)
 
-Owner: Phat. Review: quarterly, together with a restore test ([runbook](runbooks/restore-test.md)) and the [secrets recovery test](#secrets-recovery-test).
+Owner: Phat. Review: quarterly, together with a restore test ([runbook](../runbooks/restore-test.md)) and the [secrets recovery test](#secrets-recovery-test).
 
 ## Scope
 
@@ -21,7 +21,7 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 | Window | Jobs inside it |
 |---|---|
 | 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, vzdump 03:00 (the off-site jobs refuse to start here too) |
-| 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)) |
+| 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
 
 Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the start time only.
 
@@ -40,22 +40,22 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 | Ransomware/compromise in the VM | read-only mount; PC keeps old versions, server can't reach them |
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
-| Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](risk-register.md#r-017) (mitigated) |
+| Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](../risk-register.md#r-017) (mitigated) |
 | Root on VM 120 deletes the B2 copy, prior versions included (R-054) | Monthly offline USB copy, pulled with a read-only key (ADR-013) |
-| Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](risk-register.md#r-009) |
+| Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](../risk-register.md#r-009) |
 
-- Update 2026-11-28 (B-66, A-14, E-155): since B-56 (E-147) VM 120's B2 key is files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`; [ADR-012 amendment](decisions/ADR-012-offsite-backup-b2.md#amendment-2026-11-28-b-56-files-only-key)). Root on VM 120 can hide or overwrite current files but can't delete prior versions or the 30-day lifecycle rule, so "prior versions included" in the row above is out of date; only the B2 account can delete for good. The USB copy still covers that case and anything older than 30 days.
+- Update 2026-11-28 (B-66, A-14, E-155): since B-56 (E-147) VM 120's B2 key is files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`; [ADR-012 amendment](../decisions/ADR-012-offsite-backup-b2.md#amendment-2026-11-28-b-56-files-only-key)). Root on VM 120 can hide or overwrite current files but can't delete prior versions or the 30-day lifecycle rule, so "prior versions included" in the row above is out of date; only the B2 account can delete for good. The USB copy still covers that case and anything older than 30 days.
 
 ## Off-site copy to Backblaze B2 (ADR-012)
 
-- Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](decisions/ADR-012-offsite-backup-b2.md))
+- Daily 04:30 from VM 120, restic to a private B2 bucket: `/opt/backups` (app backups) and camellia without `thumbs/`, `encoded-video/`. Encrypted on VM 120 (password in Vaultwarden + paper B); keep 7 daily / 4 weekly / 6 monthly, pruned Sundays with a 5% read-back (`restic check --read-data-subset 5%`). Not the vzdumps, not Immich family ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md))
 - Alerts: failed unit (JobFailed, `syncthing-check`), missed run (healthchecks.io `offsite-backup`, `offsite-check`), last good run older than 48 h (`homelab-check`)
 - **Off-site restore test, quarterly** with the restore test: restore the newest Vaultwarden app backup from B2 into a temp folder on VM 120 and compare it with the local copy by SHA-256; first by 2027-02-15 (the first single-file restore is E-142, at rollout)
 
 ## USB offline copy refresh (monthly, ADR-013)
 
 - **Next USB copy by 2026-12-27** (one month after the first copy, E-143). The roadmap lists it and the Monday CI job (B-53) fails once the date has passed
-- Monthly, owner, on the ExpertBook: `restic copy` of every new B2 snapshot into the restic repo `restic-homelab` on the 32 GB USB drive, then `restic check --read-data-subset 10%` on it, then unplug. Read-only B2 key, no lock on B2; the USB repo has its own password (Vaultwarden + paper B). All snapshots are kept on the drive; at 70% `used=` in the log line the owner decides on a `forget` policy for the USB or a bigger drive ([ADR-013](decisions/ADR-013-usb-offline-copy.md))
+- Monthly, owner, on the ExpertBook: `restic copy` of every new B2 snapshot into the restic repo `restic-homelab` on the 32 GB USB drive, then `restic check --read-data-subset 10%` on it, then unplug. Read-only B2 key, no lock on B2; the USB repo has its own password (Vaultwarden + paper B). All snapshots are kept on the drive; at 70% `used=` in the log line the owner decides on a `forget` policy for the USB or a bigger drive ([ADR-013](../decisions/ADR-013-usb-offline-copy.md))
 - The drive: unplugged except during the refresh; LUKS2 (passphrase in the main Vaultwarden account + paper B, typed) with ext4 inside, and restic (AES-256) inside that; no password is ever on the drive or its label; label says only what it is (no names, passwords or hostnames). While the owner is away from home, the drive is away from the server too (with the owner); when the owner is home it is on the same site, and B2 stays the off-site copy
 - restic on the ExpertBook: the release and SHA-256 pinned for VM 120 (`offsite_backup_restic_version`, `offsite_backup_restic_sha256`), as `~/.local/bin/restic`; the unpacked binary's SHA-256 is `offsite_backup_restic_binary_sha256` (`c109579d3a1a4d26094bef5400ac5645fceb1043414c05f51b8fb48272001c72`, ADR-013), checked by the script on every run; bump all three with the role
 - Before each copy: check B2 Caps & Alerts (https://secure.backblaze.com/b2_caps_alerts.htm): download cap $0.10 a day, storage $0, and today's download well under the cap. Copy outside 02:00–03:30 and 04:15–04:50 (VM 120 backups) and Sun 10:00–11:00 (weekly prune: a lock-free copy would fail on deleted packs); the B2 day is 07:00–07:00 Bangkok (UTC), shared with VM 120's 04:30 run
@@ -68,7 +68,7 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 - `roles/docker` installs one script, `/usr/local/sbin/app-backup <app> <data dir> <db> [extra globs]`; each app role adds a `<app>-backup` timer (`tasks_from: timer`, shared with `syncthing-check`). Runs on the VM (images have no sqlite3). A failed step fails the unit, which `syncthing-check` alerts on
 - Written to `<date>.tmp`, renamed only when complete; `/opt/backups` is root:1102 `0750`, so Syncthing (uid 1102) can read but not write
 - Syncthing folder `backups` (marker `vaultwarden/`), send-only, mounted read-only; same hardening and PC settings as camellia. PC path: `C:\Users\Phat\Phat\Backups\homelab-backups`
-- Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not ([R-017](risk-register.md#r-017))
+- Vault items are end-to-end encrypted with the master password; `rsa_key.pem` (signs login tokens) is not ([R-017](../risk-register.md#r-017))
 
 **Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
@@ -76,7 +76,7 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 
 ## Secrets recovery test
 
-Quarterly, with the restore test (added after [INC-001](incidents/INC-001-vault-password-loss.md): a copy that was never tested turned out wrong). For each secret: open the **Vaultwarden** item and find the **paper** copy; both must exist and match. Then test it where a safe test exists, typing the value by hand (no password files, nothing in shell history). Log only date, secret name and result, never the value.
+Quarterly, with the restore test (added after [INC-001](../incidents/INC-001-vault-password-loss.md): a copy that was never tested turned out wrong). For each secret: open the **Vaultwarden** item and find the **paper** copy; both must exist and match. Then test it where a safe test exists, typing the value by hand (no password files, nothing in shell history). Log only date, secret name and result, never the value.
 
 The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab secrets, C admin PCs, D recovery codes, E quarterly test log (date and OK per row, on paper too). The letter in the table below is the sheet section.
 
@@ -126,7 +126,7 @@ A missing or failing copy is fixed the same day: re-save it from the working cop
 
 ## Accepted risks
 
-All in the [risk register](risk-register.md): no offsite copy (R-009), B2 holds the encrypted off-site copy (R-054), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), stolen PC incl. the `rsa_key.pem` rotation steps (R-017, mitigated by disk encryption on both PCs since 2026-11-18, E-071).
+All in the [risk register](../risk-register.md): no offsite copy (R-009), B2 holds the encrypted off-site copy (R-054), RPO depends on a PC (R-010), concentration in VM 120 (R-011), no separation of duties (R-012), four cold archives of old CTs (R-013), monitoring history only in vzdump (R-014), monitoring on the same host (R-015), old dumps on the PCs (R-016), stolen PC incl. the `rsa_key.pem` rotation steps (R-017, mitigated by disk encryption on both PCs since 2026-11-18, E-071).
 
 ## Control mapping
 

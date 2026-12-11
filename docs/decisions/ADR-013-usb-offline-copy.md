@@ -2,7 +2,7 @@
 
 - Status: accepted 2026-11-27 (advisor decisions; LUKS2 + ext4 by owner decision the same day); first copy done and restore-tested 2026-11-27 (E-143)
 - Date: 2026-11-27
-- Related: ADR-012, R-054, R-009, CIS 11.3, 11.4, [backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013), `scripts/usb-offline-copy.sh`
+- Related: ADR-012, R-054, R-009, CIS 11.3, 11.4, [backup-policy.md](../policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013), `scripts/usb-offline-copy.sh`
 
 ## Context
 
@@ -64,7 +64,7 @@
 ## Consequences
 
 - New Vaultwarden `ops` items `homelab-b2-readonly`, `homelab-restic-b2`, `homelab-restic-usb` ([rbw.md](../runbooks/rbw.md)); the USB password joins the secrets recovery test.
-- Monthly checkup "USB offline copy refresh" and a quarterly restore test from the USB ([backup-policy.md](../backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
+- Monthly checkup "USB offline copy refresh" and a quarterly restore test from the USB ([backup-policy.md](../policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013)).
 
 ## Rollback
 

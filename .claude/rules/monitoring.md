@@ -10,7 +10,7 @@ paths:
 
 # Monitoring CT 116, logs, status page CT 117
 
-Human doc: [log-management](../../docs/log-management.md), [ADR-004](../../docs/decisions/ADR-004-central-logs-loki-alloy.md), [inventory](../../docs/inventory.md)
+Human doc: [log-management](../../docs/log-management.md), [ADR-004](../../docs/decisions/ADR-004-central-logs-loki-alloy.md), [inventory](../../docs/inventories/asset-inventory.md)
 
 - Prometheus (Debian pkg, 127.0.0.1:9090, 90 days or 8 GB), pve-exporter (pip venv, pinned, 127.0.0.1:9221), blackbox + Alertmanager (Debian, localhost only, cluster port off), Grafana (apt.grafana.com, pinned via /etc/apt/preferences.d, grafana.ixphat.xyz). UIs other than Grafana only via SSH tunnel.
 - pve-exporter: token prometheus@pve!exporter (PVEAuditor on /, privsep; host.yml creates it, secret in vault), TLS verified against pve-root-ca.pem in roles/monitoring/files.

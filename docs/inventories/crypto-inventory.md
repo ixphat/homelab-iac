@@ -1,6 +1,6 @@
 # Cryptography inventory
 
-Where the homelab uses encryption, what each use negotiates, and its post-quantum (PQ) status, checked by handshake where the admin PC can reach the service (B-88, [E-178](evidence-log.md)). Inventory and measurement only: no crypto setting was changed. Owner of every row: Phat. Measured 2026-12-05; review with the [risk register](risk-register.md) (next 2027-02-15) and after any change to a row.
+Where the homelab uses encryption, what each use negotiates, and its post-quantum (PQ) status, checked by handshake where the admin PC can reach the service (B-88, [E-178](../evidence-log.md)). Inventory and measurement only: no crypto setting was changed. Owner of every row: Phat. Measured 2026-12-05; review with the [risk register](../risk-register.md) (next 2027-02-15) and after any change to a row.
 
 ## Measurements (2026-12-05, from the ExpertBook over the tailnet)
 
@@ -24,11 +24,11 @@ PQ status: **hybrid PQ measured** (handshake seen) · **hybrid PQ inferred** (fr
 | SSH to CTs and VM 120 | admin shell, Ansible | same Debian 13 OpenSSH package; `roles/base` drop-in with the same options as pve's | kex mlkem768x25519; host key Ed25519 | hybrid PQ measured on CT 115; other guests inferred (same package and config) | M1, 2026-12-05 | none |
 | Caddy, `*.ixphat.xyz` | TLS for every web app (Vaultwarden, Immich, Grafana, …) | TLS 1.3 and 1.2, Caddy v2.11.9 built with go1.27.4 (ADR-008), h1/h2 | X25519MLKEM768 preferred; Let's Encrypt wildcard, ECDSA P-256 | hybrid PQ measured; TLS 1.2 and x25519 fallback classical for clients that do not offer the hybrid group; certificate classical signature | M2, M4, 2026-12-05 | none |
 | pve GUI and API (tofu provider) | `https://pve.tail35e118.ts.net/` via `tailscale serve` | TLS 1.3 and 1.2 by tailscaled; then `https+insecure://localhost:8006`, local to pve | X25519MLKEM768 preferred; Let's Encrypt ECDSA P-256 | hybrid PQ measured (outer leg); local leg never leaves pve | M3, M4, 2026-12-05 | none |
-| Caddy → Authelia | portal and forward-auth | TLS, self-signed cert pinned by `backend_cert` (B-79) | EC P-256, 10 years | hybrid PQ inferred from version, not measured: only Caddy may connect. Both ends are Go; Go's default TLS config offers X25519MLKEM768 since Go 1.24. Caddy go1.27.4; Authelia 4.39.28-1 (apt), Go version not recorded in the repo | repo read 2026-12-05 | none ([R-056](risk-register.md#r-056)) |
-| Alloy → Loki push relay (CT 116:3100) | log shipping from pve and every guest | TLS, self-signed cert, senders trust only it (R-035, B-79) | EC P-256, 10 years | hybrid PQ inferred from version, not measured: only the senders may connect. Server and senders are Alloy 1.21.3-1 (apt, Go); Go version not recorded in the repo | repo read 2026-12-05 | none ([R-056](risk-register.md#r-056)) |
+| Caddy → Authelia | portal and forward-auth | TLS, self-signed cert pinned by `backend_cert` (B-79) | EC P-256, 10 years | hybrid PQ inferred from version, not measured: only Caddy may connect. Both ends are Go; Go's default TLS config offers X25519MLKEM768 since Go 1.24. Caddy go1.27.4; Authelia 4.39.28-1 (apt), Go version not recorded in the repo | repo read 2026-12-05 | none ([R-056](../risk-register.md#r-056)) |
+| Alloy → Loki push relay (CT 116:3100) | log shipping from pve and every guest | TLS, self-signed cert, senders trust only it (R-035, B-79) | EC P-256, 10 years | hybrid PQ inferred from version, not measured: only the senders may connect. Server and senders are Alloy 1.21.3-1 (apt, Go); Go version not recorded in the repo | repo read 2026-12-05 | none ([R-056](../risk-register.md#r-056)) |
 | Caddy → other backends, Prometheus scrapes | app traffic on the LAN, metrics | plain HTTP | — | none (B-21, zero-trust gap list) | repo read 2026-12-05 | B-21 |
 | Tailscale data plane (WireGuard) | every owner-device path into the homelab | WireGuard Noise IK; hybrid ML-KEM-768 only when both ends run 1.106+ | X25519, ChaCha20-Poly1305 | hybrid by version since 2026-12-09: all six nodes run 1.106.4 (E-183) | M5, M6, 2026-12-09 | ~~B-89~~ |
-| Tailscale control plane | node keys and network map to the coordination server | Noise, X25519 | X25519 | classical (vendor; PQ in progress) | M6, 2026-12-05 | none ([R-056](risk-register.md#r-056)) |
+| Tailscale control plane | node keys and network map to the coordination server | Noise, X25519 | X25519 | classical (vendor; PQ in progress) | M6, 2026-12-05 | none ([R-056](../risk-register.md#r-056)) |
 | Tailnet DNS | owner devices → AdGuard Home (.19) through CT 113 | plain DNS inside WireGuard; LAN leg plain (ADR-001) | — | hybrid by version since 2026-12-09 (WireGuard only, E-183) | M5, M6 | ~~B-89~~ |
 | AdGuard Home DoT upstream | DNS to Cloudflare `tls://1.1.1.1`, `tls://1.0.0.1` | DNS over TLS, AdGuard Home v0.107.80 (Go) | — | unknown: third party, not handshaken by rule | — | none |
 | vzdump → rest-server on the Fedora PC | guest backups off pve (ADR-006) | designed: restic over plain HTTP with basic auth inside WireGuard | — | not in use: ADR-006 is design only, not built (`offsite_copy_enabled: false`, B-29); its login and transport would have only WireGuard | repo read 2026-12-05 | recheck when B-29 is built |
@@ -51,7 +51,7 @@ PQ status: **hybrid PQ measured** (handshake seen) · **hybrid PQ inferred** (fr
 
 **Why the 2026 lattice news needs no action here.** The hybrid groups measured above (X25519MLKEM768, mlkem768x25519-sha256) derive the session key from both X25519 and ML-KEM-768: an attacker must break both. Per the trigger recorded in B-88 (RSA's blog of 2026-12-03, CIRG assessment of 2026-11-30), the new lattice attack falls short of ML-KEM and ML-DSA, and the advice is to continue the PQ migration without rushing configuration changes. Even if ML-KEM were weakened, a hybrid session is no weaker than today's classical one, so the right response is to keep the defaults and keep measuring.
 
-**What stays classical, and the residual risk** ([R-056](risk-register.md#r-056)):
+**What stays classical, and the residual risk** ([R-056](../risk-register.md#r-056)):
 - ~~Tailscale's WireGuard tunnels from the four owner devices until they run 1.106 or later (B-89).~~ Done 2026-12-09 (E-183): all six nodes run 1.106.4; the console shows versions, not the handshake. Inside them, SSH and HTTPS are hybrid already; what has no other layer is tailnet DNS (and the rest-server login once B-29 is built).
 - Tailscale's control plane (vendor work in progress).
 - The Caddy → Authelia and Alloy → Loki legs on the LAN, hybrid only by inference; the first carries the Authelia password, which alone does not log in (two factors everywhere).
@@ -60,6 +60,6 @@ PQ status: **hybrid PQ measured** (handshake seen) · **hybrid PQ inferred** (fr
 
 ## Control mapping
 
-- **CIS Controls v8.1** 3.10 (encrypt sensitive data in transit) and 3.11 (encrypt sensitive data at rest): IG2 safeguards, outside the [IG1 assessment](cis-ig1-assessment.md), so no rating changes.
+- **CIS Controls v8.1** 3.10 (encrypt sensitive data in transit) and 3.11 (encrypt sensitive data at rest): IG2 safeguards, outside the [IG1 assessment](../cis-ig1-assessment.md), so no rating changes.
 - **NIST CSF 2.0** PR.DS-02 (data in transit: SSH, TLS, WireGuard rows) and PR.DS-01 (data at rest: restic, LUKS2, Ansible Vault, tofu state, Vaultwarden rows).
-- **ISO/IEC 27001:2022** A.8.24 Use of cryptography: this inventory is supporting evidence; the [SoA](compliance/iso27001-soa.md) keeps its rating, which is derived only from CIS links (owner decision 2026-11-23).
+- **ISO/IEC 27001:2022** A.8.24 Use of cryptography: this inventory is supporting evidence; the [SoA](../compliance/iso27001-soa.md) keeps its rating, which is derived only from CIS links (owner decision 2026-11-23).

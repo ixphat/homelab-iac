@@ -74,7 +74,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | Identify | ID.AM Asset Management | **ID.AM-04** Inventories of services provided by suppliers are maintained | 15.1 (Subset, secondary) | 15.1 ✅ | — | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Identify | ID.AM Asset Management | **ID.AM-05** Assets are prioritized based on classification, criticality, resources, and impact on the mission | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.7 |
 | Identify | ID.AM Asset Management | **ID.AM-07** Inventories of data and corresponding metadata for designated data types are maintained | 3.2 (Equivalent) | 3.2 ✅ | E-100 | — | 3.2: "unverified" markers are scope notes (host defaults, settings made by hand on the PCs), checked at the next home visit / admin PC session; the owner's other PC files are out of scope |
-| Identify | ID.AM Asset Management | **ID.AM-08** Systems, hardware, software, services, and data are managed throughout their life cycles | 1.1 (Subset, secondary), 3.5 (Subset) | 1.1 ✅, 3.5 🟡 | E-016, E-017, E-029, E-030, E-036, E-044, E-067, E-079 | — | 3.5: Procedure written 2026-11-20 ([data-disposal.md](../data-disposal.md): crypto-erase for the PCs, disk-level erase for pve, hard rule for the data disk) but never used, so no evidence yet; routine deletes are plain `rm` (E-029 used a checksummed keep list) → B-08. 2026-11-21: rated 🟡: the written procedure is a partial control; ✅ once its first real use is logged as evidence |
+| Identify | ID.AM Asset Management | **ID.AM-08** Systems, hardware, software, services, and data are managed throughout their life cycles | 1.1 (Subset, secondary), 3.5 (Subset) | 1.1 ✅, 3.5 🟡 | E-016, E-017, E-029, E-030, E-036, E-044, E-067, E-079 | — | 3.5: Procedure written 2026-11-20 ([data-disposal.md](../policies/data-disposal.md): crypto-erase for the PCs, disk-level erase for pve, hard rule for the data disk) but never used, so no evidence yet; routine deletes are plain `rm` (E-029 used a checksummed keep list) → B-08. 2026-11-21: rated 🟡: the written procedure is a partial control; ✅ once its first real use is logged as evidence |
 | Identify | ID.RA Risk Assessment | **ID.RA-01** Vulnerabilities in assets are identified, validated, and recorded | 7.1 (Superset) | 7.1 ✅ | E-012, E-090 | — | — |
 | Identify | ID.RA Risk Assessment | **ID.RA-02** Cyber threat intelligence is received from information sharing forums and sources | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Identify | ID.RA Risk Assessment | **ID.RA-03** Internal and external threats to the organization are identified and recorded | — | — | — | — | CIS maps no safeguard to this Subcategory |
@@ -101,7 +101,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | Protect | PR.DS Data Security | **PR.DS-02** The confidentiality, integrity, and availability of data-in-transit are protected | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.10 |
 | Protect | PR.DS Data Security | **PR.DS-10** The confidentiality, integrity, and availability of data-in-use are protected | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Protect | PR.DS Data Security | **PR.DS-11** Backups of data are created, protected, maintained, and tested | 11.2 (Subset), 11.3 (Subset) | 11.2 ✅, 11.3 ✅ | E-050, E-070, E-071, E-080, E-100, E-120, E-123, E-124 | R-017 | CIS links are Subset only: the safeguards cover part of this outcome |
-| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 🟡 | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077, E-122 | R-032, R-034 | 4.2: Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](../router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
+| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 🟡 | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077, E-122 | R-032, R-034 | 4.2: Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](../inventories/router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
 | Protect | PR.PS Platform Security | **PR.PS-02** Software is maintained, replaced, and removed commensurate with risk | 2.2 (Subset), 2.3 (Subset) | 2.2 🟡, 2.3 ✅ | E-009, E-101 | R-044, R-047 | 2.2: PostgreSQL 14 in Immich past EOL since 2026-11-12 (R-044, B-35); rolling-release apps (Immich, Vaultwarden, Authelia, Pi-hole …) not on endoflife.date, so `unknown`; Fedora PC pending → B-02; 2.3: Admin PCs not compared (their apps are only listed by `scripts/pc-evidence.*`, B-02) |
 | Protect | PR.PS Platform Security | **PR.PS-03** Hardware is maintained, replaced, and removed commensurate with risk | 1.2 (Subset) | 1.2 ✅ | E-016, E-017, E-042, E-044, E-079 | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Protect | PR.PS Platform Security | **PR.PS-04** Log records are generated and made available for continuous monitoring | 8.2 (Equivalent) | 8.2 ✅ | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | 8.2: tailnet clients all show as .13 (R-006); PCs not reviewed. Was 🟡 until B-38 (decision 2026-11-23); ✅ since it was deployed: all 8 in-scope servers ship to Loki (E-113) |
@@ -170,7 +170,7 @@ A one-person lab has thin Govern coverage by nature: there is no board, no staff
 
 - Risk management: [risk register](../risk-register.md) (method, 48 risks, owner addenda), reviewed quarterly with the assessment.
 - Decisions: 10 ADRs in [decisions/](../decisions/).
-- Policies: [backup policy](../backup-policy.md), [data management](../data-management.md), [vulnerability management](../vulnerability-management.md), [log management](../log-management.md), [data disposal](../data-disposal.md).
+- Policies: [backup policy](../policies/backup-policy.md), [data management](../policies/data-management.md), [vulnerability management](../policies/vulnerability-management.md), [log management](../log-management.md), [data disposal](../policies/data-disposal.md).
 - Incidents: [incident response](../incident-response.md) with a yearly tabletop (first by 2027-02-15), and three [incident reports](../incidents/).
 - Limits: one person sets, does and checks everything (R-012), so oversight (GV.OV) is self-review only.
 
@@ -180,7 +180,7 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 
 | CIS safeguard | CIS status | Evidence | Risks | Lab note |
 |---|---|---|---|---|
-| 3.1 Data management process | ✅ | E-107 | — | Four data classes with handling rules per class ([data-management.md](../data-management.md)) |
+| 3.1 Data management process | ✅ | E-107 | — | Four data classes with handling rules per class ([data-management.md](../policies/data-management.md)) |
 | 3.3 Data access control lists | 🟡 | — | R-008 | One uid and 0700 folder per app, `:ro` mounts, signups off; virtiofs has no uid mapping (R-008) |
 | 3.4 Enforce data retention | ✅ | E-029, E-030, E-106, E-113 | R-013, R-016 | Retention as code: journald 90 days, Pi-hole 30 days, app backups keep 14, vzdump 7/4/3 |
 | 3.6 Encrypt data on end-user devices | ✅ | E-050, E-054, E-070, E-071 | — | Both admin PCs disk-encrypted: BitLocker (ExpertBook), LUKS2 (Fedora PC) |
@@ -190,7 +190,7 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 4.6 Securely manage assets and software | ✅ | — | — | SSH key-only, root login off; admin UIs only over HTTPS or an SSH tunnel |
 | 4.7 Manage default accounts | 🟡 | E-002, E-010, E-011, E-111 | R-026, R-034 | pve root SSH off, root GUI with TOTP; router admin still on its default password (R-026) |
 | 5.2 Unique passwords | ✅ | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110 | R-037, R-038 | Unique passwords in Vaultwarden; every service secret separate in ansible-vault |
-| 5.3 Disable dormant accounts | ✅ | E-016 | — | Quarterly account review ([inventory.md](../inventory.md)) |
+| 5.3 Disable dormant accounts | ✅ | E-016 | — | Quarterly account review ([inventory.md](../inventories/asset-inventory.md)) |
 | 5.4 Dedicated admin accounts | 🟡 | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112 | R-024 | Separate admin identities and least-privilege tokens; ExpertBook daily account is a local admin (R-024) |
 | 6.3 MFA for externally-exposed apps | ➖ | E-010, E-066, E-068 | — | N/A: no app is exposed to the internet; remote use only through Tailscale |
 | 6.4 MFA for remote network access | ✅ | E-006, E-007 | — | Tailscale is the only remote path; its login needs passkey + TOTP |
@@ -203,7 +203,7 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 9.2 DNS filtering | 🟡 | E-042, E-043, E-045, E-047, E-051, E-052, E-053 | R-032 | Pi-hole DNS filtering for the owner's devices through Tailscale; DoH in browsers bypasses it |
 | 10.2 Automatic signature updates | ✅ | E-009, E-126, E-129 | — | Malware signatures 0 days old on the ExpertBook; daily freshclam on the Fedora PC |
 | 10.3 Autorun/autoplay off | ✅ | E-009, E-126, E-129 | — | AutoPlay off on the ExpertBook; autorun off and no automounter on the Fedora PC |
-| 11.1 Data recovery process | ✅ | E-078, E-081, E-082 | — | Backup policy with scope, RPO/RTO and restore methods ([backup-policy.md](../backup-policy.md)) |
+| 11.1 Data recovery process | ✅ | E-078, E-081, E-082 | — | Backup policy with scope, RPO/RTO and restore methods ([backup-policy.md](../policies/backup-policy.md)) |
 | 11.4 Isolated recovery data | ✅ | E-100, E-120, E-142 | R-009, R-054 | Receive-only, versioned PC copies the server cannot delete; camellia and the app backups off-site daily in Backblaze B2 (encrypted, first restore proven, E-142) and on the Fedora PC while it is away (E-120); vzdumps not off-site (R-009) |
 | 12.1 Network infrastructure up to date | 🟡 | E-010, E-042, E-043, E-046, E-059, E-060 | R-034 | Network services updated by playbook; ISP router firmware only recorded (R-034) |
 | 14.2 Social engineering | ➖ | — | — | N/A: one-person lab, no workforce |

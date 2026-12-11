@@ -10,7 +10,7 @@
 - The only documented tools that cross versions: dump and restore via the command line ([backup-and-restore.md#restore-cli at v3.4.1](https://github.com/immich-app/immich/blob/v3.4.1/docs/docs/administration/backup-and-restore.md#restore-cli))
 - Immich publishes newer images with the same VectorChord: `ghcr.io/immich-app/postgres` has `15-`, `16-` and `17-vectorchord0.4.3[-pgvectors0.2.0…]` tags (registry tag list, 2026-11-21)
 
-## What to watch (each monthly check, [vulnerability-management.md](../vulnerability-management.md#exceptions))
+## What to watch (each monthly check, [vulnerability-management.md](../policies/vulnerability-management.md#exceptions))
 
 1. Each Immich release's `docker/docker-compose.yml`: the `database` image tag. **Unblocked** when it moves off `14-` (then this is a normal pinned bump, done with the steps below, using upstream's release notes)
 2. Immich release notes and `docs/docs/install/upgrading.md` for a Postgres upgrade section; if one appears, it replaces the steps below

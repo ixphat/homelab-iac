@@ -6,7 +6,7 @@ paths:
 
 # Authelia CT 118 (auth.ixphat.xyz, LAN/tailnet only)
 
-Human doc: [ADR-010](../../docs/decisions/ADR-010-authelia-not-authentik.md), [incident-response](../../docs/incident-response.md), [inventory](../../docs/inventory.md)
+Human doc: [ADR-010](../../docs/decisions/ADR-010-authelia-not-authentik.md), [incident-response](../../docs/incident-response.md), [inventory](../../docs/inventories/asset-inventory.md)
 
 - Apt package, key pinned by sha256, version via /etc/apt/preferences.d (update: bump `authelia_version`, run update.yml).
 - Own config /etc/authelia/homelab.yml via a unit drop-in (package sandbox kept, ProtectSystem=strict added); /etc/authelia root:authelia read-only (package tmpfiles masked); secrets in /etc/authelia/secrets (0440, `*_FILE` env), all from vault.

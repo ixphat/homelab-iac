@@ -3,7 +3,7 @@
 - Status: accepted 2026-11-21 (owner); **installed 2026-11-27 14:33** for `homelab-iac` only, Renovate only, mode scan and alert (E-138, R-051)
   - Before the install: enable after 2026-11-26 (deploy-heavy week first). `renovate.json` is in the repo; the Renovate app is **not installed**, so nothing runs yet. Update 2026-11-27: `renovate.json` adjusted for the install (at most 3 open PRs; the bpg/proxmox provider via the terraform manager, its `required_version` read left to the OpenTofu regex; the pve-exporter pip pin); the owner installs the app for this repo only (R-051), evidence in E-138
 - Date: 2026-11-21
-- Related: B-31, R-039, R-004, ADR-008, CIS 2.2, 7.3, 7.4, [vulnerability-management.md](../vulnerability-management.md)
+- Related: B-31, R-039, R-004, ADR-008, CIS 2.2, 7.3, 7.4, [vulnerability-management.md](../policies/vulnerability-management.md)
 
 ## Context
 

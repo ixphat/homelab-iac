@@ -14,7 +14,7 @@ paths:
 
 # VM 120 docker and its apps
 
-Human doc: [backup-policy](../../docs/backup-policy.md), [data-inventory](../../docs/data-inventory.md), [ADR-003](../../docs/decisions/ADR-003-keep-ezbookkeeping.md), [ADR-012](../../docs/decisions/ADR-012-offsite-backup-b2.md), [ADR-013](../../docs/decisions/ADR-013-usb-offline-copy.md), [restore-test](../../docs/runbooks/restore-test.md), [immich-postgres-upgrade](../../docs/runbooks/immich-postgres-upgrade.md)
+Human doc: [backup-policy](../../docs/policies/backup-policy.md), [data-inventory](../../docs/inventories/data-inventory.md), [ADR-003](../../docs/decisions/ADR-003-keep-ezbookkeeping.md), [ADR-012](../../docs/decisions/ADR-012-offsite-backup-b2.md), [ADR-013](../../docs/decisions/ADR-013-usb-offline-copy.md), [restore-test](../../docs/runbooks/restore-test.md), [immich-postgres-upgrade](../../docs/runbooks/immich-postgres-upgrade.md)
 
 - VM 120: Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk.
 - Docker from Docker's apt repo, `journald` log driver (tag = container name, Alloy ships it, E-113). DOCKER-USER (unit `docker-user-firewall`) lets only Caddy reach published ports, except `docker_lan_ports` (whole LAN). phat is not in the docker group: use sudo. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml.

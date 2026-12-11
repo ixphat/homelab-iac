@@ -36,7 +36,7 @@ Found by the owner while setting up Ansible in Fedora WSL (exact step not record
 
 ## Control failure
 
-[backup-policy.md](../backup-policy.md) said "Passphrases in Vaultwarden and on paper". That was written down but never verified for the vault password, so the control looked done while it wasn't.
+[backup-policy.md](../policies/backup-policy.md) said "Passphrases in Vaultwarden and on paper". That was written down but never verified for the vault password, so the control looked done while it wasn't.
 
 ## Recovery
 
@@ -52,7 +52,7 @@ Found by the owner while setting up Ansible in Fedora WSL (exact step not record
 | # | Action | Owner | Status |
 |---|---|---|---|
 | 1 | Vault password stored in Vaultwarden and on paper, verified by typing it (`--ask-vault-pass`, no password file on disk) | Owner | Done 2026-11-15 (E-027) |
-| 2 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested where safe ([backup policy](../backup-policy.md#secrets-recovery-test)) | Owner | Done 2026-11-16 (process added); first run due 2027-02-15 |
+| 2 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested where safe ([backup policy](../policies/backup-policy.md#secrets-recovery-test)) | Owner | Done 2026-11-16 (process added); first run due 2027-02-15 |
 | 3 | Rule for creating secrets: never `echo`/`printf` a typed string in a shell; generate in Vaultwarden, test the stored copy at once (CLAUDE.md) | Owner | Done 2026-11-16 |
 | 4 | Risk register: single-copy / untested-copy secrets risk with the new controls ([R-030](../risk-register.md#r-030)) | Owner | Done 2026-11-16 |
 

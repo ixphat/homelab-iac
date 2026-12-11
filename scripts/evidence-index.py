@@ -54,7 +54,7 @@ def code_paths(text):
 def doc_links(text):
     links = re.findall(r"\]\(([\w./-]+\.md)(?:#[\w-]*)?\)", text)
     if re.search(r"\bBP\b", text):
-        links.append("backup-policy.md")
+        links.append("policies/backup-policy.md")
     return list(dict.fromkeys(links))
 
 

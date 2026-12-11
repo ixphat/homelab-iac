@@ -5,7 +5,7 @@ Read by `scripts/scan-images.sh --gate` (Monday CI run, ADR-014 C3). The run fai
 Basis, one of:
 - **R-nnn**: an accepted exception in the [risk register](../risk-register.md); expiry = the risk's expiry
 - **N/A**: not applicable (code not loaded or run, false match), proof in the triage note, which the Note must link (`[date](date.md)`, the gate fails without it); expiry = the next quarterly risk review, re-check then
-- **SLA**: internal component, fix due inside its SLA ([vulnerability-management.md](../vulnerability-management.md)); expiry = the SLA due date. Not an exception: once due, the gate fails unless it is fixed or an R-nnn is opened
+- **SLA**: internal component, fix due inside its SLA ([vulnerability-management.md](../policies/vulnerability-management.md)); expiry = the SLA due date. Not an exception: once due, the gate fails unless it is fixed or an R-nnn is opened
 
 | Vulnerability | Image | Basis | Expires | Note |
 |---|---|---|---|---|

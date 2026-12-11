@@ -6,12 +6,12 @@ paths:
   - "ansible/roles/firewall/**"
   - "ansible/roles/*/tasks/timer*.yml"
   - "ansible/tests/**"
-  - "docs/pve-firewall-plan.md"
+  - "docs/security/pve-firewall-plan.md"
 ---
 
 # pve host, firewall, timers, alerts
 
-Human doc: [pve-firewall-plan](../../docs/pve-firewall-plan.md), [ADR-007](../../docs/decisions/ADR-007-ct-sudo-user.md), [pve-upgrade-b42](../../docs/runbooks/pve-upgrade-b42.md), [inventory](../../docs/inventory.md)
+Human doc: [pve-firewall-plan](../../docs/security/pve-firewall-plan.md), [ADR-007](../../docs/decisions/ADR-007-ct-sudo-user.md), [pve-upgrade-b42](../../docs/runbooks/pve-upgrade-b42.md), [inventory](../../docs/inventories/asset-inventory.md)
 
 - pve admin only via the tailnet (B-10): Tailscale on pve (`tag:pve`), GUI https://pve.<tailnet>.ts.net (tailscale serve); Ansible and OpenTofu use that name. pve firewall (`pve_firewall_enabled`) drops 22/8006 from the LAN except .16; console recovery `pve-firewall stop`. /etc/pve refuses Ansible's copy, so host.yml stages files in /root/pve-firewall and `cat`s them in.
 - host.yml config-only runs need `--skip-tags upgrade` (`--check` hides the upgrade).

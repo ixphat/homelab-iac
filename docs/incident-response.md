@@ -1,6 +1,6 @@
 # Incident response (homelab)
 
-Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register](risk-register.md); backup scope and restore methods in the [backup policy](backup-policy.md). Reviewed with the risk register (next 2027-02-15).
+Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register](risk-register.md); backup scope and restore methods in the [backup policy](policies/backup-policy.md). Reviewed with the risk register (next 2027-02-15).
 
 ## 17.1 Who handles incidents
 
@@ -53,7 +53,7 @@ All four Discord senders (Alertmanager `alertmanager-discord.tmpl`, `homelab-che
 1. **Detect**: an alert, a log entry or something odd. Write the time and what I saw.
 2. **Contain**: stop the affected guest or service, or remove its `caddy_proxies` entry. Before changing anything, take a snapshot (`qm snapshot` / `pct snapshot`) so the evidence stays.
 3. **Eradicate**: rotate what may be exposed (ansible-vault values, tokens, SSH keys in `phat_ssh_keys`), then rebuild from code (OpenTofu + Ansible).
-4. **Recover**: restore data per the [backup policy](backup-policy.md) and run `update.yml` health checks.
+4. **Recover**: restore data per the [backup policy](policies/backup-policy.md) and run `update.yml` health checks.
 5. **Learn**: add or change the risk in the [risk register](risk-register.md); add an evidence entry if a control changed.
 
 Notify: alerts reach the owner by Discord and healthchecks.io (17.2). The homelab holds only the owner's and the household's own data, no third-party customer data, so no regulator report is expected; if household data is exposed, tell the people it belongs to. Provider support is contacted for account takeovers (17.2).
@@ -97,7 +97,7 @@ Worked examples: INC-001 (SEV2, recovery of a lost secret, led to R-030), INC-00
 2. Rotate the server key: delete `/opt/vaultwarden/data/rsa_key*` (logs everyone out, R-017).
 3. Change the `/admin` token (new argon2 hash in vault) and the master password; rotate the account encryption key in the web vault.
 4. Change the passwords of every important login stored in the vault, starting with email, bank, GitHub, Cloudflare.
-5. If items were deleted: restore the newest good `/opt/backups/vaultwarden/<date>` ([backup policy](backup-policy.md), restore test method).
+5. If items were deleted: restore the newest good `/opt/backups/vaultwarden/<date>` ([backup policy](policies/backup-policy.md), restore test method).
 
 ### Authelia down or locked out (break-glass)
 
@@ -171,5 +171,5 @@ SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recov
 1. Contain: stop the guest; keep a snapshot or the disk as evidence if compromise is suspected.
 2. Pick the newest vzdump from **before** the incident (`backup-hdd`, keep 7/4/3).
 3. Restore: `pct restore <id> <file> --force` or `qmrestore <file> <id> --force` (VM 120: turn `protection` off first; virtiofs data is not in the dump and stays as is).
-4. If compromise is suspected, rebuild from code instead and restore only app data ([backup policy](backup-policy.md)).
+4. If compromise is suspected, rebuild from code instead and restore only app data ([backup policy](policies/backup-policy.md)).
 5. Run `update.yml` with `--limit <guest>` and check its health check passes.

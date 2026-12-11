@@ -1,8 +1,8 @@
 # Router baseline
 
-Target configuration of the home router and its current state. The router is ISP-managed and has no API, so this page (plus the evidence log) stands in for config as code. Covers CIS 4.2, 4.7, 12.1; risks [R-026](risk-register.md#r-026), [R-032](risk-register.md#r-032), [R-033](risk-register.md#r-033), [R-034](risk-register.md#r-034).
+Target configuration of the home router and its current state. The router is ISP-managed and has no API, so this page (plus the evidence log) stands in for config as code. Covers CIS 4.2, 4.7, 12.1; risks [R-026](../risk-register.md#r-026), [R-032](../risk-register.md#r-032), [R-033](../risk-register.md#r-033), [R-034](../risk-register.md#r-034).
 
-- **Device**: ISP-managed Wi-Fi 6 GPON ONU (TR-069/ACS: the ISP pushes firmware). Installed by the ISP 2026-11-17; replaced the previous ISP ONT ([R-025](risk-register.md#r-025), closed). Model and firmware version are read at each quarterly re-check and kept off this page
+- **Device**: ISP-managed Wi-Fi 6 GPON ONU (TR-069/ACS: the ISP pushes firmware). Installed by the ISP 2026-11-17; replaced the previous ISP ONT ([R-025](../risk-register.md#r-025), closed). Model and firmware version are read at each quarterly re-check and kept off this page
 - **WAN**: CGNAT (address in 100.64.0.0/10), no public IPv4; IPv6 prefix delegated by the ISP
 - **Never record here or in git**: admin password, serial number, LOID/GPON password, Wi-Fi passphrase, public IPv6 prefix
 
@@ -15,7 +15,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | LAN address | 192.168.1.1/24 | 192.168.1.1/24 | OK |
 | DHCP pool | .50–.99 (never the static range .11–.49) | .50–.99 | OK |
 | DHCP lease | 1 day | 86400 s | OK |
-| DHCP DNS | Manual: 1.1.1.1, 1.0.0.1 (Pi-hole serves only the owner's devices via Tailscale DNS, [ADR-001](decisions/ADR-001-pihole-tailscale-dns.md)) | Manual: 1.1.1.1, 1.0.0.1 (E-053, DHCPOFFER checked) | OK |
+| DHCP DNS | Manual: 1.1.1.1, 1.0.0.1 (Pi-hole serves only the owner's devices via Tailscale DNS, [ADR-001](../decisions/ADR-001-pihole-tailscale-dns.md)) | Manual: 1.1.1.1, 1.0.0.1 (E-053, DHCPOFFER checked) | OK |
 | DHCP reservations | None (servers are static outside the pool) | None | OK |
 | Clients in the static range | None | Two randomized-MAC Wi-Fi clients at .35 and .41 | Open (R-033, B-15) |
 | DHCPv6 | Off | Off | OK |
@@ -39,7 +39,7 @@ With the risk register review (next 2027-02-15). Read-only; log the result as a 
 
 1. Log in to the admin UI from the LAN. Note the firmware version; if it changed, re-check every row above (an ISP push can reset settings)
 2. DHCP: pool .50–.99, lease 1 day, DNS .14 + 1.1.1.1, no reservations
-3. DHCP client list: every lease is a known device ([inventory.md](inventory.md) 1.2); nothing inside .11–.49 except the servers
+3. DHCP client list: every lease is a known device ([inventory.md](asset-inventory.md) 1.2); nothing inside .11–.49 except the servers
 4. UPnP off and its mapping list empty; port forwards empty; DMZ and DDNS off
 5. Firewall on, DoS protection on
 6. IPv6: DHCPv6 off; RA/RDNSS state; on the ExpertBook `ipconfig /all` shows 192.168.1.14 as the first DNS server and no ISP IPv6 DNS

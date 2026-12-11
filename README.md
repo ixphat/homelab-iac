@@ -28,7 +28,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 ## Security and compliance
 
 - [Evidence index](docs/evidence-index.md): one row per CIS IG1 safeguard with policy, code, evidence, risks and open work (generated).
-- [Evidence log](docs/evidence-log.md) (append-only E-IDs), [decisions](docs/decisions/) (ADRs), [incidents](docs/incidents/), [risk register](docs/risk-register.md) and [threat model](docs/threat-model.md).
+- [Evidence log](docs/evidence-log.md) (append-only E-IDs), [decisions](docs/decisions/) (ADRs), [incidents](docs/incidents/), [risk register](docs/risk-register.md) and [threat model](docs/security/threat-model.md).
 - ITGC reports: [access management](docs/audit/itgc-access-management-2026-11.md), [change management](docs/audit/itgc-change-management-2026-11.md).
 - Current figures, self-assessed: **CIS Controls v8.1 IG1 77%** of 47 applicable ([assessment](docs/cis-ig1-assessment.md)); **NIST CSF 2.0 profile 6/106** ([why low](docs/compliance/nist-csf-2.0-profile.md)); **ISO 27001:2022 SoA 85 applicable / 8 N/A** of 93 controls ([SoA](docs/compliance/iso27001-soa.md)). None of these is a certification.
 
@@ -36,7 +36,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 
 - **CI gates** ([security.yml](.github/workflows/security.yml), repeated by the pre-push gate): secret scan, vault-encryption check over all history, tofu fmt/validate/tflint, checkov, Conftest policies, ansible-lint, generated-doc drift checks, render and fixture tests, image scan, markdown link check.
 - **Change control**: the CM-01 guard stops every Ansible run unless the tree is clean and HEAD equals origin/main; the owner applies, the agent only plans and checks ([ADR-011](docs/decisions/ADR-011-no-cd-by-design.md), [ITGC change management](docs/audit/itgc-change-management-2026-11.md)).
-- **Backups**: app and photo backups on pve, a daily encrypted copy off-site, a monthly offline USB copy, and a quarterly restore test ([backup policy](docs/backup-policy.md)).
+- **Backups**: app and photo backups on pve, a daily encrypted copy off-site, a monthly offline USB copy, and a quarterly restore test ([backup policy](docs/policies/backup-policy.md)).
 - **Secrets**: ansible-vault and Vaultwarden, read per command through rbw; never in the repo or in chat.
 
 ## Repo layout
@@ -79,7 +79,7 @@ Work from the clone in `~/homelab-iac` on either admin PC (ExpertBook Fedora WSL
 
 Install the Ansible collections first: `ansible-galaxy collection install -r ansible/requirements.yml`
 
-Backups and restore tests: [docs/backup-policy.md](docs/backup-policy.md). Risks: [docs/risk-register.md](docs/risk-register.md).
+Backups and restore tests: [docs/policies/backup-policy.md](docs/policies/backup-policy.md). Risks: [docs/risk-register.md](docs/risk-register.md).
 
 ## License and contact
 
