@@ -22,6 +22,7 @@ apt debianutils
 apt diffutils
 apt docker-ce
 apt docker-ce-cli
+apt docker-ce-rootless-extras
 apt docker-compose-plugin
 apt dosfstools
 apt dpkg

@@ -19,7 +19,7 @@ Supported: `unknown` unless the repo proves it.
 | digest (commit SHA) | 5 |
 | distro | 25 |
 | unpinned | 4 |
-| version | 21 |
+| version | 22 |
 | version (label; image updated by GitHub) | 1 |
 
 ## Findings (unpinned or tag only)
@@ -58,10 +58,11 @@ Supported: `unknown` unless the repo proves it.
 | qemu-guest-agent (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:3` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | docker-ce (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
 | docker-ce-cli (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
+| docker-ce-rootless-extras (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
 | containerd.io (download.docker.com) | 2.4.2-4~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
 | docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
-| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:143` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:143` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, monitoring, pihole, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:23` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:23` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |

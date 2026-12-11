@@ -45,7 +45,7 @@
   ansible.builtin.copy:
     dest: /etc/apt/preferences.d/docker
     content: |
-      Package: docker-ce docker-ce-cli
+      Package: docker-ce docker-ce-cli docker-ce-rootless-extras
       Pin: version {{ docker_ce_version }}
       Pin-Priority: 1001
 
@@ -63,9 +63,11 @@
     name:
       - docker-ce={{ docker_ce_version }}
       - docker-ce-cli={{ docker_ce_version }}
+      - docker-ce-rootless-extras={{ docker_ce_version }}
       - containerd.io={{ docker_containerd_version }}
       - docker-compose-plugin={{ docker_compose_version }}
     update_cache: true
+    allow_downgrade: true # B-97: an exact pin wins over a newer installed package
   ignore_errors: "{{ ansible_check_mode }}" # repo isn't really added in --check
 
 # "local" driver rotates logs by default (json-file default never rotates). B-33 writes its

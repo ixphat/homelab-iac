@@ -1,4 +1,4 @@
 # Exact Docker versions (B-31, read on VM 120 2026-11-22), held by /etc/apt/preferences.d/docker; bump deliberately
-docker_ce_version: "5:29.9.3-1~debian.13~trixie" # docker-ce and docker-ce-cli
+docker_ce_version: "5:29.9.3-1~debian.13~trixie" # docker-ce, docker-ce-cli, docker-ce-rootless-extras
 docker_containerd_version: "2.4.2-4~debian.13~trixie"
 docker_compose_version: "5.7.1-1~debian.13~trixie"

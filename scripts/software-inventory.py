@@ -23,6 +23,7 @@ ANS = ROOT / "ansible"
 # B-81: listed by hand; self_check() fails on an apt repo without one of these
 THIRD_PARTY = {
     "docker-ce": "download.docker.com", "docker-ce-cli": "download.docker.com",
+    "docker-ce-rootless-extras": "download.docker.com",
     "containerd.io": "download.docker.com", "docker-compose-plugin": "download.docker.com",
     "caddy": "Cloudsmith (Caddy)", "tailscale": "pkgs.tailscale.com",
     "grafana": "apt.grafana.com", "loki": "apt.grafana.com", "alloy": "apt.grafana.com",
