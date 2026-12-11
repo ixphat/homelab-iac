@@ -54,6 +54,7 @@ scripts/test-comment-ratchet.sh
 python3 scripts/gen-repo-tree.py --check
 if command -v d2 >/dev/null; then scripts/render-diagram.sh --check; else echo "pre-push: WARN d2 not found, diagram check skipped (CI still checks)" >&2; fi
 python3 scripts/check-md-links.py
+python3 scripts/check-doc-names.py
 scripts/test-gen-repo-tree.sh
 scripts/test-check-md-links.sh
 python3 scripts/dashboards.py --check

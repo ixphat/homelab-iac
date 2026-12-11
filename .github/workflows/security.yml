@@ -126,6 +126,7 @@ jobs:
       - run: ../scripts/render-diagram.sh --check # E-168: README architecture SVG matches homelab.d2
       - run: python3 ../scripts/gen-repo-tree.py --check # E-167: README repo tree matches scripts/repo-tree.map
       - run: python3 ../scripts/check-md-links.py # E-167: internal links and anchors in every .md (offline)
+      - run: python3 ../scripts/check-doc-names.py # ADR-020: docs file names, docs root, index
       - run: ../scripts/test-gen-repo-tree.sh # E-167: tree generator fixtures
       - run: ../scripts/test-check-md-links.sh # E-167: link checker fixtures
       - run: python3 ../scripts/comment-ratchet.py # E-172: no file gains a comment without a record ID

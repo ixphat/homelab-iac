@@ -87,5 +87,6 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 | Risks, threats, zero trust | docs/risk-register.md, docs/security/threat-model.md, docs/zero-trust-gap-assessment.md |
 | Backlog, roadmap, CIS score | docs/cis-ig1-assessment.md, docs/roadmap.md |
 | Decisions, incidents, audits | docs/decisions/, docs/incidents/, docs/audit/ |
+| Docs layout, file names, moves | docs/CONTRIBUTING.md (ADR-020), index docs/README.md |
 | Break-glass, recovery | docs/incident-response.md, docs/runbooks/ |
 | Quarterly reviews | skill `quarterly-review` |

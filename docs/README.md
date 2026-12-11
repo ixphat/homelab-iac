@@ -1,0 +1,46 @@
+# Docs
+
+Where each document lives. Folders are named for their purpose ([ADR-020](decisions/ADR-020-docs-layout-and-link-rewrites.md)); file names follow [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Registers (root)
+
+- [Evidence log](evidence-log.md): dated evidence entries (E-IDs), append-only
+- [Risk register](risk-register.md): risks (R-IDs) and accepted exceptions
+- [CIS IG1 assessment](cis-ig1-assessment.md): safeguard ratings and the backlog (B-IDs)
+- Generated, never edited by hand: [roadmap](roadmap.md), [evidence index](evidence-index.md), [software inventory](software-inventory.md)
+- Not moved yet (ADR-020): [incident response](incident-response.md), [log management](log-management.md), [zero trust gap assessment](zero-trust-gap-assessment.md), [Tailscale policy](tailscale-policy.hujson) (config)
+
+## Policies: rules the homelab follows
+
+- [Backup policy](policies/backup-policy.md)
+- [Data management](policies/data-management.md)
+- [Data disposal](policies/data-disposal.md)
+- [Vulnerability management](policies/vulnerability-management.md)
+
+## Inventories: what exists and how it is set up
+
+- [Assets and accounts](inventories/asset-inventory.md)
+- [Data](inventories/data-inventory.md)
+- [Cryptography](inventories/crypto-inventory.md)
+- [Router baseline](inventories/router-baseline.md)
+
+## Security design and testing
+
+- [Threat model](security/threat-model.md)
+- [pve management-plane firewall](security/pve-firewall-plan.md) (design)
+- [Rules of engagement](security/rules-of-engagement.md) for in-lab tests
+
+## Runbooks: standing procedures
+
+- [rbw secrets](runbooks/rbw.md), [restore test](runbooks/restore-test.md), [self-signed certs](runbooks/self-signed-certs.md), [Immich PostgreSQL upgrade](runbooks/immich-postgres-upgrade.md), [pve upgrade](runbooks/pve-upgrade-b42.md)
+- [Home helper card](runbooks/home-helper.md) ([Thai](runbooks/home-helper-th.md))
+
+## Compliance mappings
+
+- [NIST CSF 2.0 profile](compliance/nist-csf-2.0-profile.md), [ISO 27001 SoA](compliance/iso27001-soa.md), [policy as code](compliance/policy-as-code.md)
+
+## Records
+
+- [Decisions](decisions/) (ADR-IDs), [incidents](incidents/) (INC-IDs), [audits](audit/) (ITGC workpapers, security audits, method), [vulnerability triage](vuln-triage/)
+- [Evidence files](evidence/) linked from the evidence log, [archive](archive/README.md) of finished one-off runbooks
+- [Assets](assets/) (diagram source and icons)

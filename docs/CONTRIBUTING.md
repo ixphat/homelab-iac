@@ -1,0 +1,20 @@
+# Docs rules
+
+`scripts/check-doc-names.py` (pre-push gate and CI) checks the name characters, the docs root and the index lines for folders and root docs; `scripts/check-md-links.py` checks every link. The other rules are kept by review. Decision: [ADR-020](decisions/ADR-020-docs-layout-and-link-rewrites.md).
+
+## Where a file goes
+
+- A folder named for its purpose: `policies/`, `inventories/`, `security/`, `runbooks/` (standing procedures), `compliance/`, and the records `decisions/`, `incidents/`, `audit/`, `vuln-triage/`, `evidence/`, `archive/` (finished one-offs), and `assets/` (diagram source and icons).
+- The `docs/` root holds only this file, the [index](README.md), the registers, their generated views and the files ADR-020 lists as not moved yet.
+- A new doc gets a line in the [index](README.md).
+
+## Names
+
+- Lowercase letters, digits and hyphens; dots only for the extension or a version (`nist-csf-2.0-profile.md`).
+- Records: `ADR-nnn-<title>.md`, `INC-nnn-<title>.md`, next free number.
+- Dates as `YYYY-MM-DD` (or `YYYY-MM` for a period).
+- A translation adds the language code: `home-helper-th.md`.
+
+## Moving a file
+
+`git mv`, then update every link and path to it in the same commit, the evidence log included (link targets only: link text and plain-text paths there stay as written). No stub at the old path. Record the move in a new evidence entry.

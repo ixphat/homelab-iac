@@ -56,14 +56,17 @@ admin-pc/                Fedora admin PC setup files
 scripts/                 generators, checks and fixture tests run by hand, hooks and CI
 hooks/                   git pre-push gate
 docs/                    policies, risk register, evidence, decisions
+  README.md              index of the docs (ADR-020)
   evidence-log.md        append-only evidence entries (E-IDs)
   risk-register.md       risks (R-IDs) and accepted exceptions
   cis-ig1-assessment.md  CIS IG1 ratings and the backlog (B-IDs)
+  policies/              backup, data management and disposal, vulnerability management
+  inventories/           assets and accounts, data, cryptography, router baseline
   compliance/            NIST CSF 2.0 profile, ISO 27001 SoA, policy as code
   decisions/             architecture decision records (ADR-IDs)
   incidents/             incident reports (INC-IDs)
   audit/                 ITGC and security audit reports, audit method (ADR-018)
-  security/              rules of engagement for in-lab security tests
+  security/              threat model, pve firewall design, rules of engagement for in-lab tests
   assets/                architecture diagram source (D2) and rendered SVG
   runbooks/              standing runbooks
   archive/               finished one-off runbooks
