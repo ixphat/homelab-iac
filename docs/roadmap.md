@@ -14,7 +14,6 @@ None.
 |---|---|---|---|
 | after 2026-12-12 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Running since 2026-12-05 20:02 | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
 | due 2026-12-21 | B-96: Container image Highs past the SLA (audit part 49, E-182; vulnerability management): the… | Open | [cis-ig1-assessment.md:185](cis-ig1-assessment.md?plain=1#L185) |
-| expires 2026-12-21 | R-042: syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception,… | Accept (expires 2026-12-21) | [risk-register.md:66](risk-register.md?plain=1#L66) |
 
 ## Later
 

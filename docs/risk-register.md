@@ -63,7 +63,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
 | [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612), fixed in 2.2.0 (exception, B-32) | 6 | — | Closed 2026-12-04 (E-163) |
 | [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (expires 2027-02-15; extension not yet signed) |
-| [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | 2 | Accept (expires 2026-12-21) |
+| [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | — | Closed 2026-12-11 (E-186) |
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
 | [R-045](#r-045) | No idle timeout for non-shell SSH sessions (tunnels, Ansible) | 6 | 3 | Accept (review 2027-11-21) |
@@ -541,6 +541,7 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-042
 **syncthing 2.1.7 image has brotli-libs CVE-2026-111497 (CISA KEV) and curl/libcurl criticals, fixed in Alpine but not in a Syncthing image**
+**Closed 2026-12-11** (E-186): syncthing 2.2.0 runs on VM 120 since the owner's `update.yml --limit docker` run of 2026-12-11 between 11:20 and 11:37 +07 (compose pins the 2.2.0 digest `49a99e4b6c13…` and the registry tag still resolves to it; health check passed; deployed before ADR-009's 3-day release age, see E-186). History below
 - **Asset**: Syncthing on VM 120 (camellia read-only, app backups to the PCs)
 - **Threat**: a known-exploited brotli bug or a curl bug is triggered in the container
 - **Weakness**: fixes (brotli 1.2.1-r0, curl 8.23.0-r0) need an upstream rebuild; 2.1.7 is the newest release and its tag is unchanged; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))
