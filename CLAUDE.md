@@ -57,7 +57,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - Conventional Commits, one item each, no AI co-author line. Show messages + files and commit only after the owner's OK; never push unasked. "ok ok ok" = commit what was shown, push, watch CI to green.
 - Before showing commit messages, run the `reviewer` subagent on the staged diff and show its output (B-71); it does not replace the advisor review (maker-checker).
 - `ansible/group_vars/all/vault.yml` must start with `$ANSIBLE_VAULT` before any commit. Stage `scripts/` as a folder (rbw-* paths are deny-listed). Don't name the B2 key script in commit messages.
-- Evidence (docs/evidence-log.md, docs/evidence/) is append-only: add, never rewrite; skill `evidence-entry`.
+- Evidence (docs/evidence-log.md, docs/evidence/) is append-only: add, never rewrite; only a link target changes when its file moves (ADR-020); skill `evidence-entry`.
 - IDs: next free number only; reserved/skipped never used (E-133, B-27, R-049, INC-004). E- evidence, B- backlog (docs/cis-ig1-assessment.md), R- risk, ADR- decision, INC- incident, F- audit finding.
 - Generated, never hand-edited: docs/roadmap.md, docs/evidence-index.md, docs/software-inventory.md, compliance mappings (run the generator).
 
