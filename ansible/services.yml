@@ -6,12 +6,6 @@
   roles:
     - base
 
-- name: Pi-hole
-  hosts: pihole
-  roles:
-    - pihole
-    - firewall
-
 - name: AdGuard Home (ADR-017)
   hosts: adguard
   roles:

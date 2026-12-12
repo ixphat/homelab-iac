@@ -17,7 +17,7 @@ adguard_user_rules: []
 adguard_querylog_interval: 1d
 adguard_statistics_interval: 30d
 
-# ADR-017: proxied names -> Caddy (template loop over caddy_proxies; dns: false skips one, as in roles/pihole)
+# ADR-017: proxied names -> Caddy (template loop over caddy_proxies; dns: false skips one)
 adguard_caddy_ip: "{{ hostvars['caddy']['ansible_host'] }}"
 
 # Secret in vault.yml: vault_adguard_password_hash (bcrypt of the web password, Vaultwarden item in main)

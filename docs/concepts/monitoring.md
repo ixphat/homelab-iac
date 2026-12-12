@@ -16,7 +16,7 @@ CT 116 runs Prometheus, Alertmanager, Grafana and Loki (`roles/monitoring`). Eve
 | `pve` | Proxmox API via pve-exporter (read-only `PVEAuditor` token) | CPU, memory, disk and up/down of pve and every guest |
 | `node` | node_exporter on pve and VM 120 | Host detail, failed systemd units |
 | `blackbox` | `https://<name>.ixphat.xyz` for every `caddy_proxies` entry | Site reachable through Caddy, certificate expiry |
-| `blackbox-dns` | AdGuard Home and Pi-hole, port 53 | Local records answer correctly |
+| `blackbox-dns` | AdGuard Home, port 53 | Local records answer correctly |
 | `blackbox-loki` | Loki and Alloy's push relay | Log pipeline ready |
 | `authelia` | CT 118 port 9959 | Login metrics |
 | `prometheus`, `alertmanager` | CT 116 loopback | The stack itself |
@@ -45,7 +45,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | Alert | Fires when |
 |---|---|
 | `SiteDown` | A `caddy_proxies` site fails its probe for 5 min |
-| `DnsDown` | AdGuard Home or Pi-hole answers local records wrongly for 5 min |
+| `DnsDown` | AdGuard Home answers local records wrongly for 5 min |
 | `GuestDown` | A guest is not running for 5 min |
 | `TargetDown` | A scrape target is down for 5 min |
 | `CertExpiringSoon` | A certificate expires in under 14 days (Caddy renews at 30) |

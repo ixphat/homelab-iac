@@ -5,7 +5,6 @@
   hosts: localhost
   connection: local
   gather_facts: false
-  vars_files: ../../pihole/defaults/main.yml # pihole_retention_settings
   vars:
     roles_dir: "{{ playbook_dir }}/../.."
     daemon_json_before: {log-driver: local, no-new-privileges: true} # content before B-33, plus A-31
@@ -45,18 +44,6 @@
       loop:
         - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: false}
         - {inventory_hostname: docker, groups: {alloy: [docker]}, retention_enforce: true}
-
-    - name: Pi-hole gets maxDBdays only with the flag
-      ansible.builtin.assert:
-        that: pihole_retention_settings == {}
-      vars:
-        retention_enforce: false
-
-    - name: Pi-hole 30 days with the flag
-      ansible.builtin.assert:
-        that: "pihole_retention_settings == {'database.maxDBdays': '30'}"
-      vars:
-        retention_enforce: true
 
     - name: Journald drop-in sets only the age limit
       ansible.builtin.assert:

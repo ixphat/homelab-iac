@@ -4,7 +4,7 @@ Top-level folders with a one-line purpose each are in the [README tree](../../RE
 
 ## terraform/
 
-One file per guest, named after its inventory host: `adguard.tf`, `authelia.tf`, `caddy.tf`, `docker.tf`, `gatus.tf`, `monitoring.tf`, `pihole.tf`, `tailscale.tf`.
+One file per guest, named after its inventory host: `adguard.tf`, `authelia.tf`, `caddy.tf`, `docker.tf`, `gatus.tf`, `monitoring.tf`, `tailscale.tf`.
 
 | File | Holds |
 |---|---|

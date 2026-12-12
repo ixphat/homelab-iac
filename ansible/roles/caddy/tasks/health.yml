@@ -5,13 +5,13 @@
   failed_when: caddy_unit.status.ActiveState != 'active'
   check_mode: false # read-only
 
-# Local check (no public DNS): cert must be valid, Pi-hole must answer
+# Local check (no public DNS): cert must be valid, AdGuard Home (behind Authelia) must answer
 # curl, not uri: uri has no --resolve to pin the name to 127.0.0.1
 - name: HTTPS via Caddy works  # noqa: command-instead-of-module
   ansible.builtin.command: >-
     curl -sS -o /dev/null -w '%{http_code}'
-    --resolve pihole.{{ proxy_domain }}:443:127.0.0.1
-    https://pihole.{{ proxy_domain }}/admin/
+    --resolve adguard.{{ proxy_domain }}:443:127.0.0.1
+    https://adguard.{{ proxy_domain }}/login.html
   register: caddy_https
   changed_when: false
   failed_when: caddy_https.rc != 0 or caddy_https.stdout not in ['200', '302']

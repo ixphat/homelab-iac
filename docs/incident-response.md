@@ -6,7 +6,7 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 
 - **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
 - **Hands at home**: a family member may power-cycle pve and report the LED code or screen when I ask, using the [home-helper card](runbooks/home-helper.md); no credentials, no decisions (R-036).
-- **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household uses the router's DNS, not Pi-hole (ADR-001).
+- **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household uses the router's DNS, not AdGuard Home (ADR-001, ADR-017).
 - **Roles**: the owner is incident lead, handler, scribe and approver in one person. External parties are named by role only (provider support, ISP, bank; table in 17.2), never by person.
 
 ### Severity levels

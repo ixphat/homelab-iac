@@ -16,7 +16,6 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 | Play | Hosts | Roles |
 |---|---|---|
 | Guest baseline | `containers:vms` | `base` |
-| Pi-hole | pihole | `pihole`, `firewall` |
 | AdGuard Home | adguard | `adguard`, `firewall` |
 | Tailscale subnet router | tailscale | `tailscale`, `firewall` |
 | SSO portal | authelia | `authelia`, `firewall` |
@@ -47,7 +46,6 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `alloy` | Group `alloy` | Ships journald to Loki on CT 116, with redaction |
 | `node_exporter` | pve, VM 120 | Host metrics on port 9100 |
 | `tailscale` | CT 113, pve | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve) |
-| `pihole` | CT 114 | Standby DNS filter until B-85 |
 | `adguard` | CT 119 | DNS filter, pinned release, config from `desired.yaml` ([ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)) |
 | `caddy` | CT 115 | Pinned Caddy build, Caddyfile from `caddy_proxies` ([ADR-008](../decisions/ADR-008-pinned-caddy-build.md)) |
 | `authelia` | CT 118 | SSO portal, users, OIDC clients ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)) |

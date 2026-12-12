@@ -38,8 +38,6 @@ RULES = [
      "Caddy custom build with {0} (caddyserver.com build service; fallback, only with caddy_pinned_build false)", "latest at run time", "unpinned", "unknown (R-004)"),
     ("ansible/roles/caddy/tasks/update.yml", r"command: caddy upgrade",
      "Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false)", "latest at run time", "unpinned", "unknown (R-004)"),
-    ("ansible/roles/pihole/tasks/update.yml", r"command: pihole -up",
-     "Pi-hole, `pihole -up`", "latest at run time", "unpinned", "unknown (R-005)"),
     ("ansible/host.yml", r"'pve-manager/(\d+)\.'",
      "Proxmox VE (pve-no-subscription repo)", "{0}.x (asserted)", "version", "unknown (host.yml asserts major {0})"),
 ]

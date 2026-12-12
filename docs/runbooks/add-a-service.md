@@ -9,7 +9,7 @@ End-to-end steps for a new service in its own LXC container. A compose app on VM
 | 1 | Guest, inventory, role, play, route in one or more commits | Agent or owner | Pre-push gate, CI green |
 | 2 | `tofu plan`, then apply; commit and push the state at once | Owner applies | Plan shows one guest added, nothing changed or destroyed |
 | 3 | `services.yml --limit <host>` check run, then the real run | Owner | `--diff` output, role health check |
-| 4 | `services.yml` check, then real, on the hosts that read `caddy_proxies`: `--limit caddy,adguard,pihole,authelia,monitoring,gatus,docker` | Owner | Site answers, probe and Gatus green |
+| 4 | `services.yml` check, then real, on the hosts that read `caddy_proxies`: `--limit caddy,adguard,authelia,monitoring,gatus,docker` | Owner | Site answers, probe and Gatus green |
 | 5 | Software baseline, records, evidence | Agent or owner | `software-drift.yml` passes, generators `--check` pass |
 
 Each run starts from a pushed, CI-green `main`: the CM-01 guard refuses anything else ([run a playbook](run-a-playbook.md)).
@@ -83,7 +83,7 @@ Add an entry to `caddy_proxies` in [group_vars/all/main.yml](../../ansible/group
     auth: true # Authelia forward auth; leave out if the app uses OIDC
 ```
 
-This one entry gives the site a Caddy route, local DNS records on AdGuard Home and Pi-hole, a blackbox probe with `SiteDown`, a Gatus endpoint and a Homepage card (details in `homepage_cards`, optional). The wildcard certificate already covers the name.
+This one entry gives the site a Caddy route, local DNS records on AdGuard Home, a blackbox probe with `SiteDown`, a Gatus endpoint and a Homepage card (details in `homepage_cards`, optional). The wildcard certificate already covers the name.
 
 For an app with OIDC, add a client to `authelia_oidc_clients` in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml) with the PBKDF2 digest of its secret in the vault.
 

@@ -16,14 +16,9 @@ all:
         ansible_user: root
         ansible_python_interpreter: /usr/bin/python3
       hosts:
-        pihole:
-          ansible_host: 192.168.1.14
-          firewall_rules: # roles/firewall; SSH (only from CT 113) is in the template
-            - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
-            - tcp dport 80 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy
         tailscale:
           ansible_host: 192.168.1.13
-          firewall_rules:
+          firewall_rules: # roles/firewall; SSH (only from CT 113) is in the template
             - udp dport 41641 accept # direct WireGuard; tailnet SSH arrives on lo (userspace mode)
         caddy:
           ansible_host: 192.168.1.15
@@ -51,14 +46,13 @@ all:
             - tcp dport 9959 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # metrics, only Prometheus
         adguard:
           ansible_host: 192.168.1.19
-          firewall_rules: # ADR-017: same exposure as Pi-hole
+          firewall_rules: # ADR-017: same exposure as Pi-hole had
             - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy (ADR-017)
     # Log shippers (roles/alloy, ADR-004): add a host here as the B-23 rollout reaches it
     alloy:
       hosts:
         gatus:
-        pihole:
         tailscale:
         caddy:
         monitoring:

@@ -3,10 +3,6 @@
 # expires: YYYY-MM-DD, the risk's review date or the next quarterly review. An expired row fails CI.
 exceptions:
   - rule: HL-02
-    target: Pi-hole, `pihole -up`
-    basis: R-005
-    expires: "2027-02-15"
-  - rule: HL-02
     target: tailscale (pkgs.tailscale.com)
     basis: R-053
     expires: "2027-02-15"

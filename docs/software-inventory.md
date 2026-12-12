@@ -12,13 +12,13 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 26 |
+| checksum | 25 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
 | digest (commit SHA) | 7 |
-| distro | 25 |
-| unpinned | 4 |
+| distro | 22 |
+| unpinned | 3 |
 | version | 23 |
 | version (label; image updated by GitHub) | 1 |
 
@@ -27,7 +27,6 @@ Supported: `unknown` unless the repo proves it.
 - **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:25`
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
 - **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
-- **unpinned**: Pi-hole, `pihole -up` (latest at run time), `ansible/roles/pihole/tasks/update.yml:2`
 
 ## Container images
 
@@ -63,21 +62,18 @@ Supported: `unknown` unless the repo proves it.
 | docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
 | sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, monitoring, pihole, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:23` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:23` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:54` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-packaging (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:54` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus-blackbox-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:120` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus-alertmanager (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:120` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| grafana (apt.grafana.com) | 13.3.1 | version | `ansible/roles/monitoring/tasks/main.yml:242` | monitoring | unknown |
-| loki (apt.grafana.com) | 3.7.10 | version | `ansible/roles/monitoring/tasks/main.yml:258` | monitoring | unknown |
-| openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:258` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, monitoring, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| python3-packaging (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus-blackbox-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:119` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus-alertmanager (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:119` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| grafana (apt.grafana.com) | 13.3.1 | version | `ansible/roles/monitoring/tasks/main.yml:241` | monitoring | unknown |
+| loki (apt.grafana.com) | 3.7.10 | version | `ansible/roles/monitoring/tasks/main.yml:257` | monitoring | unknown |
+| openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:257` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | docker, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
-| ca-certificates (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
-| bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/pihole/tasks/main.yml:13` | pihole | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
 | restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:523` | pve | yes: Debian 13 security updates (unattended-upgrades) |
@@ -87,7 +83,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| prometheus-pve-exporter (PyPI, deps unpinned) | 3.12.0 | version | `ansible/roles/monitoring/tasks/main.yml:65` | monitoring | unknown |
+| prometheus-pve-exporter (PyPI, deps unpinned) | 3.12.0 | version | `ansible/roles/monitoring/tasks/main.yml:64` | monitoring | unknown |
 
 ## Downloads (get_url)
 
@@ -98,9 +94,8 @@ Supported: `unknown` unless the repo proves it.
 | https://www.authelia.com/keys/authelia-security.gpg | - | checksum | `ansible/roles/authelia/tasks/main.yml:13` | authelia | unknown |
 | https://dl.cloudsmith.io/public/caddy/stable/gpg.key | - | checksum | `ansible/roles/caddy/tasks/main.yml:4` | caddy | unknown |
 | https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | docker | unknown |
-| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:213` | monitoring | unknown |
+| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:212` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
-| https://raw.githubusercontent.com/pi-hole/pi-hole/v6.6/automated%20install/basic-install.sh | - | checksum | `ansible/roles/pihole/tasks/main.yml:43` | pihole | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale | unknown |
 
 ## Built from source
@@ -120,7 +115,6 @@ Supported: `unknown` unless the repo proves it.
 |---|---|---|---|---|---|
 | Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/main.yml:71` | caddy | unknown (R-004) |
 | Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) | latest at run time | unpinned | `ansible/roles/caddy/tasks/update.yml:9` | caddy | unknown (R-004) |
-| Pi-hole, `pihole -up` | latest at run time | unpinned | `ansible/roles/pihole/tasks/update.yml:2` | pihole | unknown (R-005) |
 | Proxmox VE (pve-no-subscription repo) | 9.x (asserted) | version | `ansible/host.yml:16` | pve | unknown (host.yml asserts major 9) |
 
 ## OpenTofu

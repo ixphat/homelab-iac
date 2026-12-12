@@ -84,7 +84,7 @@ endpoints:
 
 ## 5. Route: Caddy, DNS, Authelia
 
-One list drives the routing. Adding an entry to `caddy_proxies` gives the site a Caddy route, a DNS record on AdGuard and Pi-hole, a Prometheus probe and a Gatus endpoint.
+One list drives the routing. Adding an entry to `caddy_proxies` gives the site a Caddy route, a DNS record on AdGuard, a Prometheus probe and a Gatus endpoint.
 
 ```yaml
 - name: status # Gatus status page (CT 117), LAN/tailnet only

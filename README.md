@@ -17,7 +17,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 | Proxmox + LXC | hypervisor, one unprivileged CT per service | small blast radius, whole guest set in `terraform/` | none recorded |
 | OpenTofu (bpg/proxmox) + Ansible | guests and configuration | plan/diff before every change, state encrypted in git | continuous delivery, rejected by design ([ADR-011](docs/decisions/ADR-011-no-cd-by-design.md)) |
 | Tailscale | the only way in, subnet router | no inbound ports; split DNS | none recorded |
-| AdGuard Home | DNS for owner devices; Pi-hole stays as a standby until its removal (B-85) | blocklists without touching the household; one config file, pinned binary, no secret on a command line | Pi-hole, replaced ([ADR-017](docs/decisions/ADR-017-adguard-home-not-pihole.md)); ULA-only LAN, global IPv6 as static DNS, rejected ([ADR-001](docs/decisions/ADR-001-pihole-tailscale-dns.md)) |
+| AdGuard Home | DNS for owner devices | blocklists without touching the household; one config file, pinned binary, no secret on a command line | Pi-hole, replaced ([ADR-017](docs/decisions/ADR-017-adguard-home-not-pihole.md)); ULA-only LAN, global IPv6 as static DNS, rejected ([ADR-001](docs/decisions/ADR-001-pihole-tailscale-dns.md)) |
 | Caddy (pinned build) | reverse proxy, wildcard certificate | one cert keeps hostnames out of CT logs; build verified by hash | xcaddy ([ADR-008](docs/decisions/ADR-008-pinned-caddy-build.md)) |
 | Authelia | SSO + MFA, OIDC | tens of MB, config in git | Authentik ([ADR-010](docs/decisions/ADR-010-authelia-not-authentik.md)) |
 | Prometheus, Alertmanager, Grafana, Loki + Alloy | metrics, alerts, dashboards, central logs | alert rules and dashboards tested in CI | Full LGTM, Grafana Cloud ([ADR-004](docs/decisions/ADR-004-central-logs-loki-alloy.md)) |
@@ -47,7 +47,7 @@ README.md                this page
 LICENSE                  MIT for the repo's own work (third-party files keep theirs)
 CLAUDE.md                operating rules for the agent and the owner
 ansible/                 playbooks and roles for the guests and pve
-  roles/                 one role per service (Caddy, Pi-hole, Authelia, monitoring, apps, off-site backup)
+  roles/                 one role per service (Caddy, AdGuard Home, Authelia, monitoring, apps, off-site backup)
   tests/                 render and failure-path tests run in CI
 terraform/               OpenTofu: LXC guests and VM 120 on Proxmox (state committed, encrypted)
 policy/                  Conftest (Rego) policies and their unit tests

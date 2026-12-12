@@ -1,4 +1,0 @@
-- name: Pi-hole update
-  ansible.builtin.command: pihole -up
-  register: pihole_up
-  changed_when: "'Everything is up to date' not in pihole_up.stdout"

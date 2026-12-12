@@ -7,15 +7,14 @@
     force: false
     mode: "0644"
 
-# timeout 2 x attempts 2: dead AdGuard and Pi-hole cost 4 s before 1.1.1.1 answers, inside the blackbox 9.5 s probe timeout
-- name: DNS with fallback (AdGuard Home, Pi-hole until B-85, then 1.1.1.1)
+# timeout 2 x attempts 2: a dead AdGuard costs at most 4 s before 1.1.1.1 answers, inside the blackbox 9.5 s probe timeout
+- name: DNS with fallback (AdGuard Home, then 1.1.1.1)
   ansible.builtin.copy:
     dest: /etc/resolv.conf
     mode: "0644"
     content: |
       search lan
       nameserver {{ hostvars['adguard']['ansible_host'] }}
-      nameserver {{ hostvars['pihole']['ansible_host'] }}
       nameserver 1.1.1.1
       options timeout:2 attempts:2
 

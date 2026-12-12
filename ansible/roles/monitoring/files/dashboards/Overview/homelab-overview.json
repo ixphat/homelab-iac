@@ -182,7 +182,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"pihole\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\n",
           "legendFormat": "LogsMissing",
           "queryType": "instant",
           "refId": "D"
@@ -202,7 +202,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pihole\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
+          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
           "legendFormat": "SecurityUpdateMissing",
           "queryType": "instant",
           "refId": "F"
@@ -495,7 +495,7 @@
       "id": 7,
       "type": "stat",
       "title": "Sites and DNS",
-      "description": "Does each site answer over HTTPS, and does Pi-hole resolve the local names? Green = probe passes now, red = fails. Blackbox on CT 116.",
+      "description": "Does each site answer over HTTPS, and does AdGuard Home resolve the local names? Green = probe passes now, red = fails. Blackbox on CT 116.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

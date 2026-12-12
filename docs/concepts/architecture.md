@@ -35,7 +35,7 @@ pve_dir_mappings:
 
 - One LAN, `192.168.1.0/24`, on bridge `vmbr0`. Guests take static addresses .11–.49 with VMID = 100 + last octet; the router's DHCP pool is .50–.99.
 - No inbound port is open on the router. Admin access and remote app access go through Tailscale: CT 113 advertises the LAN to the tailnet, pve runs its own Tailscale node ([request flow](request-flow.md)).
-- pve resolves through `1.1.1.1` and `1.0.0.1` (`dns_servers`), the guests through `1.1.1.1` (set by OpenTofu), so a DNS guest that is down cannot break the host or the other guests. CT 116 resolves through AdGuard Home, then Pi-hole, then 1.1.1.1 (B-74).
+- pve resolves through `1.1.1.1` and `1.0.0.1` (`dns_servers`), the guests through `1.1.1.1` (set by OpenTofu), so a DNS guest that is down cannot break the host or the other guests. CT 116 resolves through AdGuard Home, then 1.1.1.1 (B-74).
 
 ## Filtering
 

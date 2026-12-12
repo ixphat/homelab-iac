@@ -7,7 +7,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | Group | Hosts | Connection |
 |---|---|---|
 | (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
-| `containers` | pihole, tailscale, caddy, monitoring, gatus, authelia, adguard | `root` with the admin PCs' SSH keys |
+| `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard | `root` with the admin PCs' SSH keys |
 | `vms` | docker | `phat`, passwordless sudo |
 | `alloy` | Every guest and pve | Log shipping membership only |
 
@@ -30,7 +30,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 
 | Variable | Read by | Meaning |
 |---|---|---|
-| `caddy_proxies` | caddy, adguard, pihole, authelia, monitoring, gatus, homepage | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns` |
+| `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns` |
 | `proxy_domain` | Same | `ixphat.xyz` |
 | `authelia_forward_auth` | caddy | `false` removes every Authelia check (break-glass) |
 | `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |
@@ -41,7 +41,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `pve_dir_mappings` | host.yml, `terraform/docker.tf` | virtiofs folders attached to VM 120 (rule HL-06) |
 | `phat_ssh_keys` | base, host.yml, `terraform/` | One public key per admin PC |
 | `tofu_privs`, `tofu_node_privs`, `tofu_vm_privs`, `tofu_token_ids` | host.yml | OpenTofu API role privileges and one token per admin PC |
-| `retention_enforce` | host.yml, base, pihole, docker, immich | Applies the log and data retention values (B-33) |
+| `retention_enforce` | host.yml, base, docker, immich | Applies the log and data retention values (B-33) |
 
 OpenTofu reads `phat_ssh_keys` and `pve_dir_mappings` from the same file, so each value exists once:
 

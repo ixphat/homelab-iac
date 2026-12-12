@@ -8,7 +8,6 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 |---|---|---|---|
 | pve (Proxmox host; Dell OptiPlex 5060, BIOS 1.29.0, RAM DIMM1/2 8 GB + DIMM3/4 4 GB: keep this layout, INC-003) | 192.168.1.42 | Hypervisor, backups to `backup-hdd` | `ansible/host.yml` |
 | CT 113 tailscale | 192.168.1.13 | Tailscale subnet router | `terraform/tailscale.tf`, `roles/tailscale` |
-| CT 114 pihole | 192.168.1.14 | DNS, warm standby until B-85 (ADR-017) | `terraform/pihole.tf`, `roles/pihole` |
 | CT 115 caddy | 192.168.1.15 | Reverse proxy, TLS | `terraform/caddy.tf`, `roles/caddy` |
 | CT 116 monitoring | 192.168.1.16 | Prometheus, Grafana, Alertmanager | `terraform/monitoring.tf`, `roles/monitoring` |
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
@@ -81,7 +80,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | healthchecks.io | owner; ping key | Admin; ping-only key | Password; key | Security key + TOTP (E-134); n/a (key) | Main vault (unverified); `vault_healthchecks_ping_key` | Rotate the ping key in the project settings |
 | Discord | owner; webhook | Admin of the alert server; post-only webhook | Password; URL | Security key + TOTP (E-134); n/a (URL) | Main vault (unverified); `vault_discord_webhook_url` | Delete the webhook in the channel settings, new URL into ansible-vault |
 
-Single user: the owner is the only user of every app and of Pi-hole (via Tailscale DNS, ADR-001); the household uses the router's DNS (1.1.1.1, 1.0.0.1).
+Single user: the owner is the only user of every app and of AdGuard Home (via Tailscale DNS, ADR-001, ADR-017); the household uses the router's DNS (1.1.1.1, 1.0.0.1).
 
 ## Certificate Transparency (quarterly)
 

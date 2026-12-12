@@ -111,7 +111,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Pi-hole DNS and Loki ready",
+      "title": "AdGuard DNS and Loki ready",
       "description": "Do the local DNS records resolve to Caddy, and does Loki answer /ready? (blackbox dns_local and loki_ready modules)",
       "datasource": {
         "type": "prometheus",
@@ -130,7 +130,7 @@
             "uid": "prometheus"
           },
           "expr": "probe_success{job=\"blackbox-dns\"}",
-          "legendFormat": "Pi-hole DNS",
+          "legendFormat": "AdGuard DNS",
           "refId": "A"
         },
         {

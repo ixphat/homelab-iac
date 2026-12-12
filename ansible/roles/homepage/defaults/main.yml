@@ -13,9 +13,8 @@ homepage_cards:
   grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure, order: 1, metrics: homepage_grafana_metrics }
   status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, order: 2, gatus: true }
   auth: { title: Authelia, icon: authelia.png, description: "SSO login, 2FA devices", group: Infrastructure, order: 3 }
-  pihole: { title: Pi-hole, icon: pi-hole.png, description: DNS admin, group: Infrastructure, order: 9 } # link only: v6 has no read-only key
   # adguard: link only, its API needs the admin password (E-174)
-  adguard: { title: AdGuard Home, icon: adguard-home.png, description: DNS filter (phase 1), group: Infrastructure, order: 8 }
+  adguard: { title: AdGuard Home, icon: adguard-home.png, description: DNS filter, group: Infrastructure, order: 8 }
   home: { skip: true } # this page
 
 # ADR-016 D4: read-only PromQL through Grafana's datasource proxy. Max 4 per card

@@ -28,8 +28,6 @@ tests:
     input_series:
       - series: probe_success{host="adguard",instance="adguard-dns",job="blackbox-dns"}
         values: 0x10
-      - series: probe_success{host="pihole",instance="pihole-dns",job="blackbox-dns"}
-        values: 1x10
     alert_rule_test:
       - eval_time: 6m
         alertname: DnsDown
@@ -38,7 +36,7 @@ tests:
             exp_annotations:
               title: "Local DNS broken"
               summary: "local DNS answers are wrong or missing"
-              action: "pihole: systemctl status pihole-FTL on CT 114; adguard: systemctl status adguardhome on CT 119; break-glass in incident-response.md"
+              action: "systemctl status adguardhome on CT 119; break-glass in incident-response.md"
               link: "https://status.ixphat.xyz"
 
   - interval: 1m

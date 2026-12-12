@@ -3,7 +3,7 @@ README.md | this page
 LICENSE | MIT for the repo's own work (third-party files keep theirs)
 CLAUDE.md | operating rules for the agent and the owner
 ansible/ | playbooks and roles for the guests and pve
-ansible/roles/ | one role per service (Caddy, Pi-hole, Authelia, monitoring, apps, off-site backup)
+ansible/roles/ | one role per service (Caddy, AdGuard Home, Authelia, monitoring, apps, off-site backup)
 ansible/tests/ | render and failure-path tests run in CI
 terraform/ | OpenTofu: LXC guests and VM 120 on Proxmox (state committed, encrypted)
 policy/ | Conftest (Rego) policies and their unit tests

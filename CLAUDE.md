@@ -7,14 +7,13 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 |---|---|---|
 | pve | 192.168.1.42 (`pve_lan_ip`), node "pve" | Proxmox; admin only via the tailnet, `pve.tail35e118.ts.net` (B-10) |
 | CT 113 tailscale | .13 | subnet router (userspace), advertises 192.168.1.0/24, split DNS ixphat.xyz → .19 |
-| CT 114 pihole | .14 | warm standby DNS until B-85 (ADR-017); CT 116's second resolver |
 | CT 115 caddy | .15 | reverse proxy, wildcard *.ixphat.xyz |
 | CT 116 monitoring | .16 | Prometheus, Alertmanager, Grafana, Loki |
 | CT 117 gatus | .17 | status page |
 | CT 118 authelia | .18 | SSO + MFA |
 | CT 119 adguard | .19 | AdGuard Home: DNS only, owner devices via Tailscale global nameserver (ADR-001, ADR-017) |
 | VM 120 docker | .20 | Vaultwarden, Immich ×2, Syncthing, Homepage, ezBookkeeping, off-site backup |
-| router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1; Pi-hole DHCP off) |
+| router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1) |
 
 ## Admin PCs (ADR-002, R-028)
 - ExpertBook: Fedora WSL, bash, Windows interop off; travels with the owner.
@@ -77,7 +76,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 ## Where things are
 | Topic | Read |
 |---|---|
-| Caddy, Pi-hole, DNS, Tailscale | `.claude/rules/edge.md` (auto on those files) |
+| Caddy, AdGuard Home, DNS, Tailscale | `.claude/rules/edge.md` (auto on those files) |
 | VM 120 apps, backups, B2 | `.claude/rules/docker-apps.md`, docs/policies/backup-policy.md, ADR-012 |
 | Monitoring, alerts, logs, Gatus | `.claude/rules/monitoring.md`, docs/log-management.md |
 | Authelia, SSO, OIDC | `.claude/rules/authelia.md` |

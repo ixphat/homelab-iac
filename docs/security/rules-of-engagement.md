@@ -9,7 +9,7 @@ In scope, all owned and run by the owner (addresses as in [inventory.md](../inve
 | Target | Address |
 |---|---|
 | Proxmox host pve | 192.168.1.42, its tailnet name |
-| CT 113 tailscale, 114 pihole, 115 caddy, 116 monitoring, 117 gatus, 118 authelia, 119 adguard | 192.168.1.13–.19 |
+| CT 113 tailscale, 115 caddy, 116 monitoring, 117 gatus, 118 authelia, 119 adguard | 192.168.1.13, .15–.19 |
 | VM 120 docker and its apps | 192.168.1.20 |
 | Public names that resolve to Caddy | `*.ixphat.xyz` (only through Caddy at .15) |
 | The owner's tailnet devices | ExpertBook, Fedora PC, iPhone, iPad (as devices; not the networks they are on) |

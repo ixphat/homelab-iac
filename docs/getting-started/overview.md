@@ -10,7 +10,6 @@ homelab-iac defines a single-node Proxmox homelab as code: OpenTofu creates the 
 |---|---|---|
 | pve | .42 | Proxmox VE host; admin access only over the tailnet |
 | CT 113 tailscale | .13 | Tailscale subnet router: the only way in |
-| CT 114 pihole | .14 | Standby DNS resolver |
 | CT 115 caddy | .15 | Reverse proxy, wildcard TLS certificate for `*.ixphat.xyz` |
 | CT 116 monitoring | .16 | Prometheus, Alertmanager, Grafana, Loki |
 | CT 117 gatus | .17 | Status page |
@@ -30,7 +29,7 @@ All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service r
 |---|---|
 | Forward auth (Caddy asks Authelia before proxying) | Homepage, AdGuard |
 | OIDC (the app redirects to Authelia) | Grafana, Immich (both), ezBookkeeping |
-| Own login | Pi-hole; Vaultwarden (master password is the vault key; Authelia's passkey is stored in it, [R-030](../risk-register.md#r-030)) |
+| Own login | Vaultwarden (master password is the vault key; Authelia's passkey is stored in it, [R-030](../risk-register.md#r-030)) |
 | None (tailnet and LAN only) | Gatus status page |
 
 The site list and the `auth` flag are `caddy_proxies` in [ansible/group_vars/all/main.yml](../../ansible/group_vars/all/main.yml); OIDC clients are in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml).

@@ -1,6 +1,6 @@
 # Render test for AdGuardHome.yaml, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, roles/adguard/tests/render.yml
-# Writes /tmp/AdGuardHome.yaml (ADR-017: Pi-hole's list, records and upstream provider; no-flap compare)
+# Writes /tmp/AdGuardHome.yaml (ADR-017: Pi-hole's list and upstream provider, caddy_proxies records; no-flap compare)
 - name: Render AdGuardHome.yaml with the real inventory and group_vars
   hosts: localhost
   connection: local
@@ -8,7 +8,6 @@
   vars_files: # not vault.yml: a dummy hash stands in
     - ../../../group_vars/all/main.yml
     - ../defaults/main.yml
-    - ../../pihole/defaults/main.yml # pihole_caddy_names: the records Pi-hole serves
   vars:
     inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml }}"
     test_vars:
@@ -16,6 +15,8 @@
       vault_adguard_password_hash: "$2y$10${{ 'a' * 53 }}"
     conf: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/AdGuardHome.yaml.j2', template_vars=test_vars) | from_yaml }}"
     caddy_ip: "{{ inv.all.children.containers.hosts.caddy.ansible_host }}"
+    caddy_names: >-
+      {% for p in caddy_proxies if p.dns | default(true) %}{{ p.name }}.{{ proxy_domain }} {% endfor %}
   tasks:
     - name: Render
       ansible.builtin.copy:
@@ -23,11 +24,11 @@
         content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/AdGuardHome.yaml.j2', template_vars=test_vars) }}"
         mode: "0600"
 
-    - name: Same records, list and provider as Pi-hole; minimised retention
+    - name: Records from caddy_proxies, Pi-hole's list and provider; minimised retention
       ansible.builtin.assert:
         that:
           - conf.filtering.rewrites | map(attribute='domain') | list
-            == pihole_caddy_names | trim | split
+            == caddy_names | trim | split
           - conf.filtering.rewrites | map(attribute='answer') | unique | list == [caddy_ip]
           - conf.filtering.rewrites | rejectattr('enabled') | list == [] # E-174: schema 34 reads a missing flag as off
           - conf.filters | map(attribute='url') | list == ['https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts']

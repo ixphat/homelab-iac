@@ -39,7 +39,7 @@ rewrites:
 {% endfor %}
 ```
 
-Pi-hole (CT 114) holds the same local records and stays running as a standby until its removal (B-85, [ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)). Other LAN clients use the router's DNS and never reach either filter.
+AdGuard Home replaced Pi-hole, which was removed in B-85 ([ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)). Other LAN clients use the router's DNS and never reach the filter.
 
 ## 3. Caddy and TLS
 

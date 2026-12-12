@@ -9,16 +9,16 @@
 5	admin-pc/fedora/rest-server/rest-server.service
 1	ansible/ansible.cfg
 5	ansible/cm01-guard.yml
-28	ansible/group_vars/all/main.yml
+27	ansible/group_vars/all/main.yml
 63	ansible/host.yml
-17	ansible/inventory.yml
+16	ansible/inventory.yml
 4	ansible/requirements.yml
 1	ansible/roles/adguard/defaults/main.yml
 1	ansible/roles/adguard/handlers/main.yml
 1	ansible/roles/adguard/tasks/health.yml
 7	ansible/roles/adguard/tasks/main.yml
 1	ansible/roles/adguard/tasks/update.yml
-4	ansible/roles/adguard/tests/render.yml
+3	ansible/roles/adguard/tests/render.yml
 3	ansible/roles/alloy/defaults/main.yml
 1	ansible/roles/alloy/handlers/main.yml
 19	ansible/roles/alloy/tasks/main.yml
@@ -40,7 +40,7 @@
 1	ansible/roles/base/tasks/sudo-user.yml
 1	ansible/roles/base/tasks/timezone.yml
 2	ansible/roles/base/tests/phases.yml
-6	ansible/roles/base/tests/retention.yml
+5	ansible/roles/base/tests/retention.yml
 4	ansible/roles/caddy/defaults/main.yml
 4	ansible/roles/caddy/tasks/health.yml
 15	ansible/roles/caddy/tasks/main.yml
@@ -69,8 +69,8 @@
 2	ansible/roles/gatus/tasks/health.yml
 2	ansible/roles/gatus/tasks/main.yml
 1	ansible/roles/gatus/tasks/update.yml
-6	ansible/roles/gatus/templates/config.yaml.j2
-9	ansible/roles/homepage/defaults/main.yml
+5	ansible/roles/gatus/templates/config.yaml.j2
+8	ansible/roles/homepage/defaults/main.yml
 3	ansible/roles/homepage/tasks/health.yml
 6	ansible/roles/homepage/tasks/main.yml
 1	ansible/roles/homepage/tasks/update.yml
@@ -84,7 +84,7 @@
 2	ansible/roles/homepage/templates/services.yaml.j2
 1	ansible/roles/homepage/templates/settings.yaml.j2
 1	ansible/roles/homepage/templates/widgets.yaml.j2
-5	ansible/roles/immich/defaults/main.yml
+4	ansible/roles/immich/defaults/main.yml
 3	ansible/roles/immich/tasks/digests.yml
 3	ansible/roles/immich/tasks/health.yml
 8	ansible/roles/immich/tasks/instance.yml
@@ -113,9 +113,6 @@
 7	ansible/roles/offsite_backup/tasks/main.yml
 5	ansible/roles/offsite_backup/templates/offsite-backup.sh.j2
 5	ansible/roles/offsite_backup/templates/offsite.service.j2
-4	ansible/roles/pihole/defaults/main.yml
-1	ansible/roles/pihole/tasks/health.yml
-13	ansible/roles/pihole/tasks/main.yml
 15	ansible/roles/syncthing/defaults/main.yml
 2	ansible/roles/syncthing/tasks/health.yml
 11	ansible/roles/syncthing/tasks/main.yml
@@ -189,7 +186,6 @@
 8	terraform/docker.tf
 1	terraform/gatus.tf
 2	terraform/monitoring.tf
-5	terraform/pihole.tf
 1	terraform/providers.tf
 2	terraform/tailscale.tf
 3	terraform/templates.tf

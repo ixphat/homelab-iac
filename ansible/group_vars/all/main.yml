@@ -6,13 +6,13 @@ pve_lan_ip: 192.168.1.42
 # pve firewall (B-10): true only after the auto-revert test passed
 pve_firewall_enabled: true
 
-# Host DNS must not depend on Pi-hole (it runs on this host)
+# Host DNS must not depend on AdGuard Home (it runs on this host)
 dns_search: ixphat.xyz
 dns_servers: [1.1.1.1, 1.0.0.1]
 
 # B-33 retention values as code (docs/inventories/data-inventory.md), deployed on every host (E-106, E-113).
 # false would undo them: journald restarts (every host), dockerd restarts and both Immich servers
-# are recreated (VM 120), Pi-hole goes back to 91 days of query history
+# are recreated (VM 120)
 retention_enforce: true
 
 # Photos + backups disk: mount only, NEVER format
@@ -78,13 +78,10 @@ pve_dir_mappings:
 # Break-glass: false removes every Authelia check from Caddy (docs/incident-response.md)
 authelia_forward_auth: true
 
-# Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy, Pi-hole and AdGuard DNS
+# Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 proxy_domain: ixphat.xyz
 caddy_proxies:
-  - name: pihole
-    backend: 192.168.1.14:80
-    probe: /admin/ # uptime check path (monitoring); / is a 404 on Pi-hole
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
     backend: 192.168.1.20:8081
   # Immich: Caddy has no upload size limit or proxy timeout by default; websockets pass through

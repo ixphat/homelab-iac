@@ -22,7 +22,7 @@ modules:
       fail_if_not_ssl: true
       tls_config:
         ca_file: /etc/loki/tls.crt
-  # Pi-hole: a local record must resolve to Caddy (same check as roles/pihole health)
+  # AdGuard Home: a local record must resolve to Caddy (same check as Gatus)
   dns_local:
     prober: dns
     timeout: 5s

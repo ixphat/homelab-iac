@@ -143,3 +143,7 @@ Current top 5, re-ranked after the part 28 whole-repo audit (E-154, B-66):
 5. **Guest backups on one disk in one place**: B2 (ADR-012) and the USB copy (ADR-013) hold the app data that can't be rebuilt; vzdumps stay on site (R-009). → B-29.
 
 Next in line: Pi-hole installer unpinned as root (R-005), no Tailnet Lock (B-11), server disks not encrypted at rest (R-043).
+
+### Update 2026-12-12 (ADR-017, B-85)
+
+Pi-hole (CT 114) is removed. Wherever sections 1–5 name Pi-hole or CT 114, read AdGuard Home on CT 119 (.19): same exposure (DNS 53 from the LAN, web UI 3000 only from Caddy, SSH only from CT 113), the owner's devices reach it as F2 did (Tailscale DNS, WireGuard to CT 113, plain DNS on the LAN leg), and the phone and iPad grant is Caddy 443 + .19:53. AdGuard Home is a pinned release checked by SHA-256 (ADR-017), so the unpinned root installer (R-005) leaves TB7 and "Next in line"; next in line: no Tailnet Lock (B-11), server disks not encrypted at rest (R-043).

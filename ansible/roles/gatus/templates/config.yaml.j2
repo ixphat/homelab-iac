@@ -9,7 +9,7 @@ ui:
   header: Homelab status
 
 endpoints:
-  # Every caddy_proxies site through Caddy (same list as the Caddyfile, Pi-hole, AdGuard and Prometheus)
+  # Every caddy_proxies site through Caddy (same list as the Caddyfile, AdGuard and Prometheus)
 {% for p in caddy_proxies %}
   - name: {{ p.name }}
     group: Sites
@@ -20,19 +20,7 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 336h" # 14 days, as CertExpiringSoon
 {% endfor %}
 
-  # Pi-hole: a local record must resolve to Caddy (as blackbox dns_local)
-  - name: Pi-hole local DNS
-    group: DNS
-    url: "{{ hostvars['pihole']['ansible_host'] }}"
-    interval: 60s
-    dns:
-      query-name: "{{ caddy_proxies[0].name }}.{{ proxy_domain }}"
-      query-type: A
-    conditions:
-      - "[DNS_RCODE] == NOERROR"
-      - "[BODY] == {{ hostvars['caddy']['ansible_host'] }}"
-
-  # AdGuard Home (ADR-017): the same check as Pi-hole
+  # AdGuard Home (ADR-017): a local record must resolve to Caddy (as blackbox dns_local)
   - name: AdGuard local DNS
     group: DNS
     url: "{{ hostvars['adguard']['ansible_host'] }}"

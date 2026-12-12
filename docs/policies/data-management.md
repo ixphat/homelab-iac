@@ -11,7 +11,7 @@ Defined for a one-person homelab: the only people whose data is stored are the o
 | Class | Meaning | Examples |
 |---|---|---|
 | **Secret** | Gives access to other data or systems if read | Vaultwarden DB and backups, ansible-vault, OpenTofu state, rendered secrets on hosts (`.env`, `/etc/authelia/secrets`, Caddy's wildcard cert key, Syncthing device keys, `rsa_key.pem`), SSH keys, rbw cache, paper key sheet |
-| **Personal** | About the owner or family; harm if exposed or lost, but grants no access | Photos and their Immich DB (faces, places), finances (ezBookkeeping), DNS query history (Pi-hole), access logs with client IPs and paths, Authelia login history |
+| **Personal** | About the owner or family; harm if exposed or lost, but grants no access | Photos and their Immich DB (faces, places), finances (ezBookkeeping), DNS query history (AdGuard Home), access logs with client IPs and paths, Authelia login history |
 | **Internal** | Infrastructure and operational data; low harm, but helps an attacker map the setup | This repo (outside the vault and state), metrics, uptime history, dashboards, alert texts |
 | **Public** | Already public or meant to be | Upstream software and images, public DNS records, certificate transparency entries for `*.ixphat.xyz` |
 
