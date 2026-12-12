@@ -60,13 +60,12 @@ None.
 | B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:117](cis-ig1-assessment.md?plain=1#L117) |
 | B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
 | B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:120](cis-ig1-assessment.md?plain=1#L120) |
-| B-31: Fix the software inventory findings. Done: vaultwarden and syncthing pinned to the… | Open | [cis-ig1-assessment.md:122](cis-ig1-assessment.md?plain=1#L122) |
 | B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:126](cis-ig1-assessment.md?plain=1#L126) |
 | B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
 | B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:139](cis-ig1-assessment.md?plain=1#L139) |
 | B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:140](cis-ig1-assessment.md?plain=1#L140) |
 | B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
-| B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
+| B-54: Merge the near-identical LXC files in terraform/ (adguard, authelia, caddy, gatus,… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:150](cis-ig1-assessment.md?plain=1#L150) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:151](cis-ig1-assessment.md?plain=1#L151) |
 | B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |
@@ -74,7 +73,6 @@ None.
 | B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:156](cis-ig1-assessment.md?plain=1#L156) |
 | B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md:158](cis-ig1-assessment.md?plain=1#L158) |
 | B-68: protection = true on CT 115 caddy and CT 117 gatus (comment scan 2026-11-29, E-156): VM… | Open | [cis-ig1-assessment.md:159](cis-ig1-assessment.md?plain=1#L159) |
-| B-74: CT 116 DNS resilience (owner accepted 2026-12-04, part 38): CT 116 resolves only through… | Open | [cis-ig1-assessment.md:165](cis-ig1-assessment.md?plain=1#L165) |
 | B-75: Corrupt photos in the Immich library break the nightly 00:00 thumbnail job (26 assets… | Open | [cis-ig1-assessment.md:166](cis-ig1-assessment.md?plain=1#L166) |
 | B-78: Rotate the Proxmox discord webhook secret from code (comment audit 2026-12-05, part 42,… | Open | [cis-ig1-assessment.md:169](cis-ig1-assessment.md?plain=1#L169) |
 | B-80: Drift detection for Tailscale settings (comment audit 2026-12-05, part 42, E-172):… | Open | [cis-ig1-assessment.md:171](cis-ig1-assessment.md?plain=1#L171) |
