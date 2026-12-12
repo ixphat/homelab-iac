@@ -289,6 +289,13 @@
         mode: "0600"
       when: homelab_check_tailscale_policy | bool
 
+    - name: Software baselines for homelab-check (B-98)
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/software-baseline/{{ item }}.txt"
+        dest: /etc/homelab-software-baseline/
+        mode: "0644"
+      loop: "{{ groups['all'] | sort }}"
+
     - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry, nftables drift)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
@@ -301,7 +308,8 @@
           # a self-signed cert (Authelia, Loki relay) expires within 90 days or pve's tailnet cert within 14 (B-79),
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
           # VM 120 has no successful off-site backup in 48 h (ADR-012),
-          # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1).
+          # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
+          # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
           # --test sends one message regardless. Silent when all is fine.
           set -euo pipefail
           msgs=()
@@ -374,6 +382,40 @@
             [[ -n $tables ]] && msgs+=("nft tables on pve, expected none: $(xargs <<<"$tables") (B-43)")
           else
             msgs+=("homelab-check could not run nft list tables")
+          fi
+          # B-98: software-drift.yml's list as service_facts builds it (systemd SUB running, sysv "[ + ]"); pve as its ansible_user
+          drift_list() {
+            apt-mark showmanual | sed 's/^/apt /'
+            systemctl list-units --no-pager --type service --all --plain --no-legend | awk '$4 == "running" {print "service " $1}'
+            { service --status-all 2>/dev/null || true; } | sed -nE 's/^[[:space:]]*\[ \+ \][[:space:]]+(.+)$/service \1/p'
+            if [[ $1 == yes ]]; then docker ps | awk 'NR > 1 {print "container " $NF}'; fi
+          }
+          drift() { # B-98: host, read containers yes/no, command prefix that runs on the host
+            local base=/etc/homelab-software-baseline/$1.txt now new gone
+            local -x LC_ALL=C
+            drift_hosts=$((drift_hosts + 1))
+            # B-98: user@<uid> runs only during a login (the playbook's SSH), never under pct exec, guest agent or runuser
+            sessionless() { { grep -vxE 'service user@[0-9]+\.service' || true; } | sort -u; }
+            if ! now=$("${@:3}" bash -c "set -euo pipefail; $(declare -f drift_list); drift_list $2" | sessionless) || [[ -z $now ]]; then
+              msgs+=("$1: software drift check could not read the host (B-98)")
+              return
+            fi
+            [[ -r $base ]] || { msgs+=("$1: no software baseline at $base on pve: rerun host.yml (B-98)"); return; }
+            new=$(comm -13 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
+            gone=$(comm -23 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
+            [[ -z $new$gone ]] && return
+            drift_bad=$((drift_bad + 1))
+            msgs+=("$1: software differs from ansible/software-baseline/$1.txt: new: ${new:-none}; missing: ${gone:-none} (B-98)")
+          }
+          if [[ $(date +%u) == 1 || ${1:-} == --drift ]]; then
+            drift_hosts=0 drift_bad=0
+            {% for h in groups['all'] | sort %}
+            {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
+            {% set run = 'pct exec ' ~ vmid ~ ' --' if h in groups['containers'] else 'vm_exec ' ~ vmid %}
+            {% set run = 'runuser -u ' ~ hostvars[h]['ansible_user'] ~ ' --' if h == 'pve' else run %}
+            drift {{ h }} {{ 'yes' if hostvars[h]['docker_apps'] is defined else 'no' }} {{ run }}
+            {% endfor %}
+            echo "software drift (B-98): ${drift_hosts} hosts checked, ${drift_bad} differ from the baseline"
           fi
           {% if homelab_check_tailscale_policy | bool %}
           # ADR-014 C1: live tailnet policy (JSON, comments dropped) must equal the parsed repo file that host.yml put here

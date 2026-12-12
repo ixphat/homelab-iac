@@ -16,13 +16,14 @@
     hc_pattern: '(?s)name: Homelab-check script.*?content: [|]\n(.*?)\n\n    - name:'
     hc_block: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../host.yml') | regex_search(hc_pattern, '\\1') | first }}"
     out: "{{ lookup('ansible.builtin.env', 'TMPDIR', default='/tmp') }}/homelab-render-test"
-    # groups and hostvars as the inventory gives them (only names and ansible_host are read)
+    # groups and hostvars as the inventory gives them (names, ansible_host, ansible_user and docker_apps are read)
     test_vars:
       groups:
         containers: "{{ inv.all.children.containers.hosts.keys() | list }}"
         vms: "{{ inv.all.children.vms.hosts.keys() | list }}"
         alloy: "{{ inv.all.children.alloy.hosts.keys() | list }}"
-      hostvars: "{{ inv.all.children.containers.hosts | combine(inv.all.children.vms.hosts) }}"
+        all: "{{ inv.all.hosts.keys() | list + inv.all.children.containers.hosts.keys() | list + inv.all.children.vms.hosts.keys() | list }}"
+      hostvars: "{{ inv.all.hosts | combine(inv.all.children.containers.hosts, inv.all.children.vms.hosts) }}"
       backup_dir: "{{ inv.all.children.vms.hosts.docker.backup_dir }}"
       backup_keep: "{{ inv.all.children.vms.hosts.docker.backup_keep }}"
       backup_gid: 1102 # inventory computes it from immich_instances (camellia's uid)
@@ -65,6 +66,10 @@
           - "'pct exec 117 -- id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'vm_exec 120 id -nG alloy' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'nft list tables' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'drift pve no runuser -u phat --' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'drift adguard no pct exec 119 --' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "\"grep -vxE 'service user@[0-9]+\\\\.service'\" in lookup('ansible.builtin.file', out ~ '/homelab-check')"
+          - "'drift docker yes vm_exec 120' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'/tailnet/-/acl' in lookup('ansible.builtin.file', out ~ '/homelab-check')"
           - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/app-backup')"
           - "'offsite_vm=120' in lookup('ansible.builtin.file', out ~ '/homelab-check')"

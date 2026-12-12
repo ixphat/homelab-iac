@@ -40,6 +40,8 @@ Authorized software = what the code declares ([software-inventory.md](../softwar
 2. Each difference is either explained by a commit since the last review (then refresh the baseline: same command without `--check` and with `-e software_baseline_write=true`, which writes only on the admin PC, review `git diff ansible/software-baseline`, commit) or is unauthorized: remove it (as code where possible), or record a time-boxed exception in the [risk register](../risk-register.md). Unknown and suspicious = [incident-response.md](../incident-response.md).
 3. Log the result as one evidence entry (hosts checked, differences, action).
 
+Between monthly checks, `homelab-check` on pve runs the same comparison (login-session `user@<uid>` units ignored) every Monday 08:00 and alerts Discord on a difference (B-98). It reads pve's copy of the baselines, which `host.yml` refreshes: after committing a baseline change, run `host.yml --skip-tags upgrade` (pve) too.
+
 Not covered: the two admin PCs (installed apps are listed only by `scripts/pc-evidence.*`, not compared). First run and baseline: 2026-11-23 (E-101).
 
 ## 5.1 Accounts

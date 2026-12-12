@@ -113,10 +113,10 @@ None.
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:55](policies/backup-policy.md?plain=1#L55) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:102](inventories/asset-inventory.md?plain=1#L102) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:104](inventories/asset-inventory.md?plain=1#L104) |
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:28](inventories/asset-inventory.md?plain=1#L28) |
-| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:84](inventories/asset-inventory.md?plain=1#L84) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:96](inventories/asset-inventory.md?plain=1#L96) |
+| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:86](inventories/asset-inventory.md?plain=1#L86) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:98](inventories/asset-inventory.md?plain=1#L98) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [inventories/data-inventory.md:3](inventories/data-inventory.md?plain=1#L3) |
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:26](log-management.md?plain=1#L26) |
