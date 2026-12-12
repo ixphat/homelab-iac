@@ -72,7 +72,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | AdGuard Home | `phat` (web UI) | Admin | Password (bcrypt hash in the config) | Via Authelia (`auth: true`; AdGuard has no 2FA) | `vault_adguard_password_hash`; password in Vaultwarden (main) | `roles/adguard`; hash = `htpasswd -nBC 12 phat` (prompts), part after `phat:` into vault; rotate = new hash, `--limit adguard` run (ADR-017) |
 | Syncthing | GUI `phat` | Admin, SSH tunnel only | Password | None; SSH key to reach it (R-023) | `vault_syncthing_gui_password_hash` | `roles/syncthing` |
 | Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login | Via Authelia | — | `auth: true` in `caddy_proxies` |
-| Router | ISP user account | Admin | Default password (R-026) | None (R-026, B-25) | Default (not stored) | ISP-managed (R-034) |
+| Router | ISP user account | Admin | Password (E-192) | None (B-25) | main vault | ISP-managed (R-034) |
 | GitHub | owner | Admin (repo, CI; also the Tailscale identity) | Passkey | Passkey + TOTP (E-007) | Main vault (unverified); recovery codes on paper (E-083) | No collaborators besides the owner (`gh api …/collaborators`, 2026-11-21); revoke = settings → sessions, SSH keys, tokens |
 | Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; device approval on (E-146, 2026-11-28); auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
 | Cloudflare | owner; API token | Admin; scoped API token | Password; token | TOTP (E-008); n/a (token) | Main vault (unverified); `vault_cloudflare_api_token` | Revoke the token in the dashboard, new one into ansible-vault |

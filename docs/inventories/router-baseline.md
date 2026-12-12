@@ -8,7 +8,7 @@ Target configuration of the home router and its current state. The router is ISP
 
 ## Target vs current
 
-Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-045 verification, E-051/E-053 IPv6 and DHCP DNS).
+Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-045 verification, E-051/E-053 IPv6 and DHCP DNS); admin password 2026-12-12 (E-192).
 
 | Setting | Target | Current | Status |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 | Port forwards / DMZ / DDNS | None / off / off | None / off / off | OK |
 | Remote (WAN) management by the user | Off | Not exposed to this admin account; the ISP manages the CPE over TR-069 | Accepted (R-034) |
 | TR-069 / ACS | ISP-controlled (accepted) | Present | Accepted (R-034) |
-| Admin password | Unique, in Vaultwarden, tested by logging in again | Default kept, change deferred until own router (B-25) | Accepted (R-026) |
+| Admin password | Unique, in Vaultwarden, tested by logging in again | Unique, in Vaultwarden, re-login tested 2026-12-12 (E-192); given to the ISP technician only on a visit, rotated after | OK |
 | Wi-Fi security | WPA2-AES at least; WPA3 if offered | WPA2-AES (2.4 and 5 GHz) | OK |
 | WPS | Off | Not shown in this firmware's UI | Accepted (R-034) |
 | Firmware | Latest from the ISP | ISP-pushed, read 2026-11-17 (E-042) | Record each quarter (R-034) |
@@ -38,11 +38,11 @@ Current = last checked 2026-11-17 (E-042 before, E-043 after changes, E-044/E-04
 With the risk register review (next 2027-02-15). Read-only; log the result as a new evidence-log entry.
 
 1. Log in to the admin UI from the LAN. Note the firmware version; if it changed, re-check every row above (an ISP push can reset settings)
-2. DHCP: pool .50–.99, lease 1 day, DNS .14 + 1.1.1.1, no reservations
+2. DHCP: pool .50–.99, lease 1 day, DNS 1.1.1.1 + 1.0.0.1, no reservations
 3. DHCP client list: every lease is a known device ([inventory.md](asset-inventory.md) 1.2); nothing inside .11–.49 except the servers
 4. UPnP off and its mapping list empty; port forwards empty; DMZ and DDNS off
 5. Firewall on, DoS protection on
-6. IPv6: DHCPv6 off; RA/RDNSS state; on the ExpertBook `ipconfig /all` shows 192.168.1.14 as the first DNS server and no ISP IPv6 DNS
+6. IPv6: DHCPv6 off; RA/RDNSS state; on the ExpertBook `ipconfig /all` shows 1.1.1.1 and 1.0.0.1 as the LAN adapter's DNS servers and no ISP IPv6 DNS
 7. Remote management off; WPS still absent or off; Wi-Fi WPA2-AES or better
 8. From pve or CT 116: ping sweep of .13–.20 and .42 still answers (no IP conflict)
 9. Update this page's Current column and the risk register if anything changed

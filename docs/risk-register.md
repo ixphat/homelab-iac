@@ -47,7 +47,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-023](#r-023) | Some admin web UIs have no MFA (break-glass Grafana `admin`, Vaultwarden `/admin`) | 10 | 5 | Accept |
 | [R-024](#r-024) | ExpertBook daily account is a local admin | 12 | 8 | Accept |
 | [R-025](#r-025) | Router is an ISP-managed ONT with old firmware | 12 | — | Closed 2026-11-17 (router replaced, see R-034) |
-| [R-026](#r-026) | Router admin uses the default password | 12 | 8 | Accept (fix B-25) |
+| [R-026](#r-026) | Router admin uses the default password | 12 | — | Closed 2026-12-12 (E-192) |
 | [R-027](#r-027) | IoT devices share the LAN with pve and the router | 12 | 8 | Mitigate + accept |
 | [R-028](#r-028) | AI coding agent proposes or runs a harmful change; two admin PCs, one off-site | 15 | 5 | Mitigate + accept (G2 accepted outside rbw) |
 | [R-029](#r-029) | Tailscale on pve is the only remote admin path | 10 | 5 | Mitigate + accept |
@@ -319,6 +319,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 
 ### R-026
 **Router admin login uses the ISP default password**
+**Closed 2026-12-12** (E-192, B-100): the owner set a unique password generated in Vaultwarden and logged in again with the stored copy; it is given to the ISP technician only on a maintenance visit and rotated after
 - **Asset**: router settings (DHCP, DNS handed to clients, port forwards, Wi-Fi)
 - **Threat**: anyone on the LAN or Wi-Fi logs in with the default, then points clients' DNS elsewhere or opens ports
 - **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8
