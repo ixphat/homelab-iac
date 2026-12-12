@@ -1,4 +1,5 @@
 apt adduser
+apt alloy
 apt apt
 apt apt-listchanges
 apt apt-utils
@@ -256,6 +257,7 @@ apt whiptail
 apt wtmpdb
 apt xz-utils
 apt zlib1g
+service alloy.service
 service console-getty.service
 service container-getty@1.service
 service container-getty@2.service

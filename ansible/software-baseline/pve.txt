@@ -1,4 +1,6 @@
+apt acl
 apt adduser
+apt alloy
 apt apparmor
 apt apt
 apt apt-listchanges
@@ -739,6 +741,7 @@ apt zfs-zed
 apt zfsutils-linux
 apt zlib1g
 apt zstd
+service alloy.service
 service apparmor
 service chrony
 service chrony.service
@@ -765,6 +768,7 @@ service pve-container@115.service
 service pve-container@116.service
 service pve-container@117.service
 service pve-container@118.service
+service pve-container@119.service
 service pve-firewall.service
 service pve-ha-crm.service
 service pve-ha-lrm.service

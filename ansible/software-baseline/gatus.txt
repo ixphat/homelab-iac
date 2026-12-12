@@ -229,6 +229,7 @@ apt sed
 apt sensible-utils
 apt sqv
 apt ssh
+apt sudo
 apt systemd
 apt systemd-sysv
 apt systemd-timesyncd
