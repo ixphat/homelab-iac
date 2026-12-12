@@ -10,23 +10,21 @@ None.
 
 ## Next 14 days
 
-| Date | Item | Status | Source |
-|---|---|---|---|
-| after 2026-12-12 | B-84: AdGuard Home phase 2b, fallback window (ADR-017): Pi-hole stays running 7 days after… | Running since 2026-12-05 20:02 | [cis-ig1-assessment.md:174](cis-ig1-assessment.md?plain=1#L174) |
+None.
 
 ## Later
 
 | Date | Item | Status | Source |
 |---|---|---|---|
-| after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
-| after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md:166](cis-ig1-assessment.md?plain=1#L166) |
-| due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:93](cis-ig1-assessment.md?plain=1#L93) |
-| due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:110](cis-ig1-assessment.md?plain=1#L110) |
-| due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:126](cis-ig1-assessment.md?plain=1#L126) |
+| after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:146](cis-ig1-assessment.md?plain=1#L146) |
+| after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md:167](cis-ig1-assessment.md?plain=1#L167) |
+| due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:94](cis-ig1-assessment.md?plain=1#L94) |
+| due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
+| due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:127](cis-ig1-assessment.md?plain=1#L127) |
 | expires 2027-02-15 | R-041: immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md:65](risk-register.md?plain=1#L65) |
 | expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (signed 2026-12-11, expires 2027-02-15) | [risk-register.md:82](risk-register.md?plain=1#L82) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
-| expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:104](cis-ig1-assessment.md?plain=1#L104) |
+| expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md:105](cis-ig1-assessment.md?plain=1#L105) |
 | first by 2027-01-15 | Follow-up: first DNS-01 renewal with the pinned binary | Not yet run | [decisions/ADR-008-pinned-caddy-build.md:63](decisions/ADR-008-pinned-caddy-build.md?plain=1#L63) |
 | first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [policies/backup-policy.md:53](policies/backup-policy.md?plain=1#L53) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md:55](incidents/INC-001-vault-password-loss.md?plain=1#L55) |
@@ -38,7 +36,7 @@ None.
 | review 2027-02-15 | R-052: pve-exporter's Python dependencies are not pinned (CT 116) | Accept (review 2027-02-15) | [risk-register.md:75](risk-register.md?plain=1#L75) |
 | review 2027-02-15 | R-053: Tailscale apt package unpinned on pve and CT 113 (owner decision) | Accept (review 2027-02-15) | [risk-register.md:76](risk-register.md?plain=1#L76) |
 | review 2027-02-15 | R-054: Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | Mitigate + accept (signed 2026-11-27, review 2027-02-15) | [risk-register.md:77](risk-register.md?plain=1#L77) |
-| review 2027-02-15 | R-055: Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | Accept (signed 2026-12-05, review 2027-02-15) | [risk-register.md:78](risk-register.md?plain=1#L78) |
+| review 2027-02-15 | R-055: Secrets briefly on a process command line (PVE Discord webhook; Pi-hole part gone… | Accept (signed 2026-12-05, review 2027-02-15) | [risk-register.md:78](risk-register.md?plain=1#L78) |
 | review 2027-02-15 | R-056: Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN… | Mitigate (B-89) + accept (review 2027-02-15) | [risk-register.md:79](risk-register.md?plain=1#L79) |
 | review 2027-02-15 | R-057: Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | Accept (signed 2026-12-06, review 2027-02-15) | [risk-register.md:80](risk-register.md?plain=1#L80) |
 | review 2027-02-15 | R-058: Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules,… | Accept (signed 2026-12-11, review 2027-02-15) | [risk-register.md:81](risk-register.md?plain=1#L81) |
@@ -52,51 +50,49 @@ None.
 
 | Item | Status | Source |
 |---|---|---|
-| B-09: Off-site copy of the vzdumps on the Fedora PC (kept off-site). Since 2026-11-27 camellia… | Open | [cis-ig1-assessment.md:99](cis-ig1-assessment.md?plain=1#L99) |
-| B-11: Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so… | Open | [cis-ig1-assessment.md:101](cis-ig1-assessment.md?plain=1#L101) |
-| B-08: Waiting for event (first real disposal = 3.5 evidence): Disk encryption on PCs (reverses… | Waiting for event | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
-| B-12: CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus… | Open | [cis-ig1-assessment.md:103](cis-ig1-assessment.md?plain=1#L103) |
-| B-17a: Waiting for event ((b): a home visit with the next quarterly restore test): Fable 5.2… | Waiting for event | [cis-ig1-assessment.md:107](cis-ig1-assessment.md?plain=1#L107) |
-| B-20: Internal-only bridge (vmbr1, no physical port) for guests that need no LAN exposure;… | Open | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
-| B-21: TLS on the Caddy → backend legs that are still plain HTTP, same pattern as Authelia:… | Open | [cis-ig1-assessment.md:112](cis-ig1-assessment.md?plain=1#L112) |
-| B-22: SSH with FIDO2 hardware keys instead of key passphrases. Plan only, no purchase decided.… | Open | [cis-ig1-assessment.md:113](cis-ig1-assessment.md?plain=1#L113) |
-| B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:116](cis-ig1-assessment.md?plain=1#L116) |
-| B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:118](cis-ig1-assessment.md?plain=1#L118) |
-| B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
-| B-31: Fix the software inventory findings. Done: vaultwarden and syncthing pinned to the… | Open | [cis-ig1-assessment.md:121](cis-ig1-assessment.md?plain=1#L121) |
-| B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:125](cis-ig1-assessment.md?plain=1#L125) |
-| B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:136](cis-ig1-assessment.md?plain=1#L136) |
-| B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:138](cis-ig1-assessment.md?plain=1#L138) |
-| B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:139](cis-ig1-assessment.md?plain=1#L139) |
-| B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:142](cis-ig1-assessment.md?plain=1#L142) |
-| B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:144](cis-ig1-assessment.md?plain=1#L144) |
-| B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:149](cis-ig1-assessment.md?plain=1#L149) |
-| B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:150](cis-ig1-assessment.md?plain=1#L150) |
-| B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:153](cis-ig1-assessment.md?plain=1#L153) |
-| B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |
-| B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:155](cis-ig1-assessment.md?plain=1#L155) |
-| B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md:157](cis-ig1-assessment.md?plain=1#L157) |
-| B-68: protection = true on CT 115 caddy and CT 117 gatus (comment scan 2026-11-29, E-156): VM… | Open | [cis-ig1-assessment.md:158](cis-ig1-assessment.md?plain=1#L158) |
-| B-74: CT 116 DNS resilience (owner accepted 2026-12-04, part 38): CT 116 resolves only through… | Open | [cis-ig1-assessment.md:164](cis-ig1-assessment.md?plain=1#L164) |
-| B-75: Corrupt photos in the Immich library break the nightly 00:00 thumbnail job (26 assets… | Open | [cis-ig1-assessment.md:165](cis-ig1-assessment.md?plain=1#L165) |
-| B-78: Rotate the Proxmox discord webhook secret from code (comment audit 2026-12-05, part 42,… | Open | [cis-ig1-assessment.md:168](cis-ig1-assessment.md?plain=1#L168) |
-| B-80: Drift detection for Tailscale settings (comment audit 2026-12-05, part 42, E-172):… | Open | [cis-ig1-assessment.md:170](cis-ig1-assessment.md?plain=1#L170) |
-| B-81: Derive third-party apt packages in scripts/software-inventory.py (comment audit… | Open | [cis-ig1-assessment.md:171](cis-ig1-assessment.md?plain=1#L171) |
-| B-82: Trailing-comma removal in scripts/tailscale-policy-check.py (comment audit 2026-12-05,… | Open | [cis-ig1-assessment.md:172](cis-ig1-assessment.md?plain=1#L172) |
-| B-85: AdGuard Home phase 2c, remove Pi-hole (ADR-017): unset protection, owner destroys CT… | Open | [cis-ig1-assessment.md:175](cis-ig1-assessment.md?plain=1#L175) |
-| B-87: Phone sign-in at home (part 44, E-176): on home Wi-Fi the iPhone reaches Caddy over the… | Open | [cis-ig1-assessment.md:177](cis-ig1-assessment.md?plain=1#L177) |
-| B-90: CertExpiringSoon action text (part 47, E-179): the rule has no job filter, so it also… | Open | [cis-ig1-assessment.md:180](cis-ig1-assessment.md?plain=1#L180) |
-| B-91: OIDC signing-key rotation step (Low, hygiene; audit S-2, part 48, ADR-018: disproved as… | Open | [cis-ig1-assessment.md:181](cis-ig1-assessment.md?plain=1#L181) |
-| B-92: Container memory and PIDs limits (Low; audit DS-1, part 49, ADR-018, report): only the… | Open | [cis-ig1-assessment.md:182](cis-ig1-assessment.md?plain=1#L182) |
-| B-93: Immich containers under their own uids (Low; audit DS-2, DS-16, part 49, ADR-018,… | Open | [cis-ig1-assessment.md:183](cis-ig1-assessment.md?plain=1#L183) |
-| B-94: Image hygiene on VM 120 (Low; audit DS-12, part 49, ADR-018, report): superseded images… | Open | [cis-ig1-assessment.md:184](cis-ig1-assessment.md?plain=1#L184) |
-| B-95: Security headers on the Caddy names (TS-1 Low, TS-3 Info; audit part 49, ADR-018,… | Open | [cis-ig1-assessment.md:185](cis-ig1-assessment.md?plain=1#L185) |
-| B-99: Remove docker-ce-rootless-extras from VM 120: rootless mode is unused, and B-97 only… | Open | [cis-ig1-assessment.md:189](cis-ig1-assessment.md?plain=1#L189) |
+| B-09: Off-site copy of the vzdumps on the Fedora PC (kept off-site). Since 2026-11-27 camellia… | Open | [cis-ig1-assessment.md:100](cis-ig1-assessment.md?plain=1#L100) |
+| B-11: Tailnet Lock: new tailnet devices need a signature from the ExpertBook or Fedora PC, so… | Open | [cis-ig1-assessment.md:102](cis-ig1-assessment.md?plain=1#L102) |
+| B-12: CI rebuild-and-compare for self-built binaries: a clean GitHub runner rebuilds Gatus… | Open | [cis-ig1-assessment.md:104](cis-ig1-assessment.md?plain=1#L104) |
+| B-17a: Waiting for event ((b): a home visit with the next quarterly restore test): Fable 5.2… | Waiting for event | [cis-ig1-assessment.md:108](cis-ig1-assessment.md?plain=1#L108) |
+| B-20: Internal-only bridge (vmbr1, no physical port) for guests that need no LAN exposure;… | Open | [cis-ig1-assessment.md:112](cis-ig1-assessment.md?plain=1#L112) |
+| B-21: TLS on the Caddy → backend legs that are still plain HTTP, same pattern as Authelia:… | Open | [cis-ig1-assessment.md:113](cis-ig1-assessment.md?plain=1#L113) |
+| B-22: SSH with FIDO2 hardware keys instead of key passphrases. Plan only, no purchase decided.… | Open | [cis-ig1-assessment.md:114](cis-ig1-assessment.md?plain=1#L114) |
+| B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:117](cis-ig1-assessment.md?plain=1#L117) |
+| B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
+| B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:120](cis-ig1-assessment.md?plain=1#L120) |
+| B-31: Fix the software inventory findings. Done: vaultwarden and syncthing pinned to the… | Open | [cis-ig1-assessment.md:122](cis-ig1-assessment.md?plain=1#L122) |
+| B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:126](cis-ig1-assessment.md?plain=1#L126) |
+| B-46: Next ExpertBook session: confirm camellia's .stignore on its Windows Syncthing receiver… | Open | [cis-ig1-assessment.md:137](cis-ig1-assessment.md?plain=1#L137) |
+| B-48: One shared Discord alert sender (audit 2026-11-25): the v3 embed and its with_components… | Open | [cis-ig1-assessment.md:139](cis-ig1-assessment.md?plain=1#L139) |
+| B-49: Shared alert-secrets task in roles/base (audit 2026-11-25): /etc/healthchecks.env is… | Open | [cis-ig1-assessment.md:140](cis-ig1-assessment.md?plain=1#L140) |
+| B-52: Daily access-drift check (ITGC-AM-01, AM-10-E1, E-134): compare pve users, tokens, ACLs… | Open | [cis-ig1-assessment.md:143](cis-ig1-assessment.md?plain=1#L143) |
+| B-54: Merge the near-identical LXC files in terraform/ (authelia, caddy, gatus, monitoring,… | Open | [cis-ig1-assessment.md:145](cis-ig1-assessment.md?plain=1#L145) |
+| B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md:150](cis-ig1-assessment.md?plain=1#L150) |
+| B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md:151](cis-ig1-assessment.md?plain=1#L151) |
+| B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md:154](cis-ig1-assessment.md?plain=1#L154) |
+| B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md:155](cis-ig1-assessment.md?plain=1#L155) |
+| B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md:156](cis-ig1-assessment.md?plain=1#L156) |
+| B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md:158](cis-ig1-assessment.md?plain=1#L158) |
+| B-68: protection = true on CT 115 caddy and CT 117 gatus (comment scan 2026-11-29, E-156): VM… | Open | [cis-ig1-assessment.md:159](cis-ig1-assessment.md?plain=1#L159) |
+| B-74: CT 116 DNS resilience (owner accepted 2026-12-04, part 38): CT 116 resolves only through… | Open | [cis-ig1-assessment.md:165](cis-ig1-assessment.md?plain=1#L165) |
+| B-75: Corrupt photos in the Immich library break the nightly 00:00 thumbnail job (26 assets… | Open | [cis-ig1-assessment.md:166](cis-ig1-assessment.md?plain=1#L166) |
+| B-78: Rotate the Proxmox discord webhook secret from code (comment audit 2026-12-05, part 42,… | Open | [cis-ig1-assessment.md:169](cis-ig1-assessment.md?plain=1#L169) |
+| B-80: Drift detection for Tailscale settings (comment audit 2026-12-05, part 42, E-172):… | Open | [cis-ig1-assessment.md:171](cis-ig1-assessment.md?plain=1#L171) |
+| B-81: Derive third-party apt packages in scripts/software-inventory.py (comment audit… | Open | [cis-ig1-assessment.md:172](cis-ig1-assessment.md?plain=1#L172) |
+| B-82: Trailing-comma removal in scripts/tailscale-policy-check.py (comment audit 2026-12-05,… | Open | [cis-ig1-assessment.md:173](cis-ig1-assessment.md?plain=1#L173) |
+| B-87: Phone sign-in at home (part 44, E-176): on home Wi-Fi the iPhone reaches Caddy over the… | Open | [cis-ig1-assessment.md:178](cis-ig1-assessment.md?plain=1#L178) |
+| B-90: CertExpiringSoon action text (part 47, E-179): the rule has no job filter, so it also… | Open | [cis-ig1-assessment.md:181](cis-ig1-assessment.md?plain=1#L181) |
+| B-91: OIDC signing-key rotation step (Low, hygiene; audit S-2, part 48, ADR-018: disproved as… | Open | [cis-ig1-assessment.md:182](cis-ig1-assessment.md?plain=1#L182) |
+| B-92: Container memory and PIDs limits (Low; audit DS-1, part 49, ADR-018, report): only the… | Open | [cis-ig1-assessment.md:183](cis-ig1-assessment.md?plain=1#L183) |
+| B-93: Immich containers under their own uids (Low; audit DS-2, DS-16, part 49, ADR-018,… | Open | [cis-ig1-assessment.md:184](cis-ig1-assessment.md?plain=1#L184) |
+| B-94: Image hygiene on VM 120 (Low; audit DS-12, part 49, ADR-018, report): superseded images… | Open | [cis-ig1-assessment.md:185](cis-ig1-assessment.md?plain=1#L185) |
+| B-95: Security headers on the Caddy names (TS-1 Low, TS-3 Info; audit part 49, ADR-018,… | Open | [cis-ig1-assessment.md:186](cis-ig1-assessment.md?plain=1#L186) |
+| B-99: Remove docker-ce-rootless-extras from VM 120: rootless mode is unused, and B-97 only… | Open | [cis-ig1-assessment.md:190](cis-ig1-assessment.md?plain=1#L190) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 
-33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
@@ -110,13 +106,13 @@ None.
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:55](policies/backup-policy.md?plain=1#L55) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:103](inventories/asset-inventory.md?plain=1#L103) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:102](inventories/asset-inventory.md?plain=1#L102) |
 | quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:27](inventories/asset-inventory.md?plain=1#L27) |
-| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:85](inventories/asset-inventory.md?plain=1#L85) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:97](inventories/asset-inventory.md?plain=1#L97) |
+| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:84](inventories/asset-inventory.md?plain=1#L84) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:96](inventories/asset-inventory.md?plain=1#L96) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [inventories/data-inventory.md:3](inventories/data-inventory.md?plain=1#L3) |
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
-| quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:26](log-management.md?plain=1#L26) |
+| quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:25](log-management.md?plain=1#L25) |
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [policies/backup-policy.md:3](policies/backup-policy.md?plain=1#L3) |
 | quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [policies/backup-policy.md:79](policies/backup-policy.md?plain=1#L79) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [policies/data-management.md:3](policies/data-management.md?plain=1#L3) |

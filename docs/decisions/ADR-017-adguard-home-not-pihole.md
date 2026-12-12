@@ -53,6 +53,12 @@
 - Rollback (replaces the phase 2 line under Rollback): global nameserver and `ixphat.xyz` split DNS back to .14 in the admin console; CT 116 needs nothing, .14 is its second resolver.
 - B-84 starts at the switch (time in E-176) and lasts 7 days. Exit to B-85: no `DnsDown` or Gatus failure caused by AdGuard, no Pi-hole query from client .13 (the tailnet) after the switch apart from the agent's test digs recorded in E-176 (its blackbox and Gatus probes from .16 and .17 and CT 116's fallback lookups continue by design), and no missing or wrongly blocked name seen by the owner.
 
+## Phase 2 done (2026-12-12, part 59)
+
+- B-84 exit met (E-196): the AdGuard DNS probe never failed in the 7 days and `DnsDown` never fired; Pi-hole's query database since the switch held only its own lookups, the probes from .16 and .17, and the 13 known .13 queries from E-176.
+- B-85: Pi-hole removed as code (`3fc8f53`), CT 114 destroyed by OpenTofu (`65de0f9`), its vzdump archives and secrets disposed of (CIS 3.5). R-005 closed; R-055 keeps only the PVE webhook.
+- Rollback from here is a rebuild, not a switch: revert `3fc8f53` (the code as of `ec00942`), `tofu apply`, run `services.yml`, paste the tailnet policy with the .14 grant again, then switch DNS as in the Rollback line above. DNS break-glass stays in [incident-response.md](../incident-response.md).
+
 ## Revisit when
 
 - AdGuard Home stops shipping releases with checksums, or the 0.107 line stops getting security fixes;

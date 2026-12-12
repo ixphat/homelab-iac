@@ -26,7 +26,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-002](#r-002) | Caddy → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
 | [R-003](#r-003) | OpenTofu → pve skips TLS verification | 10 | — | Closed 2026-11-15 (B-10) |
 | [R-004](#r-004) | Caddy plugin build unsigned, no checksum | 10 | 5 | Mitigated (ADR-008, 2026-11-27) |
-| [R-005](#r-005) | Pi-hole install/update unpinned, as root | 8 | 8 | Accept |
+| [R-005](#r-005) | Pi-hole install/update unpinned, as root | 8 | — | Closed 2026-12-12 (B-85, E-196) |
 | [R-006](#r-006) | Tailnet clients all show as .13 in logs | 6 | 6 | Accept |
 | [R-007](#r-007) | PC with Tailscale routes the LAN via CT 113 | 6 | 4 | Accept |
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
@@ -75,7 +75,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
 | [R-054](#r-054) | Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012) | 10 | 5 | Mitigate + accept (signed 2026-11-27, review 2027-02-15) |
-| [R-055](#r-055) | Secrets briefly on a process command line (Pi-hole password, PVE Discord webhook) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
+| [R-055](#r-055) | Secrets briefly on a process command line (PVE Discord webhook; Pi-hole part gone 2026-12-12) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
@@ -137,6 +137,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Update 2026-12-04** (B-66, A-26, E-170): the installer script is pinned to tag `v6.6` + sha256 (`pihole_installer_tag`/`_sha256`, `roles/pihole`), its HL-02 exception removed. Still unpinned: what the script fetches (the repos' default branch, the latest FTL release) and `pihole -up`, so the treatment stays accept. No rating change
 - **Update 2026-12-04** (B-66, A-25, E-170): the web password is now set only while none is set (a set/empty check, the hash is never registered); `pihole` passes it on `pihole-FTL`'s argv even when read from stdin, so it is exposed once instead of every play. Rotate with `pihole setpassword` on CT 114 after updating the vault. Recorded with the rest of A-25 in [R-055](#r-055)
 - **Note 2026-11-27** (audit F-07, E-139): the web password (`pihole setpassword`, every play) and the TOTP secret (only when empty) are passed as arguments in `roles/pihole`, so they are readable in `/proc/<pid>/cmdline` by any process on CT 114 while the command runs; `no_log` only hides Ansible's output. Stdin does not help: Pi-hole v6.6's `pihole setpassword` can read it from stdin but then runs `pihole-FTL --config webserver.api.password <value>` itself, and FTL v6.9 takes the value only from its arguments (upstream source read 2026-11-27). Accepted under this risk, no new risk
+- **Closed 2026-12-12** (B-85, E-196): Pi-hole and CT 114 are removed; AdGuard Home (ADR-017) is a pinned release checked by SHA-256, so Pi-hole's unpinned installer and `pihole -up` no longer run anywhere
 
 ### R-006
 **Tailnet clients show up as 192.168.1.13 in app logs**
@@ -680,6 +681,7 @@ Signed: Phat (owner), 2026-11-15
 - **Why accepted**: no tool option avoids it; the exposure window is seconds, once per rotation
 - **Treatment**: accept (owner decision in chat 2026-12-04, recorded in E-170; **signed** by the owner 2026-12-05, addendum at the end). **Review 2027-02-15** with the register
 - Accepted by the owner in chat, 2026-12-05.
+- **Update 2026-12-12** (B-85, E-196): Pi-hole, CT 114 and its two secrets are gone; the risk now covers only the PVE Discord webhook on pve. Score and acceptance unchanged (scope narrowed only)
 
 ### R-056
 **Traffic without a measured hybrid key exchange open to harvest-now-decrypt-later (tailnet until Tailscale 1.106+ everywhere, two LAN TLS legs; CIS 3.10, B-88)**

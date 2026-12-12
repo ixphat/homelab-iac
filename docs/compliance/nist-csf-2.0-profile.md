@@ -24,14 +24,14 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | Function | Subcategories | Implemented | Partial | Partial (subset) | N/A | No evidence (no IG1 mapping) | Implemented of 106 view | Implemented of mapped view |
 |---|---|---|---|---|---|---|---|---|
 | Govern (GV) | 31 | 0 | 0 | 2 | 1 | 28 | 0/31 | 0/3 |
-| Identify (ID) | 21 | 5 | 2 | 1 | 0 | 13 | 5/21 | 5/8 |
+| Identify (ID) | 21 | 5 | 1 | 2 | 0 | 13 | 5/21 | 5/8 |
 | Protect (PR) | 22 | 1 | 0 | 6 | 1 | 14 | 1/22 | 1/8 |
 | Detect (DE) | 11 | 0 | 0 | 1 | 0 | 10 | 0/11 | 0/1 |
 | Respond (RS) | 13 | 0 | 0 | 2 | 0 | 11 | 0/13 | 0/2 |
 | Recover (RC) | 8 | 0 | 0 | 1 | 0 | 7 | 0/8 | 0/1 |
-| **Total** | **106** | **6** | **2** | **13** | **2** | **83** | **6/106** | **6/23** |
+| **Total** | **106** | **6** | **1** | **14** | **2** | **83** | **6/106** | **6/23** |
 
-**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, thirteen are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
+**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, fourteen are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
 
 ## Current Profile
 
@@ -74,7 +74,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | Identify | ID.AM Asset Management | **ID.AM-04** Inventories of services provided by suppliers are maintained | 15.1 (Subset, secondary) | 15.1 ✅ | — | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Identify | ID.AM Asset Management | **ID.AM-05** Assets are prioritized based on classification, criticality, resources, and impact on the mission | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.7 |
 | Identify | ID.AM Asset Management | **ID.AM-07** Inventories of data and corresponding metadata for designated data types are maintained | 3.2 (Equivalent) | 3.2 ✅ | E-100 | — | 3.2: "unverified" markers are scope notes (host defaults, settings made by hand on the PCs), checked at the next home visit / admin PC session; the owner's other PC files are out of scope |
-| Identify | ID.AM Asset Management | **ID.AM-08** Systems, hardware, software, services, and data are managed throughout their life cycles | 1.1 (Subset, secondary), 3.5 (Subset) | 1.1 ✅, 3.5 🟡 | E-016, E-017, E-029, E-030, E-036, E-044, E-067, E-079 | — | 3.5: Procedure written 2026-11-20 ([data-disposal.md](../policies/data-disposal.md): crypto-erase for the PCs, disk-level erase for pve, hard rule for the data disk) but never used, so no evidence yet; routine deletes are plain `rm` (E-029 used a checksummed keep list) → B-08. 2026-11-21: rated 🟡: the written procedure is a partial control; ✅ once its first real use is logged as evidence |
+| Identify | ID.AM Asset Management | **ID.AM-08** Systems, hardware, software, services, and data are managed throughout their life cycles | 1.1 (Subset, secondary), 3.5 (Subset) | 1.1 ✅, 3.5 ✅ | E-016, E-017, E-029, E-030, E-036, E-044, E-067, E-079, E-196 | — | 3.5 ✅ since 2026-12-12 ([data-disposal.md](../policies/data-disposal.md) first used for CT 114, E-196); CIS links are Subset only: the safeguards cover part of this outcome |
 | Identify | ID.RA Risk Assessment | **ID.RA-01** Vulnerabilities in assets are identified, validated, and recorded | 7.1 (Superset) | 7.1 ✅ | E-012, E-090 | — | — |
 | Identify | ID.RA Risk Assessment | **ID.RA-02** Cyber threat intelligence is received from information sharing forums and sources | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Identify | ID.RA Risk Assessment | **ID.RA-03** Internal and external threats to the organization are identified and recorded | — | — | — | — | CIS maps no safeguard to this Subcategory |
@@ -148,8 +148,8 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 
 What a one-person homelab realistically aims for in this view:
 
-- **The 2 Partial Subcategories → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31), ID.AM-08 (3.5: B-08). Re-rated at the next review (2027-02-15). PR.PS-01 and PR.PS-02 left Partial on 2026-12-12 (4.2 and 2.2 ✅, E-194) and are now subset coverage.
-- **The 13 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
+- **The 1 Partial Subcategory → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31). Re-rated at the next review (2027-02-15). PR.PS-01 and PR.PS-02 left Partial on 2026-12-12 (4.2 and 2.2 ✅, E-194) and are now subset coverage; ID.AM-08 the same day (3.5 ✅, E-196).
+- **The 14 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
 - **The 2 N/A stay N/A** while the owner is the only user and admin.
 - **The 83 No evidence are not targeted here.** Many describe an organisation with staff, suppliers and leadership (most of GV, RS, RC). If wanted later, a CSF-native self-assessment of the few that the lab's documents already speak to (GV.RM risk strategy, GV.PO policy, GV.OV oversight) is the realistic next step; it would be rated on its own evidence, not through CIS.
 

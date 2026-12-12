@@ -67,7 +67,6 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | Grafana | `admin` (local) | Admin, break-glass | Password, login off unless `-e monitoring_grafana_password_login=true` | None (R-023) | `vault_grafana_admin_password` (first start only) | `roles/monitoring`; reset with `grafana cli admin reset-admin-password` |
 | Grafana | `phat` | Editor (group `admins`) | Authelia OIDC (E-063) | Via Authelia | Authelia login | No `admins` group = no login |
 | Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token, expires 2027-11-16 (B-13) | n/a (token) | `vault_homepage_grafana_token` | Grafana UI → Service accounts; revoke = delete the token |
-| Pi-hole | web admin | Admin | Password | TOTP (E-072) | `vault_pihole_password`, `vault_pihole_totp_secret` | `roles/pihole` |
 | AdGuard Home | `phat` (web UI) | Admin | Password (bcrypt hash in the config) | Via Authelia (`auth: true`; AdGuard has no 2FA) | `vault_adguard_password_hash`; password in Vaultwarden (main) | `roles/adguard`; hash = `htpasswd -nBC 12 phat` (prompts), part after `phat:` into vault; rotate = new hash, `--limit adguard` run (ADR-017) |
 | Syncthing | GUI `phat` | Admin, SSH tunnel only | Password | None; SSH key to reach it (R-023) | `vault_syncthing_gui_password_hash` | `roles/syncthing` |
 | Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login | Via Authelia | — | `auth: true` in `caddy_proxies` |

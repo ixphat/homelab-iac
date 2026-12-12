@@ -4,22 +4,22 @@
 
 One row per IG1 safeguard: where the control is written down, where the code is, the dated evidence and the risks and open work behind any gap. Ratings and their reasons are in the [self-assessment](cis-ig1-assessment.md); E-IDs in the [evidence log](evidence-log.md); R-IDs in the [risk register](risk-register.md); B-IDs in the [backlog](cis-ig1-assessment.md#prioritized-backlog).
 
-**40 implemented, 7 partial, 0 not implemented, 9 N/A: 85% of 47 applicable.**
+**41 implemented, 6 partial, 0 not implemented, 9 N/A: 87% of 47 applicable.**
 
 | ID | Safeguard | Status | Policy / process | Code | Evidence | Risks | Open backlog |
 |---|---|---|---|---|---|---|---|
 | 1.1 | Detailed asset inventory | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079, E-152 | — | — |
 | 1.2 | Address unauthorized assets | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-017, E-042, E-044, E-079, E-146, E-149 | — | — |
-| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141, E-153, E-167, E-168, E-169, E-170, E-172, E-174, E-175, E-177, E-182, E-187, E-189, E-190, E-191, E-193 | R-031 | B-12, B-31, B-81, B-85, B-94 |
+| 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141, E-153, E-167, E-168, E-169, E-170, E-172, E-174, E-175, E-177, E-182, E-187, E-189, E-190, E-191, E-193 | R-031 | B-12, B-31, B-81, B-94 |
 | 2.2 | Authorized software is supported | ✅ | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009, E-126, E-138, E-139, E-141, E-152, E-158, E-161, E-183, E-184, E-185, E-187, E-194 | R-044, R-047, R-051, R-052, R-053 | B-31, B-35, B-55 |
 | 2.3 | Address unauthorized software | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101, E-175, E-193 | — | B-02, B-99 |
 | 3.1 | Data management process | ✅ | [data-management](policies/data-management.md), [backup-policy](policies/backup-policy.md) | — | E-107, E-121 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](inventories/data-inventory.md) | — | E-100 | — | — |
 | 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144, E-147, E-154, E-155, E-158, E-195 | R-008 | B-59 |
 | 3.4 | Enforce data retention | ✅ | [data-inventory](inventories/data-inventory.md), [backup-policy](policies/backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
-| 3.5 | Securely dispose of data | 🟡 | [data-disposal](policies/data-disposal.md) | — | E-029, E-030 | — | B-08 |
-| 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | B-08 |
-| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152, E-153, E-154, E-156, E-157, E-158, E-159, E-160, E-162, E-170, E-171, E-172, E-173, E-174, E-175, E-176, E-177, E-178, E-181, E-182 | R-057, R-058 | B-36, B-54, B-55, B-60, B-68, B-78, B-80, B-82, B-85, B-92, B-95, B-99 |
+| 3.5 | Securely dispose of data | ✅ | [data-disposal](policies/data-disposal.md) | — | E-029, E-030, E-196 | — | — |
+| 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | — |
+| 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152, E-153, E-154, E-156, E-157, E-158, E-159, E-160, E-162, E-170, E-171, E-172, E-173, E-174, E-175, E-176, E-177, E-178, E-181, E-182, E-196 | R-057, R-058 | B-36, B-54, B-55, B-60, B-68, B-78, B-80, B-82, B-92, B-95, B-99 |
 | 4.2 | Secure config for network infrastructure | ✅ | [router-baseline](inventories/router-baseline.md) | [`ansible/roles/adguard`](../ansible/roles/adguard), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053, E-192, E-194 | R-032, R-034 | B-25 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152, E-156, E-157, E-170, E-171, E-176, E-183, E-184, E-185 | R-027 | B-20, B-21, B-67, B-87 |
@@ -38,18 +38,18 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management](policies/vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153, E-155, E-161, E-162, E-163, E-165, E-167, E-168, E-169, E-170, E-186 | — | B-64, B-74, B-76 |
 | 7.2 | Remediation process | ✅ | [vulnerability-management](policies/vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091, E-139, E-150, E-153, E-155, E-186 | R-040, R-041, R-042, R-059 | — |
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131, E-138, E-140, E-172, E-179, E-187 | R-051, R-053 | B-02 |
-| 7.4 | Automated application patching | ✅ | [vulnerability-management](policies/vulnerability-management.md) | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-009, E-041, E-075, E-118, E-129, E-138, E-150, E-152, E-178, E-183, E-186, E-194 | R-004, R-005 | B-35 |
+| 7.4 | Automated application patching | ✅ | [vulnerability-management](policies/vulnerability-management.md) | [`ansible/update.yml`](../ansible/update.yml), [`ansible/roles/immich/tasks/update.yml`](../ansible/roles/immich/tasks/update.yml) | E-009, E-041, E-075, E-118, E-129, E-138, E-150, E-152, E-178, E-183, E-186, E-194, E-196 | R-004, R-005 | B-35 |
 | 8.1 | Audit log management process | ✅ | [log-management](log-management.md) | — | E-018 | — | — |
 | 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117, E-145, E-154, E-155, E-156, E-157, E-159, E-161, E-163, E-169, E-170, E-171, E-175, E-176, E-179, E-180, E-182 | R-006, R-048, R-058 | B-52, B-63, B-93 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113, E-154 | R-035 | — |
 | 9.1 | Supported browsers and email clients | ✅ | — | — | E-009, E-126, E-127 | — | B-02 |
-| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194, E-195 | R-032 | B-84, B-85 |
+| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194, E-195, E-196 | R-032 | — |
 | 10.1 | Anti-malware software | ✅ | — | — | E-009, E-126, E-129, E-131 | — | B-02 |
 | 10.2 | Automatic signature updates | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](policies/backup-policy.md) | — | E-078, E-081, E-082, E-156, E-157 | — | B-68 |
 | 11.2 | Automated backups | ✅ | [backup-policy](policies/backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165, E-171, E-180, E-183 | — | B-46, B-48, B-49 |
-| 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164 | R-017, R-054 | B-08 |
+| 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164 | R-017, R-054 | — |
 | 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144 | R-009, R-054 | B-09, B-29, B-46 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](inventories/router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060, E-194 | R-034 | B-25 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |

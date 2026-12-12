@@ -11,8 +11,7 @@ Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it i
 | PVE task log (backups, start/stop, apt) | pve | `/var/log/pve/tasks` | Managed by PVE | Proxmox default |
 | PVE web/API access log (GUI logins, API calls) | pve | `/var/log/pveproxy/access.log` | **7 days** (logrotate daily, `rotate 7`) | Proxmox package, not changed (Gaps) |
 | PVE auth failures, SSH logins | pve | journald (`pvedaemon`, `sshd`) | As the journal | journald defaults |
-| Pi-hole queries | CT 114 | `/etc/pihole/pihole-FTL.db` | 91 days (`database.maxDBdays`) | Pi-hole default |
-| Pi-hole raw log | CT 114 | `/var/log/pihole/pihole.log` | 5 days (logrotate) | Pi-hole default |
+| AdGuard Home query log and statistics | CT 119 | `/var/lib/adguardhome/data` | Query log 1 day, statistics 30 days | `roles/adguard` (ADR-017); Pi-hole's logs left with CT 114 (B-85) |
 | Docker container logs (Vaultwarden, Immich, Syncthing, ezBookkeeping) | VM 120 | `local` driver, `docker logs` | 20 MB × 5 files per container | `roles/docker` `daemon.json` (driver defaults) |
 | Prometheus metrics | CT 116 | Prometheus TSDB | 90 days, or less if the TSDB reaches 8 GB (oldest blocks dropped first; A-10, CT 116 root is 24 GB) | `roles/monitoring` |
 | Backups, checks, alerts | pve, VM 120 | journald + Discord + healthchecks.io | As the journal; Discord/healthchecks history in the SaaS | `homelab-check`, `syncthing-check` |

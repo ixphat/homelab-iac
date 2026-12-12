@@ -41,7 +41,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 5.7 Threat intelligence | Y | Threats to the software and services in use are relevant to risk decisions | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 5.8 Information security in project management | Y | Changes are planned as backlog items and ADRs | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |
 | 5.9 Inventory of information and other associated assets | Y | Servers, PCs, accounts and data are inventoried | 1.1 ✅, 2.1 🟡, 3.1 ✅, 3.2 ✅ | Partial | E-016, E-017, E-036, E-044, E-067, E-079, E-090, E-098, E-100, E-101, E-107, E-121 | R-031 |
-| 5.10 Acceptable use of information and other associated assets | Y | Data classes and their handling are written down | 3.1 ✅, 3.3 🟡, 3.5 🟡, 14.4 ➖ | Partial | E-029, E-030, E-107, E-121 | R-008 |
+| 5.10 Acceptable use of information and other associated assets | Y | Data classes and their handling are written down | 3.1 ✅, 3.3 🟡, 3.5 ✅, 14.4 ➖ | Partial | E-029, E-030, E-107, E-121, E-196 | R-008 |
 | 5.11 Return of assets | N | One-person lab: no workforce, no employment or contracts | — | N/A | — | — |
 | 5.12 Classification of information | Y | Data is classified in four classes (data management) | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |
 | 5.13 Labelling of information | Y | Follows from the data classes | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |

@@ -30,7 +30,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 - [Evidence index](docs/evidence-index.md): one row per CIS IG1 safeguard with policy, code, evidence, risks and open work (generated).
 - [Evidence log](docs/evidence-log.md) (append-only E-IDs), [decisions](docs/decisions/) (ADRs), [incidents](docs/incidents/), [risk register](docs/risk-register.md) and [threat model](docs/security/threat-model.md).
 - ITGC reports: [access management](docs/audit/itgc-access-management-2026-11.md), [change management](docs/audit/itgc-change-management-2026-11.md).
-- Current figures, self-assessed: **CIS Controls v8.1 IG1 77%** of 47 applicable ([assessment](docs/cis-ig1-assessment.md)); **NIST CSF 2.0 profile 6/106** ([why low](docs/compliance/nist-csf-2.0-profile.md)); **ISO 27001:2022 SoA 85 applicable / 8 N/A** of 93 controls ([SoA](docs/compliance/iso27001-soa.md)). None of these is a certification.
+- Current figures, self-assessed: **CIS Controls v8.1 IG1 87%** of 47 applicable ([assessment](docs/cis-ig1-assessment.md)); **NIST CSF 2.0 profile 6/106** ([why low](docs/compliance/nist-csf-2.0-profile.md)); **ISO 27001:2022 SoA 85 applicable / 8 N/A** of 93 controls ([SoA](docs/compliance/iso27001-soa.md)). None of these is a certification.
 
 ## How it is operated
 

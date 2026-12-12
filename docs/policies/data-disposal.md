@@ -1,6 +1,6 @@
 # Data disposal procedure (CIS 3.5, B-08)
 
-How data is destroyed when a device or a disk leaves the owner's control, or when data is deleted on purpose. Owner: Phat. Written 2026-11-20, not yet used. Review with the [backup policy](backup-policy.md).
+How data is destroyed when a device or a disk leaves the owner's control, or when data is deleted on purpose. Owner: Phat. Written 2026-11-20; first used 2026-12-12 for CT 114 (B-85, E-196). Review with the [backup policy](backup-policy.md).
 
 ## Hard rule: the data disk
 
