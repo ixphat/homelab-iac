@@ -53,3 +53,4 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 - [Decisions](decisions/) (ADR-IDs), [incidents](incidents/) (INC-IDs), [audits](audit/) (ITGC workpapers, security audits, method), [vulnerability triage](vuln-triage/)
 - [Evidence files](evidence/) linked from the evidence log, [archive](archive/README.md) of finished one-off runbooks
 - [Assets](assets/) (diagram source and icons)
+- [Public](public/) (docs site logo and favicon, from `scripts/gen-logo.py`)

@@ -6,7 +6,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node", "vitepress/client"]
   },
-  "include": [".vitepress/config.mts"]
+  "include": [".vitepress/config.mts", ".vitepress/theme/index.ts"]
 }

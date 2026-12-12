@@ -1,0 +1,37 @@
+/* Docs site theme (ADR-021): light mode links use a darker teal, as #45C8C2 is 2.0:1 on white and WCAG AA needs 4.5:1 */
+:root {
+  --vp-c-brand-1: #0e6f6a;
+  --vp-c-brand-2: #0b5f5b;
+  --vp-c-brand-3: #45c8c2;
+  --vp-c-brand-soft: rgba(69, 200, 194, 0.16);
+  --vp-button-brand-text: #141821;
+  --vp-button-brand-hover-text: #141821;
+  --vp-button-brand-active-text: #141821;
+  --vp-button-brand-hover-bg: #8fe0da;
+  --vp-button-brand-active-bg: #8fe0da;
+  --vp-dot: rgba(69, 200, 194, 0.35);
+}
+
+.dark {
+  --vp-c-bg: #141821;
+  --vp-c-bg-alt: #10131a;
+  --vp-c-bg-elv: #1b2029;
+  --vp-c-bg-soft: #1b2029;
+  --vp-c-brand-1: #8fe0da;
+  --vp-c-brand-2: #45c8c2;
+  --vp-c-brand-3: #45c8c2;
+  --vp-c-brand-soft: rgba(143, 224, 218, 0.14);
+  --vp-dot: rgba(143, 224, 218, 0.28);
+}
+
+.VPHome .VPHomeFeatures + .vp-doc {
+  margin-top: 64px;
+}
+
+.VPHome .VPHero .image-bg {
+  border-radius: 0;
+  filter: none;
+  background-image: radial-gradient(circle, var(--vp-dot) 1.5px, transparent 2px);
+  background-size: 16px 16px;
+  mask-image: radial-gradient(circle, #000 25%, transparent 70%);
+}

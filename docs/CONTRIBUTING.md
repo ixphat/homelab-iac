@@ -4,9 +4,9 @@
 
 ## Where a file goes
 
-- A folder named for its purpose: `getting-started/` and `concepts/` (docs site pages), `policies/`, `inventories/`, `security/`, `runbooks/` (standing procedures), `compliance/`, and the records `decisions/`, `incidents/`, `audit/`, `vuln-triage/`, `evidence/`, `archive/` (finished one-offs), and `assets/` (diagram source and icons).
+- A folder named for its purpose: `getting-started/` and `concepts/` (docs site pages), `policies/`, `inventories/`, `security/`, `runbooks/` (standing procedures), `compliance/`, and the records `decisions/`, `incidents/`, `audit/`, `vuln-triage/`, `evidence/`, `archive/` (finished one-offs), `assets/` (diagram source and icons), and `public/` (files the docs site serves as they are: the logo and favicon).
 - The `docs/` root holds only this file, the [index](README.md), the registers, their generated views and the files ADR-020 lists as not moved yet.
-- A new doc gets a line in the [index](README.md). The docs site ([ADR-021](decisions/ADR-021-docs-site-vitepress.md)) lists folders in its sidebar by itself; a new root doc or folder also gets a sidebar line in `.vitepress/config.mts`.
+- A new doc gets a line in the [index](README.md). The docs site ([ADR-021](decisions/ADR-021-docs-site-vitepress.md)) lists folders in its sidebar by itself; a new root doc or folder of pages also gets a sidebar line in `.vitepress/config.mts`.
 - A page renders as plain Markdown: no raw HTML or Vue. A link to a file outside `docs/` opens it on GitHub.
 
 ## Names
