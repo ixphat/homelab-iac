@@ -94,7 +94,6 @@ None.
 | B-98: Enforce the software drift baseline (CIS 2.3 weakness found in E-187: four reviewed… | Open | [cis-ig1-assessment.md:187](cis-ig1-assessment.md?plain=1#L187) |
 | B-99: Remove docker-ce-rootless-extras from VM 120: rootless mode is unused, and B-97 only… | Open | [cis-ig1-assessment.md:188](cis-ig1-assessment.md?plain=1#L188) |
 | B-100: Router posture: publication review and fix (round part 53 review of… | Open | [cis-ig1-assessment.md:189](cis-ig1-assessment.md?plain=1#L189) |
-| B-101: Docs site pages (ADR-021), neutral product-docs style, one or two per round. Getting… | Open | [cis-ig1-assessment.md:190](cis-ig1-assessment.md?plain=1#L190) |
 | R-026: Router admin uses the default password | Accept (fix B-25) | [risk-register.md:50](risk-register.md?plain=1#L50) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
