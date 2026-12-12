@@ -130,28 +130,28 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
-| action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
-| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:24` | CI | unknown |
-| action opentofu/setup-opentofu | v2.0.2 | digest (commit SHA) | `.github/workflows/security.yml:40` | CI | unknown |
-| tofu | 1.13.10 | version | `.github/workflows/security.yml:42` | CI | unknown |
-| action terraform-linters/setup-tflint | v6.3.2 | digest (commit SHA) | `.github/workflows/security.yml:47` | CI | unknown |
-| tflint | v0.66.0 | version | `.github/workflows/security.yml:49` | CI | unknown |
-| action actions/setup-python | v7.1.0 | digest (commit SHA) | `.github/workflows/security.yml:59` | CI | unknown |
-| python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
-| checkov (PyPI, deps unpinned) | 3.4.11 | version | `.github/workflows/security.yml:62` | CI | unknown |
-| conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
-| ansible-lint (PyPI, deps unpinned) | 26.11.1 | version | `.github/workflows/security.yml:91` | CI | unknown |
-| ansible-core (PyPI, deps unpinned) | 2.21.6 | version | `.github/workflows/security.yml:92` | CI | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:122` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:202` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:209` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:212` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:246` | CI | unknown |
-| action pnpm/action-setup | v6.1.1 | digest (commit SHA) | `.github/workflows/security.yml:260` | CI | unknown |
-| action actions/setup-node | v7.2.0 | digest (commit SHA) | `.github/workflows/security.yml:261` | CI | unknown |
-| node | 22.23.1 | version | `.github/workflows/security.yml:263` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:277` | CI | unknown |
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:17` | CI | unknown |
+| action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:19` | CI | unknown |
+| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:25` | CI | unknown |
+| action opentofu/setup-opentofu | v2.0.2 | digest (commit SHA) | `.github/workflows/security.yml:41` | CI | unknown |
+| tofu | 1.13.10 | version | `.github/workflows/security.yml:43` | CI | unknown |
+| action terraform-linters/setup-tflint | v6.3.2 | digest (commit SHA) | `.github/workflows/security.yml:48` | CI | unknown |
+| tflint | v0.66.0 | version | `.github/workflows/security.yml:50` | CI | unknown |
+| action actions/setup-python | v7.1.0 | digest (commit SHA) | `.github/workflows/security.yml:60` | CI | unknown |
+| python | 3.12 | version | `.github/workflows/security.yml:62` | CI | unknown |
+| checkov (PyPI, deps unpinned) | 3.4.11 | version | `.github/workflows/security.yml:63` | CI | unknown |
+| conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:75` | CI | unknown |
+| ansible-lint (PyPI, deps unpinned) | 26.11.1 | version | `.github/workflows/security.yml:92` | CI | unknown |
+| ansible-core (PyPI, deps unpinned) | 2.21.6 | version | `.github/workflows/security.yml:93` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:123` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:203` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:210` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:213` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:247` | CI | unknown |
+| action pnpm/action-setup | v6.1.1 | digest (commit SHA) | `.github/workflows/security.yml:261` | CI | unknown |
+| action actions/setup-node | v7.2.0 | digest (commit SHA) | `.github/workflows/security.yml:262` | CI | unknown |
+| node | 22.23.1 | version | `.github/workflows/security.yml:264` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:278` | CI | unknown |
 | pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
 | @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |

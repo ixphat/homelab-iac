@@ -24,6 +24,7 @@
 - 2026-11-21, ExpertBook (WSL), go1.27.4: two builds with empty, separate build caches gave the same SHA-256 `b3d20b74c6dd551e742e3a69c982a29ced325e38cfa8306c9e0c621b0c444607`. It is pinned in `caddy_sha256`.
 - CI on a GitHub runner: the `caddy-build` job compares its hash with this pin. If CI matches, the build is reproducible across machines. If it does not, both hashes are reported to the owner and nothing is re-pinned without the owner's OK; the fallback is "CI-built + checksum pinned" (pin = CI's hash, binary from the CI artifact, local build only a cross-check). CI results go in the evidence log.
 - Update 2026-11-21: three GitHub runner builds (runs 44868367411, 44868991418, 44869318226) gave the same SHA-256 as `caddy_sha256` (E-090), so the build is reproducible across machines and the compare now gates: `continue-on-error` removed, a mismatch fails CI
+- Update 2026-12-13 (B-103): the job still builds and compares on every run, but uploads the `caddy` artifact only on a manual run (`workflow_dispatch`), kept 1 day; per-push artifacts had filled the account's Actions storage. "The CI artifact" above means the artifact of such a manual run
 
 ## Rollout (owner, next home visit after Thu 2026-11-26)
 

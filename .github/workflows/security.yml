@@ -5,6 +5,7 @@ name: security
 on:
   push:
   pull_request:
+  workflow_dispatch: # B-103: the only run that uploads the Caddy artifact
   schedule:
     - cron: "0 1 * * 1" # Monday 08:00 Bangkok: image scan sees new CVEs without a push
 
@@ -232,7 +233,7 @@ jobs:
             || { echo "::error::docs/roadmap.md has overdue items (see the job summary)"; exit 1; }
 
   # CIS 7.1: Grype on every image in the software inventory; counts go to the job summary.
-  # Push/PR: report-only. Monday schedule (ADR-014 C3): fails on a fixable Critical not in docs/vuln-triage/ignore.md, or an expired row
+  # Push/PR/manual: report-only. Monday schedule (ADR-014 C3): fails on a fixable Critical not in docs/vuln-triage/ignore.md, or an expired row
   # Every run warns on fixable Highs past 30 days and on rows expiring within 14 days (A-12, A-38; scope in ADR-014)
   image-scan:
     runs-on: ubuntu-24.04
@@ -275,9 +276,10 @@ jobs:
       - run: scripts/build-caddy.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash # -o pipefail: a hash mismatch fails the step through tee
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' # B-103: 0.5 GB Actions storage quota
         with:
           name: caddy
           path: |
             build/caddy
             build/caddy.modules.txt
-          retention-days: 30
+          retention-days: 1

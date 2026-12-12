@@ -49,7 +49,7 @@ Backup columns: **local** = on pve or an admin PC that can be at home (the Exper
 | OpenTofu state | Secret | `terraform/terraform.tfstate` in git | AES-GCM with the state passphrase (`terraform/versions.tf:12-24`) | GitHub + both PC clones (off-site) | Git history: forever |
 | Ansible vault | Secret | `ansible/group_vars/all/vault.yml` in git | ansible-vault AES-256 (file starts with `$ANSIBLE_VAULT`, checked before each commit) | GitHub + both PCs (off-site) | Git history: forever (old values stay under the old password) |
 | Repo, everything else (code, docs, evidence) | Internal | GitHub (private) + both PCs | PCs encrypted | GitHub (off-site) | Forever (evidence is append-only) |
-| CI logs and artifacts | Internal | GitHub Actions; `caddy` build artifact (`.github/workflows/security.yml:127`) | GitHub | — | Artifact 30 days (`security.yml:127`); run logs: GitHub default (**unverified**) |
+| CI logs and artifacts | Internal | GitHub Actions; `caddy` build artifact, manual runs only (`caddy-build` job, B-103) | GitHub | — | Artifact 1 day (B-103); run logs: GitHub default (**unverified**) |
 | Alert messages (Discord, healthchecks.io, ntfy) | Internal | SaaS | SaaS | — | Provider default (**unverified**); must not carry Secret or Personal content |
 
 ## Admin PCs (homelab data only)
