@@ -60,7 +60,7 @@ printf '# shortcut: no row yet, B-12\n' > "$t/h.sh"
 want 0 shortcut-with-backlog-row -
 mkdir -p "$t/ansible"
 printf '{{/* B-12: id\n     why six */}}\nx: "a/*b" /* why seven */\n' > "$t/m.tmpl"
-printf '/* why eight */ a {}\n' > "$t/s.css"
+printf '/* why eight */ a {}\nb { color: #fff; }\n' > "$t/s.css"
 printf 'x: 1 {# why nine\n  why ten #}\n' > "$t/ansible/p.yml"
 git -C "$t" add m.tmpl s.css ansible/p.yml
 want 1 block-comment-lines m.tmpl

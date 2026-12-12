@@ -16,7 +16,7 @@ adds a file; only a missing baseline file is created from the current counts. Ra
 hand edit of the baseline, justified in that commit's message.
 
 Comments: '#' or '//' at line start or after a blank, outside quotes; Jinja {#...#} in *.j2 and ansible/**/*.yml;
-/* */ (also Go template {{/* */}}) in BLOCK files; each non-empty line of a multi-line comment counts.
+/* */ (also Go template {{/* */}}) in BLOCK files, and only that in CSS (a '#' there is a colour); each non-empty line of a multi-line comment counts.
 Limits: heredocs and multi-line strings are not tracked; a '#' line inside one counts.
 """
 import argparse
@@ -59,7 +59,7 @@ RECORDS = (
 
 def comments(path, text):
     """Yield (line number, comment text) for every comment in one file."""
-    tok = "//" if SLASH.search("/" + path) else "#"
+    tok = "//" if SLASH.search("/" + path) else None if path.endswith(".css") else "#"
     jinja = JINJA_FILE.search(path)
     block = BLOCK.search(path)
     full_only = path.endswith(".cases")  # E-172: inline '#' in a .cases command is data
@@ -115,7 +115,7 @@ def comments(path, text):
                     in_block = True
                     break
                 i = end + 1
-            elif line.startswith(tok, i) and (i == 0 or line[i - 1] in " \t"):
+            elif tok and line.startswith(tok, i) and (i == 0 or line[i - 1] in " \t"):
                 yield n, line[i:].strip()
                 break
             i += 1
