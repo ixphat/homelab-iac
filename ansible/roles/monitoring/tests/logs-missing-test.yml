@@ -4,9 +4,11 @@ evaluation_interval: 1m
 
 tests:
   - interval: 1m
-    input_series: # B-86: old logs until 30m, then dead; new logs from 10m; never logs nothing
+    input_series: # B-86: old logs until 30m, then dead; new logs from 10m; never logs nothing; quiet only the 15-min heartbeat (roles/alloy)
       - series: log_lines{host="old"}
         values: 1x30
+      - series: log_lines{host="quiet"}
+        values: 1 _x14 1 _x14 1 _x14 1 _x14 1 _x14 1 _x14 1 _x14
       - series: log_lines{host="new"}
         values: _x10 1x110
     alert_rule_test:

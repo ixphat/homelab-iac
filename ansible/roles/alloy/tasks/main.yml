@@ -164,6 +164,42 @@
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}" # unit comes with the package
 
+# A-09 LogsMissing: quiet hosts log only hourly, so a line every 15 min shows the shipper is alive
+- name: Log heartbeat service and timer
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/log-heartbeat.{{ item.ext }}
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      content: |
+        # Managed by Ansible (roles/alloy)
+        [Unit]
+        Description=Log heartbeat for LogsMissing
+        [Service]
+        Type=oneshot
+        User=nobody
+        ExecStart=/usr/bin/logger -t log-heartbeat alive
+    - ext: timer
+      content: |
+        # Managed by Ansible (roles/alloy)
+        [Unit]
+        Description=Log heartbeat for LogsMissing
+        [Timer]
+        OnCalendar=*:0/15
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: log-heartbeat.{{ item.ext }}
+
+- name: Enable the log heartbeat
+  ansible.builtin.systemd_service:
+    name: log-heartbeat.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
 - name: Restart Alloy now if needed, before the relay test
   ansible.builtin.meta: flush_handlers
 
