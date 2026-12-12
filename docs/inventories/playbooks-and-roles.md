@@ -1,0 +1,67 @@
+# Playbooks and roles
+
+All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml](../../ansible/cm01-guard.yml)). How to run them: [run a playbook](../runbooks/run-a-playbook.md).
+
+## Playbooks
+
+| Playbook | Hosts | Connection | What it does |
+|---|---|---|---|
+| [host.yml](../../ansible/host.yml) | pve | `phat`, sudo (`--become-password-file`) | Repos and upgrade (tag `upgrade`), data disk mount and storage, virtiofs mappings, vzdump job and hook, `homelab-check`, notification targets, users and API tokens, node_exporter, Tailscale, pve firewall, SSH hardening |
+| [services.yml](../../ansible/services.yml) | Every guest | CTs as `root`, VM 120 as `phat` with sudo | Guest baseline, then one play per service with its role and `firewall`, then Alloy |
+| [update.yml](../../ansible/update.yml) | Every guest, `serial: 1` | Same; snapshots via pve | Snapshot, `apt full-upgrade`, role `update.yml`, restarts, role `health.yml`; deletes the snapshot when healthy, keeps it otherwise |
+| [software-drift.yml](../../ansible/software-drift.yml) | Every host | Same | Read-only: manual apt packages, running services and containers compared with `software-baseline/<host>.txt` (CIS 2.3) |
+
+### services.yml play order
+
+| Play | Hosts | Roles |
+|---|---|---|
+| Guest baseline | `containers:vms` | `base` |
+| Pi-hole | pihole | `pihole`, `firewall` |
+| AdGuard Home | adguard | `adguard`, `firewall` |
+| Tailscale subnet router | tailscale | `tailscale`, `firewall` |
+| SSO portal | authelia | `authelia`, `firewall` |
+| Caddy reverse proxy | caddy | `caddy`, `firewall` |
+| Monitoring | monitoring | `monitoring`, `firewall` |
+| Status page | gatus | `gatus`, `firewall` |
+| Docker VM | docker | `docker`, `node_exporter`, `firewall`, `offsite_backup`, then each role in `docker_apps` |
+| Log shipping | `alloy:!pve` | `alloy` (tag `alloy`) |
+
+Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy runs last because it reads Loki's certificate from CT 116.
+
+### update.yml per guest
+
+```yaml
+- name: Snapshot before update
+  ansible.builtin.command: "{{ pve_cmd }} snapshot {{ vmid }} {{ snap }}"
+  delegate_to: pve
+```
+
+`vmid` comes from the address (100 + last octet), `pve_cmd` is `pct` or `qm` by group. A role takes part in updates by having `tasks/update.yml` and `tasks/health.yml`; the playbook includes them when they exist.
+
+## Roles
+
+| Role | Applied to | Purpose |
+|---|---|---|
+| `base` | Every guest; parts on pve | Security updates and their verdict line, time zone, journald retention, idle shell timeout, sudo user, SSH keys |
+| `firewall` | Every guest | nftables, default drop; SSH from CT 113 plus `firewall_rules` |
+| `alloy` | Group `alloy` | Ships journald to Loki on CT 116, with redaction |
+| `node_exporter` | pve, VM 120 | Host metrics on port 9100 |
+| `tailscale` | CT 113, pve | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve) |
+| `pihole` | CT 114 | Standby DNS filter until B-85 |
+| `adguard` | CT 119 | DNS filter, pinned release, config from `desired.yaml` ([ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)) |
+| `caddy` | CT 115 | Pinned Caddy build, Caddyfile from `caddy_proxies` ([ADR-008](../decisions/ADR-008-pinned-caddy-build.md)) |
+| `authelia` | CT 118 | SSO portal, users, OIDC clients ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)) |
+| `monitoring` | CT 116 | Prometheus, Alertmanager, Grafana, Loki, blackbox and pve exporters, alert rules, dashboards |
+| `gatus` | CT 117 | Status page, binary built from pinned source ([R-031](../risk-register.md#r-031)) |
+| `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
+| `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
+| `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest |
+
+## Tests
+
+| Test | Runs |
+|---|---|
+| `roles/*/tests/*.yml` | Render tests (`ansible-playbook` on `localhost`) and promtool rule tests (`*-test.yml`), in CI |
+| `ansible/tests/render-scripts.yml` | Renders `homelab-check`, `app-backup` and the off-site script, then `bash -n` and ShellCheck |
+| `ansible/tests/update-unreachable.yml` | A link that stays down during `update.yml` ends in rescue (snapshot kept), not a silent stop |
+| `scripts/test-cm01-guard.sh` | The CM-01 guard reads no variable, so forged extra vars cannot pass a dirty tree |

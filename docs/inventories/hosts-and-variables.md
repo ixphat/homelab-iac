@@ -1,0 +1,70 @@
+# Hosts and variables
+
+The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and the shared variables ([group_vars/all/main.yml](../../ansible/group_vars/all/main.yml)) are the source of truth for hosts, addresses and routing. The guest list is also in `terraform/`; rule HL-04 fails CI if the two disagree. Owner devices, the router and accounts are in the [asset inventory](asset-inventory.md).
+
+## Groups
+
+| Group | Hosts | Connection |
+|---|---|---|
+| (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
+| `containers` | pihole, tailscale, caddy, monitoring, gatus, authelia, adguard | `root` with the admin PCs' SSH keys |
+| `vms` | docker | `phat`, passwordless sudo |
+| `alloy` | Every guest and pve | Log shipping membership only |
+
+## Host variables
+
+| Variable | Hosts | Meaning |
+|---|---|---|
+| `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
+| `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
+| `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
+| `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
+| `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |
+| `alloy_files` | pve | Log files shipped besides the journal (pveproxy access log) |
+| `docker_apps` | docker | Compose app roles to apply, in order |
+| `backup_dir`, `backup_keep`, `backup_gid` | docker | App backup folder, days kept on the VM, group that Syncthing reads with |
+| `docker_lan_ports` | docker | Published ports open to the LAN (Syncthing 22000); all others are Caddy-only |
+| `immich_instances` | docker | Immich instances with port and uid; data on virtiofs mapping `immich-<name>` |
+
+## Shared variables
+
+| Variable | Read by | Meaning |
+|---|---|---|
+| `caddy_proxies` | caddy, adguard, pihole, authelia, monitoring, gatus, homepage | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns` |
+| `proxy_domain` | Same | `ixphat.xyz` |
+| `authelia_forward_auth` | caddy | `false` removes every Authelia check (break-glass) |
+| `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |
+| `homelab_timezone` | base, immich | `Asia/Bangkok` |
+| `dns_servers` | host.yml | pve's resolvers, independent of the DNS guests |
+| `data_disk_uuid`, `data_disk_path`, `backup_path` | host.yml | Data disk, mount point and vzdump folder (mount only, never formatted) |
+| `backup_job_opts` | host.yml | Nightly vzdump schedule and retention |
+| `pve_dir_mappings` | host.yml, `terraform/docker.tf` | virtiofs folders attached to VM 120 (rule HL-06) |
+| `phat_ssh_keys` | base, host.yml, `terraform/` | One public key per admin PC |
+| `tofu_privs`, `tofu_node_privs`, `tofu_vm_privs`, `tofu_token_ids` | host.yml | OpenTofu API role privileges and one token per admin PC |
+| `retention_enforce` | host.yml, base, pihole, docker, immich | Applies the log and data retention values (B-33) |
+
+OpenTofu reads `phat_ssh_keys` and `pve_dir_mappings` from the same file, so each value exists once:
+
+```hcl
+locals {
+  phat_ssh_keys = yamldecode(file("${path.module}/../ansible/group_vars/all/main.yml")).phat_ssh_keys
+}
+```
+
+## Role variables
+
+Each role keeps its own variables in `roles/<role>/defaults/main.yml`, prefixed with the role name. Pins follow one pattern, read by [scripts/software-inventory.py](../../scripts/software-inventory.py) and checked by rules HL-01 and HL-02:
+
+| Pattern | Example |
+|---|---|
+| `<role>_version` + `<role>_sha256` | `offsite_backup_restic_version`, `offsite_backup_restic_sha256` |
+| `<role>_image` (tag and digest) | `homepage_image: ghcr.io/gethomepage/homepage:v2.9.1@sha256:…` |
+| apt version pin | `authelia_version: 4.39.28-1` |
+
+## Secrets
+
+Secrets are `vault_*` keys in the encrypted `group_vars/all/vault.yml`. Other files only reference them, and rule HL-05 fails CI if a secret-named variable holds anything else ([secrets](../concepts/secrets.md)).
+
+## Precedence
+
+Lowest to highest: role defaults, `group_vars/all`, inventory host variables, extra vars (`-e`). The CM-01 guard's checks read git and the clock directly, never a variable, so a forged `-e` cannot pass them. The only bypass is `-e cm01_override='<reason>'`, by design, logged as a CM-01-E entry.

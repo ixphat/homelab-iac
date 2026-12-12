@@ -1,0 +1,91 @@
+# Monitoring and alerts
+
+CT 116 runs Prometheus, Alertmanager, Grafana and Loki (`roles/monitoring`). Every alert ends in Discord; the monitoring stack itself is watched from outside through healthchecks.io.
+
+| Signal | Source | Store | Retention |
+|---|---|---|---|
+| Metrics | Exporters and probes, scraped by Prometheus | Prometheus on CT 116 | 90 days or 8 GB |
+| Logs | journald on every host, shipped by Alloy | Loki on CT 116 | 30 days |
+| Site status | Gatus, CT 117 | Gatus SQLite | Status history only |
+| Daily checks | `homelab-check` on pve, `syncthing-check` on VM 120 | None: they post to Discord | — |
+
+## Metrics
+
+| Job | Target | Covers |
+|---|---|---|
+| `pve` | Proxmox API via pve-exporter (read-only `PVEAuditor` token) | CPU, memory, disk and up/down of pve and every guest |
+| `node` | node_exporter on pve and VM 120 | Host detail, failed systemd units |
+| `blackbox` | `https://<name>.ixphat.xyz` for every `caddy_proxies` entry | Site reachable through Caddy, certificate expiry |
+| `blackbox-dns` | AdGuard Home and Pi-hole, port 53 | Local records answer correctly |
+| `blackbox-loki` | Loki and Alloy's push relay | Log pipeline ready |
+| `authelia` | CT 118 port 9959 | Login metrics |
+| `prometheus`, `alertmanager` | CT 116 loopback | The stack itself |
+
+The site list is not maintained here: the `blackbox` job reads `caddy_proxies`, so a new site is probed from its first deploy.
+
+```yaml
+  - job_name: blackbox
+    metrics_path: /probe
+    params: { module: [https_2xx] }
+    static_configs:
+      - targets:
+{% for p in caddy_proxies %}
+          - https://{{ p.name }}.{{ proxy_domain }}{{ p.probe | default("") }}
+{% endfor %}
+```
+
+## Logs
+
+Alloy (`roles/alloy`, inventory group `alloy`) reads each host's journal and pushes it over HTTPS to a push-only relay on CT 116; Loki itself listens on loopback, so senders cannot query or delete logs. Query values, bearer tokens and API tokens are redacted on the host before shipping. Details: [log management](../log-management.md), [ADR-004](../decisions/ADR-004-central-logs-loki-alloy.md).
+
+## Alert rules
+
+Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitoring/files/rules.yml).
+
+| Alert | Fires when |
+|---|---|
+| `SiteDown` | A `caddy_proxies` site fails its probe for 5 min |
+| `DnsDown` | AdGuard Home or Pi-hole answers local records wrongly for 5 min |
+| `GuestDown` | A guest is not running for 5 min |
+| `TargetDown` | A scrape target is down for 5 min |
+| `CertExpiringSoon` | A certificate expires in under 14 days (Caddy renews at 30) |
+| `LokiNotReady` | Loki or the relay is not ready for 20 min |
+| `JobFailed` | A systemd unit on pve or VM 120 is failed (backup and check jobs included) |
+| `RootDiskFull` | A CT root or pve `/` is above 85 % for 15 min |
+| `AuthFailures`, `AuthBanned` | Authelia login failures or a regulation ban |
+| `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
+| `Watchdog` | Always; proves the pipeline is alive |
+
+Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `SecurityUpdateFailed`, `SecurityUpdateMissing`.
+
+## Routing
+
+```yaml
+route:
+  receiver: discord
+  group_by: [alertname]
+  repeat_interval: 12h
+  routes:
+    - matchers: [alertname="Watchdog"]
+      receiver: healthchecks
+    - matchers: [alertname="DiscordNotifyFailing"]
+      receiver: healthchecks-fail
+```
+
+- **Discord**: every alert except `Watchdog` and `DiscordNotifyFailing`, one message per alert name, repeated every 12 hours while it fires.
+- **healthchecks.io**: `Watchdog` pings every 5 minutes. If pve, CT 116 or Alertmanager dies, the pings stop and healthchecks.io alerts on its own ([R-015](../risk-register.md#r-015)). `DiscordNotifyFailing` marks the same check as failed, because Discord is the broken path.
+
+## Status page and dashboards
+
+- **Gatus** (`status.ixphat.xyz`): one endpoint per `caddy_proxies` site, DNS checks and host pings, generated from the same lists. It sends no alerts.
+- **Grafana** (`grafana.ixphat.xyz`, login through Authelia OIDC): dashboard folders Overview, Sites, Hosts, Logs and Monitoring, provisioned from [roles/monitoring/files/dashboards/](../../ansible/roles/monitoring/files/dashboards/).
+
+## Tests in CI
+
+| Test | Proves |
+|---|---|
+| promtool unit tests (`roles/monitoring/tests/*-test.yml`) | Rules fire and resolve at the expected times |
+| amtool `check-config` and route tests | Config is valid; `Watchdog` and `DiscordNotifyFailing` reach healthchecks.io, never Discord |
+| lokitool `rules lint` | Loki rules parse as Loki parses them |
+| `tests/loki-rules.yml` | Each log rule's regex matches the lines it must and none it must not |
+| `tests/dashboards.yml`, `scripts/dashboards.py --check` | Alert panels match the rules; pinned community dashboards are unchanged |

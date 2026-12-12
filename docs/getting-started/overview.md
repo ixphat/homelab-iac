@@ -60,5 +60,6 @@ Restores are tested quarterly. Full scope and retention: [backup policy](../poli
 
 ## Next
 
+- [Prerequisites](prerequisites.md): tools and access for an admin PC.
 - [From code to running service](../concepts/code-to-service.md): how a guest goes from a `.tf` file to a monitored service.
-- [Repo layout](../../README.md#repo-layout) and [docs index](../README.md).
+- [Repo layout](repo-layout.md) and [docs index](../README.md).

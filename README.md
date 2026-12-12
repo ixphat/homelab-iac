@@ -57,7 +57,7 @@ scripts/                 generators, checks and fixture tests run by hand, hooks
 hooks/                   git pre-push gate
 docs/                    policies, risk register, evidence, decisions
   README.md              index of the docs (ADR-020)
-  getting-started/       docs site: overview (ADR-021)
+  getting-started/       docs site: overview, prerequisites, repo layout, IDs (ADR-021)
   concepts/              docs site: how the parts fit (ADR-021)
   evidence-log.md        append-only evidence entries (E-IDs)
   risk-register.md       risks (R-IDs) and accepted exceptions

@@ -5,6 +5,8 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 ## Getting started and concepts
 
 - [Overview](getting-started/overview.md): components, access, monitoring, backups, secrets
+- [Prerequisites](getting-started/prerequisites.md), [repo layout](getting-started/repo-layout.md), [IDs](getting-started/ids.md)
+- [Architecture](concepts/architecture.md), [request flow](concepts/request-flow.md), [secrets](concepts/secrets.md), [backups](concepts/backups.md), [monitoring and alerts](concepts/monitoring.md)
 - [From code to running service](concepts/code-to-service.md): OpenTofu, Ansible, routing, monitoring, backup, evidence
 
 ## Registers (root)
@@ -28,6 +30,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 - [Data](inventories/data-inventory.md)
 - [Cryptography](inventories/crypto-inventory.md)
 - [Router baseline](inventories/router-baseline.md)
+- [Hosts and variables](inventories/hosts-and-variables.md), [playbooks and roles](inventories/playbooks-and-roles.md) (Ansible reference)
 
 ## Security design and testing
 
@@ -37,6 +40,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 
 ## Runbooks: standing procedures
 
+- [Add a service](runbooks/add-a-service.md), [run a playbook](runbooks/run-a-playbook.md), [restore a backup](runbooks/restore-a-backup.md)
 - [rbw secrets](runbooks/rbw.md), [restore test](runbooks/restore-test.md), [self-signed certs](runbooks/self-signed-certs.md), [Immich PostgreSQL upgrade](runbooks/immich-postgres-upgrade.md), [pve upgrade](runbooks/pve-upgrade-b42.md)
 - [Home helper card](runbooks/home-helper.md) ([Thai](runbooks/home-helper-th.md))
 
