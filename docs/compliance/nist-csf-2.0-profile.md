@@ -25,13 +25,13 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 |---|---|---|---|---|---|---|---|---|
 | Govern (GV) | 31 | 0 | 0 | 2 | 1 | 28 | 0/31 | 0/3 |
 | Identify (ID) | 21 | 5 | 2 | 1 | 0 | 13 | 5/21 | 5/8 |
-| Protect (PR) | 22 | 1 | 2 | 4 | 1 | 14 | 1/22 | 1/8 |
+| Protect (PR) | 22 | 1 | 0 | 6 | 1 | 14 | 1/22 | 1/8 |
 | Detect (DE) | 11 | 0 | 0 | 1 | 0 | 10 | 0/11 | 0/1 |
 | Respond (RS) | 13 | 0 | 0 | 2 | 0 | 11 | 0/13 | 0/2 |
 | Recover (RC) | 8 | 0 | 0 | 1 | 0 | 7 | 0/8 | 0/1 |
-| **Total** | **106** | **6** | **4** | **11** | **2** | **83** | **6/106** | **6/23** |
+| **Total** | **106** | **6** | **2** | **13** | **2** | **83** | **6/106** | **6/23** |
 
-**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, eleven are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
+**Why the 106 view is low**: IG1 is CIS's 56 basic safeguards, and CIS maps them to only 23 of CSF's 106 Subcategories. The other 83 cannot be rated from a CIS IG1 assessment at all (58 have no CIS safeguard in any group; 25 map only to IG2/IG3 safeguards). So 6/106 measures how much of CSF this view reaches, not how secure the lab is; 6/23 is the rating of what it does reach. Within the 23, thirteen are "partial (subset coverage)" by rule: their safeguards are ✅ but CIS says they cover only part of the outcome.
 
 ## Current Profile
 
@@ -101,8 +101,8 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | Protect | PR.DS Data Security | **PR.DS-02** The confidentiality, integrity, and availability of data-in-transit are protected | — | — | — | — | CIS maps only IG2/IG3 safeguards: 3.10 |
 | Protect | PR.DS Data Security | **PR.DS-10** The confidentiality, integrity, and availability of data-in-use are protected | — | — | — | — | CIS maps no safeguard to this Subcategory |
 | Protect | PR.DS Data Security | **PR.DS-11** Backups of data are created, protected, maintained, and tested | 11.2 (Subset), 11.3 (Subset) | 11.2 ✅, 11.3 ✅ | E-050, E-070, E-071, E-080, E-100, E-120, E-123, E-124 | R-017 | CIS links are Subset only: the safeguards cover part of this outcome |
-| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 🟡 | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077, E-122 | R-032, R-034 | 4.2: Router (ISP-replaced 2026-11-17): reviewed and hardened (UPnP off, firewall + DoS on, DHCP DNS = Pi-hole, DHCPv6 off, no forwards/DMZ; E-042, E-043), target in [router-baseline.md](../inventories/router-baseline.md), not managed as code; IPv6 RA still hands out ISP DNS (R-032); WPS not visible (R-034) |
-| Protect | PR.PS Platform Security | **PR.PS-02** Software is maintained, replaced, and removed commensurate with risk | 2.2 (Subset), 2.3 (Subset) | 2.2 🟡, 2.3 ✅ | E-009, E-101 | R-044, R-047 | 2.2: PostgreSQL 14 in Immich past EOL since 2026-11-12 (R-044, B-35); rolling-release apps (Immich, Vaultwarden, Authelia, Pi-hole …) not on endoflife.date, so `unknown`; Fedora PC pending → B-02; 2.3: Admin PCs not compared (their apps are only listed by `scripts/pc-evidence.*`, B-02) |
+| Protect | PR.PS Platform Security | **PR.PS-01** Configuration management practices are established and applied | 4.1 (Subset), 4.2 (Subset) | 4.1 ✅, 4.2 ✅ | E-010, E-032, E-033, E-037, E-042, E-043, E-051, E-053, E-058, E-077, E-122 | R-032, R-034 | 4.2: router not managed as code (ISP CPE, R-034); its documented baseline and quarterly re-check are the process ([router-baseline.md](../inventories/router-baseline.md), E-192); IPv6 RA hands the household ISP DNS, household out of scope (R-032) |
+| Protect | PR.PS Platform Security | **PR.PS-02** Software is maintained, replaced, and removed commensurate with risk | 2.2 (Subset), 2.3 (Subset) | 2.2 ✅, 2.3 ✅ | E-009, E-101 | R-044, R-047 | 2.2: PostgreSQL 14 in Immich past EOL, a documented time-boxed exception (R-044, B-35); rolling-release apps not on endoflife.date, so `unknown`; 2.3: Admin PCs not compared (their apps are only listed by `scripts/pc-evidence.*`, B-02) |
 | Protect | PR.PS Platform Security | **PR.PS-03** Hardware is maintained, replaced, and removed commensurate with risk | 1.2 (Subset) | 1.2 ✅ | E-016, E-017, E-042, E-044, E-079 | — | CIS links are Subset only: the safeguards cover part of this outcome |
 | Protect | PR.PS Platform Security | **PR.PS-04** Log records are generated and made available for continuous monitoring | 8.2 (Equivalent) | 8.2 ✅ | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117 | R-006, R-048 | 8.2: tailnet clients all show as .13 (R-006); PCs not reviewed. Was 🟡 until B-38 (decision 2026-11-23); ✅ since it was deployed: all 8 in-scope servers ship to Loki (E-113) |
 | Protect | PR.PS Platform Security | **PR.PS-05** Installation and execution of unauthorized software are prevented | — | — | — | — | CIS maps only IG2/IG3 safeguards: 2.5 |
@@ -148,8 +148,8 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 
 What a one-person homelab realistically aims for in this view:
 
-- **The 4 Partial Subcategories → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31), ID.AM-08 (3.5: B-08), PR.PS-01 (4.2: B-25), PR.PS-02 (2.2: B-02, B-31, B-35; 2.3: B-02). Re-rated at the next review (2027-02-15).
-- **The 11 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
+- **The 2 Partial Subcategories → Implemented**, through backlog items already open: ID.AM-02 (2.1: B-12, B-31), ID.AM-08 (3.5: B-08). Re-rated at the next review (2027-02-15). PR.PS-01 and PR.PS-02 left Partial on 2026-12-12 (4.2 and 2.2 ✅, E-194) and are now subset coverage.
+- **The 13 Partial (subset coverage) stay partial** in this view by rule; raising them needs a CSF-native check of the full outcome, not more IG1 work.
 - **The 2 N/A stay N/A** while the owner is the only user and admin.
 - **The 83 No evidence are not targeted here.** Many describe an organisation with staff, suppliers and leadership (most of GV, RS, RC). If wanted later, a CSF-native self-assessment of the few that the lab's documents already speak to (GV.RM risk strategy, GV.PO policy, GV.OV oversight) is the realistic next step; it would be rated on its own evidence, not through CIS.
 
@@ -194,9 +194,9 @@ CIS gives these 35 IG1 safeguards **no CSF 2.0 link**, so they appear in no Subc
 | 5.4 Dedicated admin accounts | 🟡 | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112 | R-024 | Separate admin identities and least-privilege tokens; ExpertBook daily account is a local admin (R-024) |
 | 6.3 MFA for externally-exposed apps | ➖ | E-010, E-066, E-068 | — | N/A: no app is exposed to the internet; remote use only through Tailscale |
 | 6.4 MFA for remote network access | ✅ | E-006, E-007 | — | Tailscale is the only remote path; its login needs passkey + TOTP |
-| 6.5 MFA for administrative access | 🟡 | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112 | R-023, R-026 | Admin MFA on pve, Vaultwarden, GitHub, Cloudflare, Authelia; break-glass UIs without MFA (R-023) |
+| 6.5 MFA for administrative access | ✅ | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112 | R-023, R-026 | Admin MFA on pve, Vaultwarden, GitHub, Cloudflare, Authelia; MFA wherever supported, the break-glass logins without an MFA option are off by default (R-023) |
 | 7.3 Automated OS patching | ✅ | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131 | — | Unattended security updates on pve and every guest; Windows Update on the ExpertBook; Fedora PC: dnf5-automatic security-only plus daily browser-repo updates |
-| 7.4 Automated application patching | 🟡 | E-041, E-075 | R-004, R-005 | Apps updated by one playbook, versions pinned, image digests checked; manual on purpose |
+| 7.4 Automated application patching | ✅ | E-041, E-075 | R-004, R-005 | Renovate proposes pin bumps weekly; monthly check deploys them with one playbook, image digests checked; deploy owner-approved on purpose |
 | 8.1 Audit log management process | ✅ | E-018 | — | Written log management process ([log-management.md](../log-management.md)) |
 | 8.3 Adequate log storage | ✅ | E-018, E-073, E-106, E-112, E-113 | R-035 | Retention measured per source; 30-day central copy in Loki |
 | 9.1 Supported browsers and email clients | ✅ | E-009, E-126, E-127 | — | Supported browsers on both PCs; no email client |

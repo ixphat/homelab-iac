@@ -23,10 +23,10 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 5 Organizational | 37 | 35 | 1 | 3 | 8 | 2 | 21 | 2 |
 | 6 People | 8 | 2 | 1 | 0 | 1 | 0 | 0 | 6 |
 | 7 Physical | 14 | 14 | 0 | 0 | 0 | 0 | 14 | 0 |
-| 8 Technological | 34 | 34 | 1 | 6 | 7 | 0 | 20 | 0 |
-| **Total** | **93** | **85** | **3** | **9** | **16** | **2** | **55** | **8** |
+| 8 Technological | 34 | 34 | 1 | 5 | 8 | 0 | 20 | 0 |
+| **Total** | **93** | **85** | **3** | **8** | **17** | **2** | **55** | **8** |
 
-**Reading the numbers**: of the 85 applicable controls, 28 are rated through an IG1 link (3 implemented, 9 partial, 16 partial by subset coverage), 2 are not implemented with the risk accepted (5.3, 5.35; R-012), and 55 have no evidence: 28 that CIS maps only to IG2/IG3 safeguards and 27 that CIS maps to none, including all 14 physical controls, 8.24 cryptography and 8.32 change management. As in the CSF profile, these are limits of an IG1-based view, not findings that the control is absent.
+**Reading the numbers**: of the 85 applicable controls, 28 are rated through an IG1 link (3 implemented, 8 partial, 17 partial by subset coverage), 2 are not implemented with the risk accepted (5.3, 5.35; R-012), and 55 have no evidence: 28 that CIS maps only to IG2/IG3 safeguards and 27 that CIS maps to none, including all 14 physical controls, 8.24 cryptography and 8.32 change management. As in the CSF profile, these are limits of an IG1-based view, not findings that the control is absent.
 
 ## Statement of Applicability
 
@@ -92,14 +92,14 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 7.13 Equipment maintenance | Y | pve hardware needs maintenance (INC-003) | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 7.14 Secure disposal or re-use of equipment | Y | Old disks and PCs must be wiped before reuse | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 8.1 User endpoint devices | Y | Two admin PCs are endpoints with admin access | 3.1 ✅, 3.6 ✅, 4.1 ✅, 4.5 ✅, 9.1 ✅, 10.1 ✅ | Partial (subset coverage) | E-009, E-022, E-024, E-032, E-033, E-037, E-050, E-054, E-058, E-070, E-071, E-077, E-102, E-103, E-107, E-121, E-122, E-125, E-126, E-127, E-128, E-129, E-131 | — |
-| 8.2 Privileged access rights | Y | Root, sudo, API tokens and admin GUIs exist | 4.7 🟡, 5.4 🟡, 6.5 🟡 | Partial | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-009, E-010, E-011, E-014, E-033, E-037, E-038, E-039, E-055, E-056, E-057, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-085, E-109, E-111, E-112, E-126 | R-023, R-024, R-026, R-034 |
+| 8.2 Privileged access rights | Y | Root, sudo, API tokens and admin GUIs exist | 4.7 🟡, 5.4 🟡, 6.5 ✅ | Partial | E-001, E-002, E-003, E-004, E-005, E-007, E-008, E-009, E-010, E-011, E-014, E-033, E-037, E-038, E-039, E-055, E-056, E-057, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-085, E-109, E-111, E-112, E-126 | R-023, R-024, R-026, R-034 |
 | 8.3 Information access restriction | Y | Each app restricts who sees its data | 3.3 🟡 | Partial | — | R-008 |
 | 8.4 Access to source code | Y | The repo holds all infrastructure code | 3.3 🟡 | Partial | — | R-008 |
 | 8.5 Secure authentication | Y | Logins use keys, MFA and SSO | 4.3 ✅ | Partial (subset coverage) | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 |
 | 8.6 Capacity management | Y | Disk, RAM and CPU are finite on one host | 8.3 ✅ | Partial (subset coverage) | E-018, E-073, E-106, E-112, E-113 | R-035 |
 | 8.7 Protection against malware | Y | PCs and servers face malware | 10.1 ✅, 10.2 ✅, 14.2 ➖ | Partial (subset coverage) | E-009, E-126, E-129, E-131 | — |
-| 8.8 Management of technical vulnerabilities | Y | Software has vulnerabilities to triage and patch | 1.1 ✅, 7.1 ✅, 7.2 ✅, 7.3 ✅, 7.4 🟡 | Partial | E-009, E-012, E-013, E-016, E-017, E-036, E-041, E-044, E-067, E-075, E-076, E-079, E-086, E-089, E-090, E-091, E-118, E-126, E-127, E-129, E-131 | R-004, R-005, R-040, R-041, R-042 |
-| 8.9 Configuration management | Y | All configuration is code (OpenTofu, Ansible) | 4.1 ✅, 4.2 🟡, 4.3 ✅, 4.7 🟡 | Partial | E-002, E-009, E-010, E-011, E-032, E-033, E-037, E-042, E-043, E-050, E-051, E-053, E-058, E-077, E-095, E-097, E-111, E-122, E-126, E-130 | R-026, R-032, R-034, R-045 |
+| 8.8 Management of technical vulnerabilities | Y | Software has vulnerabilities to triage and patch | 1.1 ✅, 7.1 ✅, 7.2 ✅, 7.3 ✅, 7.4 ✅ | Partial (subset coverage) | E-009, E-012, E-013, E-016, E-017, E-036, E-041, E-044, E-067, E-075, E-076, E-079, E-086, E-089, E-090, E-091, E-118, E-126, E-127, E-129, E-131 | R-004, R-005, R-040, R-041, R-042 |
+| 8.9 Configuration management | Y | All configuration is code (OpenTofu, Ansible) | 4.1 ✅, 4.2 ✅, 4.3 ✅, 4.7 🟡 | Partial | E-002, E-009, E-010, E-011, E-032, E-033, E-037, E-042, E-043, E-050, E-051, E-053, E-058, E-077, E-095, E-097, E-111, E-122, E-126, E-130 | R-026, R-032, R-034, R-045 |
 | 8.10 Information deletion | Y | Data is deleted on retention and disposal | — | No evidence (no IG1 mapping: CIS maps only IG2/IG3) | — | — |
 | 8.11 Data masking | Y | Logs can hold personal data | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 8.12 Data leakage prevention | Y | Secrets and personal data must not leak | 11.3 ✅ | Partial (subset coverage) | E-050, E-070, E-071, E-080 | R-017 |
