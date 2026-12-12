@@ -2,8 +2,8 @@
 resource "proxmox_virtual_environment_container" "pihole" {
   node_name    = "pve"
   vm_id        = 114
-  unprivileged = true # HL-04
-  protection   = true # blocks delete until unset
+  unprivileged = true  # HL-04
+  protection   = false # B-85: unset first, the destroy is the next apply
 
   # DNS first, others after
   startup {
