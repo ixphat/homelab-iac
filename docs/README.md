@@ -1,6 +1,6 @@
 # Docs
 
-Where each document lives. Folders are named for their purpose ([ADR-020](decisions/ADR-020-docs-layout-and-link-rewrites.md)); file names follow [CONTRIBUTING.md](CONTRIBUTING.md).
+Where each document lives. The same files build the docs site ([ADR-021](decisions/ADR-021-docs-site-vitepress.md)): `pnpm install && pnpm run docs:dev`. Folders are named for their purpose ([ADR-020](decisions/ADR-020-docs-layout-and-link-rewrites.md)); file names follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Registers (root)
 

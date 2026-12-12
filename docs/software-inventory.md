@@ -12,14 +12,14 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 22 |
+| checksum | 26 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 8 |
-| digest (commit SHA) | 5 |
+| digest (commit SHA) | 7 |
 | distro | 25 |
 | unpinned | 4 |
-| version | 22 |
+| version | 23 |
 | version (label; image updated by GitHub) | 1 |
 
 ## Findings (unpinned or tag only)
@@ -154,7 +154,14 @@ Supported: `unknown` unless the repo proves it.
 | prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:209` | CI | unknown |
 | alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:212` | CI | unknown |
 | grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:246` | CI | unknown |
-| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:262` | CI | unknown |
+| action pnpm/action-setup | v6.1.1 | digest (commit SHA) | `.github/workflows/security.yml:260` | CI | unknown |
+| action actions/setup-node | v7.2.0 | digest (commit SHA) | `.github/workflows/security.yml:261` | CI | unknown |
+| node | 22.23.1 | version | `.github/workflows/security.yml:263` | CI | unknown |
+| action actions/upload-artifact | v7.0.2 | digest (commit SHA) | `.github/workflows/security.yml:277` | CI | unknown |
+| pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
+| @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
+| typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |
+| vitepress (npm, docs site; deps in pnpm-lock.yaml) | 1.6.4 | checksum | `package.json:13` | admin PCs, CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.docker | 5.4.1 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |

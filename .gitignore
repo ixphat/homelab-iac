@@ -16,3 +16,8 @@ ansible/.ansible/
 
 # Locally built binaries (scripts/build-caddy.sh, build-gatus.sh); only their SHA-256 is committed
 build/
+
+# Docs site (ADR-021): installed packages and build output
+node_modules/
+.vitepress/cache/
+.vitepress/dist/

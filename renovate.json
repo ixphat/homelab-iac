@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "ADR-009. PRs only, never automerge; one grouped PR a week, Monday after the image scan. Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the owner pastes the new value (intended).",
   "extends": ["config:recommended"],
-  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "custom.regex"],
+  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "custom.regex"],
   "timezone": "Asia/Bangkok",
   "schedule": ["after 9am and before 5pm on monday"],
   "automerge": false,

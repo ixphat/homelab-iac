@@ -1,0 +1,71 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, posix } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitepress'
+
+const docs = fileURLToPath(new URL('../docs', import.meta.url))
+const repo = 'https://github.com/ixphat/homelab-iac/blob/main/'
+
+function page(file: string) {
+  const title = readFileSync(join(docs, file), 'utf8').match(/^# (.+)$/m)?.[1] ?? file
+  return { text: title, link: '/' + file.replace(/(README)?\.md$/, '') }
+}
+
+function folder(dir: string) {
+  return readdirSync(join(docs, dir)).filter((f) => f.endsWith('.md')).sort().map((f) => page(`${dir}/${f}`))
+}
+
+export default defineConfig({
+  title: 'homelab-iac',
+  description: 'How this Proxmox homelab is built, run and audited',
+  srcDir: 'docs',
+  rewrites: (id) => id.replace(/(^|\/)README\.md$/, '$1index.md'),
+  markdown: {
+    // ADR-021: docs hold Jinja {{ }} and <placeholders> as text; render them, never compile them
+    html: false,
+    config(md) {
+      const render = md.renderer.render.bind(md.renderer)
+      md.renderer.render = (...args) => `<div v-pre>${render(...args)}</div>`
+      // ADR-021: a link to a file the site does not serve (code, folders, configs) opens it on GitHub
+      md.core.ruler.push('repo-links', (state) => {
+        for (const token of state.tokens.flatMap((t) => t.children ?? [])) {
+          const href = token.type === 'link_open' && token.attrGet('href')
+          if (!href || /^[a-z][a-z0-9+.-]*:|^[#/]/i.test(href)) continue
+          const [path, frag] = href.split('#')
+          const target = posix.normalize(posix.join(posix.dirname(state.env.relativePath), path))
+          if (!target.startsWith('../') && target.endsWith('.md')) continue
+          token.attrSet('href', repo + posix.join('docs', target) + (frag ? '#' + frag : ''))
+        }
+      })
+    },
+  },
+  themeConfig: {
+    search: { provider: 'local' },
+    sidebar: [
+      { text: 'Guides', items: [...folder('runbooks'), page('incident-response.md')] },
+      {
+        text: 'Reference',
+        items: [
+          { text: 'Policies', collapsed: true, items: folder('policies') },
+          { text: 'Inventories', collapsed: true, items: [...folder('inventories'), page('software-inventory.md')] },
+          {
+            text: 'Security',
+            collapsed: true,
+            items: [...folder('security'), page('zero-trust-gap-assessment.md'), page('log-management.md')],
+          },
+          {
+            text: 'Compliance',
+            collapsed: true,
+            items: [page('evidence-index.md'), page('cis-ig1-assessment.md'), ...folder('compliance')],
+          },
+          page('evidence-log.md'),
+          page('risk-register.md'),
+          page('roadmap.md'),
+          { text: 'Decisions (ADR)', collapsed: true, items: folder('decisions') },
+          { text: 'Incidents', collapsed: true, items: folder('incidents') },
+          { text: 'Audits', collapsed: true, items: folder('audit') },
+        ],
+      },
+    ],
+  },
+})

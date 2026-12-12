@@ -1,0 +1,3 @@
+minimumReleaseAge: 4320 # ADR-009: 3 days, also for indirect packages
+allowBuilds:
+  esbuild: false # ADR-021: its install script only checks the binary; the build runs without it

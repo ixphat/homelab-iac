@@ -262,6 +262,13 @@ def scan_ci():
             elif (m := re.search(r"runs-on: (\S+)", line)) and ("runs-on", m.group(1)) not in seen:
                 seen.add(("runs-on", m.group(1)))
                 add("ci", "GitHub runner image", m.group(1), "version (label; image updated by GitHub)", f"{src}:{n}", "CI")
+    pkg = ROOT / "package.json"
+    lines = pkg.read_text().splitlines()
+    for n, line in enumerate(lines, 1):
+        if m := re.search(r'"packageManager": "([\w-]+)@([\w.]+)\+sha512', line):
+            add("ci", f"{m.group(1)} (docs site)", m.group(2), "checksum", f"{rel(pkg)}:{n}", "admin PCs, CI")
+        elif m := re.search(r'^\s+"([@\w/.-]+)": "(\d[\w.]*)"', line):
+            add("ci", f"{m.group(1)} (npm, docs site; deps in pnpm-lock.yaml)", m.group(2), "checksum", f"{rel(pkg)}:{n}", "admin PCs, CI")
     req = ANS / "requirements.yml"
     lines = req.read_text().splitlines()
     for n, line in enumerate(lines, 1):

@@ -73,6 +73,11 @@ docs/                    policies, risk register, evidence, decisions
 .github/                 CI workflow (security.yml)
 .claude/                 agent rules, hooks, skills, settings
 renovate.json            dependency update config (ADR-009)
+.vitepress/              docs site config: sidebar, link rewrites (ADR-021)
+package.json             docs site tools: VitePress, TypeScript, pnpm pin
+pnpm-lock.yaml           every docs site package, pinned with its hash
+pnpm-workspace.yaml      pnpm settings: 3-day release age, no install scripts
+tsconfig.json            type check of the docs site config
 ```
 <!-- tree:end -->
 
