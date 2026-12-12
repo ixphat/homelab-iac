@@ -305,7 +305,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Treatment**: accept (owner decision 2026-11-15: convenience of a single account)
 - **Controls**: Defender with real-time and tamper protection, signatures current; automatic Windows updates; firewall on; AutoPlay off (E-009)
 - **Fix if needed**: a separate local admin account, daily account as standard user
-- **Update 2026-12-12 (CIS 5.4)**: the Fedora PC daily account is in `wheel` (E-126); sudo asks for the password each time and both PCs are single-user. Accepted with the ExpertBook case until the next quarterly review 2027-02-15; 5.4 stays 🟡. Signed: <signhere> <date>
+- **Update 2026-12-12 (CIS 5.4)**: the Fedora PC daily account is in `wheel` (E-126); sudo asks for the password each time and both PCs are single-user. Accepted with the ExpertBook case until the next quarterly review 2027-02-15; 5.4 stays 🟡. Signed: Phat (owner) 2026-12-12
 
 ### R-025
 **Closed 2026-11-17**: the ISP replaced this router (E-042); the new device's risks are [R-034](#r-034). Kept for history.
