@@ -57,6 +57,7 @@ scripts/                 generators, checks and fixture tests run by hand, hooks
 hooks/                   git pre-push gate
 docs/                    policies, risk register, evidence, decisions
   README.md              index of the docs (ADR-020)
+  getting-started/       docs site: overview (ADR-021)
   concepts/              docs site: how the parts fit (ADR-021)
   evidence-log.md        append-only evidence entries (E-IDs)
   risk-register.md       risks (R-IDs) and accepted exceptions
@@ -68,7 +69,7 @@ docs/                    policies, risk register, evidence, decisions
   incidents/             incident reports (INC-IDs)
   audit/                 ITGC and security audit reports, audit method (ADR-018)
   security/              threat model, pve firewall design, rules of engagement for in-lab tests
-  assets/                architecture diagram source (D2) and rendered SVG
+  assets/                diagram sources (D2), rendered SVGs and icons
   runbooks/              standing runbooks
   archive/               finished one-off runbooks
 .github/                 CI workflow (security.yml)

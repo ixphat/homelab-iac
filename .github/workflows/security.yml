@@ -123,7 +123,7 @@ jobs:
           echo "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403  $RUNNER_TEMP/d2.tgz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/d2.tgz" -C "$RUNNER_TEMP" d2-v0.10.1/bin/d2
           echo "$RUNNER_TEMP/d2-v0.10.1/bin" >> "$GITHUB_PATH"
-      - run: ../scripts/render-diagram.sh --check # E-168: README architecture SVG matches homelab.d2
+      - run: ../scripts/render-diagram.sh --check # E-168: each diagram SVG matches its .d2 source
       - run: python3 ../scripts/gen-repo-tree.py --check # E-167: README repo tree matches scripts/repo-tree.map
       - run: python3 ../scripts/check-md-links.py # E-167: internal links and anchors in every .md (offline)
       - run: python3 ../scripts/check-doc-names.py # ADR-020: docs file names, docs root, index

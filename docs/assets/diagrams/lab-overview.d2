@@ -1,0 +1,91 @@
+# Simple lab overview for docs/getting-started/overview.md (ADR-021); render: scripts/render-diagram.sh
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme-overrides: {
+      B1: "#e9ebe9"
+      B2: "#a1ada3"
+      N1: "#e9ebe9"
+      N7: "#0f1410"
+    }
+  }
+}
+direction: down
+
+classes: {
+  card: {
+    width: 170
+    height: 150
+    label.near: bottom-center
+    style: {
+      fill: "#191f1a"
+      stroke: "#2a382c"
+      font-color: "#e9ebe9"
+      font-size: 14
+      border-radius: 6
+    }
+  }
+  group: {
+    label.near: top-left
+    style: {
+      fill: "#0f1410"
+      stroke: "#2a382c"
+      font-color: "#a1ada3"
+      font-size: 18
+      border-radius: 8
+    }
+  }
+  edge: {
+    style: {
+      stroke: "#65a16e"
+      font-color: "#a1ada3"
+      font-size: 13
+    }
+  }
+  ctl: {
+    style: {
+      stroke: "#65a16e"
+      stroke-dash: 4
+      font-color: "#a1ada3"
+      font-size: 13
+    }
+  }
+}
+
+you: "Owner device\n(Tailscale)" {class: card; icon: ../icons/tailscale.svg}
+pve: "Proxmox host pve" {
+  class: group
+  ts: "CT 113 tailscale\nsubnet router" {class: card; icon: ../icons/tailscale.svg}
+  dns: "CT 119 adguard\nDNS" {class: card; icon: ../icons/adguard-home.svg}
+  caddy: "CT 115 caddy\nreverse proxy" {class: card; icon: ../icons/caddy.svg}
+  authelia: "CT 118 authelia\nlogin + MFA" {class: card; icon: ../icons/authelia.svg}
+  apps: "VM 120 docker" {
+    class: group
+    grid-columns: 3
+    vw: Vaultwarden {class: card; icon: ../icons/vaultwarden.svg}
+    immich: Immich {class: card; icon: ../icons/immich.svg}
+    sync: Syncthing {class: card; icon: ../icons/syncthing.svg}
+    home: Homepage {class: card; icon: ../icons/homepage.png}
+    ezb: ezBookkeeping {class: card; icon: ../icons/ezbookkeeping.png}
+  }
+  mon: "Monitoring" {
+    class: group
+    grid-columns: 2
+    prom: "CT 116 monitoring" {class: card; icon: ../icons/prometheus.svg}
+    gatus: "CT 117 gatus\nstatus page" {class: card; icon: ../icons/gatus.svg}
+  }
+  ts -> dns: "name lookup" {class: edge}
+  ts -> caddy: "https://app.ixphat.xyz" {class: edge}
+  caddy -> authelia: "forward auth\n(some sites)" {class: edge}
+  caddy -> apps {class: edge}
+  caddy -> mon: "status, grafana" {class: edge}
+  mon -> apps: "probes, metrics" {class: ctl}
+}
+discord: "Discord\nalerts" {class: card; icon: ../icons/discord.svg}
+backup: "Off-site storage\n(B2, encrypted)" {class: card; icon: ../icons/offsite-storage.svg}
+usb: "Offline USB copy\n(monthly)" {class: card; icon: ../icons/usb-stick.svg}
+
+you -> pve.ts: "encrypted tunnel" {class: edge}
+pve.mon -> discord: alerts {class: ctl}
+pve.apps -> backup: daily {class: edge}
+backup -> usb: "copied by the owner" {class: ctl}

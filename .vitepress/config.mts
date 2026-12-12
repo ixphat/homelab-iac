@@ -42,6 +42,7 @@ export default defineConfig({
   themeConfig: {
     search: { provider: 'local' },
     sidebar: [
+      { text: 'Getting started', items: [page('getting-started/overview.md'), { text: 'Docs index', link: '/' }] },
       { text: 'Concepts', items: folder('concepts') },
       { text: 'Guides', items: [...folder('runbooks'), page('incident-response.md')] },
       {
