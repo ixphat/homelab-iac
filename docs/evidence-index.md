@@ -15,7 +15,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 2.3 | Address unauthorized software | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101, E-175, E-193 | — | B-02, B-99 |
 | 3.1 | Data management process | ✅ | [data-management](policies/data-management.md), [backup-policy](policies/backup-policy.md) | — | E-107, E-121 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](inventories/data-inventory.md) | — | E-100 | — | — |
-| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144, E-147, E-154, E-155, E-158 | R-008 | B-59 |
+| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144, E-147, E-154, E-155, E-158, E-195 | R-008 | B-59 |
 | 3.4 | Enforce data retention | ✅ | [data-inventory](inventories/data-inventory.md), [backup-policy](policies/backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml) | E-029, E-030, E-106, E-113 | R-013, R-016 | — |
 | 3.5 | Securely dispose of data | 🟡 | [data-disposal](policies/data-disposal.md) | — | E-029, E-030 | — | B-08 |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | B-08 |
@@ -25,7 +25,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152, E-156, E-157, E-170, E-171, E-176, E-183, E-184, E-185 | R-027 | B-20, B-21, B-67, B-87 |
 | 4.5 | Firewall on end-user devices | ✅ | — | — | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | B-02 |
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
-| 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111, E-192 | R-026, R-034 | B-25, B-28 |
+| 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111, E-192, E-195 | R-026, R-034 | B-25, B-28 |
 | 5.1 | Inventory of accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-136, E-137, E-146 | — | — |
 | 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192 | R-037, R-038 | B-22 |
 | 5.3 | Disable dormant accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134, E-136, E-137 | — | B-52 |
@@ -43,7 +43,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117, E-145, E-154, E-155, E-156, E-157, E-159, E-161, E-163, E-169, E-170, E-171, E-175, E-176, E-179, E-180, E-182 | R-006, R-048, R-058 | B-52, B-63, B-93 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113, E-154 | R-035 | — |
 | 9.1 | Supported browsers and email clients | ✅ | — | — | E-009, E-126, E-127 | — | B-02 |
-| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194 | R-032 | B-84, B-85 |
+| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194, E-195 | R-032 | B-84, B-85 |
 | 10.1 | Anti-malware software | ✅ | — | — | E-009, E-126, E-129, E-131 | — | B-02 |
 | 10.2 | Automatic signature updates | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
