@@ -178,7 +178,7 @@
         Description=Log heartbeat for LogsMissing
         [Service]
         Type=oneshot
-        User=nobody
+        DynamicUser=yes
         ExecStart=/usr/bin/logger -t log-heartbeat alive
     - ext: timer
       content: |
