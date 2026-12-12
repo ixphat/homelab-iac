@@ -365,6 +365,9 @@
       GF_SECURITY_ADMIN_PASSWORD={{ vault_grafana_admin_password }}
       GF_USERS_ALLOW_SIGN_UP=false
       GF_AUTH_ANONYMOUS_ENABLED=false
+      # R-023: no local password client (form and basic auth); service-account tokens still work
+      GF_AUTH_DISABLE_LOGIN={{ 'false' if monitoring_grafana_password_login | bool else 'true' }}
+      GF_AUTH_DISABLE_LOGIN_FORM={{ 'false' if monitoring_grafana_password_login | bool else 'true' }}
       # B-39: a login (break-glass admin too) ends after 1 day idle, 7 days at most
       GF_AUTH_LOGIN_MAXIMUM_INACTIVE_LIFETIME_DURATION=1d
       GF_AUTH_LOGIN_MAXIMUM_LIFETIME_DURATION=7d
