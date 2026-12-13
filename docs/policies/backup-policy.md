@@ -42,10 +42,11 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 | Compromise of pve | pve has no access to the PCs; bad versions it pushes via Syncthing are kept as old versions on the PC |
 | Vaultwarden DB corruption or bad update | 14 daily backups on the VM, older ones on the PC; vzdump |
 | Stolen/lost PC | Disk encryption on both PCs: ExpertBook BitLocker (E-071), Fedora PC LUKS2 (E-050, E-070); vault items stay encrypted with the master password; rotate `rsa_key.pem` as in [R-017](../risk-register.md#r-017) (mitigated) |
-| Root on VM 120 deletes the B2 copy, prior versions included (R-054) | Monthly offline USB copy, pulled with a read-only key (ADR-013) |
+| Root on VM 120 deletes the B2 copy, prior versions included (R-054) | Monthly offline USB copy, pulled with a read-only key (ADR-013); prior versions in the bucket, read back with the read-only key ([recovery](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten), ADR-025) |
 | Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](../risk-register.md#r-009) |
 
 - Update 2026-11-28 (B-66, A-14, E-155): since B-56 (E-147) VM 120's B2 key is files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`; [ADR-012 amendment](../decisions/ADR-012-offsite-backup-b2.md#amendment-2026-11-28-b-56-files-only-key)). Root on VM 120 can hide or overwrite current files but can't delete prior versions or the 30-day lifecycle rule, so "prior versions included" in the row above is out of date; only the B2 account can delete for good. The USB copy still covers that case and anything older than 30 days.
+- Update 2026-12-14 ([ADR-025](../decisions/ADR-025-delete-proof-offsite-backup.md), B-104): prior versions will be kept 60 days instead of 30 once the B2 lifecycle is changed (later round, after Part 65); until then 30 days. A hidden or overwritten B2 repo is recovered from those versions with the read-only key ([runbook](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten)), the damaged bucket left untouched.
 
 ## Off-site copy to Backblaze B2 (ADR-012)
 

@@ -1,8 +1,8 @@
 # ADR-025: Delete-proof off-site backup: keep the files-only key, 60 days of prior versions, recover from versions
 
-- Status: proposed (2026-12-14, round part 68); the owner accepts or picks another option
+- Status: accepted, option D (owner, 2026-12-14, round part 68); docs done, lifecycle switch in a later round after Part 65
 - Date: 2026-12-14
-- Amends, once accepted: [ADR-012](ADR-012-offsite-backup-b2.md) (lifecycle 30 → 60 days)
+- Amends: [ADR-012](ADR-012-offsite-backup-b2.md) (lifecycle 30 → 60 days, [amendment 2026-12-14](ADR-012-offsite-backup-b2.md#amendment-2026-12-14-adr-025))
 - Related: R-054, B-104, ADR-013, ADR-006, E-147, CIS 11.3, 11.4; NIST CSF PR.DS-11, RC.RP-03
 
 ## Context
@@ -60,12 +60,12 @@ From [Lifecycle Rules](https://www.backblaze.com/docs/cloud-storage-lifecycle-ru
 | D | **A + prior versions kept 60 days + recovery runbook** | Hide or overwrite; recoverable 60 days from any admin PC with the read-only key | None | **Recommended** |
 | E | rest-server `--append-only` | Nothing | An off-site server | Not available (ADR-006, B-29) |
 
-## Decision (proposed): option D
+## Decision: option D (proposed, accepted by the owner 2026-12-14)
 
 1. **Key and timers stay as they are**: the files-only key, daily `forget` and weekly `prune` + `check` on VM 120. No new key, nothing changes on VM 120.
 2. **Lifecycle "keep prior versions" goes from 30 to 60 days** on the bucket (owner, B2 web console). 60 days covers two USB copy cycles, so one late copy still leaves time. The only extra cost is hidden bytes kept 30 days longer: pruned packs, replaced index files, lock and snapshot files. Current data doesn't change. The $0 storage cap at 10 GB stays the hard stop.
-3. **Recovery runbook** in [restore-a-backup.md](../runbooks/restore-a-backup.md), "B2 repo hidden or overwritten":
-   - stop VM 120's two off-site timers;
+3. **Recovery runbook** in [restore-a-backup.md](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten), "B2 repository hidden or overwritten":
+   - revoke VM 120's key, then shut down or isolate VM 120;
    - copy the bucket as it was before the attack to a local disk with `rclone copy --b2-version-at <time>`, using ADR-013's read-only key;
    - run `restic check` on that copy, then `restic copy` it into a fresh bucket.
    - The damaged bucket stays untouched as evidence. rclone is a pinned release installed at that point, not before.
