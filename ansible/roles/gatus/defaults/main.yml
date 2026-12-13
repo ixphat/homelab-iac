@@ -2,8 +2,8 @@
 # Update: new tag + its commit, rebuild, put the printed SHA-256 here, then run update.yml
 gatus_version: v5.38.0
 gatus_commit: d255d0cd4d69ce818574cfdb3a7e82407e6559d7
-gatus_sha256: c6e3d5fc654392de07fccfaa8b5003cba7fc708d49af49ab020f1a41da369252 # SHA-256 of build/gatus; Ansible refuses to deploy any other binary
+gatus_sha256: 4d003f77d91861162f1eea1edac989d14a8a6f9b8f643cd5ae9d799af8c625b3 # SHA-256 of build/gatus; Ansible refuses to deploy any other binary
 # Go toolchain for the build, checked against go.dev's published SHA-256
-gatus_go_version: go1.27.4
-gatus_go_sha256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+gatus_go_version: go1.27.5
+gatus_go_sha256: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 gatus_build: "{{ playbook_dir }}/../build/gatus" # on the controller

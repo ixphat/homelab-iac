@@ -103,9 +103,9 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | Gatus binary (scripts/build-gatus.sh) | v5.38.0 | checksum | `ansible/roles/gatus/defaults/main.yml:5` | gatus | unknown |
-| Go toolchain for the Gatus build (go.dev) | go1.27.4 | checksum | `ansible/roles/gatus/defaults/main.yml:8` | admin PCs | unknown |
+| Go toolchain for the Gatus build (go.dev) | go1.27.5 | checksum | `ansible/roles/gatus/defaults/main.yml:8` | admin PCs | unknown |
 | Caddy binary (scripts/build-caddy.sh) | see go.mod | checksum | `ansible/roles/caddy/defaults/main.yml:7` | caddy | unknown |
-| Go toolchain for the Caddy build (go.dev) | go1.27.4 | checksum | `ansible/roles/caddy/defaults/main.yml:9` | admin PCs, CI | unknown |
+| Go toolchain for the Caddy build (go.dev) | go1.27.5 | checksum | `ansible/roles/caddy/defaults/main.yml:9` | admin PCs, CI | unknown |
 | Go module github.com/caddy-dns/cloudflare | v0.2.4 | checksum (go.sum) | `caddy/go.mod:6` | caddy | unknown |
 | Go module github.com/caddyserver/caddy/v2 | v2.11.9 | checksum (go.sum) | `caddy/go.mod:7` | caddy | unknown |
 
