@@ -35,3 +35,10 @@ authelia_oidc_clients:
     digest: "{{ vault_authelia_ezbookkeeping_client_digest }}"
     redirect_uris: ["https://ezb.{{ proxy_domain }}/oauth2/callback"] # fixed path in ezBookkeeping, web and mobile UI
     scopes: [openid, profile, email]
+  # Seafile (ADR-023): secret vault_seafile_oidc_client_secret; Seahub's OAuth sends no PKCE (Authelia's Seafile guide)
+  - id: seafile
+    name: Seafile
+    digest: "{{ vault_authelia_seafile_client_digest }}"
+    redirect_uris: ["https://cloud.{{ proxy_domain }}/oauth/callback/"]
+    scopes: [openid, profile, email]
+    pkce: false

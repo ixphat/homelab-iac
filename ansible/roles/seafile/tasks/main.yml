@@ -1,0 +1,89 @@
+- name: Seafile secrets are set
+  ansible.builtin.assert:
+    that:
+      - vault_seafile_db_password is match('^[A-Za-z0-9]{32,}$')
+      - vault_seafile_db_root_password is match('^[A-Za-z0-9]{32,}$')
+      - vault_seafile_redis_password is match('^[A-Za-z0-9]{32,}$')
+      - vault_seafile_jwt_private_key is match('^[A-Za-z0-9]{40,}$')
+      - vault_seafile_oidc_client_secret is match('^[A-Za-z0-9]{64,}$')
+      - vault_seafile_admin_email is match('^[^@\s]+@[^@\s]+$')
+      - vault_seafile_admin_password is match("^[^'\"\s]{16,}$")
+    fail_msg: Set vault_seafile_* in vault.yml (from Vaultwarden; quotes would end a value in .env)
+  no_log: true
+
+- name: Seafile folders
+  ansible.builtin.file:
+    path: "{{ dir.path }}"
+    state: directory
+    owner: "{{ dir.owner }}"
+    group: "{{ dir.owner }}"
+    mode: "{{ dir.mode }}"
+  loop:
+    - { path: "{{ seafile_dir }}", owner: 0, mode: "0700" }
+    - { path: "{{ seafile_mysql_dir }}", owner: 0, mode: "0700" }
+    - { path: "{{ seafile_data_dir }}", owner: "{{ seafile_uid }}", mode: "0750" }
+  loop_control:
+    loop_var: dir
+    label: "{{ dir.path }}"
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ seafile_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Settings and secrets
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ seafile_dir }}/.env"
+    mode: "0600"
+  diff: false
+
+- name: Start Seafile
+  community.docker.docker_compose_v2:
+    project_src: "{{ seafile_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# ADR-023: Seafile writes seahub_settings.py (own SECRET_KEY) at its first start; wait until that bootstrap is done
+- name: Wait for Seafile's first start to finish
+  ansible.builtin.include_tasks: health.yml
+  when: not ansible_check_mode
+
+- name: Read whether seahub_settings.py exists
+  ansible.builtin.stat:
+    path: "{{ seafile_data_dir }}/seafile/conf/seahub_settings.py"
+  register: seafile_settings_file
+
+- name: Seahub settings (login, disabled features)
+  ansible.builtin.blockinfile:
+    path: "{{ seafile_data_dir }}/seafile/conf/seahub_settings.py"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK (roles/seafile)"
+    block: "{{ lookup('ansible.builtin.template', 'seahub_settings.py.j2') }}"
+    owner: "{{ seafile_uid }}"
+    group: "{{ seafile_uid }}"
+    mode: "0600"
+  no_log: true
+  when: seafile_settings_file.stat.exists
+  notify: Restart Seafile
+
+- name: Restart Seafile now if its settings changed
+  ansible.builtin.meta: flush_handlers
+
+- name: Install seafile-backup script
+  ansible.builtin.template:
+    src: seafile-backup.sh.j2
+    dest: /usr/local/sbin/seafile-backup
+    mode: "0700"
+
+# ADR-023: after the 02:30/02:35 app backups, before vzdump (03:00) and restic (04:30)
+- name: Nightly database dumps
+  ansible.builtin.include_role:
+    name: docker
+    tasks_from: timer
+  vars:
+    docker_timer_name: seafile-backup
+    docker_timer_description: Seafile nightly database dumps
+    docker_timer_exec: /usr/local/sbin/seafile-backup
+    docker_timer_schedule: "*-*-* 02:40"

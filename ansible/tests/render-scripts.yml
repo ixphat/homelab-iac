@@ -1,6 +1,6 @@
-# Render test for homelab-check (host.yml), app-backup (roles/docker) and offsite-backup, no host or vault needed. From ansible/:
+# Render test for homelab-check (host.yml), app-backup (roles/docker), offsite-backup and seafile-backup, no host or vault needed. From ansible/:
 #   ansible-playbook -i localhost, tests/render-scripts.yml
-# Renders all three with the real inventory and group_vars, then runs bash -n and shellcheck.
+# Renders all four with the real inventory and group_vars, then runs bash -n and shellcheck.
 # Shellcheck: warnings and errors fail; info notes (SC2013/SC2012 on digit-only IDs, dated names) do not.
 - name: Render and check the host scripts
   hosts: localhost
@@ -9,6 +9,7 @@
   vars_files: # not vault.yml: no script reads a secret
     - ../group_vars/all/main.yml
     - ../roles/offsite_backup/defaults/main.yml
+    - ../roles/seafile/defaults/main.yml
   vars:
     backup_dir: "{{ test_vars.backup_dir }}" # offsite_backup defaults use it
     inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../inventory.yml') | from_yaml }}"
@@ -55,6 +56,7 @@
         - name: offsite-backup
           src: "{{ playbook_dir }}/../roles/offsite_backup/templates/offsite-backup.sh.j2"
           vars: {inventory_hostname: docker}
+        - {name: seafile-backup, src: "{{ playbook_dir }}/../roles/seafile/templates/seafile-backup.sh.j2"}
       loop_control:
         label: "{{ item.name }}"
 
@@ -78,12 +80,15 @@
           - "\"--exclude '/opt/backups/*/*.tmp'\" in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
           - "'/opt/backups /mnt/immich-camellia' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
           - "'if ! mountpoint -q /mnt/immich-camellia; then' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
+          - "'/opt/seafile-data' in lookup('ansible.builtin.file', out ~ '/offsite-backup')"
+          - "'root=/opt/backups/seafile' in lookup('ansible.builtin.file', out ~ '/seafile-backup')"
+          - "'head -n -14' in lookup('ansible.builtin.file', out ~ '/seafile-backup')"
       vars:
         script: >-
           {{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup')
-          ~ lookup('ansible.builtin.file', out ~ '/offsite-backup') }}
+          ~ lookup('ansible.builtin.file', out ~ '/offsite-backup') ~ lookup('ansible.builtin.file', out ~ '/seafile-backup') }}
 
     - name: Bash syntax and shellcheck
       ansible.builtin.command: "{{ item[0] }} {{ out }}/{{ item[1] }}"
-      loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup', 'offsite-backup']) }}"
+      loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup', 'offsite-backup', 'seafile-backup']) }}"
       changed_when: false

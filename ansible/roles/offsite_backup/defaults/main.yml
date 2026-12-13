@@ -4,10 +4,12 @@ offsite_backup_restic_version: 0.20.0
 # Unpacked binary: not used by the role; the ExpertBook's USB copy script checks its restic against it (ADR-013)
 offsite_backup_restic_binary_sha256: c109579d3a1a4d26094bef5400ac5645fceb1043414c05f51b8fb48272001c72
 offsite_backup_restic_sha256: 0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7 # restic_<v>_linux_amd64.bz2
-# What cannot be rebuilt: app backups (SQLite-safe copies) and camellia (originals + Immich DB dumps)
+# What cannot be rebuilt: app backups (SQLite-safe copies, Seafile DB dumps), camellia (originals + Immich DB dumps),
+# Seafile's libraries (ADR-023; dumps at 02:40 come first, vendor order)
 offsite_backup_paths:
   - "{{ backup_dir }}"
   - /mnt/immich-camellia
+  - /opt/seafile-data
 # A-07: virtiofs share (nofail); unmounted, restic would back up the empty folder and go green
 offsite_backup_required_mounts:
   - /mnt/immich-camellia

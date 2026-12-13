@@ -94,6 +94,9 @@ caddy_proxies:
     probe: /api/health # uptime check path; / redirects to the login page
   - name: ezb # ezBookkeeping on the Docker VM
     backend: 192.168.1.20:8082
+  - name: cloud # Seafile on the Docker VM (ADR-023); own OIDC login, desktop and phone apps use the API
+    backend: 192.168.1.20:8084
+    probe: /api2/ping/
   - name: status # Gatus status page (CT 117), LAN/tailnet only
     backend: 192.168.1.17:8080
     probe: /health

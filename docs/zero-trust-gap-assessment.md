@@ -54,7 +54,7 @@
 
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
-| Authelia: `default_policy: deny`; `group:admins` + `two_factor` for every site; OIDC clients use the same rule with PKCE S256 | `configuration.yml.j2:35-47,76-99`; `ansible/roles/authelia/defaults/main.yml:15-36` | Policy uses identity and group only, no device state | Low | Accept: one user, few devices; device posture would need a paid MDM or Tailscale posture integration | CSF PR.AA-05 |
+| Authelia: `default_policy: deny`; `group:admins` + `two_factor` for every site; OIDC clients use the same rule with PKCE S256 (Seafile without PKCE: Seahub's OAuth cannot send it, ADR-023) | `configuration.yml.j2:35-47,76-104`; `ansible/roles/authelia/defaults/main.yml:13-45` | Policy uses identity and group only, no device state | Low | Accept: one user, few devices; device posture would need a paid MDM or Tailscale posture integration | CSF PR.AA-05 |
 | Authelia bypass for the probe path of `auth: true` sites, by source IP (CT 116, CT 117), GET/HEAD, exact path | `configuration.yml.j2:38-44`; `group_vars/all/main.yml:97-100` | Trust by IP. Today it covers one path, `home` `/api/healthcheck` (no data). Spoofing .16/.17 on the flat LAN (R-027) reaches only that path | Low | Accept; keep the exact-path rule. Re-check when a new `auth: true` site gets a `probe:` | R-027 |
 | pve firewall lets CT 116 reach 8006 and 9100 from the LAN | `ansible/host.yml:828`; [pve-firewall-plan.md](security/pve-firewall-plan.md) | A compromised CT 116 reaches the pve login page (still needs password + TOTP) and holds a read-only token | Low | Accept; re-test at the 2027-02-15 review (ITGC-AM-01 section 9) | R-052; CIS 4.4 |
 | Tailscale device approval, key expiry and posture | E-134 (owner saw key expiry off only on the two servers) | Device approval and posture settings are **not verified (needs owner)**, check N-2 | — | — | CIS 6.4 |
@@ -110,7 +110,7 @@
 | healthchecks.io ping key | Key | Ping checks in one project | Same | — | inventory 5.1 |
 | Grafana service account `homepage` | Token | Viewer, expires 2027-11-16 | Lowest Grafana role | — | inventory 5.1; B-13 |
 | Immich `homepage` keys | API keys | `server.statistics` | Same | — | inventory 5.1; E-033 |
-| Authelia OIDC clients (4) | OAuth clients | Confidential, PKCE S256, `admins_2fa`, code flow only | Same | — | `ansible/roles/authelia/defaults/main.yml:15-36` |
+| Authelia OIDC clients (5) | OAuth clients | Confidential, `admins_2fa`, code flow only; PKCE S256 except Seafile (Seahub's OAuth sends none; confidential client with `client_secret_basic`, ADR-023) | Same | — | `ansible/roles/authelia/defaults/main.yml:13-45` |
 | App containers | Process identity | Immich uid 1101/1102, ezBookkeeping 1103, Homepage 1104 + `no-new-privileges`, Syncthing 1102 with camellia `:ro` | Non-root | **Vaultwarden runs as the image default (root in the container)**: no `user:` | `ansible/roles/vaultwarden/templates/compose.yml.j2:3-11`; **proposed B-60**, Low |
 | virtiofsd | Host daemon | Root, no uid mapping | Read-only, mapped | Not possible with this virtiofsd | R-008 (accepted) |
 | Tailscale members (both PCs, phone) | Network | Every port on 192.168.1.0/24 | Phone: Caddy 443 and Pi-hole 53; PCs: also SSH | Too broad for the phone | `docs/tailscale-policy.hujson:19`; **proposed B-57**, Medium |

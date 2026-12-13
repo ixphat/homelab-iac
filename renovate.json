@@ -18,7 +18,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey)",
+      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis)",
       "managerFilePatterns": ["/^ansible/roles/[^/]+/defaults/main\\.yml$/"],
       "matchStrings": ["_image: (?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
       "datasourceTemplate": "docker"
@@ -131,6 +131,16 @@
       "description": "Immich's Postgres and Valkey are copied from Immich's release compose, never bumped on their own",
       "matchPackageNames": ["ghcr.io/immich-app/postgres", "docker.io/valkey/valkey"],
       "enabled": false
+    },
+    {
+      "description": "ADR-023: Seafile stays on the 13.0 stable line until 14.0 leaves beta (beta tags carry no suffix); the move is its own round",
+      "matchPackageNames": ["docker.io/seafileltd/seafile-mc"],
+      "allowedVersions": "<14"
+    },
+    {
+      "description": "Seafile's MariaDB stays on 10.11, as in Seafile's official compose",
+      "matchPackageNames": ["docker.io/library/mariadb"],
+      "allowedVersions": "<10.12"
     },
     {
       "description": "lokitool must match monitoring_loki_version on CT 116; both are bumped by hand together",

@@ -147,6 +147,9 @@ container immich-family-database-1
 container immich-family-immich-machine-learning-1
 container immich-family-immich-server-1
 container immich-family-redis-1
+container seafile
+container seafile-mysql
+container seafile-redis
 container syncthing
 container vaultwarden
 service alloy.service

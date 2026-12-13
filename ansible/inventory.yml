@@ -69,7 +69,7 @@ all:
       hosts:
         docker:
           ansible_host: 192.168.1.20
-          docker_apps: [vaultwarden, immich, syncthing, ezbookkeeping, homepage] # one role per compose app
+          docker_apps: [vaultwarden, immich, syncthing, ezbookkeeping, homepage, seafile] # one role per compose app
           # Nightly app backups (<app>/YYYY-MM-DD), sent to the PCs by Syncthing (read-only, via its group)
           backup_dir: /opt/backups
           backup_keep: 14 # days on the VM; the PCs keep all (ignoreDelete)

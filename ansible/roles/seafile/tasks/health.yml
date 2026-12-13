@@ -1,0 +1,19 @@
+- name: Seafile /api2/ping/ answers pong  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ seafile_port }}/api2/ping/"
+    return_content: true
+  register: seafile_ping
+  until: seafile_ping.status == 200 and 'pong' in seafile_ping.content
+  retries: 60
+  delay: 10
+  check_mode: false
+
+- name: Seafile, MariaDB and Redis containers are running
+  ansible.builtin.command: docker inspect -f '{{ "{{" }}.State.Running{{ "}}" }}' {{ name }}
+  register: seafile_running
+  changed_when: false
+  failed_when: seafile_running.stdout != 'true'
+  loop: [seafile, seafile-mysql, seafile-redis]
+  loop_control:
+    loop_var: name
+  check_mode: false

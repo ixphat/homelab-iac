@@ -1,0 +1,35 @@
+# Login: Authelia OIDC (client seafile, ADR-023); local password login stays only for the break-glass admin
+ENABLE_OAUTH = True
+OAUTH_ENABLE_INSECURE_TRANSPORT = False
+OAUTH_CLIENT_ID = "seafile"
+OAUTH_CLIENT_SECRET = "{{ vault_seafile_oidc_client_secret }}"
+OAUTH_REDIRECT_URL = "https://{{ seafile_domain }}/oauth/callback/"
+OAUTH_PROVIDER_DOMAIN = "auth.{{ proxy_domain }}"
+OAUTH_AUTHORIZATION_URL = "https://auth.{{ proxy_domain }}/api/oidc/authorization"
+OAUTH_TOKEN_URL = "https://auth.{{ proxy_domain }}/api/oidc/token"
+OAUTH_USER_INFO_URL = "https://auth.{{ proxy_domain }}/api/oidc/userinfo"
+OAUTH_SCOPE = ["openid", "profile", "email"]
+OAUTH_ATTRIBUTE_MAP = {
+    "sub": (True, "uid"),
+    "name": (False, "name"),
+    "email": (False, "contact_email"),
+}
+DISABLE_ADFS_USER_PWD_LOGIN = True
+ENABLE_SSO_USER_CHANGE_PASSWORD = False
+CLIENT_SSO_VIA_LOCAL_BROWSER = True
+ENABLE_TWO_FACTOR_AUTH = True
+ENABLE_SIGNUP = False
+CSRF_TRUSTED_ORIGINS = ["https://{{ seafile_domain }}"]
+# ADR-023: single user, tailnet only; wiki off (CVE-2026-150206), OCM off (CVE-2026-142272), no encrypted libraries
+ENABLE_WIKI = False
+ENABLE_OCM = False
+ENABLE_ENCRYPTED_LIBRARY = False
+ENABLED_ROLE_PERMISSIONS = {
+    "default": {
+        "can_generate_share_link": False,
+        "can_generate_upload_link": False,
+        "can_send_share_link_mail": False,
+        "can_create_wiki": False,
+        "can_publish_wiki": False,
+    },
+}

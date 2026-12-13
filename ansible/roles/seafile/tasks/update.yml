@@ -1,0 +1,3 @@
+# Same as deploy: pulls only if a pinned image was bumped; a major Seafile upgrade is its own round (ADR-023)
+- name: Apply pinned Seafile version
+  ansible.builtin.include_tasks: main.yml

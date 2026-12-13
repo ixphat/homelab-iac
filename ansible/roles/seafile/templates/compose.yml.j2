@@ -1,0 +1,63 @@
+# Managed by Ansible. Based on Seafile's 13.0 seafile-server.yml: db, redis, seafile only (ADR-023)
+services:
+  db:
+    image: {{ seafile_mariadb_image }}
+    container_name: seafile-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${INIT_SEAFILE_MYSQL_ROOT_PASSWORD}
+      - MYSQL_LOG_CONSOLE=true
+      - MARIADB_AUTO_UPGRADE=1
+    volumes:
+      - {{ seafile_mysql_dir }}/db:/var/lib/mysql
+    networks:
+      - seafile-net
+    mem_limit: {{ seafile_mariadb_mem_limit }}
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/healthcheck.sh", "--connect", "--mariadbupgrade", "--innodb_initialized"]
+      interval: 20s
+      start_period: 30s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: {{ seafile_redis_image }}
+    container_name: seafile-redis
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --save "" --appendonly no --maxmemory 96mb --maxmemory-policy allkeys-lru
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    networks:
+      - seafile-net
+    mem_limit: {{ seafile_redis_mem_limit }}
+
+  seafile:
+    image: {{ seafile_image }}
+    container_name: seafile
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "{{ ansible_host }}:{{ seafile_port }}:80"
+    volumes:
+      - {{ seafile_data_dir }}:/shared
+    networks:
+      - seafile-net
+    mem_limit: {{ seafile_mem_limit }}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+networks:
+  seafile-net:
+    name: seafile-net
