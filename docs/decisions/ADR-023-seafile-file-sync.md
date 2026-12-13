@@ -1,6 +1,6 @@
 # ADR-023: Seafile Community Edition as the general file sync and share service beside Syncthing
 
-- Status: proposed (round part 62, 2026-12-13); nothing installed. Implementation is B-102, after the owner accepts
+- Status: accepted (owner, 2026-12-13, round part 62); not built yet. Implementation is B-102
 - Date: 2026-12-13
 - Supersedes: [ADR-022](ADR-022-opencloud-file-sync.md) (OpenCloud, blocked on its image channel)
 - Related: `roles/syncthing`, `roles/docker`, `roles/offsite_backup`, Authelia (ADR-010), ADR-009, ADR-012, R-008, R-009, CIS 3.3, 4.1, 11.2
@@ -12,7 +12,7 @@
 - Owner decision 2026-12-13: Seafile Community Edition (CE) instead. Nextcloud is ruled out by the owner.
 - Single user, tailnet only (CLAUDE.md, R-032): "share" means between the owner's own devices, not links for other people.
 
-## Decision (proposed)
+## Decision
 
 Run Seafile CE as one more compose app on VM 120, beside Syncthing, then use it for general files. Syncthing keeps `camellia`, `backups` and any offline multi-device folder such as a notes vault.
 
