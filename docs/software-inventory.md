@@ -20,7 +20,7 @@ Supported: `unknown` unless the repo proves it.
 | distro | 22 |
 | unpinned | 3 |
 | version | 23 |
-| version (label; image updated by GitHub) | 1 |
+| version (label; image updated by GitHub) | 2 |
 
 ## Findings (unpinned or tag only)
 
@@ -130,6 +130,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/renovate-alert.yml:17` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:17` | CI | unknown |
 | action actions/checkout | v7.0.1 | digest (commit SHA) | `.github/workflows/security.yml:19` | CI | unknown |
 | gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:25` | CI | unknown |
