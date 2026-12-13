@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
-          tofu_version: 1.13.10
+          tofu_version: 1.13.11
           tofu_wrapper: false
       - run: tofu fmt -check -recursive
       - run: tofu init -backend=false -input=false
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install checkov==3.4.11
+      - run: pip install checkov==3.4.14
       - run: checkov -d . --framework terraform ansible github_actions --compact --quiet
 
   # B-62: compliance policy as code, rules HL-01..HL-05 in policy/ (Rego), accepted findings in policy/exceptions.yaml
@@ -90,7 +90,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ansible-lint==26.11.1
-      - run: pip install ansible-core==2.21.6 && pip check # same core as the admin PCs; pip check fails if ansible-lint needs another
+      - run: pip install ansible-core==2.22.1 && pip check # same core as the admin PCs; pip check fails if ansible-lint needs another
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
@@ -120,7 +120,7 @@ jobs:
       - run: ../scripts/test-cm01-guard.sh # B-70: guard asserts read no variable; forged -e cannot pass a dirty tree
       - name: Install d2 0.10.1 (checksum from the release's SHA256SUMS)
         run: |
-          curl -sSLo "$RUNNER_TEMP/d2.tgz" https://github.com/terrastruct/d2/releases/download/v0.10.1/d2-v0.10.1-linux-amd64.tar.gz
+          curl -sSLo "$RUNNER_TEMP/d2.tgz" https://github.com/terrastruct/d2/releases/download/v0.11.0/d2-v0.11.0-linux-amd64.tar.gz
           echo "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403  $RUNNER_TEMP/d2.tgz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/d2.tgz" -C "$RUNNER_TEMP" d2-v0.10.1/bin/d2
           echo "$RUNNER_TEMP/d2-v0.10.1/bin" >> "$GITHUB_PATH"
@@ -261,7 +261,7 @@ jobs:
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.23.1
+          node-version: 22.24.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm run docs:build
 

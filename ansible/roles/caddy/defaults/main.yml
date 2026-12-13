@@ -5,6 +5,6 @@ caddy_pinned_build: true
 caddy_apt_version: 2.11.9
 # Update: bump versions in caddy/go.mod, `go mod tidy`, rebuild, put the printed SHA-256 here, check CI shows the same
 caddy_sha256: b3d20b74c6dd551e742e3a69c982a29ced325e38cfa8306c9e0c621b0c444607 # SHA-256 of build/caddy; Ansible refuses any other binary
-caddy_go_version: go1.27.4 # checked against go.dev's published SHA-256
+caddy_go_version: go1.27.5 # checked against go.dev's published SHA-256
 caddy_go_sha256: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
 caddy_build: "{{ playbook_dir }}/../build/caddy" # on the controller
