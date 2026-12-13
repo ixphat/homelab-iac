@@ -45,6 +45,7 @@ Not covered on purpose: apt versions (Authelia, Grafana, Loki, Alloy) and the se
 - Dependency Dashboard opens one issue in the repo listing pending updates.
 - **Correction 2026-11-27** (advisor): the bullet above that says the app could push "to a branch, not to main unless a PR is merged" is wrong. Without branch protection ([R-039](../risk-register.md#r-039)) the app, with write access to code (contents), can push to main directly. The permissions actually granted are those recorded in E-138 (also checks, commit statuses, read on administration), wider than the Options table. See [R-051](../risk-register.md#r-051)
 - **Update 2026-11-27** (advisor): `minimumReleaseAge` 3 days. Renovate proposes a release only once it is 3 days old, so a hijacked release that is pulled within days never reaches a PR. An update with no release date (e.g. some image tags) waits on the Dependency Dashboard until the owner ticks it
+- **Update 2026-12-13** (owner, round part 63): amended by [ADR-024](ADR-024-renovate-automerge-ci-alert.md). One PR per dependency instead of one grouped PR, automerge for CI-only patch and digest updates once every check is green, Dashboard approval for pins that must match the admin PCs, a Discord alert when CI fails on a Renovate branch. The release URL test above: Renovate rewrote the version in both places (`/v0.11.0/d2-v0.11.0-…`, PR #3, E-200)
 
 ## Enabling it (owner, when decided)
 
