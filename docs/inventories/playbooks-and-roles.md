@@ -53,13 +53,13 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `gatus` | CT 117 | Status page, binary built from pinned source ([R-031](../risk-register.md#r-031)) |
 | `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
 | `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
-| `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest |
+| `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage`, `seafile` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest; `seafile` also dumps its MariaDB nightly ([ADR-023](../decisions/ADR-023-seafile-file-sync.md)) |
 
 ## Tests
 
 | Test | Runs |
 |---|---|
 | `roles/*/tests/*.yml` | Render tests (`ansible-playbook` on `localhost`) and promtool rule tests (`*-test.yml`), in CI |
-| `ansible/tests/render-scripts.yml` | Renders `homelab-check`, `app-backup` and the off-site script, then `bash -n` and ShellCheck |
+| `ansible/tests/render-scripts.yml` | Renders `homelab-check`, `app-backup`, the off-site script and `seafile-backup`, then `bash -n` and ShellCheck |
 | `ansible/tests/update-unreachable.yml` | A link that stays down during `update.yml` ends in rescue (snapshot kept), not a silent stop |
 | `scripts/test-cm01-guard.sh` | The CM-01 guard reads no variable, so forged extra vars cannot pass a dirty tree |

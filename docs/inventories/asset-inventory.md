@@ -13,7 +13,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | CT 119 adguard | 192.168.1.19 | DNS filter for the owner's devices (AdGuard Home, ADR-017; Tailscale global nameserver since B-83) | `terraform/adguard.tf`, `roles/adguard` |
-| VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | `terraform/docker.tf`, `docker_apps` |
+| VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage, Seafile (parallel run, ADR-023) | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
@@ -64,6 +64,8 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth) | Via Authelia (E-066) | Authelia login | No `immich_role` claim, Auto Register off: OIDC never creates users; revoke = delete the user in Immich |
 | Immich family, camellia | API key `homepage` | Service (`server.statistics` only) | Key | n/a (key) | `vault_homepage_immich_family_key`, `vault_homepage_immich_camellia_key` | Made by hand in Immich; revoke = delete the key there |
 | ezBookkeeping | owner, one daily account (web + phone PWA) | Admin | Authelia OIDC (Security → Third-Party Login); password login break-glass only (`ezbookkeeping_password_login`) | Via Authelia | Authelia login; password: main vault (unverified) | Registration and auto-register off; revoke = delete the user |
+| Seafile | local admin (break-glass) | Admin (system admin) | Password (local login stays on for it) | TOTP in Seafile (`ENABLE_TWO_FACTOR_AUTH`), enrolled by the owner | `vault_seafile_admin_email`, `vault_seafile_admin_password` (first start only); password in Vaultwarden | Created at first start (`roles/seafile`, ADR-023); revoke = deactivate in System Admin → Users |
+| Seafile | owner, daily account (web, desktop and phone apps) | User | Authelia OIDC (Seafile creates it at the first OIDC login); password login off for it (`DISABLE_ADFS_USER_PWD_LOGIN`) | Via Authelia | Authelia login | Signup off; per-device API tokens: revoke in Settings → Devices (or System Admin) |
 | Grafana | `admin` (local) | Admin, break-glass | Password, login off unless `-e monitoring_grafana_password_login=true` | None (R-023) | `vault_grafana_admin_password` (first start only) | `roles/monitoring`; reset with `grafana cli admin reset-admin-password` |
 | Grafana | `phat` | Editor (group `admins`) | Authelia OIDC (E-063) | Via Authelia | Authelia login | No `admins` group = no login |
 | Grafana | service account `homepage` | Service (Viewer; created by hand, not provisioned) | Token, expires 2027-11-16 (B-13) | n/a (token) | `vault_homepage_grafana_token` | Grafana UI → Service accounts; revoke = delete the token |
@@ -91,7 +93,7 @@ Self-signup is off everywhere (Vaultwarden, ezBookkeeping, Immich). Only the own
 
 ## 6.2 Revoking access
 
-Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping and Grafana. A lost device follows [incident-response.md](../incident-response.md).
+Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping, Grafana and Seafile (web sessions and device tokens). A lost device follows [incident-response.md](../incident-response.md).
 
 ## 5.3 Dormant accounts (quarterly)
 
