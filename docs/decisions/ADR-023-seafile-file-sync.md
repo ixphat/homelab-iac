@@ -1,6 +1,7 @@
 # ADR-023: Seafile Community Edition as the general file sync and share service beside Syncthing
 
 - Status: accepted (owner, 2026-12-13, round part 62); not built yet. Implementation is B-102
+- Update 2026-12-13 (round part 64): built in B-102 ([E-201](../evidence-log.md)); `NON_ROOT=false`, because `NON_ROOT=true` crash-looped on the fresh install (owner's fallback decided in advance)
 - Date: 2026-12-13
 - Supersedes: [ADR-022](ADR-022-opencloud-file-sync.md) (OpenCloud, blocked on its image channel)
 - Related: `roles/syncthing`, `roles/docker`, `roles/offsite_backup`, Authelia (ADR-010), ADR-009, ADR-012, R-008, R-009, CIS 3.3, 4.1, 11.2

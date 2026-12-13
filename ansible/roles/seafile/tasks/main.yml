@@ -21,7 +21,7 @@
   loop:
     - { path: "{{ seafile_dir }}", owner: 0, mode: "0700" }
     - { path: "{{ seafile_mysql_dir }}", owner: 0, mode: "0700" }
-    - { path: "{{ seafile_data_dir }}", owner: "{{ seafile_uid }}", mode: "0750" }
+    - { path: "{{ seafile_data_dir }}", owner: 0, mode: "0700" }
   loop_control:
     loop_var: dir
     label: "{{ dir.path }}"
@@ -61,8 +61,8 @@
     path: "{{ seafile_data_dir }}/seafile/conf/seahub_settings.py"
     marker: "# {mark} ANSIBLE MANAGED BLOCK (roles/seafile)"
     block: "{{ lookup('ansible.builtin.template', 'seahub_settings.py.j2') }}"
-    owner: "{{ seafile_uid }}"
-    group: "{{ seafile_uid }}"
+    owner: root
+    group: root
     mode: "0600"
   no_log: true
   when: seafile_settings_file.stat.exists

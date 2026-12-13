@@ -6,7 +6,6 @@ seafile_dir: /opt/seafile
 seafile_data_dir: /opt/seafile-data
 seafile_mysql_dir: /opt/seafile-mysql
 seafile_port: 8084
-seafile_uid: 8000 # fixed by the image's NON_ROOT mode (ADR-023)
 seafile_domain: "cloud.{{ proxy_domain }}"
 # ADR-023: 2 GiB for the whole bundle on the 12 GB VM; DB passwords are set at first init only (rotate with ALTER USER first)
 seafile_mem_limit: 1408m

@@ -46,8 +46,8 @@ Seafile keeps files as its own objects, not as plain files: getting them back ne
    ```
 
 2. **Scratch Seafile, same version**: a separate compose project from `roles/seafile/templates/compose.yml.j2` with the same three images, its own project name, network and folders, no published port, the restored `seafile-data` as `/shared`. Start only `db` and import each dump with `mariadb -uroot -p < <db>.sql` (the dumps carry `CREATE DATABASE`). The dumps hold no database users: in an interactive `mariadb -uroot -p`, create user `seafile`@`%` with the password from `vault_seafile_db_password` (typed at the prompt, never as an argument) and `GRANT ALL` on `ccnet_db`, `seafile_db` and `seahub_db`. Then start `seafile`.
-3. **Check the libraries**: in the scratch `seafile` container, as the `seafile` user (`NON_ROOT`): `su seafile -c '/opt/seafile/seafile-server-latest/seaf-fsck.sh'`. It reports damaged libraries; add `--repair` only on the scratch copy.
-4. **Last resort, no database**: `su seafile -c '/opt/seafile/seafile-server-latest/seaf-fsck.sh --export /shared/export'` writes every library out as plain files from the data folder alone. Encrypted libraries are skipped; this lab has none (ADR-023).
+3. **Check the libraries**: in the scratch `seafile` container: `/opt/seafile/seafile-server-latest/seaf-fsck.sh`. It reports damaged libraries; add `--repair` only on the scratch copy.
+4. **Last resort, no database**: `/opt/seafile/seafile-server-latest/seaf-fsck.sh --export /shared/export` writes every library out as plain files from the data folder alone. Encrypted libraries are skipped; this lab has none (ADR-023).
 
 The first full run of these steps is B-102's restore test; it records the exact commands as evidence.
 
