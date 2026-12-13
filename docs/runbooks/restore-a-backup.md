@@ -49,7 +49,7 @@ Seafile keeps files as its own objects, not as plain files: getting them back ne
 3. **Check the libraries**: in the scratch `seafile` container: `/opt/seafile/seafile-server-latest/seaf-fsck.sh`. It reports damaged libraries; add `--repair` only on the scratch copy.
 4. **Last resort, no database**: `/opt/seafile/seafile-server-latest/seaf-fsck.sh --export /shared/export` writes every library out as plain files from the data folder alone. Encrypted libraries are skipped; this lab has none (ADR-023).
 
-The first full run of these steps is B-102's restore test; it records the exact commands as evidence.
+To prove a backup without touching the live stack, [`scripts/seafile-restore-test.sh`](../../scripts/seafile-restore-test.sh) runs steps 1–4 on VM 120 as root (copied there by the owner with `scp`, not deployed by Ansible; B2's download cap is still the owner's check): the latest snapshot into `/var/tmp/restore-seafile`, a scratch stack `seafile-rt` on an internal network with the live images and the live `.env` (passwords read, never printed), the dumps and the `seafile` user imported, `seaf-fsck`, then `--export` and the SHA-256 of the `b102-restore-test*` file (uploaded to a library before that night's backups, its hash noted at upload). It logs to the journal (identifier `seafile-restore-test`, so Loki keeps the times) and prints the restore time; `seafile-restore-test.sh down` removes the scratch containers, network and folder.
 
 ## Off-site
 
