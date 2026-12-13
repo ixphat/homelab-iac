@@ -276,6 +276,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Treatment**: mitigate, then accept
 - **Controls**: `permissions: contents: read`, no secrets in CI, `persist-credentials: false`, actions pinned by full commit SHA, the gitleaks binary checked by sha256 (6125bcc)
 - **Fix if needed**: `pip install --require-hashes`; add Dependabot for the actions
+- **Update 2026-12-13** (ADR-024, E-200): CI now has one secret, `DISCORD_WEBHOOK_CI`, in the separate `renovate-alert.yml` (no pip install, no third-party action, no token); `security.yml`, where checkov and ansible-lint are installed, still has none, so the revisit trigger is checked and the treatment stands; `.claude/rules/ci.md` now scopes it to "if security.yml ever gets a secret or a write token". Checkov and ansible-lint patch updates are now automerged by Renovate after green CI
 
 ### R-022
 **The IaC scanner has no rules for bpg/proxmox**
@@ -636,6 +637,7 @@ Signed: Phat (owner), 2026-11-15
   - Quarterly review of GitHub App installations ([inventory.md](inventories/asset-inventory.md#github-third-party-access-review) 5.3)
 - **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
 - **Treatment**: mitigate and accept the rest; accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
+- **Update 2026-12-13** (owner, [ADR-024](decisions/ADR-024-renovate-automerge-ci-alert.md), E-200): two controls above changed. Renovate now automerges CI-only updates (GitHub Actions digest/pin/patch, checkov and ansible-lint patch) once every status check is green, without the owner's review; platform automerge stays off, and everything else (images, collections, provider, OpenTofu, Go, Caddy modules, every hash-bearing pin) still needs the owner's merge. The repo now holds one Actions secret, `DISCORD_WEBHOOK_CI` (a webhook of its own in the alerts channel), read only by `renovate-alert.yml`; on the free plan any branch's workflow could read it, the app's included. Score unchanged: an automerged update cannot reach a host without the owner's run, and the app could already push to main
 
 ### R-052
 **pve-exporter's Python dependencies are not pinned (CIS 2.2, 16.x supply chain)**
