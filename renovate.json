@@ -1,16 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "ADR-009. PRs only, never automerge; one grouped PR a week, Monday after the image scan. Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the owner pastes the new value (intended).",
+  "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main has no branch protection). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended).",
   "extends": ["config:recommended"],
   "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "custom.regex"],
   "timezone": "Asia/Bangkok",
   "schedule": ["after 9am and before 5pm on monday"],
   "automerge": false,
   "platformAutomerge": false,
+  "ignoreTests": false,
+  "internalChecksAsSuccess": false,
   "semanticCommits": "enabled",
   "labels": ["dependencies"],
-  "prConcurrentLimit": 3,
+  "prConcurrentLimit": 10,
   "minimumReleaseAge": "3 days",
+  "internalChecksFilter": "strict",
   "postUpdateOptions": ["gomodTidy"],
   "customManagers": [
     {
@@ -70,7 +73,7 @@
     },
     {
       "customType": "regex",
-      "description": "OpenTofu required_version; CI tofu_version and tflint_version come from the github-actions manager, same weekly PR",
+      "description": "OpenTofu required_version; CI tofu_version comes from the github-actions manager; both in group opentofu (packageRules)",
       "managerFilePatterns": ["/^terraform/versions\\.tf$/"],
       "matchStrings": ["required_version = \"= (?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
       "depNameTemplate": "opentofu/opentofu",
@@ -80,10 +83,37 @@
   ],
   "packageRules": [
     {
-      "description": "One weekly PR for everything; majors get their own PR (config:recommended)",
-      "matchPackageNames": ["*"],
-      "matchDepNames": ["!python", "!ubuntu"],
-      "groupName": "weekly pin updates"
+      "description": "OpenTofu CLI: CI tofu_version and required_version move together; exact pin, so both admin PCs need the same tofu first",
+      "matchDepNames": ["opentofu", "opentofu/opentofu"],
+      "groupName": "opentofu",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Go toolchain of the Caddy and Gatus builds: one PR; the go.dev SHA-256 and both binary hashes are set by hand",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["go"],
+      "groupName": "go toolchain"
+    },
+    {
+      "description": "Caddy modules: one rebuild, caddy_sha256 set by hand (ADR-008)",
+      "matchManagers": ["gomod"],
+      "groupName": "caddy modules"
+    },
+    {
+      "description": "Docs site packages and pnpm (ADR-021)",
+      "matchManagers": ["npm"],
+      "groupName": "docs site"
+    },
+    {
+      "description": "Docs site Node version in setup-node",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["node"],
+      "groupName": "docs site"
+    },
+    {
+      "description": "Must match the admin PCs: ansible-core (same core), d2, gitleaks and conftest (the pre-push gate runs them, A-46); opened only after approval on the Dependency Dashboard",
+      "matchDepNames": ["ansible-core", "terrastruct/d2", "gitleaks/gitleaks", "open-policy-agent/conftest"],
+      "dependencyDashboardApproval": true
     },
     {
       "description": "CI Python and runner image bumps change the whole CI environment: own PRs, opened only after approval on the Dependency Dashboard",
@@ -117,6 +147,20 @@
       "matchManagers": ["terraform"],
       "matchDepTypes": ["required_version"],
       "enabled": false
+    },
+    {
+      "description": "ADR-024: actions change only CI; automerged by Renovate once every check is green",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "ADR-024: CI-only linters with no hash to set by hand",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["checkov", "ansible-lint"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
     }
   ]
 }
