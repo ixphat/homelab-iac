@@ -1,6 +1,6 @@
 # ADR-021: Docs site with VitePress, built from docs/ in place
 
-- Status: accepted (owner, 2026-12-12, round part 54)
+- Status: accepted (owner, 2026-12-12, round part 54), amended 2026-12-13 (part 67)
 - Date: 2026-12-12
 - Related: ADR-009, ADR-020, ITGC-CM-01
 
@@ -33,3 +33,4 @@ All 129 installed packages use permissive licenses (`pnpm licenses list`, 2026-1
 - One more toolchain (Node, pnpm) on the admin PCs, needed only to preview the site; the pre-push gate does not build it, CI does.
 - A doc page cannot use Vue components or raw HTML. Diagrams stay D2 source with a committed SVG, shown as an image.
 - Repo-file links open on GitHub, which needs a GitHub login while the repo is private.
+- The site's logo (`scripts/gen-logo.py`) and dark aqua palette also brand the Authelia login page (logo, favicon, `theme: dark`; Authelia offers no custom colours) and the Gatus status page (logo and favicon served by Authelia, custom CSS that leaves the status colours alone), added in round part 67.

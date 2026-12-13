@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Write the docs site logo, a halftone dotted spiral, to docs/public/logo-dark.svg and logo-light.svg (ADR-021).
+"""Write the logo, a halftone dotted spiral: docs site SVGs in docs/public (ADR-021), Authelia logo.png + favicon.ico.
 
   scripts/gen-logo.py
 """
 import math
 import random
+import struct
+import zlib
 from pathlib import Path
 
-PUBLIC = Path(__file__).resolve().parent.parent / "docs/public"
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC = ROOT / "docs/public"
+ASSETS = ROOT / "ansible/roles/authelia/files/assets"
 S, C, STEP, R = 512, 256, 8, 220
 B, A0 = 0.26, 10
 THEMES = {
@@ -51,6 +55,58 @@ def dots():
     return circ
 
 
+def rgb(hexcol):
+    return [int(hexcol[k : k + 2], 16) / 255 for k in (1, 3, 5)]
+
+
+def raster(circ, bg, cols, n, ss=4):
+    """The SVG drawn at n x n px with ss x ss samples per pixel; returns 8-bit RGBA."""
+    k = S / n
+    subs = [(i + 0.5) / ss for i in range(ss)]
+    px = [[0.0, 0.0, 0.0, 0.0] for _ in range(n * n)]
+
+    def paint(x0, y0, x1, y1, inside, col):
+        for py in range(max(0, y0), min(n, y1)):
+            for pxi in range(max(0, x0), min(n, x1)):
+                hit = sum(inside((pxi + sx) * k, (py + sy) * k) for sx in subs for sy in subs)
+                if hit:
+                    c, p = hit / ss**2, px[py * n + pxi]
+                    for j in range(3):
+                        p[j] = col[j] * c + p[j] * (1 - c)
+                    p[3] = c + p[3] * (1 - c)
+
+    def tile(x, y):
+        dx, dy = max(112 - x, 0, x - (S - 112)), max(112 - y, 0, y - (S - 112))
+        return dx * dx + dy * dy <= 112 * 112
+
+    paint(0, 0, n, n, tile, rgb(bg))
+    for cx, cy, r, i in circ:
+        inside = lambda x, y, cx=cx, cy=cy, r=r: (x - cx) ** 2 + (y - cy) ** 2 <= r * r
+        paint(int((cx - r) / k), int((cy - r) / k), int((cx + r) / k) + 2, int((cy + r) / k) + 2, inside, rgb(cols[i]))
+    out = bytearray()
+    for r_, g, b, a in px:
+        out += bytes([round(v / a * 255) if a else 0 for v in (r_, g, b)] + [round(a * 255)])
+    return bytes(out)
+
+
+def png(n, rgba):
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    rows = b"".join(b"\0" + rgba[y * n * 4 : (y + 1) * n * 4] for y in range(n))
+    ihdr = struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+
+
+def ico(images):
+    """ICO with PNG entries (sizes up to 255 px)."""
+    out, offset = struct.pack("<HHH", 0, 1, len(images)), 6 + 16 * len(images)
+    for n, data in images:
+        out += struct.pack("<BBBBHHII", n, n, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    return out + b"".join(data for _, data in images)
+
+
 def main():
     circ = dots()
     for name, (bg, cols) in THEMES.items():
@@ -61,6 +117,9 @@ def main():
         out += [f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s:.2f}" fill="{cols[i]}"/>' for x, y, s, i in circ]
         out.append("</svg>")
         (PUBLIC / f"logo-{name}.svg").write_text("\n".join(out) + "\n")
+    bg, cols = THEMES["dark"]
+    (ASSETS / "logo.png").write_bytes(png(256, raster(circ, bg, cols, 256)))
+    (ASSETS / "favicon.ico").write_bytes(ico([(n, png(n, raster(circ, bg, cols, n))) for n in (16, 32, 48)]))
 
 
 if __name__ == "__main__":
