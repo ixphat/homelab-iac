@@ -18,6 +18,11 @@ html:root:not(.dark) {
   --ring: 176.9 77.6% 24.5%;
 }
 
+html .dashboard-container,
+html .suite-details-container {
+  background-color: transparent;
+}
+
 html #global {
   background-image: radial-gradient(circle, rgba(69, 200, 194, 0.08) 1.5px, transparent 2px);
   background-size: 16px 16px;
