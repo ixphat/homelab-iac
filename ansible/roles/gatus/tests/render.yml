@@ -30,6 +30,7 @@
           - ui['custom-css'] | trim == lookup('ansible.builtin.file', playbook_dir ~ '/../templates/custom.css')
           - "'url(' not in ui['custom-css'] and '@import' not in ui['custom-css']"
           - ui['custom-css'] is not search('--(destructive|success|warning|green|red|yellow)\\b')
-          # ADR-021 dot caps from the WCAG AA check on muted text (light 4.51:1, dark 5.0:1)
-          - ui['custom-css'] | regex_findall('rgba\\(69, 200, 194, ([0-9.]+)\\)') | map('float') | max <= 0.08
+          # ADR-021 dot caps from the WCAG AA check on muted text (light 5.48:1 with darker muted text, dark 5.0:1)
+          - ui['custom-css'] | regex_findall('rgba\\(46, 158, 153, ([0-9.]+)\\)') | map('float') | max <= 0.3
+          - "'--muted-foreground: 215.3 19.3% 34.5%' in ui['custom-css']"
           - ui['custom-css'] | regex_findall('rgba\\(143, 224, 218, ([0-9.]+)\\)') | map('float') | max <= 0.14

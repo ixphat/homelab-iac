@@ -16,6 +16,7 @@ html:root.dark {
 html:root:not(.dark) {
   --primary: 176.9 77.6% 24.5%;
   --ring: 176.9 77.6% 24.5%;
+  --muted-foreground: 215.3 19.3% 34.5%;
 }
 
 html .dashboard-container,
@@ -24,7 +25,7 @@ html .suite-details-container {
 }
 
 html #global {
-  background-image: radial-gradient(circle, rgba(69, 200, 194, 0.08) 1.5px, transparent 2px);
+  background-image: radial-gradient(circle, rgba(46, 158, 153, 0.3) 1.5px, transparent 2px);
   background-size: 16px 16px;
 }
 
