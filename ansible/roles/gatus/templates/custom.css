@@ -1,4 +1,4 @@
-/* Docs site palette (ADR-021) for dark mode. Gatus loads this before its own CSS, hence html:root; status colours untouched */
+/* Docs site palette (ADR-021), dark and light mode; dot opacity capped so muted text on a dot keeps WCAG AA. Gatus loads this before its own CSS, hence html:root; status colours untouched */
 html:root.dark {
   --background: 221.5 24.5% 10.4%;
   --card: 218.6 20.6% 13.3%;
@@ -13,7 +13,16 @@ html:root.dark {
   --ring: 177.3 54.4% 52.7%;
 }
 
-html.dark #global {
-  background-image: radial-gradient(circle, rgba(143, 224, 218, 0.08) 1.5px, transparent 2px);
+html:root:not(.dark) {
+  --primary: 176.9 77.6% 24.5%;
+  --ring: 176.9 77.6% 24.5%;
+}
+
+html #global {
+  background-image: radial-gradient(circle, rgba(69, 200, 194, 0.08) 1.5px, transparent 2px);
   background-size: 16px 16px;
+}
+
+html.dark #global {
+  background-image: radial-gradient(circle, rgba(143, 224, 218, 0.14) 1.5px, transparent 2px);
 }
