@@ -88,9 +88,11 @@ None.
 | B-95: Security headers on the Caddy names (TS-1 Low, TS-3 Info; audit part 49, ADR-018,… | Open | [cis-ig1-assessment.md:186](cis-ig1-assessment.md?plain=1#L186) |
 | B-99: Remove docker-ce-rootless-extras from VM 120: rootless mode is unused, and B-97 only… | Open | [cis-ig1-assessment.md:190](cis-ig1-assessment.md?plain=1#L190) |
 | B-102: Seafile CE on VM 120, parallel run beside Syncthing (ADR-023, accepted by the owner… | Open | [cis-ig1-assessment.md:193](cis-ig1-assessment.md?plain=1#L193) |
+| B-104: Delete-proof off-site copy (ADR-025, proposed 2026-12-14; start only after the owner… | Open | [cis-ig1-assessment.md:195](cis-ig1-assessment.md?plain=1#L195) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
+| ADR-025: Delete-proof off-site backup: keep the files-only key, 60 days of prior… | proposed (2026-12-14, round part 68); the owner accepts or picks… | [decisions/ADR-025-delete-proof-offsite-backup.md:3](decisions/ADR-025-delete-proof-offsite-backup.md?plain=1#L3) |
 
 32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
