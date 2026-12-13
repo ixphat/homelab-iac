@@ -12,6 +12,7 @@ authelia_secrets:
   oidc_hmac_secret: { env: AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET, value: "{{ vault_authelia_oidc_hmac_secret }}" }
 # OIDC clients. digest = pbkdf2-sha512 of the client's secret (`authelia crypto hash generate pbkdf2 --variant sha512` on CT 118);
 # secrets: vault_grafana_oidc_client_secret, vault_immich_oidc_client_secrets.<instance>, vault_ezbookkeeping_oidc_client_secret
+# pkce: false only for an app that cannot send PKCE (default true, S256; ADR-023)
 authelia_oidc_clients:
   - id: grafana
     name: Grafana
