@@ -87,11 +87,10 @@ None.
 | B-94: Image hygiene on VM 120 (Low; audit DS-12, part 49, ADR-018, report): superseded images… | Open | [cis-ig1-assessment.md:185](cis-ig1-assessment.md?plain=1#L185) |
 | B-95: Security headers on the Caddy names (TS-1 Low, TS-3 Info; audit part 49, ADR-018,… | Open | [cis-ig1-assessment.md:186](cis-ig1-assessment.md?plain=1#L186) |
 | B-99: Remove docker-ce-rootless-extras from VM 120: rootless mode is unused, and B-97 only… | Open | [cis-ig1-assessment.md:190](cis-ig1-assessment.md?plain=1#L190) |
-| B-102: OpenCloud on VM 120, parallel run beside Syncthing (ADR-022, proposed; start only after… | Open | [cis-ig1-assessment.md:193](cis-ig1-assessment.md?plain=1#L193) |
+| B-102: Seafile CE on VM 120, parallel run beside Syncthing (ADR-023, proposed). Blocked until… | Open | [cis-ig1-assessment.md:193](cis-ig1-assessment.md?plain=1#L193) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
-| ADR-022: OpenCloud as a new general file sync and share service beside Syncthing | proposed (round part 60, 2026-12-12); nothing installed.… | [decisions/ADR-022-opencloud-file-sync.md:3](decisions/ADR-022-opencloud-file-sync.md?plain=1#L3) |
 | ADR-023: Seafile Community Edition as the general file sync and share service beside… | proposed (round part 62, 2026-12-13); nothing installed.… | [decisions/ADR-023-seafile-file-sync.md:3](decisions/ADR-023-seafile-file-sync.md?plain=1#L3) |
 
 32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).

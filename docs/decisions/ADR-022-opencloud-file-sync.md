@@ -1,6 +1,6 @@
 # ADR-022: OpenCloud as a new general file sync and share service beside Syncthing
 
-- Status: proposed (round part 60, 2026-12-12); nothing installed. Implementation is B-102, after the owner accepts. Blocked: the image channel question ([below](#blocker-image-channel)) must be resolved before any build
+- Status: superseded by [ADR-023](ADR-023-seafile-file-sync.md) (owner, 2026-12-13); never accepted, nothing installed. Was: proposed (round part 60, 2026-12-12), blocked on the image channel question ([below](#blocker-image-channel))
 - Date: 2026-12-12
 - Related: `roles/syncthing`, `roles/docker`, `roles/offsite_backup`, Authelia (ADR-010), ADR-009, ADR-012, R-008, R-009, CIS 3.3, 4.1, 11.2
 
@@ -65,3 +65,7 @@ Owner, 2026-12-12: resolve this before any build; ADR-022 stays proposed until t
 - One more app that accepts file uploads on VM 120, reachable only from the tailnet and LAN through Caddy; a new image to patch every Production release (about 6 months) or every 3 weeks on Rolling.
 - No build until the image channel blocker is resolved (B-102 waits on it).
 - Not decided here: Collaboration/office editing (Collabora, not part of this proposal), public share links (out of scope: single user, tailnet only).
+
+## Superseded 2026-12-13
+
+Owner decision 2026-12-13 (round part 62): the image channel blocker is resolved by dropping OpenCloud, the third way out above. [ADR-023](ADR-023-seafile-file-sync.md) proposes Seafile Community Edition instead, whose stable 13.0 line ships patches about monthly (2 days to 10 weeks apart), which fits ADR-009 far better than Rolling. The text above is kept as the record of the OpenCloud proposal; B-102 now implements ADR-023.
