@@ -1,0 +1,32 @@
+# ADR-021 branding render test, writes /tmp/gatus-config.yaml; no host or vault. From ansible/: ansible-playbook -i localhost, roles/gatus/tests/render.yml
+- name: Render the Gatus config with the real inventory and group_vars
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+  vars:
+    inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml }}"
+    test_vars:
+      groups:
+        containers: "{{ inv.all.children.containers.hosts.keys() | list }}"
+        vms: "{{ inv.all.children.vms.hosts.keys() | list }}"
+      hostvars: "{{ inv.all.hosts | combine(inv.all.children.containers.hosts, inv.all.children.vms.hosts) }}"
+    text: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/config.yaml.j2', template_vars=test_vars) }}"
+    ui: "{{ (text | from_yaml).ui }}"
+    auth: https://auth.{{ proxy_domain }}
+  tasks:
+    - name: Render
+      ansible.builtin.copy:
+        dest: /tmp/gatus-config.yaml
+        content: "{{ text }}"
+        mode: "0600"
+
+    - name: Logo and favicon from Authelia, CSS kept whole and self-contained
+      ansible.builtin.assert:
+        that:
+          - ui.logo == auth ~ '/static/media/logo.png'
+          - ui.favicon.values() | unique | list == [auth ~ '/favicon.ico']
+          - ui['custom-css'] | trim == lookup('ansible.builtin.file', playbook_dir ~ '/../templates/custom.css')
+          - "'url(' not in ui['custom-css'] and '@import' not in ui['custom-css']"
+          - ui['custom-css'] is not search('--(destructive|success|warning|green|red|yellow)\\b')

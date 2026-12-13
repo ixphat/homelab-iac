@@ -7,6 +7,14 @@ web:
 ui:
   title: Homelab status
   header: Homelab status
+  # ADR-021 branding; Gatus serves only its built-in files, so logo and favicon come from Authelia's asset_path
+  logo: https://auth.{{ proxy_domain }}/static/media/logo.png
+  favicon:
+    default: https://auth.{{ proxy_domain }}/favicon.ico
+    size16x16: https://auth.{{ proxy_domain }}/favicon.ico
+    size32x32: https://auth.{{ proxy_domain }}/favicon.ico
+  custom-css: |
+    {% filter indent(4) %}{% include 'custom.css' %}{% endfilter +%}
 
 endpoints:
   # Every caddy_proxies site through Caddy (same list as the Caddyfile, AdGuard and Prometheus)

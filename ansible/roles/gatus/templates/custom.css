@@ -1,0 +1,19 @@
+/* Docs site palette (ADR-021) for dark mode. Gatus loads this before its own CSS, hence html:root; status colours untouched */
+html:root.dark {
+  --background: 221.5 24.5% 10.4%;
+  --card: 218.6 20.6% 13.3%;
+  --popover: 218.6 20.6% 13.3%;
+  --primary: 175.6 56.6% 72%;
+  --primary-foreground: 221.5 24.5% 10.4%;
+  --secondary: 216.9 23.6% 21.6%;
+  --muted: 216.9 23.6% 21.6%;
+  --accent: 216.9 23.6% 21.6%;
+  --border: 216.9 23.6% 21.6%;
+  --input: 216.9 23.6% 21.6%;
+  --ring: 177.3 54.4% 52.7%;
+}
+
+html.dark #global {
+  background-image: radial-gradient(circle, rgba(143, 224, 218, 0.08) 1.5px, transparent 2px);
+  background-size: 16px 16px;
+}

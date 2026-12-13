@@ -104,6 +104,7 @@ jobs:
         run: python3 ../scripts/software-inventory.py --eol | tee -a "$GITHUB_STEP_SUMMARY"
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/adguard/tests/render.yml # ADR-017: records, list, no-flap compare
+      - run: ansible-playbook -i localhost, roles/gatus/tests/render.yml # ADR-021 branding: Authelia logo/favicon, self-contained CSS
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
       - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
