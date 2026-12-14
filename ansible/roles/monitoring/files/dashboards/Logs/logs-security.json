@@ -209,7 +209,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (user, remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` [10m])) >= 5\n",
+          "expr": "(sum by (user) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [10m])) >= 5)\nor (sum by (remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [10m])) >= 5)\n",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -505,6 +505,132 @@
       }
     },
     {
+      "id": 17,
+      "type": "stat",
+      "title": "AutheliaLogin now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no login in the last 2 min; a number = logins per user, factor and IP, an info message is going to Discord.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user, factor, remote_ip) (count_over_time({host=\"authelia\"} |~ `Successful .* authentication attempt made by`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `(?:Successful|Unsuccessful) (?P<factor>\\S+) authentication` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` [2m])) > 0\n",
+          "legendFormat": "{{user}} {{factor}} {{remote_ip}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "blue",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "AutheliaLoginFailed now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no failed login in the last 2 min; a number = failures per user, factor and IP, a warning is going to Discord.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user, factor, remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `(?:Successful|Unsuccessful) (?P<factor>\\S+) authentication` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [2m])) > 0\n",
+          "legendFormat": "{{user}} {{factor}} {{remote_ip}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
       "id": 6,
       "type": "timeseries",
       "title": "Caddy requests by status",
@@ -515,7 +641,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 12,
         "w": 8,
         "h": 7
       },
@@ -558,7 +684,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 8,
+        "y": 12,
         "w": 8,
         "h": 7
       },
@@ -601,7 +727,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 8,
+        "y": 12,
         "w": 8,
         "h": 7
       },
@@ -644,7 +770,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -687,7 +813,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 15,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -753,7 +879,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 26,
         "w": 6,
         "h": 7
       },
@@ -806,7 +932,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 22,
+        "y": 26,
         "w": 6,
         "h": 7
       },
@@ -859,7 +985,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 22,
+        "y": 26,
         "w": 6,
         "h": 7
       },
@@ -912,7 +1038,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 22,
+        "y": 26,
         "w": 6,
         "h": 7
       },

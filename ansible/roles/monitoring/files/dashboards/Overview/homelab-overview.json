@@ -135,7 +135,7 @@
       "id": 2,
       "type": "stat",
       "title": "Log alerts",
-      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord (LogsMissing only after 15 more min, SecurityUpdateMissing after 24 more hours).",
+      "description": "Is any Loki alert condition true? Runs the deployed Loki rule queries (same as on Logs and security). OK = none; a name = that alert is going to Discord (LogsMissing only after 15 more min, SecurityUpdateMissing after 24 more hours). Blue AutheliaLogin = a login in the last 2 min (info); yellow AutheliaLoginFailed = a failed one (warning).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -172,7 +172,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (user, remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` [10m])) >= 5\n",
+          "expr": "(sum by (user) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [10m])) >= 5)\nor (sum by (remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [10m])) >= 5)\n",
           "legendFormat": "AutheliaLoginFailures",
           "queryType": "instant",
           "refId": "C"
@@ -206,6 +206,26 @@
           "legendFormat": "SecurityUpdateMissing",
           "queryType": "instant",
           "refId": "F"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user, factor, remote_ip) (count_over_time({host=\"authelia\"} |~ `Successful .* authentication attempt made by`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `(?:Successful|Unsuccessful) (?P<factor>\\S+) authentication` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` [2m])) > 0\n",
+          "legendFormat": "AutheliaLogin",
+          "queryType": "instant",
+          "refId": "G"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user, factor, remote_ip) (count_over_time({host=\"authelia\"} |~ `Unsuccessful .* authentication attempt|indicates they do not exist`\n  | regexp `user(?:name input)? '(?P<user>[^']+)'` | regexp `(?:Successful|Unsuccessful) (?P<factor>\\S+) authentication` | regexp `remote_ip=(?P<remote_ip>[^ ]+)` | user != \"\" [2m])) > 0\n",
+          "legendFormat": "AutheliaLoginFailed",
+          "queryType": "instant",
+          "refId": "H"
         }
       ],
       "fieldConfig": {
@@ -228,7 +248,38 @@
           },
           "noValue": "OK"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "G"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "H"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
