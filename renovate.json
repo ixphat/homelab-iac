@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main has no branch protection). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended).",
+  "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main has no branch protection). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended). Renovate cannot regenerate docs/software-inventory.md either: every update of a component other than actions, checkov and ansible-lint is done on main with the inventory regenerated, and its PR is closed by Renovate (ADR-024 update 2026-12-14).",
   "extends": ["config:recommended"],
   "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "custom.regex"],
   "timezone": "Asia/Bangkok",
