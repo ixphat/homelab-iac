@@ -11,6 +11,9 @@ alloy_loki_url: https://{{ hostvars['monitoring']['ansible_host'] }}:3100/loki/a
 # User alloy reads them by ACL only, never by a group like adm or www-data
 alloy_files: []
 
+# LogQL selectors (with line filters) for lines never sent to Loki, per host in the inventory (CIS 8.11: CT 118)
+alloy_drop: []
+
 # Each regex's capture groups become REDACTED before the line leaves the host (ADR-004).
 # tests/render.yml proves group 1 is exactly the secret
 alloy_redact:

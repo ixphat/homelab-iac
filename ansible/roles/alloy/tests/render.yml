@@ -47,6 +47,24 @@
           - alloy_test_files_cfg | regex_findall('forward_to += [[]loki[.]process[.]redact[.]receiver[]]') | length == 2
           - alloy_test_files_cfg is not search('[{][{]|[{][%]')
 
+    - name: Render with a drop selector (as authelia)
+      ansible.builtin.set_fact:
+        alloy_test_drop_cfg: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/config.alloy.j2') }}"
+      vars:
+        alloy_host_label: authelia
+        alloy_loki_url: https://192.168.1.16:3100/loki/api/v1/push
+        alloy_drop: ['{identifier="authelia"} |= "level=debug" !~ "Successful .* authentication attempt made by"']
+
+    - name: Drop stage only when alloy_drop is set, quoted for Alloy, before redaction
+      ansible.builtin.assert:
+        that:
+          - "'stage.match' not in alloy_test_cfg"
+          - alloy_test_drop_cfg.count('action   = "drop"') == 1
+          - >-
+            'selector = "{identifier=\\"authelia\\"} |= \\"level=debug\\" !~ \\"Successful .* authentication attempt made by\\""'
+            in alloy_test_drop_cfg
+          - alloy_test_drop_cfg.index('stage.match') < alloy_test_drop_cfg.index('stage.replace')
+
     - name: Each pattern captures exactly the secret
       ansible.builtin.assert:
         that: item[0] | regex_search(alloy_redact[item[1]], '\\1') == [item[2]]

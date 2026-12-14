@@ -1,4 +1,4 @@
-// Managed by Ansible (roles/alloy, ADR-004). journald -> redact -> Loki on CT 116 over pinned TLS
+// Managed by Ansible (roles/alloy, ADR-004). journald -> drop/redact -> Loki on CT 116 over pinned TLS
 
 loki.relabel "journal" {
   forward_to = []
@@ -43,6 +43,13 @@ loki.source.file "files" {
 {% endif %}
 loki.process "redact" {
   forward_to = [loki.write.loki.receiver]
+{% for selector in alloy_drop %}
+
+  stage.match {
+    selector = {{ selector | to_json }}
+    action   = "drop"
+  }
+{% endfor %}
 {% for re in alloy_redact %}
 
   stage.replace {
