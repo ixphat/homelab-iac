@@ -163,14 +163,16 @@
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
       "matchUpdateTypes": ["digest", "pin", "pinDigest", "patch"],
-      "automerge": true
+      "automerge": true,
+      "commitBody": "Renovate-Automerge: ADR-024"
     },
     {
       "description": "ADR-024: CI-only linters with no hash to set by hand",
       "matchManagers": ["custom.regex"],
       "matchDepNames": ["checkov", "ansible-lint"],
       "matchUpdateTypes": ["patch"],
-      "automerge": true
+      "automerge": true,
+      "commitBody": "Renovate-Automerge: ADR-024"
     }
   ]
 }
