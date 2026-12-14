@@ -3,8 +3,7 @@
 name: security
 
 on:
-  push:
-  pull_request:
+  push: # ADR-024: no pull_request trigger, the push run checks every PR commit
   workflow_dispatch: # B-103: the only run that uploads the Caddy artifact
   schedule:
     - cron: "0 1 * * 1" # Monday 08:00 Bangkok: image scan sees new CVEs without a push
@@ -234,7 +233,7 @@ jobs:
             || { echo "::error::docs/roadmap.md has overdue items (see the job summary)"; exit 1; }
 
   # CIS 7.1: Grype on every image in the software inventory; counts go to the job summary.
-  # Push/PR/manual: report-only. Monday schedule (ADR-014 C3): fails on a fixable Critical not in docs/vuln-triage/ignore.md, or an expired row
+  # Push/manual: report-only. Monday schedule (ADR-014 C3): fails on a fixable Critical not in docs/vuln-triage/ignore.md, or an expired row
   # Every run warns on fixable Highs past 30 days and on rows expiring within 14 days (A-12, A-38; scope in ADR-014)
   image-scan:
     runs-on: ubuntu-24.04

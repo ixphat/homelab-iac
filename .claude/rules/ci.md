@@ -15,7 +15,7 @@ paths:
 
 Human doc: [vulnerability-management](../../docs/policies/vulnerability-management.md), [ADR-009](../../docs/decisions/ADR-009-dependency-updates.md), [ADR-014](../../docs/decisions/ADR-014-continuous-compliance-monitoring.md), [vuln-triage](../../docs/vuln-triage/ignore.md)
 
-- Monday CI (ADR-014): image-scan fails on a fixable Critical without an unexpired row in docs/vuln-triage/ignore.md (rows keyed to image:tag; basis R-nnn, N/A or SLA; an N/A row must link its triage note; an image bump drops or redoes its rows). The roadmap step fails on overdue items and warns on items due within 14 days. Push/PR runs only report.
+- Monday CI (ADR-014): image-scan fails on a fixable Critical without an unexpired row in docs/vuln-triage/ignore.md (rows keyed to image:tag; basis R-nnn, N/A or SLA; an N/A row must link its triage note; an image bump drops or redoes its rows). The roadmap step fails on overdue items and warns on items due within 14 days. Push and manual runs only report.
 - CI tools are release binaries pinned by version + SHA-256 (or pip `==`); never a floating action tag. The pre-push gate runs the same checks locally (scripts/pre-push-check.sh).
 - pip installs (checkov, ansible-lint) pin `==` only, no `--require-hashes`: accepted in [R-021](../../docs/risk-register.md#r-021) (security.yml has no secrets, contents read-only), re-confirmed 2026-11-28 (B-66, A-37) and 2026-12-13 (ADR-024, E-200; the only Actions secret is in renovate-alert.yml). Revisit if security.yml ever gets a secret or a write token.
 - The pre-push gate hard-codes the conftest (0.71.1) and gitleaks (8.30.1) versions. A Renovate bump of either in the workflow needs the same version edited by hand in `scripts/pre-push-check.sh` (A-46), or every push is refused.
