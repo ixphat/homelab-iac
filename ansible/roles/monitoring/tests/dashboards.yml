@@ -12,7 +12,7 @@
     re: "{{ monitoring_loki_re }}"
     alloy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.keys() | list }}"
     rules: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
-      template_vars={'groups': {'alloy': alloy}}) | from_yaml).groups[0].rules }}"
+      template_vars={'groups': {'alloy': alloy}}) | from_yaml).groups | map(attribute='rules') | flatten }}"
   tasks:
     - name: Alert panels on Logs run exactly the deployed Loki rule
       ansible.builtin.assert:

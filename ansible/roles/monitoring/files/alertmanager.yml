@@ -17,11 +17,11 @@ route:
       receiver: healthchecks-fail
       group_wait: 0s
       repeat_interval: 1h
-    # CIS 8.11 login events: 1FA and 2FA of one sign-in usually share a message; one per failing user/factor/IP
+    # CIS 8.11 login events: wait > one 15 s rule check, so 1FA and 2FA a few seconds apart share a message; one per failing user/factor/IP
     - matchers: [severity="info", alertname="AutheliaLogin"]
       receiver: discord-events
       group_by: [alertname, user]
-      group_wait: 60s
+      group_wait: 20s
       group_interval: 1m
     - matchers: [severity="warning", alertname="AutheliaLoginFailed"]
       receiver: discord-events

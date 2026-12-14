@@ -71,12 +71,15 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Eight alerts, valid YAML, Prometheus templates kept, no Jinja left
+    - name: Eight alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
+          - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
+          - (monitoring_test_rules | from_yaml).groups | map(attribute='interval') | list == ['15s', '1m']
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
-            == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected',
-                'SecurityUpdateFailed', 'SecurityUpdateMissing']
+            == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
+          - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
+            == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -90,7 +93,7 @@
           - alloy | map('regex_replace', '^', 'absent_over_time({host="') | map('regex_replace', '$', '"}[45m])')
             | reject('in', logs_missing) | list == []
       vars:
-        logs_missing: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'LogsMissing') | first).expr }}"
+        logs_missing: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'LogsMissing') | first).expr }}"
 
     # B-86: valid PromQL too, so promtool proves the timing; the metric name keeps promtool's ALERTS{host=...} out of the selector
     - name: Write LogsMissing alone, for four test hosts, for promtool
@@ -101,7 +104,7 @@
         mode: "0644"
       vars:
         rule: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
-          template_vars={'groups': {'alloy': ['old', 'new', 'never', 'quiet']}}) | from_yaml).groups[0].rules
+          template_vars={'groups': {'alloy': ['old', 'new', 'never', 'quiet']}}) | from_yaml).groups[1].rules
           | selectattr('alert', 'eq', 'LogsMissing') | first }}"
 
     - name: SecurityUpdateMissing covers every Alloy host, one absent_over_time each (B-77)
@@ -112,7 +115,7 @@
           - alloy | map('regex_replace', '^', 'absent_over_time({host="')
             | map('regex_replace', '$', '", identifier="upgrade-result"} |= "run ok" [26h])') | reject('in', missing) | list == []
       vars:
-        missing: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'SecurityUpdateMissing') | first).expr }}"
+        missing: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'SecurityUpdateMissing') | first).expr }}"
 
     # B-77: both rules as PromQL for promtool (one sample = one verdict line), like LogsMissing above
     - name: Write the two security update rules, for five test hosts, for promtool
@@ -125,7 +128,7 @@
         failed_expr: "{{ failed.expr | replace('{identifier=\"upgrade-result\"} |= \"run FAILED\" [1h]', 'upgrade_failed[1h]') }}"
         missing_expr: "{{ missing.expr | replace(', identifier=\"upgrade-result\"} |= \"run ok\" [26h]', '}[26h]') | replace('{host=', 'upgrade_ok{host=') }}"
         rules: "{{ (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
-          template_vars={'groups': {'alloy': ['daily', 'skip', 'stopped', 'new', 'never']}}) | from_yaml).groups[0].rules }}"
+          template_vars={'groups': {'alloy': ['daily', 'skip', 'stopped', 'new', 'never']}}) | from_yaml).groups[1].rules }}"
         failed: "{{ rules | selectattr('alert', 'eq', 'SecurityUpdateFailed') | first }}"
         missing: "{{ rules | selectattr('alert', 'eq', 'SecurityUpdateMissing') | first }}"
 

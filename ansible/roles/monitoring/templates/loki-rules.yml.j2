@@ -1,10 +1,10 @@
 # Managed by Ansible (roles/monitoring). Loki ruler alerts (B-23 stage 3, ADR-004) -> Alertmanager -> Discord
 {% set re = monitoring_loki_re %}
 groups:
-  - name: homelab-logs
-    interval: 1m
+  - name: authelia-logins
+    interval: 15s # CIS 8.11: Discord within about 30-50 s of a login; the other rules stay at 1m
     rules:
-      # CIS 8.11; 2m window at 1m interval: a line pushed late still lands in the next evaluation
+      # CIS 8.11; 2m window: a line pushed late still lands in a later evaluation
       - alert: AutheliaLogin
         expr: |
           sum by (user, factor, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_ok }}`
@@ -47,6 +47,9 @@ groups:
           action: "not you? Grafana Explore, host authelia; then incident-response.md"
           link: "https://grafana.ixphat.xyz"
 
+  - name: homelab-logs
+    interval: 1m
+    rules:
       - alert: PveSshNotFromTailnet # pve's firewall allows 22 only on tailscale0
         expr: |
           sum by (src) (count_over_time({host="pve", identifier=~"sshd|sshd-session"} |= "Accepted "

@@ -79,7 +79,7 @@ route:
 ```
 
 - **Discord**: every alert except `Watchdog`, `DiscordNotifyFailing` and the two login events below, one message per alert name, repeated every 12 hours while it fires.
-- **Discord, login events** (receiver `discord-events`, same webhook, no "Back to normal"): `AutheliaLogin` once per user (1FA and 2FA usually in one message, 60 s group wait); `AutheliaLoginFailed` once per user, factor and IP. More failures with the same labels while it still fires (about 2–3 minutes) fold into that message; `AutheliaLoginFailures` catches a burst.
+- **Discord, login events** (receiver `discord-events`, same webhook, no "Back to normal"): `AutheliaLogin` once per user (rules checked every 15 s, 20 s group wait: 1FA and 2FA a few seconds apart share a message); `AutheliaLoginFailed` once per user, factor and IP. More failures with the same labels while it still fires (about 2–3 minutes) fold into that message; `AutheliaLoginFailures` catches a burst.
 - **healthchecks.io**: `Watchdog` pings every 5 minutes. If pve, CT 116 or Alertmanager dies, the pings stop and healthchecks.io alerts on its own ([R-015](../risk-register.md#r-015)). `DiscordNotifyFailing` marks the same check as failed, because Discord is the broken path.
 
 ## Status page and dashboards
