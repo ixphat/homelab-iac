@@ -358,6 +358,11 @@ GROUPS = [("image", "Container images"), ("apt", "apt packages"), ("pip", "pip p
           ("download", "Downloads (get_url)"), ("built", "Built from source"),
           ("other", "Other installs and updates"), ("opentofu", "OpenTofu"), ("ci", "CI and controller tools")]
 FINDING = {"unpinned", "tag only"}
+AT_SOURCE = re.compile(r"(action |checkov |ansible-lint )")  # ADR-024: Renovate automerges these, it cannot regenerate this file
+
+
+def shown_version(r):
+    return "see source" if r["group"] == "ci" and AT_SOURCE.match(r["component"]) else r["version"]
 
 
 def render():
@@ -370,6 +375,8 @@ def render():
            "or lock-file hashes; **version** = exact version; **distro** = Debian 13 stable package, version follows "
            "Debian security updates (not a finding); **tag only** = image tag without digest (mutable); "
            "**unpinned** = newest at run time or a version range.", "",
+           "GitHub Actions, checkov and ansible-lint read `see source`: Renovate updates them on its own "
+           "(ADR-024), so their version is only on the pinned line.", "",
            "Supported: `unknown` unless the repo proves it.", "", "## Summary", "",
            "| Pin type | Count |", "|---|---|"]
     counts = {}
@@ -382,7 +389,7 @@ def render():
     for g, title in GROUPS:
         out += ["", f"## {title}", "", "| Component | Version | Pin | Source | Host/guest | Supported? |",
                 "|---|---|---|---|---|---|"]
-        out += [f"| {r['component']} | {r['version']} | {r['pin']} | `{r['source']}` | {r['where']} | {r['supported']} |"
+        out += [f"| {r['component']} | {shown_version(r)} | {r['pin']} | `{r['source']}` | {r['where']} | {r['supported']} |"
                 for r in rows if r["group"] == g]
     return "\n".join(out) + "\n"
 
