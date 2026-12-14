@@ -83,7 +83,7 @@ From [Lifecycle Rules](https://www.backblaze.com/docs/cloud-storage-lifecycle-ru
 
 1. **B2 web console** (owner): bucket → Lifecycle Settings. Confirm that today's rule is "keep prior versions for 30 days", then set 60 days with an empty file name prefix. Note the bucket size. Object Lock stays off. There is no new key and no Vaultwarden or vault change.
 2. **Account check** (owner): the B2 web console shows 2FA on for the account login, and no master application key is stored in Vaultwarden, the vault, or any file on an admin PC or lab host (E-147's master keys were typed and not stored). The account, not VM 120, is the remaining path to permanent deletion. Result as owner-observed in the evidence entry.
-3. **Harmless proof on VM 120** (owner, outside the no-touch windows), with VM 120's own key from `/etc/offsite-backup.env`, `curl --aws-sigv4` only, and one throwaway file under `scratch-proof/`. That prefix is outside restic's `config`, `data/`, `index/`, `keys/`, `locks/` and `snapshots/`. The command prints status codes only. Expected:
+3. **Harmless proof on VM 120** (owner, outside the no-touch windows), with VM 120's own key from `/etc/offsite-backup.env`, `curl --aws-sigv4` only, and one throwaway file under `scratch-proof/`. That prefix is outside restic's `config`, `data/`, `index/`, `keys/`, `locks/` and `snapshots/`. The command prints status codes only: [`scripts/offsite-delete-proof.sh`](../../scripts/offsite-delete-proof.sh), copied to VM 120 by the owner. Expected:
    - PUT → 200 with a version ID;
    - DELETE by name → 204 (hidden);
    - GET of that version ID → 200 (still readable);
