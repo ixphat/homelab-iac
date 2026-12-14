@@ -1,6 +1,6 @@
 # ADR-025: Delete-proof off-site backup: keep the files-only key, 60 days of prior versions, recover from versions
 
-- Status: accepted, option D (owner, 2026-12-14, round part 68); docs done, lifecycle switch in a later round after Part 65
+- Status: accepted, option D (owner, 2026-12-14, round part 68); docs done, lifecycle switch in a later round after Part 65. Switch plan steps 1–3 done 2026-12-14 (E-206); step 4 is the next backup and Sunday check
 - Date: 2026-12-14
 - Amends: [ADR-012](ADR-012-offsite-backup-b2.md) (lifecycle 30 → 60 days, [amendment 2026-12-14](ADR-012-offsite-backup-b2.md#amendment-2026-12-14-adr-025))
 - Related: R-054, B-104, ADR-013, ADR-006, E-147, CIS 11.3, 11.4; NIST CSF PR.DS-11, RC.RP-03

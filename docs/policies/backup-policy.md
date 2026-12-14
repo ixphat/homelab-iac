@@ -46,7 +46,7 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 | Fire/theft at home | Partly: Fedora PC copy while it is away; daily B2 copy (ADR-012, restore proven E-142). vzdumps not covered, accepted as [R-009](../risk-register.md#r-009) |
 
 - Update 2026-11-28 (B-66, A-14, E-155): since B-56 (E-147) VM 120's B2 key is files-only (`listFiles`, `readFiles`, `writeFiles`, `readBuckets`; [ADR-012 amendment](../decisions/ADR-012-offsite-backup-b2.md#amendment-2026-11-28-b-56-files-only-key)). Root on VM 120 can hide or overwrite current files but can't delete prior versions or the 30-day lifecycle rule, so "prior versions included" in the row above is out of date; only the B2 account can delete for good. The USB copy still covers that case and anything older than 30 days.
-- Update 2026-12-14 ([ADR-025](../decisions/ADR-025-delete-proof-offsite-backup.md), B-104): prior versions will be kept 60 days instead of 30 once the B2 lifecycle is changed (later round, after Part 65); until then 30 days. A hidden or overwritten B2 repo is recovered from those versions with the read-only key ([runbook](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten)), the damaged bucket left untouched.
+- Update 2026-12-14 ([ADR-025](../decisions/ADR-025-delete-proof-offsite-backup.md), B-104): prior versions will be kept 60 days instead of 30 once the B2 lifecycle is changed (later round, after Part 65); until then 30 days. Done 2026-12-14 (E-206): 60 days. A hidden or overwritten B2 repo is recovered from those versions with the read-only key ([runbook](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten)), the damaged bucket left untouched.
 
 ## Off-site copy to Backblaze B2 (ADR-012)
 

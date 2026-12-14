@@ -120,7 +120,7 @@ About 0: 4.4 GB plus 30 days of prior versions stays under B2's 10 GB free stora
 
 ## Amendment 2026-12-14 (ADR-025)
 
-- Accepted by the owner (round part 68, option D of [ADR-025](ADR-025-delete-proof-offsite-backup.md)). The bucket's lifecycle "keep prior versions" goes from 30 to 60 days. The change is made in the B2 console in a later round, after Part 65; until then the rule stays at 30 days, as in *Provider, encryption, key scope*.
+- Accepted by the owner (round part 68, option D of [ADR-025](ADR-025-delete-proof-offsite-backup.md)). The bucket's lifecycle "keep prior versions" goes from 30 to 60 days. The change is made in the B2 console in a later round, after Part 65; until then the rule stays at 30 days, as in *Provider, encryption, key scope*. Done 2026-12-14 (E-206): the rule is now 60 days.
 - VM 120's files-only key and the daily `forget` and weekly `prune` + `check` stay unchanged. B2 has no capability that uploads without also hiding, so moving prune elsewhere would not reduce what root on VM 120 can do.
 - Recovery from prior versions: [restore-a-backup.md](../runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten) (rclone `--b2-version-at` with ADR-013's read-only key).
 - Correction to *Risks*: B2 Object Lock does not clash with restic's lock files or prune. restic sends Content-MD5 and removes files only by name, which on B2 is a hide. Object Lock was not chosen for another reason: default retention covers only files uploaded in the last N days (ADR-025 research).
