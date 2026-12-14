@@ -4,15 +4,46 @@ groups:
   - name: homelab-logs
     interval: 1m
     rules:
-      - alert: AutheliaLoginFailures
+      # CIS 8.11; 2m window at 1m interval: a line pushed late still lands in the next evaluation
+      - alert: AutheliaLogin
         expr: |
-          sum by (user, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_fail }}`
-            | regexp `{{ re.authelia_user }}` | regexp `{{ re.remote_ip }}` [10m])) >= {{ monitoring_loki_auth_failures }}
+          sum by (user, factor, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_ok }}`
+            | regexp `{{ re.authelia_user }}` | regexp `{{ re.authelia_factor }}` | regexp `{{ re.remote_ip }}` [2m])) > 0
         labels:
           host: authelia
+          severity: info
         annotations:
-          title: "Failed logins for one user"
-          summary: "{% raw %}{{ $value }}{% endraw %} failed logins for '{% raw %}{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %} in 10 min"
+          title: "Login to Authelia"
+          summary: "{% raw %}{{ $labels.user }} signed in ({{ $labels.factor }}) from {{ $labels.remote_ip }}{% endraw %}"
+          action: "nothing if it was you; otherwise incident-response.md"
+          link: "https://grafana.ixphat.xyz"
+
+      # CIS 8.11; user != "": an unknown username also logs an Unsuccessful line with user '' (one attempt, two lines)
+      - alert: AutheliaLoginFailed
+        expr: |
+          sum by (user, factor, remote_ip) (count_over_time({host="authelia"} |~ `{{ re.authelia_fail }}`
+            | regexp `{{ re.authelia_user }}` | regexp `{{ re.authelia_factor }}` | regexp `{{ re.remote_ip }}` | user != "" [2m])) > 0
+        labels:
+          host: authelia
+          severity: warning
+        annotations:
+          title: "Failed login to Authelia"
+          summary: "{% raw %}{{ $value }} failed {{ with $labels.factor }}{{ . }}{{ else }}1FA{{ end }} attempt(s) for '{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %}"
+          action: "not you? Grafana Explore, host authelia; then incident-response.md"
+          link: "https://grafana.ixphat.xyz"
+
+      - alert: AutheliaLoginFailures
+        expr: |
+{% for by in ['user', 'remote_ip'] %}
+          {{ 'or ' if not loop.first }}(sum by ({{ by }}) (count_over_time({host="authelia"} |~ `{{ re.authelia_fail }}`
+            | regexp `{{ re.authelia_user }}` | regexp `{{ re.remote_ip }}` | user != "" [10m])) >= {{ monitoring_loki_auth_failures }})
+{% endfor %}
+        labels:
+          host: authelia
+          severity: critical
+        annotations:
+          title: "Repeated failed logins"
+          summary: "{% raw %}{{ $value }} failed logins{{ with $labels.user }} for '{{ . }}'{{ end }}{{ with $labels.remote_ip }} from {{ . }}{{ end }}{% endraw %} in 10 min"
           action: "not you? Grafana Explore, host authelia; then incident-response.md"
           link: "https://grafana.ixphat.xyz"
 

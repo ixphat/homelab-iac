@@ -12,7 +12,7 @@ monitoring_grafana_password_login: false
 monitoring_loki_version: 3.7.10
 
 # Loki ruler alerts (B-23 stage 3, ADR-004); tests/loki-rules.yml proves each regex against sample lines
-monitoring_loki_auth_failures: 5 # per user and IP in 10 min; Authelia bans at 5 in 15 min
+monitoring_loki_auth_failures: 5 # per user, and separately per IP, in 10 min; Authelia bans at 5 in 15 min
 # host: users whose sudo is expected (Ansible become). A CT goes in here at B-28 step 1a (ADR-007):
 # deploy this role (services.yml --limit monitoring) before that CT's 1a run, or its first sudo alerts
 monitoring_loki_sudo_allowed:
@@ -20,7 +20,9 @@ monitoring_loki_sudo_allowed:
   docker: [phat]
   gatus: [phat] # B-28 1a 2026-11-23 (E-111)
 monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
+  authelia_ok: 'Successful .* authentication attempt made by' # CIS 8.11: debug line, the only one Alloy keeps (inventory alloy_drop)
   authelia_fail: 'Unsuccessful .* authentication attempt|indicates they do not exist'
+  authelia_factor: '(?:Successful|Unsuccessful) (?P<factor>\S+) authentication'
   authelia_user: "user(?:name input)? '(?P<user>[^']+)'"
   remote_ip: 'remote_ip=(?P<remote_ip>[^ ]+)'
   ssh_src: 'from (?P<src>\S+) port'

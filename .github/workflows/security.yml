@@ -222,6 +222,9 @@ jobs:
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLogin severity=info
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLoginFailed severity=warning
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord alertname=AutheliaLoginFailures severity=critical
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items

@@ -10,7 +10,7 @@ server:
   asset_path: /etc/authelia/assets/ # branding: logo.png + favicon.ico only, no custom CSS
 
 log:
-  level: info # journald
+  level: debug # successful logins are logged only at debug; Alloy ships only those debug lines (inventory alloy_drop)
 
 telemetry:
   metrics: # nftables: only CT 116 (Prometheus) may connect

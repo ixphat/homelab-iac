@@ -10,15 +10,36 @@
   vars:
     re: "{{ monitoring_loki_re }}"
     alloy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.keys() | list }}"
-    authelia: # line, user the rule must extract ('' = line must not count)
+    authelia: # line, user the rule must extract ('' = line must not count), factor
       - - >-
           level=error msg="Unsuccessful 1FA authentication attempt by user 'alerttest'" error="user not found" path=/api/firstfactor remote_ip=192.168.1.13
         - alerttest
-      - ["level=error msg=\"Unsuccessful TOTP authentication attempt by user 'phat'\" remote_ip=192.168.1.13", phat]
+        - 1FA
+      - ["level=error msg=\"Unsuccessful TOTP authentication attempt by user 'phat'\" remote_ip=192.168.1.13", phat, TOTP]
+      - - >-
+          level=error msg="Unsuccessful WebAuthn authentication attempt by user 'phat' and they are banned until 2026-12-14 15:00:00 +07" remote_ip=192.168.1.13
+        - phat
+        - WebAuthn
       - - >-
           msg="Error occurred getting details for user with username input 'alerttest' which usually indicates they do not exist" remote_ip=192.168.1.13
         - alerttest
-      - ["level=info msg=\"Successful 1FA authentication attempt made by user 'phat'\" remote_ip=192.168.1.13", '']
+        - ''
+      - ["level=info msg=\"Successful 1FA authentication attempt made by user 'phat'\" remote_ip=192.168.1.13", '', '']
+    authelia_empty_user: >- # CIS 8.11: unknown username's second line for the same attempt, dropped by user != ""
+      level=error msg="Unsuccessful 1FA authentication attempt by user ''" error="user not found" method=POST path=/api/firstfactor remote_ip=192.168.1.13
+    authelia_ok: # CIS 8.11: line as Authelia 4.39.28 writes it at debug, user, factor
+      - - >-
+          time="2026-12-14T10:00:00+07:00" level=debug msg="Successful 1FA authentication attempt made by user 'phat'" remote_ip=192.168.1.13
+        - phat
+        - 1FA
+      - - >-
+          level=debug msg="Successful TOTP authentication attempt made by user 'phat'" method=POST path=/api/secondfactor/totp remote_ip=192.168.1.13
+        - phat
+        - TOTP
+    authelia_not_ok:
+      - "level=debug msg=\"Mark 1FA authentication attempt made by user 'phat'\" remote_ip=192.168.1.13"
+      - "level=error msg=\"Unsuccessful 1FA authentication attempt by user 'phat'\" remote_ip=192.168.1.13"
+      - "level=info msg=\"Session for user not marked as remembered has exceeded configured session inactivity\" username=phat"
     ssh: # line, fires
       - ["Accepted publickey for alerttest from 192.0.2.10 port 40000 ssh2: TEST", true]
       - ["Accepted publickey for phat from 192.168.1.13 port 40000 ssh2", true] # LAN, not tailnet
@@ -50,11 +71,12 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Six alerts, valid YAML, Prometheus templates kept, no Jinja left
+    - name: Eight alerts, valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
-            == ['AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+            == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures', 'PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected',
+                'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -113,14 +135,53 @@
           - "'|=' not in lookup('ansible.builtin.file', security_update_out | default('/tmp/security-update-rules.yml'))"
           - "'upgrade_failed[1h]' in lookup('ansible.builtin.file', security_update_out | default('/tmp/security-update-rules.yml'))"
 
-    - name: Authelia failures count and give the user
+    - name: Authelia failures count and give the user and factor
       ansible.builtin.assert:
         that: >-
           (item[0] is search(re.authelia_fail)
            and item[0] | regex_search(re.authelia_user, '\g<user>') == [item[1]]
+           and (item[0] | regex_search(re.authelia_factor, '\g<factor>') or ['']) == [item[2]]
            and item[0] | regex_search(re.remote_ip, '\g<remote_ip>') == ['192.168.1.13'])
           if item[1] else item[0] is not search(re.authelia_fail)
       loop: "{{ authelia }}"
+
+    - name: The empty-user duplicate of an unknown username matches but gives no user (dropped by user != "")
+      ansible.builtin.assert:
+        that:
+          - authelia_empty_user is search(re.authelia_fail)
+          - authelia_empty_user is not search(re.authelia_user)
+
+    - name: Authelia logins count and give user, factor and IP
+      ansible.builtin.assert:
+        that:
+          - item[0] is search(re.authelia_ok)
+          - item[0] is not search(re.authelia_fail)
+          - item[0] | regex_search(re.authelia_user, '\g<user>') == [item[1]]
+          - item[0] | regex_search(re.authelia_factor, '\g<factor>') == [item[2]]
+          - item[0] | regex_search(re.remote_ip, '\g<remote_ip>') == ['192.168.1.13']
+      loop: "{{ authelia_ok }}"
+
+    - name: Mark, failure and session lines are no login
+      ansible.builtin.assert:
+        that: item is not search(re.authelia_ok)
+      loop: "{{ authelia_not_ok }}"
+
+    - name: Alloy on CT 118 keeps exactly the login line the rule counts
+      ansible.builtin.assert:
+        that: inventory.containers.hosts.authelia.alloy_drop
+          == ['{identifier="authelia"} |= "level=debug" !~ "' ~ re.authelia_ok ~ '"']
+      vars:
+        inventory: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+
+    - name: Repeated failures fire per user or per IP, unknown-user duplicates left out
+      ansible.builtin.assert:
+        that:
+          - expr.count('user != ""') == 2
+          - expr is search('^[(]sum by [(]user[)]')
+          - expr is search('\nor [(]sum by [(]remote_ip[)]')
+          - expr.count('>= ' ~ monitoring_loki_auth_failures ~ ')') == 2
+      vars:
+        expr: "{{ ((monitoring_test_rules | from_yaml).groups[0].rules | selectattr('alert', 'eq', 'AutheliaLoginFailures') | first).expr }}"
 
     - name: SSH from outside the tailnet fires, tailnet does not
       ansible.builtin.assert:

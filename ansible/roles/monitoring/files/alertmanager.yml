@@ -17,6 +17,17 @@ route:
       receiver: healthchecks-fail
       group_wait: 0s
       repeat_interval: 1h
+    # CIS 8.11 login events: 1FA and 2FA of one sign-in usually share a message; one per failing user/factor/IP
+    - matchers: [severity="info", alertname="AutheliaLogin"]
+      receiver: discord-events
+      group_by: [alertname, user]
+      group_wait: 60s
+      group_interval: 1m
+    - matchers: [severity="warning", alertname="AutheliaLoginFailed"]
+      receiver: discord-events
+      group_by: [alertname, user, factor, remote_ip]
+      group_wait: 10s
+      group_interval: 1m
 
 templates: [/etc/prometheus/alertmanager-discord.tmpl]
 
@@ -24,6 +35,12 @@ receivers:
   - name: discord
     discord_configs:
       - webhook_url_file: /etc/prometheus/discord-webhook
+        title: '{{ template "homelab.title" . }}'
+        message: '{{ template "homelab.message" . }}'
+  - name: discord-events # CIS 8.11: events, not states, so no "Back to normal"
+    discord_configs:
+      - webhook_url_file: /etc/prometheus/discord-webhook
+        send_resolved: false
         title: '{{ template "homelab.title" . }}'
         message: '{{ template "homelab.message" . }}'
   - name: healthchecks

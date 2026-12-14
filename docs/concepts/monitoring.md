@@ -56,7 +56,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 
-Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `SecurityUpdateFailed`, `SecurityUpdateMissing`.
+Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `SecurityUpdateFailed`, `SecurityUpdateMissing`.
 
 ## Routing
 
@@ -70,9 +70,16 @@ route:
       receiver: healthchecks
     - matchers: [alertname="DiscordNotifyFailing"]
       receiver: healthchecks-fail
+    - matchers: [severity="info", alertname="AutheliaLogin"]
+      receiver: discord-events
+      group_by: [alertname, user]
+    - matchers: [severity="warning", alertname="AutheliaLoginFailed"]
+      receiver: discord-events
+      group_by: [alertname, user, factor, remote_ip]
 ```
 
-- **Discord**: every alert except `Watchdog` and `DiscordNotifyFailing`, one message per alert name, repeated every 12 hours while it fires.
+- **Discord**: every alert except `Watchdog`, `DiscordNotifyFailing` and the two login events below, one message per alert name, repeated every 12 hours while it fires.
+- **Discord, login events** (receiver `discord-events`, same webhook, no "Back to normal"): `AutheliaLogin` once per user (1FA and 2FA usually in one message, 60 s group wait); `AutheliaLoginFailed` once per user, factor and IP. More failures with the same labels while it still fires (about 2–3 minutes) fold into that message; `AutheliaLoginFailures` catches a burst.
 - **healthchecks.io**: `Watchdog` pings every 5 minutes. If pve, CT 116 or Alertmanager dies, the pings stop and healthchecks.io alerts on its own ([R-015](../risk-register.md#r-015)). `DiscordNotifyFailing` marks the same check as failed, because Discord is the broken path.
 
 ## Status page and dashboards
@@ -85,7 +92,7 @@ route:
 | Test | Proves |
 |---|---|
 | promtool unit tests (`roles/monitoring/tests/*-test.yml`) | Rules fire and resolve at the expected times |
-| amtool `check-config` and route tests | Config is valid; `Watchdog` and `DiscordNotifyFailing` reach healthchecks.io, never Discord |
+| amtool `check-config` and route tests | Config is valid; `Watchdog` and `DiscordNotifyFailing` reach healthchecks.io, never Discord; `AutheliaLogin` and `AutheliaLoginFailed` reach `discord-events`, `AutheliaLoginFailures` the default `discord` |
 | lokitool `rules lint` | Loki rules parse as Loki parses them |
 | `tests/loki-rules.yml` | Each log rule's regex matches the lines it must and none it must not |
 | `tests/dashboards.yml`, `scripts/dashboards.py --check` | Alert panels match the rules; pinned community dashboards are unchanged |

@@ -1,6 +1,6 @@
 {{/* Managed by Ansible (roles/monitoring). Discord look shared by all four senders (docs/incident-response.md#alert-format).
      Alertmanager's Discord integration has only title, message and its own colour: no author, button or timestamp */}}
-{{ define "homelab.title" }}{{ if eq .Status "resolved" }}✅ Back to normal: {{ else if eq .CommonLabels.severity "warning" }}🟡 {{ else }}🔴 {{ end }}{{ or .CommonAnnotations.title .CommonLabels.alertname }}{{ end }}
+{{ define "homelab.title" }}{{ if eq .Status "resolved" }}✅ Back to normal: {{ else if eq .CommonLabels.severity "warning" }}🟡 {{ else if eq .CommonLabels.severity "info" }}🔵 {{ else }}🔴 {{ end }}{{ or .CommonAnnotations.title .CommonLabels.alertname }}{{ end }}
 
 {{/* host label, else guest id, else instance without scheme/port/path */}}
 {{ define "homelab.host" }}{{ with .Labels.host }}{{ . }}{{ else }}{{ with .Labels.id }}{{ . }}{{ else }}{{ with .Labels.instance }}{{ reReplaceAll "^(?:https?://)?([^/:]+).*$" "$1" . }}{{ else }}homelab{{ end }}{{ end }}{{ end }}{{ end }}
