@@ -41,6 +41,10 @@ None.
 | review 2027-02-15 | R-056: Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN… | Mitigate (B-89) + accept (review 2027-02-15) | [risk-register.md:79](risk-register.md?plain=1#L79) |
 | review 2027-02-15 | R-057: Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | Accept (signed 2026-12-06, review 2027-02-15) | [risk-register.md:80](risk-register.md?plain=1#L80) |
 | review 2027-02-15 | R-058: Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules,… | Accept (signed 2026-12-11, review 2027-02-15) | [risk-register.md:81](risk-register.md?plain=1#L81) |
+| review 2027-02-15 | R-060: Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:83](risk-register.md?plain=1#L83) |
+| review 2027-02-15 | R-061: Egress allow-list of CT 121 drifts from Anthropic's published ranges | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:84](risk-register.md?plain=1#L84) |
+| review 2027-02-15 | R-062: Data leaves CT 121 through DNS queries (open DNS to AdGuard) | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:85](risk-register.md?plain=1#L85) |
+| review 2027-02-15 | R-063: claude.ai login token on CT 121's disk | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:86](risk-register.md?plain=1#L86) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, asset-inventory, crypto-inventory, risk-register | Scheduled | [cis-ig1-assessment.md:3](cis-ig1-assessment.md?plain=1#L3), [compliance/iso27001-soa.md:3](compliance/iso27001-soa.md?plain=1#L3), [compliance/nist-csf-2.0-profile.md:3](compliance/nist-csf-2.0-profile.md?plain=1#L3), [incident-response.md:3](incident-response.md?plain=1#L3), [inventories/asset-inventory.md:3](inventories/asset-inventory.md?plain=1#L3), [inventories/crypto-inventory.md:3](inventories/crypto-inventory.md?plain=1#L3), [risk-register.md:4](risk-register.md?plain=1#L4) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md:67](risk-register.md?plain=1#L67) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md:69](risk-register.md?plain=1#L69) |
@@ -91,15 +95,13 @@ None.
 | B-104: Delete-proof off-site copy (ADR-025, proposed 2026-12-14; start only after the owner… | Open | [cis-ig1-assessment.md:195](cis-ig1-assessment.md?plain=1#L195) |
 | B-105: The pre-push gate (scripts/pre-push-check.sh) runs none of CI's localhost render tests… | Open | [cis-ig1-assessment.md:196](cis-ig1-assessment.md?plain=1#L196) |
 | B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md:197](cis-ig1-assessment.md?plain=1#L197) |
-| B-107: CT 121 web terminal with Claude Code (ADR-026, E-208): code and docs done 2026-12-18;… | Open | [cis-ig1-assessment.md:198](cis-ig1-assessment.md?plain=1#L198) |
 | B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
-| ADR-026: Web terminal with Claude Code on CT 121, egress allow-list in roles/firewall | proposed (round part 72, 2026-12-18); accepted when the owner OKs… | [decisions/ADR-026-web-terminal-claude-code.md:3](decisions/ADR-026-web-terminal-claude-code.md?plain=1#L3) |
 | ADR-027: CT 121 as the daily workplace, for development and administration | proposed (round part 73, 2026-12-19, docs only, E-209); built in one… | [decisions/ADR-027-workplace-on-ct-121.md:3](decisions/ADR-027-workplace-on-ct-121.md?plain=1#L3) |
 
-39 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+35 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

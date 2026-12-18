@@ -1,6 +1,6 @@
 # ADR-026: Web terminal with Claude Code on CT 121, egress allow-list in roles/firewall
 
-- Status: proposed (round part 72, 2026-12-18); accepted when the owner OKs the commits
+- Status: accepted (owner, 2026-12-18, round part 72); built 2026-12-18, acceptance tests passed 2026-12-19 (E-210). Extension proposed in [ADR-027](ADR-027-workplace-on-ct-121.md)
 - Date: 2026-12-18
 - Related: R-060, R-061, R-062, R-063, R-028, R-050, ADR-004, ADR-010, ADR-011, B-63, HL-04, HL-06, CIS 4.4, 4.8, 12.2, 13.4
 

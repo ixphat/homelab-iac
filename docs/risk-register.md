@@ -80,10 +80,10 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
 | [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (signed 2026-12-11, expires 2027-02-15) |
-| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | 15 | 4 | Proposed: accept (owner to sign) |
-| [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Proposed: accept (owner to sign) |
-| [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Proposed: accept (owner to sign) |
-| [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Proposed: accept (owner to sign) |
+| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | 15 | 4 | Accept (signed 2026-12-19, review 2027-02-15) |
+| [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Accept (signed 2026-12-19, review 2027-02-15) |
+| [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
+| [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
 | [R-064](#r-064) | Unapproved commit on main from CT 121 (stolen `term` session or misused agent; no branch protection) | 15 | 5 | Proposed with ADR-027 (owner to sign at build) |
 | [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Proposed with ADR-027 (owner to sign at build) |
 | [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
@@ -742,7 +742,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: a browser shell is a new path into the lab that needs only the web login, not an admin PC's SSH key
 - **Score**: inherent L3 × I5 = 15, residual L1 × I4 = 4 (likelihood: Authelia 2FA, LAN/tailnet only, per-user ban; impact: the shell has no sudo, no key, no rbw, and its egress allows only DNS on .19 and Anthropic's ranges (the Loki relay only for user `alloy`, so the shell cannot forge log lines), so no service, pve or guest SSH; the claude.ai account is the worst exposure)
 - **Controls**: Authelia `two_factor`, group admins; session 5 min idle, 1 h max, and Caddy closes each websocket 1 h after it opens (`stream_timeout`; worst case a shell lives ~2 h after the last login); ttyd input only from Caddy, `--check-origin`, one client; user `claude` without sudo, password locked, no SSH key; output policy drop (roles/firewall); logs to Loki (SudoUnexpected, LogsMissing); `protection` on, rollback in ADR-026
-- **Treatment**: proposed accept (round part 72); owner signs at deployment. **Review 2027-02-15**
+- **Treatment**: accept; built 2026-12-18 and tested (E-210), **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
 - **Proposed update with [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)** (applies when B-108 is built): a second site `admin.ixphat.xyz` gives user `phat`'s shell, which runs playbooks and `tofu apply`, so a stolen `admin` session has impact I5. Proposed rating for `admin`: inherent L3 × I5 = 15, residual L1 × I5 = 5 (likelihood: password plus WebAuthn passkey with TOTP turned off, websocket capped at 15 min, and rbw locked by default, so the rbw master password is still needed for any key; `phat`'s shell start files, tools and PATH are root-owned, so a stolen session cannot plant a wrapper that catches the master at the next unlock). `term` keeps residual 4. Owner signs at build
 
 ### R-061
@@ -752,7 +752,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: the set `anthropic4`/`anthropic6` is a copy of a web page (platform.claude.com/docs/en/api/ip-addresses, 2026-12-18)
 - **Score**: inherent L2 × I2 = 4, residual L2 × I1 = 2 (impact: the failure is closed, Claude Code cannot connect; nothing opens)
 - **Controls**: the page says the addresses "don't change without notice"; acceptance test 3 (CT 121 reaches the API) after each update.yml; quarterly re-read of the page with the register
-- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+- **Treatment**: accept; **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
 
 ### R-062
 **Data leaves CT 121 through DNS queries (CIS 4.4, 9.2; ADR-026)**
@@ -761,7 +761,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: DNS to AdGuard must stay open for name lookups; AdGuard forwards any name
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3 (likelihood: needs a misused agent or a stolen session first; impact: only what `claude` can read, no secrets of other hosts are on CT 121)
 - **Controls**: AdGuard's query log (1 day) shows the names; no other host's secret on CT 121; egress has no other open channel
-- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+- **Treatment**: accept; **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
 
 ### R-063
 **claude.ai login token on CT 121's disk (CIS 3.11, 5.2; ADR-026)**
@@ -770,7 +770,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: the subscription sign-in keeps a long-lived OAuth token in a file (0600); unlike an API key it has no spending cap and speaks for the whole account
 - **Score**: inherent L2 × I4 = 8, residual L1 × I3 = 3 (likelihood: needs root on pve or a shell on CT 121; impact: account misuse until revoked, no homelab secret)
 - **Controls**: CT 121 left out of vzdump, so the token is never on the data disk or off-site; unprivileged CT; claude.ai lets the owner end sessions; alternative (a) API key with a cap is documented in ADR-026
-- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+- **Treatment**: accept; **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
 
 ### R-064
 **Unapproved commit on main from CT 121 (CIS 4.1, 16.1; CSF PR.PS-01; ISO 8.32; ADR-027, R-039)**
@@ -926,3 +926,9 @@ Signed: Phat (owner), 2026-12-11
 R-041 (immich-server's libopenexr CVE-2026-42216/42217, residual L1 × I4 = 4) is extended from 2026-12-21 to 2027-02-15, because the December triage found no Immich image with the fix yet. R-059 (fixable image CVEs past the SLA with no fixed upstream image, in immich-server, immich-machine-learning, Immich Postgres, ezBookkeeping and Vaultwarden, residual L1 × I3 = 3) was added from the B-96 triage ([2026-12-11](vuln-triage/2026-12-11.md), E-186); it includes the starlette KEV CVE-2026-48710 past its 30-day due date. I have reviewed both with their controls and accept their residual risks until the 2027-02-15 review, or earlier when an upstream release fixes them.
 
 Signed: Phat (owner), 2026-12-11
+
+### Addendum 2026-12-19 (web terminal CT 121, R-060–R-063)
+
+R-060 (stolen Authelia session gives a shell in the lab, residual L1 × I4 = 4), R-061 (egress allow-list drifts from Anthropic's published ranges, residual 2), R-062 (data leaves CT 121 through DNS queries, residual 3) and R-063 (claude.ai login token on CT 121's disk, residual 3) were added with [ADR-026](decisions/ADR-026-web-terminal-claude-code.md). CT 121 was built 2026-12-18 and all 21 acceptance tests passed (E-210). I have reviewed the four risks with their controls and accept their residual risks until the 2027-02-15 review. The R-060 update and R-064–R-066 proposed with ADR-027 are not part of this acceptance; they are signed when B-108 is built.
+
+Signed: Phat (owner), 2026-12-19
