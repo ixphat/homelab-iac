@@ -91,6 +91,7 @@ None.
 | B-104: Delete-proof off-site copy (ADR-025, proposed 2026-12-14; start only after the owner… | Open | [cis-ig1-assessment.md:195](cis-ig1-assessment.md?plain=1#L195) |
 | B-105: The pre-push gate (scripts/pre-push-check.sh) runs none of CI's localhost render tests… | Open | [cis-ig1-assessment.md:196](cis-ig1-assessment.md?plain=1#L196) |
 | B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md:197](cis-ig1-assessment.md?plain=1#L197) |
+| B-107: CT 121 web terminal with Claude Code (ADR-026, E-208): code and docs done 2026-12-18;… | Open | [cis-ig1-assessment.md:198](cis-ig1-assessment.md?plain=1#L198) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
