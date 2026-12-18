@@ -84,6 +84,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Proposed: accept (owner to sign) |
 | [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Proposed: accept (owner to sign) |
 | [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Proposed: accept (owner to sign) |
+| [R-064](#r-064) | Unapproved commit on main from CT 121 (stolen `term` session or misused agent; no branch protection) | 15 | 5 | Proposed with ADR-027 (owner to sign at build) |
+| [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Proposed with ADR-027 (owner to sign at build) |
+| [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -740,6 +743,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I5 = 15, residual L1 × I4 = 4 (likelihood: Authelia 2FA, LAN/tailnet only, per-user ban; impact: the shell has no sudo, no key, no rbw, and its egress allows only DNS on .19 and Anthropic's ranges (the Loki relay only for user `alloy`, so the shell cannot forge log lines), so no service, pve or guest SSH; the claude.ai account is the worst exposure)
 - **Controls**: Authelia `two_factor`, group admins; session 5 min idle, 1 h max, and Caddy closes each websocket 1 h after it opens (`stream_timeout`; worst case a shell lives ~2 h after the last login); ttyd input only from Caddy, `--check-origin`, one client; user `claude` without sudo, password locked, no SSH key; output policy drop (roles/firewall); logs to Loki (SudoUnexpected, LogsMissing); `protection` on, rollback in ADR-026
 - **Treatment**: proposed accept (round part 72); owner signs at deployment. **Review 2027-02-15**
+- **Proposed update with [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)** (applies when B-108 is built): a second site `admin.ixphat.xyz` gives user `phat`'s shell, which runs playbooks and `tofu apply`, so a stolen `admin` session has impact I5. Proposed rating for `admin`: inherent L3 × I5 = 15, residual L1 × I5 = 5 (likelihood: password plus WebAuthn passkey with TOTP turned off, websocket capped at 15 min, and rbw locked by default, so the rbw master password is still needed for any key; `phat`'s shell start files, tools and PATH are root-owned, so a stolen session cannot plant a wrapper that catches the master at the next unlock). `term` keeps residual 4. Owner signs at build
 
 ### R-061
 **Egress allow-list of CT 121 drifts from Anthropic's published ranges (CIS 4.4, 12.2; ADR-026)**
@@ -767,6 +771,33 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I4 = 8, residual L1 × I3 = 3 (likelihood: needs root on pve or a shell on CT 121; impact: account misuse until revoked, no homelab secret)
 - **Controls**: CT 121 left out of vzdump, so the token is never on the data disk or off-site; unprivileged CT; claude.ai lets the owner end sessions; alternative (a) API key with a cap is documented in ADR-026
 - **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+
+### R-064
+**Unapproved commit on main from CT 121 (CIS 4.1, 16.1; CSF PR.PS-01; ISO 8.32; ADR-027, R-039)**
+- **Asset**: `main` of this repo, and every host that later runs it
+- **Threat**: someone with a stolen `term` session (R-060), or a misused or prompt-injected Claude Code, commits and pushes to `main` without the owner's OK; the owner later runs a playbook from that `main`
+- **Weakness**: user `claude` on CT 121 holds a GitHub token that may push to `main` (force-push and branch deletion included), and GitHub Free has no branch protection or rulesets for this private repo (checked 2026-12-19, HTTP 403, E-209)
+- **Score**: inherent L3 × I5 = 15, residual L1 × I5 = 5 (likelihood: the agent path is gated by a root-owned Claude Code rule that asks before every `git push`, so only a stolen 2FA session pushes unasked, and that push must then pass the owner's commit check before any host run; impact: code run as root on every host)
+- **Controls**: `git push` set to ask in `/etc/claude-code/managed-settings.json` (root-owned, outranks the user's settings; ADR-027 #4); the owner checks `origin/main` from the last approved commit before every real host run, `merge-base --is-ancestor` catching a rewritten history (ADR-027 #6, `playbook-run` skill from the build round); CM-01 guard (runs only from GitHub's main, CI green); CI on every push; fine-grained PAT for this repo only, no Workflows permission, 90-day expiry; host runs only by `phat`, never by `claude`
+- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
+
+### R-065
+**CT 121 per-user egress drifts (CIS 4.4, 12.2; ADR-027)**
+- **Asset**: the egress control of CT 121 (R-061, R-062)
+- **Threat**: GitHub moves to addresses outside the refreshed set, the refresh timer fails for long, or a per-uid rule is written so that user `claude` gets a path meant for `phat` (tailnet, guest SSH, Vaultwarden)
+- **Weakness**: two users with different reach share one nft table; the GitHub set is copied from GitHub's meta ranges by a timer
+- **Score**: inherent L2 × I3 = 6, residual L2 × I2 = 4 (impact: a stale set fails closed, git cannot reach GitHub; a wrong per-uid rule would widen `claude`'s reach, caught by the tests below)
+- **Controls**: the set is replaced atomically and kept as it was when the fetch fails; the firewall render test asserts the per-uid rules; acceptance tests as `claude` (tailnet, guest SSH, Vaultwarden all blocked) after each change; LogsMissing and the timer's own failure in the journal
+- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
+
+### R-066
+**term.ixphat.xyz becomes the single daily way in (CIS 11.1, 12.1; CSF RC.RP-01; ADR-027)**
+- **Asset**: the owner's ability to fix the lab
+- **Threat**: CT 121, Caddy, Authelia, AdGuard or VM 120 (Vaultwarden, for rbw) is down or broken when it is needed, and the owner has fallen out of practice with the admin PCs
+- **Weakness**: daily work moves into one browser path that depends on several parts of the lab: pve, CT 113 (tailnet to Caddy), Caddy, Authelia, AdGuard, CT 121 and VM 120 (Vaultwarden, for rbw)
+- **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4 (impact: slower recovery, not data loss; both PCs keep working copies)
+- **Controls**: both admin PCs kept with their own keys (ADR-027 #18); quarterly break-glass test alternating between them; Authelia break-glass in [incident response](incident-response.md#authelia-down-or-locked-out-break-glass); pve console and tailnet GUI; paper key sheet tested quarterly; Vaultwarden's backup on both PCs and the USB, with a first off-lab start test planned in B-108
+- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
 
 ### Addendum 2026-11-15
 
