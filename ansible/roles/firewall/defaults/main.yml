@@ -2,3 +2,8 @@
 firewall_lan: 192.168.1.0/24
 # Extra nft input rules for this host (inventory)
 firewall_rules: []
+# Egress (ADR-026): accept renders no output chain; drop allows only lo, replies and firewall_output_rules
+firewall_output_policy: accept
+firewall_output_rules: []
+# ADR-026: named sets for the rules above, name -> {type, flags (optional), elements}
+firewall_sets: {}

@@ -1,0 +1,59 @@
+# ADR-026 render test: /tmp/nftables-render/<host>.conf per guest. From ansible/: ansible-playbook -i localhost, roles/firewall/tests/render.yml
+- name: Add every guest as a local host
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../inventory.yml
+  tasks:
+    - name: Add guests with their group
+      ansible.builtin.add_host:
+        name: "{{ item.1 }}"
+        groups: [render, "{{ item.0 }}"]
+        ansible_host: "{{ all.children[item.0].hosts[item.1].ansible_host }}"
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      loop: "{{ ['containers'] | product(all.children.containers.hosts) + ['vms'] | product(all.children.vms.hosts) }}"
+
+- name: Render nftables.conf per guest
+  hosts: render
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../../../inventory.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: /tmp/nftables-render
+    host_vars: "{{ (all.children.containers.hosts | combine(all.children.vms.hosts))[inventory_hostname] }}"
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+      run_once: true
+
+    - name: Render
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/nftables.conf.j2') }}"
+        dest: "{{ out_dir }}/{{ inventory_hostname }}.conf"
+        mode: "0600"
+      vars:
+        firewall_rules: "{{ host_vars.firewall_rules | default([]) }}"
+        firewall_output_policy: "{{ host_vars.firewall_output_policy | default('accept') }}"
+        firewall_output_rules: "{{ host_vars.firewall_output_rules | default([]) }}"
+        firewall_sets: "{{ host_vars.firewall_sets | default({}) }}"
+        loki_senders: "{{ host_vars.loki_senders | default([]) }}"
+
+- name: Output chain only where set (ADR-026)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    conf: "{{ lookup('ansible.builtin.file', '/tmp/nftables-render/' ~ item) }}"
+  tasks:
+    - name: Hosts without egress rules have no output chain or set
+      ansible.builtin.assert:
+        that: "'chain output' not in conf and 'set ' not in conf"
+        quiet: true
+      loop: "{{ groups['render'] | difference(['terminal']) | map('regex_replace', '$', '.conf') }}"
