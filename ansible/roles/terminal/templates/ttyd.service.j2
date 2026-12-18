@@ -10,6 +10,8 @@ Group={{ terminal_user }}
 WorkingDirectory=/home/{{ terminal_user }}
 Environment=HOME=/home/{{ terminal_user }}
 Environment=TERM=xterm-256color
+# ADR-026: without a UTF-8 locale tmux draws every non-ASCII character as _
+Environment=LANG=C.UTF-8
 # ADR-026: only Caddy reaches this port (nftables input); --check-origin refuses a websocket from another site
 ExecStart=/usr/local/bin/ttyd --port {{ terminal_port }} --writable --check-origin --max-clients 1 --ping-interval 30 \
   /usr/bin/tmux new-session -A -s main
