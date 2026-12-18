@@ -52,6 +52,22 @@ all:
           firewall_rules: # ADR-017: same exposure as Pi-hole had
             - meta l4proto { tcp, udp } th dport 53 ip saddr {{ firewall_lan }} accept
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy (ADR-017)
+        terminal:
+          ansible_host: 192.168.1.21
+          firewall_rules:
+            - tcp dport 7681 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # ttyd, only via Caddy (ADR-026)
+          # ADR-026: egress allow-list; -e terminal_egress_open=true only for a first run (Alloy's key, user alloy), then rerun without it
+          firewall_output_policy: "{{ 'accept' if terminal_egress_open | default(false) | bool else 'drop' }}"
+          firewall_sets: # ADR-026: Anthropic's published inbound ranges (API, claude.ai and console sign-in)
+            anthropic4: { type: ipv4_addr, flags: interval, elements: [160.79.104.0/23, 153.61.224.0/22] }
+            anthropic6: { type: ipv6_addr, flags: interval, elements: ["2607:6bc0::/48"] }
+          firewall_output_rules:
+            - meta l4proto { tcp, udp } th dport 53 ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
+            - tcp dport 443 ip daddr @anthropic4 accept
+            - tcp dport 443 ip6 daddr @anthropic6 accept
+            - meta skuid "_apt" tcp dport { 80, 443 } accept # ADR-026: apt downloads only, not user claude or root
+            - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept # ADR-026: only Alloy may push logs (R-060)
+            - icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept # ADR-026: IPv6 neighbour discovery for anthropic6
     # Log shippers (roles/alloy, ADR-004): add a host here as the B-23 rollout reaches it
     alloy:
       hosts:
@@ -63,6 +79,7 @@ all:
         adguard:
         pve: # host.yml (become), not services.yml
         docker: # B-38(1), deployed with B-33 (E-113)
+        terminal: # ADR-026: shell host, SudoUnexpected and LogsMissing cover it
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:

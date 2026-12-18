@@ -1,0 +1,27 @@
+- name: Ttyd is running
+  ansible.builtin.systemd_service:
+    name: ttyd
+  register: terminal_unit
+  failed_when: terminal_unit.status.ActiveState != 'active'
+
+- name: Ttyd answers  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: http://127.0.0.1:{{ terminal_port }}/
+  register: terminal_ready
+  until: terminal_ready.status == 200
+  retries: 6
+  delay: 5
+  check_mode: false
+
+- name: Deployed binaries are the pinned ones
+  ansible.builtin.command:
+    argv: ["/usr/local/bin/{{ item.bin }}", "{{ item.arg }}"]
+  register: terminal_version
+  changed_when: false
+  check_mode: false
+  failed_when: item.want not in terminal_version.stdout
+  loop:
+    - { bin: ttyd, arg: --version, want: "{{ terminal_ttyd_version }}" }
+    - { bin: claude, arg: --version, want: "{{ terminal_claude_version }}" }
+  loop_control:
+    label: "{{ item.bin }}"

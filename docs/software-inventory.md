@@ -14,12 +14,12 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 25 |
+| checksum | 27 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 11 |
 | digest (commit SHA) | 7 |
-| distro | 22 |
+| distro | 23 |
 | unpinned | 3 |
 | version | 23 |
 | version (label; image updated by GitHub) | 2 |
@@ -67,7 +67,7 @@ Supported: `unknown` unless the repo proves it.
 | docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker | unknown |
 | sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:145` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, monitoring, tailscale | yes: Debian 13 security updates (unattended-upgrades) |
+| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, monitoring, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
@@ -81,8 +81,9 @@ Supported: `unknown` unless the repo proves it.
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:523` | pve | yes: Debian 13 security updates (unattended-upgrades) |
-| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:666` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:43` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:524` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:667` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
 ## pip packages
 
@@ -102,6 +103,8 @@ Supported: `unknown` unless the repo proves it.
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:212` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale | unknown |
+| https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |
+| https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.347.tgz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |
 
 ## Built from source
 

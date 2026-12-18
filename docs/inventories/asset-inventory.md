@@ -13,6 +13,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | CT 119 adguard | 192.168.1.19 | DNS filter for the owner's devices (AdGuard Home, ADR-017; Tailscale global nameserver since B-83) | `terraform/adguard.tf`, `roles/adguard` |
+| CT 121 terminal | 192.168.1.21 | Web terminal with Claude Code (ttyd, tmux), egress allow-list ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)) | `terraform/terminal.tf`, `roles/terminal` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage, Seafile (parallel run, ADR-023) | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
@@ -53,8 +54,10 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | pve | `root@pam` | Built-in admin | GUI only; SSH off | TOTP (E-002), recovery keys offline (E-003) | Main vault (item name unverified) | Built-in, cannot be removed; root SSH off in `ansible/host.yml` |
 | pve | `tofu@pve`, tokens `!expertbook`, `!fedora` | Service (TofuLXC on /, TofuVM on `/vms/<id>`) | API token, one per admin PC (E-055, E-056) | n/a (token) | `homelab-pve-token-expertbook`, `homelab-pve-token-fedora` (`ops`) | `ansible/host.yml` (`tofu_token_ids`); revoke: delete the token in the GUI or `pveum user token remove` |
 | pve | `prometheus@pve!exporter` | Service (PVEAuditor, privsep) | API token | n/a (token) | `vault_pve_exporter_token` | `ansible/host.yml`; revoke as above |
-| CTs 113–118 | `root` | Admin | SSH key (`phat_ssh_keys`) | Key + passphrase | `homelab-ssh-*` (`ops`) | OpenTofu seeds keys, `roles/base` keeps them exclusive; revoke = drop the key, run `services.yml` |
+| CTs 113–121 | `root` | Admin | SSH key (`phat_ssh_keys`) | Key + passphrase | `homelab-ssh-*` (`ops`) | OpenTofu seeds keys, `roles/base` keeps them exclusive; revoke = drop the key, run `services.yml` |
 | CT 117 | `phat` | Admin (passwordless sudo, B-28 phase 1, E-111) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | `roles/base` with `base_sudo_user: true` (`ansible/inventory.yml`); revoke as above, or `userdel -r phat` + `/etc/sudoers.d/90-phat` ([ADR-007](../decisions/ADR-007-ct-sudo-user.md#rollback)) |
+| CT 121 | `claude` | User (no sudo, password locked, no SSH key; R-060) | ttyd at `term.ixphat.xyz` behind Authelia | Authelia 2FA | None of its own | `roles/terminal`; revoke: drop CT 121 or `term` from `caddy_proxies` ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md#rollback)) |
+| claude.ai | Claude Code session on CT 121 | Owner's subscription login (R-063) | OAuth token in `~claude/.claude/.credentials.json` | claude.ai account login | The file, 0600, not in vzdump | `/login` on CT 121; revoke: claude.ai settings or `/logout` |
 | VM 120 | `phat` | Admin (passwordless sudo) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | cloud-init (`terraform/docker.tf`), `roles/base`; revoke as above |
 | Vaultwarden | owner | User | Master password | TOTP (E-004) | Master password on paper (R-030) | Signups off; created via `/admin` |
 | Vaultwarden | `/admin` | Admin | Admin token | None, off by default (E-014, R-023) | `vault_vaultwarden_admin_token` (argon2 hash) | Off unless `-e vaultwarden_admin_enabled=true` for one run (`roles/vaultwarden`) |

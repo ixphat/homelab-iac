@@ -7,7 +7,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | Group | Hosts | Connection |
 |---|---|---|
 | (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
-| `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard | `root` with the admin PCs' SSH keys |
+| `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard, terminal | `root` with the admin PCs' SSH keys |
 | `vms` | docker | `phat`, passwordless sudo |
 | `alloy` | Every guest and pve | Log shipping membership only |
 
@@ -17,6 +17,8 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
+| `firewall_output_policy`, `firewall_output_rules`, `firewall_sets` | terminal | Egress chain and named sets for `roles/firewall`; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)) |
+| `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
 | `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |

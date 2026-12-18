@@ -80,6 +80,10 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
 | [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (signed 2026-12-11, expires 2027-02-15) |
+| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | 15 | 4 | Proposed: accept (owner to sign) |
+| [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Proposed: accept (owner to sign) |
+| [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Proposed: accept (owner to sign) |
+| [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Proposed: accept (owner to sign) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -727,6 +731,42 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: only Caddy reaches the published ports (VM 120 DOCKER-USER); Immich and ezBookkeeping log in through Authelia OIDC with 2FA, Vaultwarden through its own login; immich-machine-learning, Postgres and Valkey publish no port, so only containers of the same compose project reach them (R-044); no Docker socket in a container; images pinned by digest; distro-only findings (apt, dpkg, gnupg) are in tools the containers never run
 - **Treatment**: accept as a vulnerability exception, proposed by the B-96 triage 2026-12-11 (part 51); **signed** by the owner (addendum at the end). **Expires 2027-02-15** (quarterly review); re-checked at the January monthly check
 - **Exit**: bump each image to the first upstream release whose scan clears its rows (Immich after v3.4.2, ezBookkeeping after 2.2.0, Vaultwarden after 1.37.5), then drop the rows; or re-decide at expiry
+
+### R-060
+**Stolen Authelia session gives a shell in the lab (CIS 6.5, 12.2, 13.4; CSF PR.AA-03; ISO 8.5; ADR-026)**
+- **Asset**: CT 121 and, through it, the LAN and the owner's claude.ai account (R-063)
+- **Threat**: someone with the owner's Authelia password and a valid second factor, or a hijacked `authelia_session` cookie, opens `term.ixphat.xyz` and runs commands as user `claude` (or tells Claude Code to)
+- **Weakness**: a browser shell is a new path into the lab that needs only the web login, not an admin PC's SSH key
+- **Score**: inherent L3 × I5 = 15, residual L1 × I4 = 4 (likelihood: Authelia 2FA, LAN/tailnet only, per-user ban; impact: the shell has no sudo, no key, no rbw, and its egress allows only DNS on .19 and Anthropic's ranges (the Loki relay only for user `alloy`, so the shell cannot forge log lines), so no service, pve or guest SSH; the claude.ai account is the worst exposure)
+- **Controls**: Authelia `two_factor`, group admins; session 5 min idle, 1 h max, and Caddy closes each websocket 1 h after it opens (`stream_timeout`; worst case a shell lives ~2 h after the last login); ttyd input only from Caddy, `--check-origin`, one client; user `claude` without sudo, password locked, no SSH key; output policy drop (roles/firewall); logs to Loki (SudoUnexpected, LogsMissing); `protection` on, rollback in ADR-026
+- **Treatment**: proposed accept (round part 72); owner signs at deployment. **Review 2027-02-15**
+
+### R-061
+**Egress allow-list of CT 121 drifts from Anthropic's published ranges (CIS 4.4, 12.2; ADR-026)**
+- **Asset**: availability of the web terminal; the meaning of the egress control
+- **Threat**: Anthropic moves the API or sign-in hosts to other addresses, or adds a host Claude Code needs outside the ranges
+- **Weakness**: the set `anthropic4`/`anthropic6` is a copy of a web page (platform.claude.com/docs/en/api/ip-addresses, 2026-12-18)
+- **Score**: inherent L2 × I2 = 4, residual L2 × I1 = 2 (impact: the failure is closed, Claude Code cannot connect; nothing opens)
+- **Controls**: the page says the addresses "don't change without notice"; acceptance test 3 (CT 121 reaches the API) after each update.yml; quarterly re-read of the page with the register
+- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+
+### R-062
+**Data leaves CT 121 through DNS queries (CIS 4.4, 9.2; ADR-026)**
+- **Asset**: anything user `claude` can read on CT 121 (its home, the session transcripts)
+- **Threat**: a prompt-injected or misused Claude Code, or an attacker with the shell (R-060), encodes data into DNS names that AdGuard forwards to the internet
+- **Weakness**: DNS to AdGuard must stay open for name lookups; AdGuard forwards any name
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3 (likelihood: needs a misused agent or a stolen session first; impact: only what `claude` can read, no secrets of other hosts are on CT 121)
+- **Controls**: AdGuard's query log (1 day) shows the names; no other host's secret on CT 121; egress has no other open channel
+- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
+
+### R-063
+**claude.ai login token on CT 121's disk (CIS 3.11, 5.2; ADR-026)**
+- **Asset**: the owner's claude.ai account (plan quota, chats, projects)
+- **Threat**: someone who reads `~claude/.claude/.credentials.json` (root on pve, root on CT 121, user `claude` via R-060) uses the token from elsewhere
+- **Weakness**: the subscription sign-in keeps a long-lived OAuth token in a file (0600); unlike an API key it has no spending cap and speaks for the whole account
+- **Score**: inherent L2 × I4 = 8, residual L1 × I3 = 3 (likelihood: needs root on pve or a shell on CT 121; impact: account misuse until revoked, no homelab secret)
+- **Controls**: CT 121 left out of vzdump, so the token is never on the data disk or off-site; unprivileged CT; claude.ai lets the owner end sessions; alternative (a) API key with a cap is documented in ADR-026
+- **Treatment**: proposed accept; owner signs at deployment. **Review 2027-02-15**
 
 ### Addendum 2026-11-15
 

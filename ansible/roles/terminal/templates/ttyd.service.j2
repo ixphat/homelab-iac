@@ -1,0 +1,37 @@
+# Managed by Ansible (roles/terminal)
+[Unit]
+Description=Web terminal (ttyd, tmux, Claude Code)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User={{ terminal_user }}
+Group={{ terminal_user }}
+WorkingDirectory=/home/{{ terminal_user }}
+Environment=HOME=/home/{{ terminal_user }}
+Environment=TERM=xterm-256color
+# ADR-026: only Caddy reaches this port (nftables input); --check-origin refuses a websocket from another site
+ExecStart=/usr/local/bin/ttyd --port {{ terminal_port }} --writable --check-origin --max-clients 1 --ping-interval 30 \
+  /usr/bin/tmux new-session -A -s main
+Restart=on-failure
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/{{ terminal_user }}
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -52,6 +52,9 @@
 		reverse_proxy {{ p.backend }} {
 			# Authelia's session cookie (domain-wide) stays between the browser and Authelia
 			header_up Cookie "authelia_session=[^;]*;? ?" ""
+{% if p.stream_timeout is defined %}
+			stream_timeout {{ p.stream_timeout }}
+{% endif %}
 		}
 {% endif %}
 	}

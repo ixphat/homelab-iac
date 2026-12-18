@@ -43,6 +43,12 @@
     - gatus
     - firewall
 
+- name: Web terminal (Claude Code, ADR-026)
+  hosts: terminal
+  roles:
+    - terminal
+    - firewall
+
 - name: Docker VM
   hosts: docker
   roles:

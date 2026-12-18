@@ -295,6 +295,7 @@
         dest: /etc/homelab-software-baseline/
         mode: "0644"
       loop: "{{ groups['all'] | sort }}"
+      when: (playbook_dir ~ '/software-baseline/' ~ item ~ '.txt') is file # ADR-026: a new host has none until its first software-drift write
 
     - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry, nftables drift)
       ansible.builtin.copy:
@@ -325,7 +326,7 @@
           fi
           # A failed list would skip those guests silently, so it alerts instead
           guests=$(pct list) && guests+=$'\n'$(qm list) || msgs+=("homelab-check could not list guests (pct list / qm list failed)")
-          for id in $(awk '$1 ~ /^[0-9]+$/ {print $1}' <<<"${guests:-}"); do
+          for id in $(awk '$1 ~ /^[0-9]+$/ && $1 !~ /^({{ backup_exclude | join('|') }})$/ {print $1}' <<<"${guests:-}"); do
             # missing folder (disk unmounted) = alert, not silent exit
             recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true)
             [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")

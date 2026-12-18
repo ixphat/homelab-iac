@@ -57,3 +57,13 @@
         that: "'chain output' not in conf and 'set ' not in conf"
         quiet: true
       loop: "{{ groups['render'] | difference(['terminal']) | map('regex_replace', '$', '.conf') }}"
+
+    - name: CT 121 drops all egress but the allow-list
+      ansible.builtin.assert:
+        that:
+          - "'type filter hook output priority 0; policy drop;' in conf"
+          - "'tcp dport 443 ip daddr @anthropic4 accept' in conf"
+          - "'th dport 53 ip daddr 192.168.1.19 accept' in conf"
+          - conf is not search('[{][{]|[{][%]')
+        quiet: true
+      loop: [terminal.conf]

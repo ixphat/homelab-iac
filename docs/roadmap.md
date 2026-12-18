@@ -96,7 +96,7 @@ None.
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 | ADR-026: Web terminal with Claude Code on CT 121, egress allow-list in roles/firewall | proposed (round part 72, 2026-12-18); accepted when the owner OKs… | [decisions/ADR-026-web-terminal-claude-code.md:3](decisions/ADR-026-web-terminal-claude-code.md?plain=1#L3) |
 
-32 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+36 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
@@ -106,14 +106,14 @@ None.
 | daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:126](policies/backup-policy.md?plain=1#L126) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:33](policies/vulnerability-management.md?plain=1#L33) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
-| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:34](inventories/asset-inventory.md?plain=1#L34) |
+| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:35](inventories/asset-inventory.md?plain=1#L35) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:57](policies/backup-policy.md?plain=1#L57) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:104](inventories/asset-inventory.md?plain=1#L104) |
-| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:27](inventories/asset-inventory.md?plain=1#L27) |
-| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:86](inventories/asset-inventory.md?plain=1#L86) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:98](inventories/asset-inventory.md?plain=1#L98) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:101](inventories/asset-inventory.md?plain=1#L101) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:107](inventories/asset-inventory.md?plain=1#L107) |
+| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:28](inventories/asset-inventory.md?plain=1#L28) |
+| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:89](inventories/asset-inventory.md?plain=1#L89) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [inventories/data-inventory.md:3](inventories/data-inventory.md?plain=1#L3) |
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:25](log-management.md?plain=1#L25) |

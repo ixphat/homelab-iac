@@ -25,8 +25,10 @@ backup_path: /mnt/data1tb/pve-backup
 # Needs vault_tailscale_oauth_client_id/_secret (read-only OAuth client, created 2026-11-28)
 homelab_check_tailscale_policy: true
 
+# ADR-026: CT 121 holds a claude.ai login token and nothing that is not rebuilt from code
+backup_exclude: [121]
 backup_job_opts: >-
-  --schedule 03:00 --all 1 --storage backup-hdd
+  --schedule 03:00 --all 1 {{ '--exclude ' ~ backup_exclude | join(',') if backup_exclude else '' }} --storage backup-hdd
   --compress zstd --mode snapshot
   --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3
   --script /usr/local/sbin/vzdump-hook
@@ -80,6 +82,7 @@ authelia_forward_auth: true
 
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
+# stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)
 proxy_domain: ixphat.xyz
 caddy_proxies:
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
@@ -112,3 +115,8 @@ caddy_proxies:
     backend: 192.168.1.19:3000
     probe: /login.html # open without login (E-174)
     auth: true
+  - name: term # Web terminal with Claude Code (CT 121, ADR-026), LAN/tailnet only
+    backend: 192.168.1.21:7681
+    probe: /token # ADR-026: tiny static JSON (no credential set); the shell is only on /ws
+    auth: true
+    stream_timeout: 1h # ADR-026: Caddy closes each websocket 1 h after it opens; a reload then needs a valid Authelia session

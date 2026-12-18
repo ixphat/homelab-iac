@@ -1,0 +1,99 @@
+# ADR-026: binaries fetched and hash-checked on the controller, so CT 121 needs no egress to GitHub or npm
+- name: Download folder on the controller
+  ansible.builtin.file:
+    path: "{{ terminal_build }}/claude-{{ terminal_claude_version }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Fetch the pinned ttyd release on the controller
+  ansible.builtin.get_url:
+    url: https://github.com/tsl0922/ttyd/releases/download/{{ terminal_ttyd_version }}/ttyd.x86_64
+    dest: "{{ terminal_build }}/ttyd-{{ terminal_ttyd_version }}"
+    checksum: sha256:{{ terminal_ttyd_sha256 }}
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Fetch the pinned Claude Code package on the controller
+  ansible.builtin.get_url:
+    url: https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-{{ terminal_claude_version }}.tgz
+    dest: "{{ terminal_build }}/claude-code-{{ terminal_claude_version }}.tgz"
+    checksum: sha512:{{ terminal_claude_sha512 }}
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Unpack Claude Code on the controller
+  ansible.builtin.unarchive:
+    src: "{{ terminal_build }}/claude-code-{{ terminal_claude_version }}.tgz"
+    dest: "{{ terminal_build }}/claude-{{ terminal_claude_version }}"
+    remote_src: true
+    include: [package/claude]
+    creates: "{{ terminal_build }}/claude-{{ terminal_claude_version }}/package/claude"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Tmux
+  ansible.builtin.apt:
+    name: tmux
+
+# ADR-026: no sudo, no SSH key, password locked; the only way in is ttyd behind Authelia 2FA
+- name: User {{ terminal_user }}
+  ansible.builtin.user:
+    name: "{{ terminal_user }}"
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+
+- name: Home only for {{ terminal_user }}
+  ansible.builtin.file:
+    path: /home/{{ terminal_user }}
+    state: directory
+    owner: "{{ terminal_user }}"
+    group: "{{ terminal_user }}"
+    mode: "0700"
+
+- name: Binaries, root-owned
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: /usr/local/bin/{{ item.name }}
+    mode: "0755"
+  loop:
+    - { src: "{{ terminal_build }}/ttyd-{{ terminal_ttyd_version }}", name: ttyd }
+    - { src: "{{ terminal_build }}/claude-{{ terminal_claude_version }}/package/claude", name: claude }
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Restart ttyd
+
+- name: Managed settings folder
+  ansible.builtin.file:
+    path: /etc/claude-code
+    state: directory
+    mode: "0755"
+
+- name: Claude Code managed settings
+  ansible.builtin.copy:
+    dest: /etc/claude-code/managed-settings.json
+    mode: "0644"
+    content: "{{ terminal_claude_settings | to_nice_json }}\n"
+
+- name: Service unit for ttyd
+  ansible.builtin.template:
+    src: ttyd.service.j2
+    dest: /etc/systemd/system/ttyd.service
+    mode: "0644"
+  notify: Restart ttyd
+
+- name: Enable ttyd
+  ansible.builtin.systemd_service:
+    name: ttyd
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
