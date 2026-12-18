@@ -14,6 +14,8 @@ Environment=TERM=xterm-256color
 Environment=LANG=C.UTF-8
 # ADR-026: only Caddy reaches this port (nftables input); --check-origin refuses a websocket from another site
 ExecStart=/usr/local/bin/ttyd --port {{ terminal_port }} --writable --check-origin --max-clients 1 --ping-interval 30 \
+  -t "fontFamily={{ terminal_font }}" -t fontSize={{ terminal_font_size }} \
+  -t 'theme={{ terminal_theme | to_json(separators=(",", ":")) }}' \
   /usr/bin/tmux new-session -A -s main
 Restart=on-failure
 NoNewPrivileges=true

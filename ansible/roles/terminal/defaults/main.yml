@@ -10,6 +10,31 @@ terminal_build: "{{ playbook_dir }}/../build/terminal"
 terminal_user: claude
 terminal_port: 7681
 
+# ADR-026: ttyd client options; the browser draws the text, so the font must be installed on the PC
+terminal_font: CaskaydiaCove Nerd Font, Cascadia Code, monospace
+terminal_font_size: 15
+terminal_theme: # ADR-026: Dracula (MIT), xterm.js names
+  background: "#282a36"
+  foreground: "#f8f8f2"
+  cursor: "#f8f8f2"
+  selectionBackground: "#44475a"
+  black: "#21222c"
+  red: "#ff5555"
+  green: "#50fa7b"
+  yellow: "#f1fa8c"
+  blue: "#bd93f9"
+  magenta: "#ff79c6"
+  cyan: "#8be9fd"
+  white: "#f8f8f2"
+  brightBlack: "#6272a4"
+  brightRed: "#ff6e6e"
+  brightGreen: "#69ff94"
+  brightYellow: "#ffffa5"
+  brightBlue: "#d6acff"
+  brightMagenta: "#ff92df"
+  brightCyan: "#a4ffff"
+  brightWhite: "#ffffff"
+
 terminal_claude_settings: # ADR-026: managed settings outrank the user's; updates only via this role, no telemetry, no connectors
   forceLoginMethod: claudeai # ADR-026: subscription sign-in, no API key
   disableClaudeAiConnectors: true
