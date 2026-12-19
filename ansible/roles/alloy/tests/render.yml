@@ -11,6 +11,7 @@
       - ['GET /cb?code=XYZ123&state=abc HTTP/1.1', 0, XYZ123]
       - ['Authorization: Bearer eyJhbGciOi.x-y_z', 1, eyJhbGciOi.x-y_z]
       - ['Authorization: Basic cGhhdDpwdw==', 1, cGhhdDpwdw==]
+      - ['Authorization: Bot fake.discord.token', 1, fake.discord.token]
       - ['PVEAPIToken=tofu@pve!t=1234-abcd "next"', 2, tofu@pve!t=1234-abcd]
   tasks:
     - name: Render

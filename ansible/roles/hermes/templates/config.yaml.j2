@@ -1,0 +1,8 @@
+# ADR-028 A2: seeded once by Ansible (roles/hermes); Hermes owns this file after that. Policy: /etc/hermes/config.yaml
+model:
+  provider: opencode-go
+  default: {{ hermes_model }}
+webapp:
+  enabled: true
+  host: 127.0.0.1
+  port: {{ hermes_webapp_port }}

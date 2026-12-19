@@ -141,9 +141,11 @@
   notify: Restart systemd-resolved
 
 # Nightly app backups (SQLite online backup); apps add a timer via tasks_from: timer
+# ADR-028: the four tasks below only on hosts with docker_apps; VM 122 gets no healthchecks key
 - name: Install sqlite3 for online backups, curl for healthchecks.io pings
   ansible.builtin.apt:
     name: [sqlite3, curl]
+  when: docker_apps is defined
 
 # Ping base URL for timer.yml jobs (root only: anyone with it could fake a ping)
 - name: Healthchecks.io ping URL
@@ -152,6 +154,7 @@
     content: "HC_PING=https://hc-ping.com/{{ vault_healthchecks_ping_key }}\n"
     mode: "0600"
   no_log: true
+  when: docker_apps is defined
 
 - name: Backup root (Syncthing reads it via its group)
   ansible.builtin.file:
@@ -159,9 +162,11 @@
     state: directory
     group: "{{ backup_gid }}"
     mode: "0750"
+  when: docker_apps is defined
 
 - name: Install app-backup script
   ansible.builtin.template:
     src: app-backup.sh.j2
     dest: /usr/local/sbin/app-backup
     mode: "0700"
+  when: docker_apps is defined

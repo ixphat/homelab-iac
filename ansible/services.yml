@@ -63,6 +63,29 @@
         name: "{{ item }}"
       loop: "{{ docker_apps }}"
 
+# ADR-028: Alloy before the firewall (nft resolves skuid "alloy" at load), its log file before Alloy's ACL
+- name: Hermes Agent VM, base (ADR-028)
+  hosts: hermes
+  roles:
+    - docker
+    - node_exporter
+  tasks:
+    - name: Hermes folders and log file
+      ansible.builtin.include_role:
+        name: hermes
+        tasks_from: data
+
+    - name: Log shipping before the egress drop
+      ansible.builtin.include_role:
+        name: alloy
+
+# ADR-028 #9: container starts only once egress is filtered
+- name: Hermes Agent (ADR-028)
+  hosts: hermes
+  roles:
+    - firewall
+    - hermes
+
 # After the hosts' own plays; reads Loki's cert from CT 116 (B-23 stage 2)
 - name: Log shipping (Alloy)
   hosts: alloy:!pve # pve: host.yml (become)

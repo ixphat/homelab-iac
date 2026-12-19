@@ -41,3 +41,4 @@
     name: prometheus-node-exporter
     state: started
     enabled: true
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-028: first --check on a new host, package not installed yet

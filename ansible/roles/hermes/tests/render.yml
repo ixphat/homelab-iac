@@ -1,0 +1,64 @@
+# ADR-028 render test, no host or vault needed. From ansible/: ansible-playbook -i localhost, roles/hermes/tests/render.yml
+- name: Render and check the Hermes files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../defaults/main.yml
+  vars:
+    vault_hermes_discord_allowed_user_id: '100000000000000001'
+    vault_hermes_discord_channel_id: '100000000000000002'
+    tpl: "{{ playbook_dir }}/../templates/"
+    compose: "{{ lookup('ansible.builtin.template', tpl ~ 'compose.yml.j2') | from_yaml }}"
+    managed: "{{ lookup('ansible.builtin.template', tpl ~ 'managed-config.yaml.j2') | from_yaml }}"
+    managed_env: "{{ lookup('ansible.builtin.template', tpl ~ 'managed.env.j2') }}"
+    seed: "{{ lookup('ansible.builtin.template', tpl ~ 'config.yaml.j2') | from_yaml }}"
+    svc: "{{ compose.services.hermes }}"
+  tasks:
+    - name: "Container is the pinned image, host network, all caps dropped but s6's, no Docker socket (ADR-028 #3-#5)"
+      ansible.builtin.assert:
+        that:
+          - svc.image == hermes_image and '@sha256:' in svc.image
+          - svc.network_mode == 'host'
+          - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID']
+          - svc.security_opt == ['no-new-privileges:true']
+          - svc.volumes == ['./data:/opt/data', './managed:/etc/hermes:ro']
+          - "'docker.sock' not in (svc | to_json)"
+          - svc.ports is not defined and svc.privileged is not defined
+          - svc.environment.HERMES_UID == hermes_uid | string
+
+    - name: "Managed scope pins approvals, provider, loopback Webapp and telemetry (ADR-028 #7-#15 and addendum)"
+      ansible.builtin.assert:
+        that:
+          - managed.approvals.mode == 'manual'
+          - managed.approvals | dict2items | selectattr('key', 'search', '_mode$') | map(attribute='value') | unique == ['deny']
+          - managed.approvals.deny == ['git push*', 'gh *', '*api.github.com*']
+          - managed.command_allowlist == []
+          - managed.model.provider == 'opencode-go'
+          - managed.terminal.backend == 'local'
+          - managed.terminal.env_passthrough == ['HOMELAB_REPO_PAT']
+          - managed.unauthorized_dm_behavior == 'ignore'
+          - managed.webapp.host == '127.0.0.1' and managed.webapp.public_url == ''
+          - managed.updates.check == false
+          - not managed.telemetry.shared_metrics.enabled and not managed.telemetry.shared_metrics.send
+
+    - name: Discord allow-list is the one user ID and one channel, no bots, no allow-all
+      ansible.builtin.assert:
+        that:
+          - "'DISCORD_ALLOWED_USERS=100000000000000001\n' in managed_env"
+          - "'DISCORD_ALLOWED_CHANNELS=100000000000000002\n' in managed_env"
+          - "'DISCORD_ALLOW_BOTS=none\n' in managed_env"
+          - "'DISCORD_ALLOW_ALL_USERS=false\n' in managed_env and 'GATEWAY_ALLOW_ALL_USERS=false\n' in managed_env"
+
+    - name: Seed config matches the managed scope and the Webapp port
+      ansible.builtin.assert:
+        that:
+          - seed.model.provider == managed.model.provider
+          - seed.webapp.enabled and seed.webapp.host == '127.0.0.1' and seed.webapp.port == hermes_webapp_port
+
+    - name: "Alloy ships agent.log from the host path Hermes writes to; nft accepts the agent's UID (ADR-028 #5, #17)"
+      ansible.builtin.assert:
+        that:
+          - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/data/logs/agent.log']
+          - inv.vms.hosts.hermes.firewall_output_rules | select('search', 'meta skuid ' ~ hermes_uid ~ ' accept') | list | length == 1
+      vars:
+        inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"

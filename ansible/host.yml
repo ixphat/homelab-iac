@@ -414,7 +414,7 @@
             {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
             {% set run = 'pct exec ' ~ vmid ~ ' --' if h in groups['containers'] else 'vm_exec ' ~ vmid %}
             {% set run = 'runuser -u ' ~ hostvars[h]['ansible_user'] ~ ' --' if h == 'pve' else run %}
-            drift {{ h }} {{ 'yes' if hostvars[h]['docker_apps'] is defined else 'no' }} {{ run }}
+            drift {{ h }} {{ 'yes' if hostvars[h]['docker_apps'] is defined or h == 'hermes' else 'no' }} {{ run }}
             {% endfor %}
             echo "software drift (B-98): ${drift_hosts} hosts checked, ${drift_bad} differ from the baseline"
           fi

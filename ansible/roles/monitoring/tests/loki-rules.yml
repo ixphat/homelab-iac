@@ -59,6 +59,18 @@
       - [pve, "phat : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/true", true]
       - [docker, "pam_unix(sudo:auth): authentication failure; logname=phat uid=1000 euid=0 tty=/dev/pts/0 ruser=phat rhost=  user=phat", true]
       - [pve, "pam_unix(sudo:session): session opened for user root(uid=0) by phat(uid=1000)", false]
+    hermes_unauth: # ADR-028: both v1.0.7 line forms (agent.log adds a timestamp prefix), Discord user ID or '' = no count
+      - - >-
+          2026-12-21 10:00:00,123 WARNING gateway.run: Unauthorized user (ignored):
+          Dropped a message from unrecognized discord user Ursula (284102345871466496). If
+        - '284102345871466496'
+      - ["Unauthorized user (ignored): Dropped a message from unrecognized discord user 198765432109876543. If that is you", "198765432109876543"]
+      - ["Unauthorized user: 1234567890123456789 on discord", "1234567890123456789"]
+      - ["Unauthorized user (ignored): Dropped a message from unrecognized discord user 99999999999999999999 (284102345871466497). If", "284102345871466497"]
+      - ["Failed to deliver unauthorized-DM decline on discord", ""]
+    nft_drop: # ADR-028: kernel log line, destination the rule must extract
+      - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=192.168.1.20 LEN=60 TOS=0x00 PROTO=TCP SPT=40000 DPT=443 UID=10000", "192.168.1.20"]
+      - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=169.254.169.254 LEN=60 PROTO=TCP SPT=40000 DPT=80 UID=0", "169.254.169.254"]
   tasks:
     - name: Render
       ansible.builtin.set_fact:
@@ -71,7 +83,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Eight alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Ten alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
@@ -79,7 +91,8 @@
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
-            == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+            == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
+                'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -201,3 +214,19 @@
         user: "{{ item[1] | regex_search(re.sudo_user, '\\g<sudo_user>') | default([''], true) | first }}"
         unexpected: "{{ 'COMMAND=' in item[1] and user not in monitoring_loki_sudo_allowed.get(item[0], []) }}"
       loop: "{{ sudo }}"
+
+    - name: Hermes refusals give the Discord user ID (ADR-028)
+      ansible.builtin.assert:
+        that: (item[0] | regex_search(re.hermes_unauth, '\g<user>') or ['']) == [item[1]]
+      loop: "{{ hermes_unauth }}"
+
+    - name: LAN drops give the destination (ADR-028)
+      ansible.builtin.assert:
+        that: item[0] | regex_search(re.nft_dst, '\g<dst>') == [item[1]]
+      loop: "{{ nft_drop }}"
+
+    - name: The drop prefix in the rule is the one the firewall logs (ADR-028)
+      ansible.builtin.assert:
+        that:
+          - "'|= \"nft-lan-drop \"' in monitoring_test_rules"
+          - (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') is search('log prefix "nft-lan-drop "'))

@@ -68,7 +68,7 @@ tofu_node_privs:
 tofu_vm_privs:
   - VM.Config.Cloudinit
   - VM.Config.HWType
-tofu_vm_ids: [120]
+tofu_vm_ids: [120, 122]
 # One API token per admin PC, named after it, revocable on its own (ADR-002). Ansible never deletes tokens: remove old ones by hand
 tofu_token_ids: [expertbook, fedora]
 

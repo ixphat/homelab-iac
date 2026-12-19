@@ -146,7 +146,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\"\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|NOT in sudoers|authentication failure` [5m])) > 0)\n",
+          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\"\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  | host != \"hermes\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|NOT in sudoers|authentication failure` [5m])) > 0)\n",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -336,7 +336,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\nor absent_over_time({host=\"hermes\"}[45m])\n",
           "legendFormat": "{{host}}",
           "queryType": "instant",
           "refId": "A"
@@ -462,7 +462,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
+          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"hermes\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
           "legendFormat": "{{host}}",
           "queryType": "instant",
           "refId": "A"
@@ -631,6 +631,132 @@
       }
     },
     {
+      "id": 19,
+      "type": "stat",
+      "title": "HermesUnauthorizedUser now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no stranger wrote to the Hermes bot in the last 5 min; a Discord user ID = refused, an alert is going to Discord (ADR-028).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized user\" | regexp `Unauthorized user(?: \\(ignored\\))?: (?:.*?unrecognized \\S+ user (?:.*\\()?)?(?P<user>[0-9]{17,20})(?:\\)?\\. If| on )` | user != \"\" [5m])) > 0\n",
+          "legendFormat": "{{user}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "HermesLanDrop now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = VM 122 sent nothing to an internal range in the last 5 min; an address = dropped by nft, an alert is going to Discord (ADR-028).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (dst) (count_over_time({host=\"hermes\"} |= \"nft-lan-drop \" | regexp ` DST=(?P<dst>\\S+) ` [5m])) > 0\n",
+          "legendFormat": "{{dst}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
       "id": 6,
       "type": "timeseries",
       "title": "Caddy requests by status",
@@ -641,7 +767,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 16,
         "w": 8,
         "h": 7
       },
@@ -684,7 +810,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 12,
+        "y": 16,
         "w": 8,
         "h": 7
       },
@@ -727,7 +853,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 12,
+        "y": 16,
         "w": 8,
         "h": 7
       },
@@ -770,7 +896,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 23,
         "w": 12,
         "h": 7
       },
@@ -813,7 +939,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 19,
+        "y": 23,
         "w": 12,
         "h": 7
       },
@@ -879,7 +1005,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 30,
         "w": 6,
         "h": 7
       },
@@ -925,14 +1051,14 @@
       "id": 12,
       "type": "table",
       "title": "sudo commands by host and user",
-      "description": "Who ran sudo where, in the selected period. Expected: phat on pve, docker and gatus (Ansible become).",
+      "description": "Who ran sudo where, in the selected period. Expected: phat on pve, docker, gatus and hermes (Ansible become).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
       },
       "gridPos": {
         "x": 6,
-        "y": 26,
+        "y": 30,
         "w": 6,
         "h": 7
       },
@@ -985,7 +1111,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 26,
+        "y": 30,
         "w": 6,
         "h": 7
       },
@@ -1038,7 +1164,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 26,
+        "y": 30,
         "w": 6,
         "h": 7
       },

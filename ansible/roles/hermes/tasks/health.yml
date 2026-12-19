@@ -1,0 +1,30 @@
+- name: Docker, guest agent and firewall are running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: hermes_units
+  failed_when: hermes_units.status.ActiveState != 'active'
+  loop: [docker, qemu-guest-agent, nftables]
+  check_mode: false
+
+# ADR-028 #5: host network, dropped caps, no Docker socket
+- name: Container runs as deployed
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - -f
+      - "{% raw %}{{.State.Running}} {{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{range .Mounts}}{{.Destination}} {{end}}{% endraw %}"
+      - hermes
+  register: hermes_inspect
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    not hermes_inspect.stdout.startswith('true host [ALL]')
+    or 'docker.sock' in hermes_inspect.stdout
+
+# ADR-028 #17: Hermes may reset the log folder's mode; then LogsMissing stays quiet (journal) but agent.log stops reaching Loki
+- name: User alloy can read agent.log
+  ansible.builtin.command:
+    argv: [runuser, -u, alloy, --, test, -r, "{{ hermes_dir }}/data/logs/agent.log"]
+  changed_when: false
+  check_mode: false

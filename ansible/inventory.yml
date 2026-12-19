@@ -80,6 +80,9 @@ all:
         pve: # host.yml (become), not services.yml
         docker: # B-38(1), deployed with B-33 (E-113)
         terminal: # ADR-026: shell host, SudoUnexpected and LogsMissing cover it
+        hermes: # ADR-028 #17; its own play installs Alloy first: nft needs user alloy
+          alloy_files:
+            - { path: /opt/hermes/data/logs/agent.log, job: hermes } # ADR-028 A6: INFO+, holds errors.log and gateway.log lines too
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
@@ -102,3 +105,29 @@ all:
           immich_instances:
             - { name: family, port: 2283, uid: 1101 }
             - { name: camellia, port: 2284, uid: 1102 }
+        hermes:
+          ansible_host: 192.168.1.22
+          firewall_rules:
+            - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # ADR-028 #10: node_exporter, only Prometheus
+          # ADR-028 #9: every internal range dropped and logged for every UID; open internet only for the agent (UID 10000)
+          firewall_output_policy: drop
+          firewall_sets:
+            internal4:
+              type: ipv4_addr
+              flags: interval
+              elements: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
+            internal6: { type: ipv6_addr, flags: interval, elements: ["fc00::/7", "fe80::/10", "ff00::/8"] }
+          firewall_output_rules:
+            - meta l4proto { tcp, udp } th dport { 53, 853 } ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
+            - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept
+            - meta l4proto { tcp, udp } th dport { 53, 853 } limit rate 6/minute log prefix "nft-dns-drop " drop
+            - meta l4proto { tcp, udp } th dport { 53, 853 } drop
+            - ip daddr @internal4 limit rate 6/minute log prefix "nft-lan-drop " flags skuid
+            - ip daddr @internal4 drop
+            - ip6 daddr @internal6 limit rate 6/minute log prefix "nft-lan-drop " flags skuid
+            - ip6 daddr @internal6 drop
+            - meta skuid 10000 accept # ADR-028 #5: the agent (hermes_uid)
+            - meta skuid 0 tcp dport { 80, 443 } accept # ADR-028 #9: image pulls, apt
+            - meta skuid "_apt" tcp dport { 80, 443 } accept
+            - meta skuid "systemd-timesync" udp dport 123 accept
+            - limit rate 6/minute log prefix "nft-out-drop "

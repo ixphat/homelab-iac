@@ -1,0 +1,28 @@
+# Managed by Ansible (roles/hermes, ADR-028). Hermes managed scope: these keys win over /opt/data/config.yaml
+model:
+  provider: opencode-go # ADR-028 #13
+approvals: # ADR-028 #11
+  mode: manual
+  cron_mode: deny
+  single_query_mode: deny
+  unattended_mode: deny
+  deny:
+    - "git push*"
+    - "gh *"
+    - "*api.github.com*"
+command_allowlist: [] # ADR-028 #11: "always" approvals saved by the agent never apply
+tool_loop_guardrails:
+  non_interactive_hard_stop_enabled: true
+terminal:
+  backend: local # ADR-028 #4
+  env_passthrough: [HOMELAB_REPO_PAT] # ADR-028 #12: read-only PAT, on purpose
+unauthorized_dm_behavior: ignore # ADR-028 #7: no pairing code for strangers
+webapp:
+  host: 127.0.0.1 # ADR-028 #8
+  public_url: ""
+updates:
+  check: false # ADR-028 #15
+telemetry:
+  shared_metrics:
+    enabled: false
+    send: false

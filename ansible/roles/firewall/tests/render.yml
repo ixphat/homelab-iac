@@ -56,7 +56,7 @@
       ansible.builtin.assert:
         that: "'chain output' not in conf and 'set ' not in conf"
         quiet: true
-      loop: "{{ groups['render'] | difference(['terminal']) | map('regex_replace', '$', '.conf') }}"
+      loop: "{{ groups['render'] | difference(['terminal', 'hermes']) | map('regex_replace', '$', '.conf') }}"
 
     - name: CT 121 drops all egress but the allow-list
       ansible.builtin.assert:
@@ -67,3 +67,24 @@
           - conf is not search('[{][{]|[{][%]')
         quiet: true
       loop: [terminal.conf]
+
+    # ADR-028 #9: order matters, nft stops at the first accept or drop
+    - name: VM 122 drops and logs every internal range for every UID, before the agent's open internet
+      ansible.builtin.assert:
+        that:
+          - "'type filter hook output priority 0; policy drop;' in conf"
+          - conf.index('th dport { 53, 853 } ip daddr 192.168.1.19 accept') < conf.index('th dport { 53, 853 } drop')
+          - conf.index('meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept') < conf.index('ip daddr @internal4 drop')
+          - conf.index('th dport { 53, 853 } drop') < conf.index('meta skuid 10000 accept')
+          - conf.index('ip daddr @internal4 drop') < conf.index('meta skuid 10000 accept')
+          - conf.index('ip6 daddr @internal6 drop') < conf.index('meta skuid 10000 accept')
+          - conf.count('log prefix "nft-lan-drop "') == 2
+          - "'100.64.0.0/10' in conf and '169.254.0.0/16' in conf and 'fc00::/7' in conf and '192.168.0.0/16' in conf"
+          - "'224.0.0.0/4' in conf and '240.0.0.0/4' in conf and 'ff00::/8' in conf" # ADR-028 #9: multicast and broadcast stay on the VM too
+          - conf.count('log prefix "nft-lan-drop " flags skuid') == 2
+          - "'meta skuid 0 tcp dport { 80, 443 } accept' in conf"
+          - "'meta skuid \"systemd-timesync\" udp dport 123 accept' in conf"
+          - conf | regex_findall('skuid 10000') | length == 1 # ADR-028 #9: no per-host list, the Discord gateway is outbound 443
+          - conf is not search('[{][{]|[{][%]')
+        quiet: true
+      loop: [hermes.conf]

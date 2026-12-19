@@ -23,7 +23,7 @@ scrape_configs:
   # node_exporter: only this LXC may scrape (systemd IPAddressAllow on each host)
   - job_name: node
     static_configs:
-{% for host in ['pve', 'docker'] %}
+{% for host in ['pve', 'docker', 'hermes'] %}
       - targets: ["{{ pve_lan_ip if host == 'pve' else hostvars[host]['ansible_host'] }}:9100"]
         labels: { instance: {{ host }} }
 {% endfor %}

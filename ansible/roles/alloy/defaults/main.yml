@@ -18,5 +18,5 @@ alloy_drop: []
 # tests/render.yml proves group 1 is exactly the secret
 alloy_redact:
   - '(?i)[?&](?:key|token|access_token|id_token|code|state|password|secret|api_key)=([^&\s"]+)'
-  - '\b(?:Bearer|Basic) ([A-Za-z0-9._~+/=-]+)'
+  - '\b(?:Bearer|Basic|Bot) ([A-Za-z0-9._~+/=-]+)' # ADR-028: Bot = Discord's token scheme
   - 'PVEAPIToken=([^\s"]+)'

@@ -162,7 +162,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\"\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|NOT in sudoers|authentication failure` [5m])) > 0)\n",
+          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\"\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  | host != \"hermes\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|NOT in sudoers|authentication failure` [5m])) > 0)\n",
           "legendFormat": "SudoUnexpected",
           "queryType": "instant",
           "refId": "B"
@@ -182,7 +182,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\nor absent_over_time({host=\"hermes\"}[45m])\n",
           "legendFormat": "LogsMissing",
           "queryType": "instant",
           "refId": "D"
@@ -202,7 +202,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
+          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"hermes\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
           "legendFormat": "SecurityUpdateMissing",
           "queryType": "instant",
           "refId": "F"
@@ -226,6 +226,26 @@
           "legendFormat": "AutheliaLoginFailed",
           "queryType": "instant",
           "refId": "H"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized user\" | regexp `Unauthorized user(?: \\(ignored\\))?: (?:.*?unrecognized \\S+ user (?:.*\\()?)?(?P<user>[0-9]{17,20})(?:\\)?\\. If| on )` | user != \"\" [5m])) > 0\n",
+          "legendFormat": "HermesUnauthorizedUser",
+          "queryType": "instant",
+          "refId": "I"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (dst) (count_over_time({host=\"hermes\"} |= \"nft-lan-drop \" | regexp ` DST=(?P<dst>\\S+) ` [5m])) > 0\n",
+          "legendFormat": "HermesLanDrop",
+          "queryType": "instant",
+          "refId": "J"
         }
       ],
       "fieldConfig": {

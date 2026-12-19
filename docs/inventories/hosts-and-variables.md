@@ -8,7 +8,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
 | `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard, terminal | `root` with the admin PCs' SSH keys |
-| `vms` | docker | `phat`, passwordless sudo |
+| `vms` | docker, hermes | `phat`, passwordless sudo |
 | `alloy` | Every guest and pve | Log shipping membership only |
 
 ## Host variables
@@ -17,12 +17,12 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
-| `firewall_output_policy`, `firewall_output_rules`, `firewall_sets` | terminal | Egress chain and named sets for `roles/firewall`; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)) |
+| `firewall_output_policy`, `firewall_output_rules`, `firewall_sets` | terminal, hermes | Egress chain and named sets for `roles/firewall`; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
 | `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |
-| `alloy_files` | pve | Log files shipped besides the journal (pveproxy access log) |
+| `alloy_files` | pve, hermes | Log files shipped besides the journal (pveproxy access log; Hermes `agent.log`, ADR-028) |
 | `docker_apps` | docker | Compose app roles to apply, in order |
 | `backup_dir`, `backup_keep`, `backup_gid` | docker | App backup folder, days kept on the VM, group that Syncthing reads with |
 | `docker_lan_ports` | docker | Published ports open to the LAN (Syncthing 22000); all others are Caddy-only |

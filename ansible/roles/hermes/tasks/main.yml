@@ -1,0 +1,81 @@
+- name: Secrets, the owner's Discord user ID and the bot's channel are set
+  ansible.builtin.assert:
+    that:
+      - vault_hermes_discord_bot_token | default('') | length >= 50
+      - vault_hermes_discord_allowed_user_id | default('') is match('^[0-9]{17,20}$')
+      - vault_hermes_discord_channel_id | default('') is match('^[0-9]{17,20}$')
+      - vault_hermes_opencode_go_api_key | default('') | length >= 20
+      - vault_hermes_github_pat | default('') is match('^github_pat_')
+    fail_msg: Set the vault_hermes_* entries in vault.yml (the five keys asserted in this task)
+  no_log: true
+
+- name: Folders and log file
+  ansible.builtin.include_tasks: data.yml
+
+# ADR-028 #17: Alloy's own ACL covers logs/ and agent.log (alloy_files); it also needs to pass through data/
+- name: User alloy may pass through the data folder
+  ansible.posix.acl:
+    path: "{{ hermes_dir }}/data"
+    entity: alloy
+    etype: user
+    permissions: x
+    state: present
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-028: first --check, user alloy not there yet
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ hermes_dir }}/compose.yml"
+    mode: "0644"
+  notify: Restart hermes
+
+# ADR-028 #7, #11: root-owned, mounted read-only at /etc/hermes; these keys win over the agent's own files
+- name: Managed config (policy the agent cannot edit)
+  ansible.builtin.template:
+    src: managed-config.yaml.j2
+    dest: "{{ hermes_dir }}/managed/config.yaml"
+    mode: "0644"
+  notify: Restart hermes
+
+- name: Managed env (Discord allow-list)
+  ansible.builtin.template:
+    src: managed.env.j2
+    dest: "{{ hermes_dir }}/managed/.env"
+    mode: "0644"
+  diff: false
+  notify: Restart hermes
+
+# ADR-028 #12: Hermes adds its own lines (API_SERVER_KEY), so one line per key, never the whole file
+- name: Agent secrets in its .env
+  ansible.builtin.lineinfile:
+    path: "{{ hermes_dir }}/data/.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: "{{ hermes_uid }}"
+    group: "{{ hermes_uid }}"
+    mode: "0600"
+  loop:
+    - { key: DISCORD_BOT_TOKEN, value: "{{ vault_hermes_discord_bot_token }}" }
+    - { key: OPENCODE_GO_API_KEY, value: "{{ vault_hermes_opencode_go_api_key }}" }
+    - { key: HOMELAB_REPO_PAT, value: "{{ vault_hermes_github_pat }}" } # ADR-028 #12; GITHUB_TOKEN is never passed to the terminal
+  no_log: true
+  diff: false
+  notify: Restart hermes
+
+# ADR-028 A2: seed only, Hermes rewrites its own config.yaml (migrations, /model)
+- name: First config.yaml
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: "{{ hermes_dir }}/data/config.yaml"
+    owner: "{{ hermes_uid }}"
+    group: "{{ hermes_uid }}"
+    mode: "0640"
+    force: false
+
+- name: Start Hermes
+  community.docker.docker_compose_v2:
+    project_src: "{{ hermes_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new daemon.json defaults (B-38, A-31)
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-028: files aren't really written in --check

@@ -25,7 +25,7 @@
       register: drift_ctr
       changed_when: false
       check_mode: false
-      when: docker_apps is defined
+      when: docker_apps is defined or inventory_hostname == 'hermes' # ADR-028: Docker without compose apps
 
     - name: Build the current list
       ansible.builtin.set_fact:

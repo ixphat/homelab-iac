@@ -1,0 +1,17 @@
+# Managed by Ansible (roles/hermes, ADR-028)
+services:
+  hermes:
+    image: {{ hermes_image }}
+    container_name: hermes
+    restart: unless-stopped
+    network_mode: host # ADR-028 #5: the agent is host UID {{ hermes_uid }}, so nft matches it
+    cap_drop: [ALL]
+    cap_add: {{ hermes_cap_add | to_json }}
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HERMES_UID: "{{ hermes_uid }}"
+      HERMES_GID: "{{ hermes_uid }}"
+    volumes:
+      - ./data:/opt/data
+      - ./managed:/etc/hermes:ro
+    command: [gateway, run]
