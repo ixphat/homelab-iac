@@ -97,6 +97,7 @@ None.
 | B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md:197](cis-ig1-assessment.md?plain=1#L197) |
 | B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
 | B-109: Hermes Agent on VM 122 as the owner's personal assistant (ADR-028, proposed 2026-12-19):… | Open | [cis-ig1-assessment.md:200](cis-ig1-assessment.md?plain=1#L200) |
+| B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md:201](cis-ig1-assessment.md?plain=1#L201) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
@@ -113,14 +114,14 @@ None.
 | daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:126](policies/backup-policy.md?plain=1#L126) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:33](policies/vulnerability-management.md?plain=1#L33) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
-| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:35](inventories/asset-inventory.md?plain=1#L35) |
+| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:36](inventories/asset-inventory.md?plain=1#L36) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:57](policies/backup-policy.md?plain=1#L57) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:101](inventories/asset-inventory.md?plain=1#L101) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:107](inventories/asset-inventory.md?plain=1#L107) |
-| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:28](inventories/asset-inventory.md?plain=1#L28) |
-| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:89](inventories/asset-inventory.md?plain=1#L89) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:107](inventories/asset-inventory.md?plain=1#L107) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:113](inventories/asset-inventory.md?plain=1#L113) |
+| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:29](inventories/asset-inventory.md?plain=1#L29) |
+| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:95](inventories/asset-inventory.md?plain=1#L95) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [inventories/data-inventory.md:3](inventories/data-inventory.md?plain=1#L3) |
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:25](log-management.md?plain=1#L25) |
