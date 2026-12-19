@@ -87,6 +87,11 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-064](#r-064) | Unapproved commit on main from CT 121 (stolen `term` session or misused agent; no branch protection) | 15 | 5 | Proposed with ADR-027 (owner to sign at build) |
 | [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Proposed with ADR-027 (owner to sign at build) |
 | [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
+| [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
+| [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Proposed with ADR-028 (owner to sign at build) |
+| [R-069](#r-069) | Read-only GitHub token on VM 122 leaks the repo | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
+| [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 3 | Proposed with ADR-028 (owner to sign at build) |
+| [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -799,6 +804,53 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: both admin PCs kept with their own keys (ADR-027 #18); quarterly break-glass test alternating between them; Authelia break-glass in [incident response](incident-response.md#authelia-down-or-locked-out-break-glass); pve console and tailnet GUI; paper key sheet tested quarterly; Vaultwarden's backup on both PCs and the USB, with a first off-lab start test planned in B-108
 - **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
 
+### R-067
+**Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (CIS 4.4, 13.4; CSF PR.IR-01; ADR-028)**
+- **Asset**: VM 122 and what it holds: the OpenCode Go key, the Discord bot token, the read-only PAT, the agent's memory and drafts; and the lab behind it
+- **Threat**: a web page, search result or file the agent reads carries instructions that the model follows: it runs commands, sends its keys or memory to an outside host, or tries to reach lab hosts
+- **Weakness**: the agent has a shell inside its container and open egress to the public internet; upstream says only the operating system is a boundary, and the approval gate is a pattern check
+- **Score**: inherent L4 × I4 = 16, residual L2 × I2 = 4 (likelihood: every dangerous command waits for the owner and routines never run one; impact: the container has no lab credential and every internal range is dropped, so the loss is limited to the three tokens, which can be revoked, and the agent's memory)
+- **Controls**: whole-process container, no Docker socket, `cap_drop: ALL`, `no-new-privileges` (ADR-028 #3–#5); VM boundary; nft drop of the LAN, tailnet and every private range for every UID, logged and alerted (#9, #17); plain DNS only to AdGuard (#9); `approvals.mode: manual`, cron/unattended/single-query `deny` (#11); built-in SSRF guard (#14); no third-party skills or plugins (#16); only three revocable secrets on the VM
+- **Gap**: data the agent can read (memory, drafts, the repo through the PAT) can still be sent to any public host
+- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+
+### R-068
+**Discord account takeover gives control of the Hermes bot (CIS 5.2, 6.5; CSF PR.AA-03; ADR-028)**
+- **Asset**: the Hermes bot and everything it can do and read (R-067)
+- **Threat**: someone takes over the owner's Discord account (phishing, session theft) or the bot token, and gives the bot orders, approves its dangerous commands, or reads its answers
+- **Weakness**: the only check on who commands the bot is the Discord user ID in `DISCORD_ALLOWED_USERS`; an approval in the chat is as strong as the Discord login
+- **Score**: inherent L3 × I4 = 12, residual L1 × I4 = 4 (likelihood: Discord 2FA and a private server with only the owner and the bot; impact stays I4, higher than R-067's I2: the attacker can approve dangerous commands, so R-067's approval control is gone and only the isolation holds, and the attacker also reads everything the owner ever told the bot)
+- **Controls**: one allowed user ID and one allowed channel, other bots ignored, strangers' DMs ignored and logged, alert on "Unauthorized user" in Loki (ADR-028 #7, #17); Discord 2FA on the owner's account (B-109); bot token only in `.env` on VM 122; rollback resets the token (ADR-028 Rollback)
+- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+
+### R-069
+**Read-only GitHub token on VM 122 leaks the repo (CIS 3.3, 5.4; CSF PR.AA-05; ADR-028)**
+- **Asset**: the contents and history of this repo
+- **Threat**: the agent, through prompt injection (R-067) or a bad skill, sends the PAT or a clone of the repo to an outside host
+- **Weakness**: the PAT is passed through to the agent's terminal on purpose, so any command there can read it
+- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (impact stays I3, limited data exposure: the repo is written to be public by default, with no secrets, emails or identifying data and only ciphertext in `vault.yml` and the state file, but its layout and history still help an attacker; the token cannot write)
+- **Controls**: fine-grained PAT, this repo only, Contents read + Metadata read, 90-day expiry (ADR-028 #12); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
+- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+
+### R-070
+**No spend cap in Hermes: a loop or misuse burns the model plan (CIS 4.1; CSF GV.SC-07; ADR-028)**
+- **Asset**: the OpenCode Go plan and the owner's money
+- **Threat**: a stuck routine, a loop between bots, or misuse through R-067 or R-068 sends many model requests
+- **Weakness**: no spend cap was found in Hermes; the only cap is the provider plan's usage limits
+- **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4 (impact: bounded by the plan's limits; a paid plan with no top-up)
+- **Controls**: OpenCode Go plan limits (ADR-028 #13); tool-loop hard stop on for gateway and cron (#11); one allowed Discord user (#7); key revocable at the provider (Rollback)
+- **Gap**: no alert on usage; the owner sees it in the provider's dashboard
+- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+
+### R-071
+**Hermes releases daily with no backports: a fixed flaw stays open while the pin waits (CIS 7.3, 7.4; CSF ID.RA-01; ADR-028, B-96)**
+- **Asset**: VM 122 and the bot's control surfaces
+- **Threat**: a security fix ships in a new Hermes release while VM 122 still runs the pinned older one
+- **Weakness**: several releases a day, no stated backport policy; the pin waits three days (B-96) and for a manual run; four advisories were published in 2026, three of them high (E-211)
+- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (impact: the dashboard is not published, so a flaw must come in through Discord from the one allowed user, or through content the agent reads, and R-067's limits still hold)
+- **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp/dashboard on loopback only (#8); allow-list on Discord (#7)
+- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -932,3 +984,9 @@ Signed: Phat (owner), 2026-12-11
 R-060 (stolen Authelia session gives a shell in the lab, residual L1 × I4 = 4), R-061 (egress allow-list drifts from Anthropic's published ranges, residual 2), R-062 (data leaves CT 121 through DNS queries, residual 3) and R-063 (claude.ai login token on CT 121's disk, residual 3) were added with [ADR-026](decisions/ADR-026-web-terminal-claude-code.md). CT 121 was built 2026-12-18 and all 21 acceptance tests passed (E-210). I have reviewed the four risks with their controls and accept their residual risks until the 2027-02-15 review. The R-060 update and R-064–R-066 proposed with ADR-027 are not part of this acceptance; they are signed when B-108 is built.
 
 Signed: Phat (owner), 2026-12-19
+
+### Addendum <date> (Hermes Agent on VM 122, R-067–R-071)
+
+R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks the repo, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, and accept their residual risks until the 2027-02-15 review.
+
+Signed: <signhere>, <date>

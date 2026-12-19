@@ -96,12 +96,14 @@ None.
 | B-105: The pre-push gate (scripts/pre-push-check.sh) runs none of CI's localhost render tests… | Open | [cis-ig1-assessment.md:196](cis-ig1-assessment.md?plain=1#L196) |
 | B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md:197](cis-ig1-assessment.md?plain=1#L197) |
 | B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
+| B-109: Hermes Agent on VM 122 as the owner's personal assistant (ADR-028, proposed 2026-12-19):… | Open | [cis-ig1-assessment.md:200](cis-ig1-assessment.md?plain=1#L200) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 | ADR-027: CT 121 as the daily workplace, for development and administration | proposed (round part 73, 2026-12-19, docs only, E-209); built in one… | [decisions/ADR-027-workplace-on-ct-121.md:3](decisions/ADR-027-workplace-on-ct-121.md?plain=1#L3) |
+| ADR-028: Hermes Agent on VM 122, a personal assistant with no way into the lab | proposed (round part 74, 2026-12-19, docs only, E-211); built in one… | [decisions/ADR-028-hermes-agent-vm-122.md:3](decisions/ADR-028-hermes-agent-vm-122.md?plain=1#L3) |
 
-35 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+40 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
