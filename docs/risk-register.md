@@ -89,7 +89,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
 | [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Proposed with ADR-028 (owner to sign at build) |
-| [R-069](#r-069) | Read-only GitHub token on VM 122 leaks the repo | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
+| [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
 | [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 3 | Proposed with ADR-028 (owner to sign at build) |
 | [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
 
@@ -820,16 +820,17 @@ Signed: Phat (owner), 2026-11-15
 - **Threat**: someone takes over the owner's Discord account (phishing, session theft) or the bot token, and gives the bot orders, approves its dangerous commands, or reads its answers
 - **Weakness**: the only check on who commands the bot is the Discord user ID in `DISCORD_ALLOWED_USERS`; an approval in the chat is as strong as the Discord login
 - **Score**: inherent L3 × I4 = 12, residual L1 × I4 = 4 (likelihood: Discord 2FA and a private server with only the owner and the bot; impact stays I4, higher than R-067's I2: the attacker can approve dangerous commands, so R-067's approval control is gone and only the isolation holds, and the attacker also reads everything the owner ever told the bot)
-- **Controls**: one allowed user ID and one allowed channel, other bots ignored, strangers' DMs ignored and logged, alert on "Unauthorized user" in Loki (ADR-028 #7, #17); Discord 2FA on the owner's account (B-109); bot token only in `.env` on VM 122; rollback resets the token (ADR-028 Rollback)
+- **Controls**: one allowed user ID, in one allowed server channel or by DM to the bot, other bots ignored, strangers' DMs ignored and logged, alert on "Unauthorized user" in Loki, all pinned in the managed scope the agent cannot edit (ADR-028 #7, #17, addendum A1, A2); Discord 2FA on the owner's account (B-109); bot token only in `.env` on VM 122; rollback resets the token (ADR-028 Rollback)
+- **Gap**: the bot and the lab alert channel share the owner's Discord account, so one takeover also reaches the alerts that would report misuse; Slack in a separate workspace was considered and dropped (ADR-028 addendum A1, accepted)
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-069
-**Read-only GitHub token on VM 122 leaks the repo (CIS 3.3, 5.4; CSF PR.AA-05; ADR-028)**
-- **Asset**: the contents and history of this repo
-- **Threat**: the agent, through prompt injection (R-067) or a bad skill, sends the PAT or a clone of the repo to an outside host
+**Read-only GitHub token on VM 122 leaks this repo and `claude-memory` (CIS 3.3, 5.4; CSF PR.AA-05; ADR-028)**
+- **Asset**: the contents and history of this repo and of the owner's private `claude-memory` repo (project notes for Claude; may hold personal context)
+- **Threat**: the agent, through prompt injection (R-067) or a bad skill, sends the PAT or a clone of either repo to an outside host
 - **Weakness**: the PAT is passed through to the agent's terminal on purpose, so any command there can read it
-- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (impact stays I3, limited data exposure: the repo is written to be public by default, with no secrets, emails or identifying data and only ciphertext in `vault.yml` and the state file, but its layout and history still help an attacker; the token cannot write)
-- **Controls**: fine-grained PAT, this repo only, Contents read + Metadata read, 90-day expiry (ADR-028 #12); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
+- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (impact stays I3, limited data exposure: the repo is written to be public by default, with no secrets, emails or identifying data and only ciphertext in `vault.yml` and the state file, but its layout and history still help an attacker; `claude-memory` is not written for publication, which keeps impact at I3 rather than lower; the token cannot write)
+- **Controls**: fine-grained PAT, this repo and `claude-memory` only, Contents read + Metadata read, expires 2027-01-19 (ADR-028 #12, addendum A8); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109, both repos); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-070
@@ -847,8 +848,8 @@ Signed: Phat (owner), 2026-11-15
 - **Asset**: VM 122 and the bot's control surfaces
 - **Threat**: a security fix ships in a new Hermes release while VM 122 still runs the pinned older one
 - **Weakness**: several releases a day, no stated backport policy; the pin waits three days (B-96) and for a manual run; four advisories were published in 2026, three of them high (E-211)
-- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (impact: the dashboard is not published, so a flaw must come in through Discord from the one allowed user, or through content the agent reads, and R-067's limits still hold)
-- **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp/dashboard on loopback only (#8); allow-list on Discord (#7)
+- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (impact: the Webapp is not published, so a flaw must come in through Discord from the one allowed user, or through content the agent reads, and R-067's limits still hold)
+- **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp on loopback only (#8, addendum A4); allow-list on Discord (#7, addendum A1)
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### Addendum 2026-11-15
@@ -987,6 +988,6 @@ Signed: Phat (owner), 2026-12-19
 
 ### Addendum <date> (Hermes Agent on VM 122, R-067–R-071)
 
-R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks the repo, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, and accept their residual risks until the 2027-02-15 review.
+R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks this repo and `claude-memory`, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, and accept their residual risks until the 2027-02-15 review.
 
 Signed: <signhere>, <date>

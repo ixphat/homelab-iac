@@ -8,7 +8,7 @@ One page for the AI agents used in this homelab, in the four functions of NIST A
 |---|---|---|---|---|---|
 | Claude Code on the admin PCs | ExpertBook and Fedora PC | the owner's user account | the repo, `tofu plan`, `--check` runs; Anthropic | SSH keys, rbw, tfvars, state, `tofu apply`, real playbooks, `git push` without asking (deny rules + guard hook) | [R-028](../risk-register.md#r-028), CLAUDE.md, `.claude/settings.json`, `.claude/hooks/guard-bash.py` |
 | Claude Code on CT 121 | web terminal, `term.ixphat.xyz` | user `claude`, no sudo | Anthropic's ranges; DNS on .19 | the LAN, every other site, any lab credential | [ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), R-060–R-063; [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) (proposed, not built) |
-| Hermes Agent on VM 122 | personal assistant, Discord | UID 10000 in its container | the public internet; OpenCode Go; Discord; this repo read-only through GitHub | the LAN, tailnet and every private range; any lab credential; writing to git or GitHub | [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) (proposed), R-067–R-071, B-109 |
+| Hermes Agent on VM 122 | personal assistant, Discord | UID 10000 in its container | the public internet; OpenCode Go (subscription relay); Discord; this repo and `claude-memory` read-only through GitHub | the LAN, tailnet and every private range; any lab credential; writing to git or GitHub | [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) (proposed), R-067–R-071, B-109 |
 
 No AI system here makes decisions about people, holds personal accounts (mail, calendar, drive) or any financial data. Adding one needs a new ADR or addendum.
 
@@ -38,7 +38,7 @@ No AI system here makes decisions about people, holds personal accounts (mail, c
 | No secrets given to agents; secrets come from rbw per command, typed only by the owner | all | ADR-005, INC-001, INC-002 |
 | Unprivileged user, no sudo, no SSH key, no vault | CT 121, VM 122 | ADR-026, ADR-028 |
 | Egress control: allow-list to Anthropic (CT 121); every private range dropped and logged (VM 122) | CT 121, VM 122 | `roles/firewall`, ADR-026 #11, ADR-028 #9 |
-| Who can command it: Authelia 2FA (CT 121); one Discord user ID and channel (VM 122) | CT 121, VM 122 | ADR-026 #8, ADR-028 #7 |
+| Who can command it: Authelia 2FA (CT 121); one Discord user ID (one server channel or DMs), pinned in a managed scope the agent cannot edit (VM 122) | CT 121, VM 122 | ADR-026 #8, ADR-028 #7, addendum A2 |
 | Human approval of dangerous actions: commit OK, `git push` asks, Hermes `approvals.mode: manual` with routines denied | all | CLAUDE.md, `.claude/settings.json`, ADR-028 #11 |
 | Read-only scope for the repo role (fine-grained PAT, Contents read) | VM 122 | ADR-028 #12 |
 | Whole-process container, no Docker socket, dropped capabilities | VM 122 | ADR-028 #3–#5 |
@@ -46,6 +46,6 @@ No AI system here makes decisions about people, holds personal accounts (mail, c
 
 ## Measure
 
-- Logs to Loki for every agent host in the lab (ADR-004): login trail, `SudoUnexpected`, `LogsMissing`; on VM 122 also unauthorized Discord users and LAN-bound drops (ADR-028 #17).
+- Logs to Loki for every agent host in the lab (ADR-004): login trail, `SudoUnexpected`, `LogsMissing`; on VM 122 also unauthorized Discord users and LAN-bound drops (ADR-028 #17, alerts `HermesUnauthorizedUser`, `HermesLanDrop`).
 - Acceptance tests before an agent host counts as built: CT 121 (21 tests, E-210); VM 122 (B-109).
 - Every round leaves an evidence entry (E-IDs) with what was checked and how.
