@@ -20,6 +20,7 @@ None.
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:146](cis-ig1-assessment.md?plain=1#L146) |
 | after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md:167](cis-ig1-assessment.md?plain=1#L167) |
+| by 2027-02-15 | B-113: Planned fix for R-064 (residual 10 since ADR-027 A6, 2026-12-20): separate the actor… | Open | [cis-ig1-assessment.md:204](cis-ig1-assessment.md?plain=1#L204) |
 | due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md:94](cis-ig1-assessment.md?plain=1#L94) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:127](cis-ig1-assessment.md?plain=1#L127) |
@@ -100,13 +101,14 @@ None.
 | B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Installed 2026-12-20, checked at home | [cis-ig1-assessment.md:202](cis-ig1-assessment.md?plain=1#L202) |
 | B-112: Stay-home router with VLANs (from B-25): a second device that never leaves home, behind… | Open | [cis-ig1-assessment.md:203](cis-ig1-assessment.md?plain=1#L203) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
+| R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Proposed with ADR-027 (owner to sign at build; planned fix B-113) | [risk-register.md:87](risk-register.md?plain=1#L87) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 | ADR-027: CT 121 as the daily workplace, for development and administration | proposed (round part 73, 2026-12-19, docs only, E-209); built in one… | [decisions/ADR-027-workplace-on-ct-121.md:3](decisions/ADR-027-workplace-on-ct-121.md?plain=1#L3) |
 | ADR-028: Hermes Agent on VM 122, a personal assistant with no way into the lab | proposed (round part 74, 2026-12-19, docs only, E-211); built in one… | [decisions/ADR-028-hermes-agent-vm-122.md:3](decisions/ADR-028-hermes-agent-vm-122.md?plain=1#L3) |
 | ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md:3](decisions/ADR-029-travel-router-beryl-ax.md?plain=1#L3) |
 
-42 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+41 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
