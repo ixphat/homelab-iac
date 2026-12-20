@@ -24,6 +24,10 @@ table inet homelab {
     meta l4proto { icmp, ipv6-icmp } accept
     # SSH only via the admin path: PCs reach guests over the tailnet, so via CT 113 (B-58, N-4)
     tcp dport 22 ip saddr {{ hostvars['tailscale']['ansible_host'] }} accept
+{% if firewall_ssh_from_terminal %}
+    # ADR-027 #8: and from CT 121 over the LAN
+    tcp dport 22 ip saddr {{ hostvars['terminal']['ansible_host'] }} accept
+{% endif %}
 {% for rule in firewall_rules %}
     {{ rule }}
 {% endfor %}

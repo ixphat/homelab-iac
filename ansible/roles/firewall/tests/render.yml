@@ -43,6 +43,7 @@
         firewall_output_policy: "{{ host_vars.firewall_output_policy | default('accept') }}"
         firewall_output_rules: "{{ host_vars.firewall_output_rules | default([]) }}"
         firewall_sets: "{{ host_vars.firewall_sets | default({}) }}"
+        firewall_ssh_from_terminal: "{{ host_vars.firewall_ssh_from_terminal | default(true) }}"
         loki_senders: "{{ host_vars.loki_senders | default([]) }}"
 
 - name: Output chain only where set (ADR-026)
@@ -57,6 +58,14 @@
         that: "'chain output' not in conf and 'set ' not in conf"
         quiet: true
       loop: "{{ groups['render'] | difference(['terminal', 'hermes']) | map('regex_replace', '$', '.conf') }}"
+
+    - name: Guests take SSH from CT 113 and CT 121, VM 122 only from CT 113 (ADR-027 A4)
+      ansible.builtin.assert:
+        that:
+          - "'tcp dport 22 ip saddr 192.168.1.13 accept' in conf"
+          - ('tcp dport 22 ip saddr 192.168.1.21 accept' in conf) == (item not in ['hermes.conf', 'terminal.conf'])
+        quiet: true
+      loop: "{{ groups['render'] | map('regex_replace', '$', '.conf') }}"
 
     - name: CT 121 drops all egress but the allow-list
       ansible.builtin.assert:

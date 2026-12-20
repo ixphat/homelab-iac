@@ -18,7 +18,7 @@ all:
       hosts:
         tailscale:
           ansible_host: 192.168.1.13
-          firewall_rules: # roles/firewall; SSH (only from CT 113) is in the template
+          firewall_rules: # roles/firewall; SSH (from CT 113 and CT 121, B-58, ADR-027 #8) is in the template
             - udp dport 41641 accept # direct WireGuard; tailnet SSH arrives on lo (userspace mode)
         caddy:
           ansible_host: 192.168.1.15
@@ -54,6 +54,7 @@ all:
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # web UI only via Caddy (ADR-017)
         terminal:
           ansible_host: 192.168.1.21
+          firewall_ssh_from_terminal: false # ADR-027 #8: its own SSH arrives on lo
           firewall_rules:
             - tcp dport 7681 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # ttyd, only via Caddy (ADR-026)
           # ADR-026: egress allow-list; -e terminal_egress_open=true only for a first run (Alloy's key, user alloy), then rerun without it
@@ -107,6 +108,7 @@ all:
             - { name: camellia, port: 2284, uid: 1102 }
         hermes:
           ansible_host: 192.168.1.22
+          firewall_ssh_from_terminal: false # ADR-027 A4: B-109 revisits
           firewall_rules:
             - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # ADR-028 #10: node_exporter, only Prometheus
           # ADR-028 #9: every internal range dropped and logged for every UID; open internet only for the agent (UID 10000)
