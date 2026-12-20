@@ -16,36 +16,36 @@ Do the steps in order, once, from the ExpertBook on the router's LAN port (step 
 | 2 | First login: set the admin password generated in Vaultwarden (main vault), copy it to paper, log out and in again with the stored copy | Unique password, tested | 4.7, 5.2 |
 | 3 | **SYSTEM → Time Zone**: Asia/Bangkok | Same time zone as the lab | 8.4 |
 | 4 | **CLOUD SERVICES → GoodCloud** (and **GL.iNet Account**): never bind; GoodCloud switched off | Not bound, service off | 4.6, 4.8 |
-| 5 | **SYSTEM → Security → Remote Access Control**: Allow Ping from WAN, HTTPS Remote Access, SSH Remote Access all off; no allowed IPs | All off | 4.2, 4.8 |
-| 6 | **SYSTEM → Security → Access Control**: admin panel Force HTTPS on, auto-logout 5 minutes; **SSH off** (if ever needed: key-only, password login off, off again afterwards) | HTTPS only, SSH off | 4.2, 4.3, 4.8 |
-| 7 | **SYSTEM → Security → Open Ports on Router** and **NETWORK → Firewall**: no open ports, no port forwards, DMZ off; DDNS off | None | 4.2, 4.4 |
+| 5 | **SECURITY** menu, Remote Access Control (exact submenu not recorded for 4.11.5): Allow Ping from WAN, HTTPS Remote Access, SSH Remote Access all off; no allowed IPs | All off | 4.2, 4.8 |
+| 6 | **SECURITY → Admin Access** (exact page for these settings not recorded for 4.11.5): admin panel Force HTTPS on, auto-logout 5 minutes; **SSH off** (if ever needed: key-only, password login off, off again afterwards) | HTTPS only, SSH off | 4.2, 4.3, 4.8 |
+| 7 | **SECURITY → Port Forwarding** (DMZ on the same page), **SECURITY → Admin Access → Open Ports on Router**, **APPLICATIONS → Dynamic DNS**: no port forwards, DMZ off, no open ports, DDNS off | None | 4.2, 4.4 |
 | 8 | **APPLICATIONS → UPnP** off; **APPLICATIONS** in general: no plugins installed (no AdGuard Home, file sharing, ZeroTier, VPN servers); LuCI not installed | Off, none | 4.8 |
 | 9 | **WIRELESS**: one private network per band, security **WPA3-SAE** (WPA2/WPA3 only if an owner device cannot join; record which here), key generated in Vaultwarden and tested by joining; **WPS** off where shown; **Guest Wi-Fi off** | WPA3, unique key, no guest network | 4.2, 5.2 |
-| 10 | **APPLICATIONS → Tailscale**: before binding, in the Tailscale console create no auth key; enable Tailscale on the router, open its bind link and sign in with the owner's identity; in the console approve the device and set its tag to `tag:travel-router`; note whether the console shows key expiry on or off for it | Node approved and tagged; key expiry state recorded | 1.1, 4.2 |
+| 10 | **APPLICATIONS → Tailscale**: enable Tailscale, open the **Device Bind Link** it shows and sign in with the owner's identity (no auth key); in the console's Machines page approve the device, then **Edit ACL tags** → `tag:travel-router`; note whether the console shows key expiry on or off for it | Node approved and tagged; key expiry state recorded | 1.1, 4.2 |
 | 11 | Same page: **Advertise LAN Subnets off**, **Advertise WAN Subnets off**, **Custom Exit Node off**, **Run Exit Node off** | All off | 4.2 |
-| 12 | First, from the ExpertBook on the router's LAN port with "Use Tailscale subnets" unticked: `nslookup example.com 192.168.1.19` must answer (the router itself reaches .19). Only then **NETWORK → DNS**: manual DNS server `192.168.1.19`, DNS rebinding protection on. No answer: set the encrypted public resolver instead (ADR-029 #7) and record it in the table below. Tick "Use Tailscale subnets" again | Router DNS = AdGuard Home over the tailnet, or the recorded fallback | 9.2 |
-| 13 | **SYSTEM → Backup / Restore**: download a backup and attach it to the router's Vaultwarden item; delete the downloaded file. Never commit it | Backup only in Vaultwarden | 11.2 |
+| 12 | First, away from home (at home the router's uplink is the home LAN, so it reaches .19 without the tailnet), from the ExpertBook on the router's LAN port with "Use Tailscale subnets" unticked: `nslookup example.com 192.168.1.19` must answer. Only then **NETWORK → DNS**: Manual DNS, Static DNS, `192.168.1.19` as the only server, "Apply Manual DNS to Router Itself" off (the router reaches Tailscale's login servers through the uplink's DNS); **DNS → Options**: rebinding protection on. No answer: set the encrypted public resolver instead (ADR-029 #7) and record it in the table below. Tick "Use Tailscale subnets" again | Router DNS = AdGuard Home over the tailnet, or the recorded fallback | 9.2 |
+| 13 | No config backup file ([ADR-029](../decisions/ADR-029-travel-router-beryl-ax.md) addendum A1): this page is the record. To rebuild, redo steps 1–14 from a clean flash, bind Tailscale again and tag the new machine; remove the old machine in the console | Rebuild from this page; no backup file exists | 11.1 |
 | 14 | **SYSTEM → Overview** (or **Upgrade**): read the firmware version; in **Security** check the GL.iNet *Security Scan* score and list | Version noted for evidence; scan items reviewed | 1.1, 12.1 |
 
 ## Target vs current
 
-Current = not installed yet (B-111).
+Current = installed and read back at home 2026-12-20 (E-214); the tailnet DNS path is tested on the next trip (B-111).
 
 | Setting | Target | Current | Status |
 |---|---|---|---|
-| Firmware | Stock stable ≥ 4.11.5, clean flash, updated within 14 days of each stable release | — | Open (B-111) |
-| Admin password | Unique, in Vaultwarden, tested | — | Open (B-111) |
-| GoodCloud / GL.iNet Account | Never bound, off | — | Open (B-111) |
-| Remote Access Control (WAN ping, HTTPS, SSH) | Off | — | Open (B-111) |
-| Admin panel | LAN only, Force HTTPS, auto-logout 5 min | — | Open (B-111) |
-| SSH | Off | — | Open (B-111) |
-| Port forwards, DMZ, DDNS, open ports | None, off | — | Open (B-111) |
-| UPnP | Off | — | Open (B-111) |
-| Plugins | None | — | Open (B-111) |
-| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | — | Open (B-111) |
-| Tailscale | `tag:travel-router`, approved, no subnets or exit node | — | Open (B-111) |
-| DNS | `192.168.1.19` over the tailnet, rebinding protection on (fallback: encrypted public resolver, ADR-029 #7) | — | Open (B-111) |
-| Config backup | Only in Vaultwarden | — | Open (B-111) |
+| Firmware | Stock stable ≥ 4.11.5, clean flash, updated within 14 days of each stable release | 4.11.5 release, up to date; automatic update check on; clean flash and SHA-256 match not recorded | OK (flash method not recorded) |
+| Admin password | Unique, in Vaultwarden, tested | Set by the owner; Vaultwarden copy and re-login test not recorded | Not recorded |
+| GoodCloud / GL.iNet Account | Never bound, off | Not bound, off | OK |
+| Remote Access Control (WAN ping, HTTPS, SSH) | Off | Off | OK |
+| Admin panel | LAN only, Force HTTPS, auto-logout 5 min | Force HTTPS on, auto-logout 5 min; no WAN access (Remote Access Control off) | OK |
+| SSH | Off | Off | OK |
+| Port forwards, DMZ, DDNS, open ports | None, off | None, off | OK |
+| UPnP | Off | Off | OK |
+| Plugins | None | None (firmware built-in packages only) | OK |
+| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | WPA3-SAE on both bands (was WPA2-PSK until 2026-12-20); WPS not shown; guest off; network name left at the factory default; key source and join test not recorded | OK (key source not recorded) |
+| Tailscale | `tag:travel-router`, approved, no subnets or exit node | Tagged (added in the console after the bind-link login), approved, no routes, exit node not allowed; key expiry on (6 months, kept); router's Tailscale 1.92.5 | OK |
+| DNS | `192.168.1.19` over the tailnet, rebinding protection on (fallback: encrypted public resolver, ADR-029 #7) | Manual static `192.168.1.19` only, "Router Itself" off, rebinding protection on (was off until 2026-12-20); path over the tailnet not yet tested | Open (B-111, next trip) |
+| Config backup | None; rebuild from this page (ADR-029 A1) | None | OK |
 
 ## Verification (B-111)
 

@@ -97,7 +97,7 @@ None.
 | B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
 | B-109: Hermes Agent on VM 122 as the owner's personal assistant (ADR-028, proposed 2026-12-19):… | Open | [cis-ig1-assessment.md:200](cis-ig1-assessment.md?plain=1#L200) |
 | B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md:201](cis-ig1-assessment.md?plain=1#L201) |
-| B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Open | [cis-ig1-assessment.md:202](cis-ig1-assessment.md?plain=1#L202) |
+| B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Installed 2026-12-20, checked at home | [cis-ig1-assessment.md:202](cis-ig1-assessment.md?plain=1#L202) |
 | B-112: Stay-home router with VLANs (from B-25): a second device that never leaves home, behind… | Open | [cis-ig1-assessment.md:203](cis-ig1-assessment.md?plain=1#L203) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |

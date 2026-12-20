@@ -872,6 +872,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I4 = 12, residual L2 × I3 = 6 (likelihood: GoodCloud never bound, no WAN admin, current stable firmware from a clean flash; impact: the node may only query DNS on .19, owner devices keep end-to-end WireGuard and TLS, and the travel LAN holds no data)
 - **Controls**: GoodCloud and GL.iNet Account off, Remote Access Control off, SSH off (ADR-029 #4); stock stable firmware at least 4.11.5, clean flash, updates within 14 days, monthly check and advisory watch (#5); one tailnet grant, DNS to .19 only, and no device may reach the router (#2, tests in [tailscale-policy.hujson](tailscale-policy.hujson)); device approval on; unique admin password and Wi-Fi key in Vaultwarden (#9); lost or suspect router = remove its machine in the Tailscale console, then reinstall without keeping settings (ADR-029 Rollback, GL.iNet recovery advice)
 - **Gap**: no log or alert from the router (its logs stay on the device); firmware updates are manual
+- **Update 2026-12-20** (E-214): the router joined by bind link as the owner and was tagged afterwards, so its key expiry stayed on (6 months): the node drops off the tailnet by itself unless re-authenticated, which narrows the stolen-router window; re-authenticating with the tag may turn expiry off, so check it then. The router runs Tailscale 1.92.5 from the firmware, older than the other nodes
 - **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
 
 ### Addendum 2026-11-15
