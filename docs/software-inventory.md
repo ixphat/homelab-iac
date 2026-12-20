@@ -153,15 +153,15 @@ Supported: `unknown` unless the repo proves it.
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
 | ansible-lint (PyPI, deps unpinned) | see source | version | `.github/workflows/security.yml:91` | CI | unknown |
 | ansible-core (PyPI, deps unpinned) | 2.21.6 | version | `.github/workflows/security.yml:92` | CI | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:125` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:205` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:212` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:215` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:252` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:266` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:267` | CI | unknown |
-| node | 22.23.1 | version | `.github/workflows/security.yml:269` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:283` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:126` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:206` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:213` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:216` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:253` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:267` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:268` | CI | unknown |
+| node | 22.23.1 | version | `.github/workflows/security.yml:270` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:284` | CI | unknown |
 | pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
 | @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |

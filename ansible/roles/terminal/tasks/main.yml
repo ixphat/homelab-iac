@@ -92,6 +92,12 @@
     state: directory
     mode: "0755"
 
+- name: Guard hook, root-owned copy of the repo's (ADR-027 A6)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../.claude/hooks/guard-bash.py"
+    dest: "{{ terminal_guard_hook }}"
+    mode: "0644"
+
 - name: Claude Code managed settings
   ansible.builtin.copy:
     dest: /etc/claude-code/managed-settings.json

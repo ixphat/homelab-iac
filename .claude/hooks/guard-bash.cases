@@ -101,6 +101,8 @@ Q	git -c core.pager=cat push
 Q	git --no-pager push
 Q	env git push
 Q	cd /tmp && git push -u origin main
+Q	git -c x=y push
+Q	sh -c 'git push'
 D	git -c core.hooksPath=/dev/null push
 D	git -c Core.HooksPath=/dev/null commit -m x
 D	git push --no-verify

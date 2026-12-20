@@ -35,9 +35,22 @@ terminal_theme: # ADR-026: Dracula (MIT), xterm.js names
   brightCyan: "#a4ffff"
   brightWhite: "#ffffff"
 
+terminal_guard_hook: /etc/claude-code/guard-bash.py # ADR-027 A6: root-owned copy of the repo's hook
+
 terminal_claude_settings: # ADR-026: managed settings outrank the user's; updates only via this role, no telemetry, no connectors
   forceLoginMethod: claudeai # ADR-026: subscription sign-in, no API key
   disableClaudeAiConnectors: true
   env:
     DISABLE_UPDATES: "1"
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+  permissions: # ADR-027 #4, A6: the ask stops agent mistakes, not a determined agent or a stolen shell
+    ask: [Bash(git push *)]
+    disableBypassPermissionsMode: disable
+  hooks:
+    PreToolUse:
+      - matcher: Bash|Monitor
+        hooks:
+          - type: command
+            command: python3 -I {{ terminal_guard_hook }}
+            timeout: 10
+            onFailure: block # R-028: fail closed, as in the repo's .claude/settings.json

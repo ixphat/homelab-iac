@@ -1,0 +1,35 @@
+# ADR-027 A6 render test: CT 121's managed settings run the repo's guard hook. From ansible/: ansible-playbook -i localhost, roles/terminal/tests/render.yml
+- name: Render CT 121's Claude Code managed settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: ../defaults/main.yml
+  vars:
+    settings: "{{ terminal_claude_settings | to_nice_json | from_json }}"
+    hook: "{{ settings.hooks.PreToolUse[0].hooks[0] }}"
+  tasks:
+    - name: Managed settings ask on git push, refuse bypass mode and run the root-owned hook, failing closed
+      ansible.builtin.assert:
+        that:
+          - "'Bash(git push *)' in settings.permissions.ask"
+          - settings.permissions.disableBypassPermissionsMode == 'disable'
+          - settings.hooks.PreToolUse[0].matcher == 'Bash|Monitor'
+          - hook.command == 'python3 -I ' ~ terminal_guard_hook
+          - hook.onFailure == 'block'
+          - terminal_claude_version is version('2.1.295', '>=') # E-151: onFailure needs it
+          - terminal_guard_hook is match('^/etc/claude-code/')
+          - (terminal_claude_settings | to_nice_json) is not search('[{][{]|[{][%]')
+        quiet: true
+
+    - name: The hook the role copies is the repo's, whose push cases run in scripts/test-guard-bash.sh
+      ansible.builtin.assert:
+        that:
+          - (playbook_dir ~ '/../../../../.claude/hooks/guard-bash.py') is file
+          - copy_src | length == 1
+          - copy_src[0] is search('/[.][.]/[.]claude/hooks/guard-bash[.]py$')
+        quiet: true
+      vars:
+        tasks_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | from_yaml }}"
+        copy_src: >-
+          {{ tasks_raw | selectattr('name', 'search', '^Guard hook') | map('dict2items') | flatten
+             | selectattr('key', '==', 'ansible.builtin.copy') | map(attribute='value.src') | list }}
