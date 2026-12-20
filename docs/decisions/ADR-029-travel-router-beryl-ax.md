@@ -2,7 +2,7 @@
 
 - Status: proposed (round part 76, 2026-12-20, docs and tailnet policy only, E-213); installed and verified in B-111
 - Date: 2026-12-20
-- Related: ADR-001, ADR-011, ADR-014, ADR-017, B-25, B-57, B-111, B-112, R-027, R-072, R-073, CIS 1.1, 4.1, 4.2, 4.6, 4.7, 5.2, 9.2, 11.2, 12.1; [travel router baseline](../inventories/travel-router-baseline.md)
+- Related: ADR-001, ADR-011, ADR-014, ADR-017, B-25, B-57, B-111, B-112, R-027, R-072, R-073, CIS 1.1, 4.1, 4.2, 4.6, 4.7, 5.2, 9.2, 11.1, 11.2, 12.1; [travel router baseline](../inventories/travel-router-baseline.md)
 
 ## Context
 
@@ -57,6 +57,16 @@ Research, read 2026-12-20 (sources at the end):
 2. Tailscale console: remove the router's machine.
 3. Repo: remove the `tag:travel-router` tag owner, grant and tests; the owner saves the policy in the console and runs host.yml (C1 copy).
 4. Vaultwarden: archive the admin password and Wi-Fi key items; delete the config backup file.
+
+## Addendum 2026-12-20 (B-111 install): no config backup file
+
+Decided by the owner 2026-12-20 during the install (E-214). The decision table above stays as written; this row amends it.
+
+| # | Decision | Reason |
+|---|---|---|
+| A1 | Amends #8 and Rollback step 4: no config backup file is kept anywhere. The [baseline](../inventories/travel-router-baseline.md) checklist is the record; recovery = flash the stable image with Keep Settings off, redo the checklist, bind Tailscale again and tag the new machine. LuCI stays uninstalled | Firmware 4.11.5's own UI offers no backup page (owner-observed); a backup file would hold the Wi-Fi key and the router's credentials; GL.iNet's recovery advice after a suspected compromise is to reinstall without keeping settings; the checklist takes minutes |
+
+Rollback step 4 now: archive the admin password and Wi-Fi key items; there is no backup file.
 
 ## Sources
 
