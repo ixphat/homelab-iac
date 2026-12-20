@@ -29,12 +29,12 @@ Do the steps in order, once, from the ExpertBook on the router's LAN port (step 
 
 ## Target vs current
 
-Current = installed and read back at home 2026-12-20 (E-214); the tailnet DNS path is tested on the next trip (B-111).
+Current = installed and read back at home 2026-12-20 (E-214, E-215); the tailnet DNS path is tested on the next trip (B-111; a phone-hotspot uplink at home did not connect).
 
 | Setting | Target | Current | Status |
 |---|---|---|---|
-| Firmware | Stock stable ≥ 4.11.5, clean flash, updated within 14 days of each stable release | 4.11.5 release, up to date; automatic update check on; clean flash and SHA-256 match not recorded | OK (flash method not recorded) |
-| Admin password | Unique, in Vaultwarden, tested | Set by the owner; Vaultwarden copy and re-login test not recorded | Not recorded |
+| Firmware | Stock stable ≥ 4.11.5, clean flash, updated within 14 days of each stable release | 4.11.5 release, up to date; automatic update check on; clean flash and SHA-256 match not recorded (skipped, owner decision; a hash now would not prove the flashed image); GL.iNet Security Scan 100, no risk (2026-12-20) | OK (flash method not recorded) |
+| Admin password | Unique, in Vaultwarden, tested | In Vaultwarden; re-login with the stored copy passed (owner, 2026-12-20); uniqueness not separately recorded | OK (uniqueness not recorded) |
 | GoodCloud / GL.iNet Account | Never bound, off | Not bound, off | OK |
 | Remote Access Control (WAN ping, HTTPS, SSH) | Off | Off | OK |
 | Admin panel | LAN only, Force HTTPS, auto-logout 5 min | Force HTTPS on, auto-logout 5 min; no WAN access (Remote Access Control off) | OK |
@@ -42,7 +42,7 @@ Current = installed and read back at home 2026-12-20 (E-214); the tailnet DNS pa
 | Port forwards, DMZ, DDNS, open ports | None, off | None, off | OK |
 | UPnP | Off | Off | OK |
 | Plugins | None | None (firmware built-in packages only) | OK |
-| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | WPA3-SAE (was WPA2-PSK until 2026-12-20); 2.4 GHz radio off since 2026-12-20 (owner), 5 GHz only; WPS not shown; guest off; network name left at the factory default; key source and join test not recorded | OK (key source not recorded) |
+| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | WPA3-SAE (was WPA2-PSK until 2026-12-20); 2.4 GHz radio off since 2026-12-20 (owner), 5 GHz only; WPS not shown; guest off; network name left at the factory default; key in Vaultwarden; a device rejoined with the stored key (owner, 2026-12-20) | OK (uniqueness not recorded) |
 | Tailscale | `tag:travel-router`, approved, no subnets or exit node | Tagged (added in the console after the bind-link login), approved, no routes, exit node not allowed; key expiry on (6 months, kept); router's Tailscale 1.92.5 | OK |
 | DNS | `192.168.1.19` over the tailnet, rebinding protection on (fallback: encrypted public resolver, ADR-029 #7) | Manual static `192.168.1.19` only, "Router Itself" off, rebinding protection on (was off until 2026-12-20); path over the tailnet not yet tested | Open (B-111, next trip) |
 | Config backup | None; rebuild from this page (ADR-029 A1) | None | OK |
