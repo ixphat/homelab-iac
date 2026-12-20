@@ -74,6 +74,10 @@
           - "'tcp dport 443 ip daddr @anthropic4 accept' in conf"
           - "'th dport 53 ip daddr 192.168.1.19 accept' in conf"
           - conf is not search('[{][{]|[{][%]')
+          # ADR-027 #13: GitHub only for claude and root, never an open port 443
+          - conf | regex_findall('daddr @github[46] accept') | length == 4
+          - conf | regex_findall('meta skuid "claude" tcp dport 443 ip6? ?daddr @github[46] accept') | length == 2
+          - conf is not search('\n    tcp dport 443 accept')
         quiet: true
       loop: [terminal.conf]
 

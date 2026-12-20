@@ -14,12 +14,12 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 27 |
+| checksum | 28 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
 | digest (commit SHA) | 7 |
-| distro | 23 |
+| distro | 24 |
 | unpinned | 3 |
 | version | 23 |
 | version (label; image updated by GitHub) | 2 |
@@ -82,7 +82,8 @@ Supported: `unknown` unless the repo proves it.
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:43` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:77` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:77` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:537` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:680` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
@@ -106,6 +107,7 @@ Supported: `unknown` unless the repo proves it.
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale | unknown |
 | https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |
 | https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.347.tgz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |
+| https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/tasks/main.yml:43` | terminal | unknown |
 
 ## Built from source
 

@@ -41,6 +41,7 @@ apt file
 apt findutils
 apt gcc-14-base
 apt gettext-base
+apt git
 apt grep
 apt groff-base
 apt gzip

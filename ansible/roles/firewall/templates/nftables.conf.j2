@@ -12,7 +12,9 @@ table inet homelab {
 {% if s.flags is defined %}
     flags {{ s.flags }};
 {% endif %}
+{% if s.elements | length > 0 %}
     elements = { {{ s.elements | join(', ') }} }
+{% endif %}
   }
 
 {% endfor %}

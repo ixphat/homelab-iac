@@ -23,5 +23,6 @@
   loop:
     - { bin: ttyd, arg: --version, want: "{{ terminal_ttyd_version }}" }
     - { bin: claude, arg: --version, want: "{{ terminal_claude_version }}" }
+    - { bin: gh, arg: --version, want: "{{ terminal_gh_version }}" }
   loop_control:
     label: "{{ item.bin }}"

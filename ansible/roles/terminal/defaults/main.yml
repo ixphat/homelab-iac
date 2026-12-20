@@ -6,6 +6,10 @@ terminal_ttyd_sha256: 8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7
 terminal_claude_version: 2.1.347
 terminal_claude_sha512: d77652855330a16b626d8bd3fa0977c040d38b0905a35b1562d5d158d2a2ae0c6482dc5adbdf0ad32711d8bdb4d2acb7486429698babe3e0fb57616a00a7e649
 
+# ADR-027 #5: gh release tarball, SHA-256 from the release's checksums file; bump after 3 days (B-96)
+terminal_gh_version: 2.108.0
+terminal_gh_sha256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
+
 terminal_build: "{{ playbook_dir }}/../build/terminal"
 terminal_user: claude
 terminal_port: 7681

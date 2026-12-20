@@ -1,4 +1,4 @@
-# ADR-026: binaries fetched and hash-checked on the controller, so CT 121 needs no egress to GitHub or npm
+# ADR-026: binaries fetched and hash-checked on the controller, so CT 121 needs no egress to release downloads or npm
 - name: Download folder on the controller
   ansible.builtin.file:
     path: "{{ terminal_build }}/claude-{{ terminal_claude_version }}"
@@ -39,9 +39,43 @@
   become: false
   check_mode: false
 
-- name: Tmux
+- name: Fetch the pinned gh release on the controller
+  ansible.builtin.get_url:
+    url: https://github.com/cli/cli/releases/download/v{{ terminal_gh_version }}/gh_{{ terminal_gh_version }}_linux_amd64.tar.gz
+    dest: "{{ terminal_build }}/gh-{{ terminal_gh_version }}.tar.gz"
+    checksum: sha256:{{ terminal_gh_sha256 }}
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: Unpack gh on the controller
+  ansible.builtin.unarchive:
+    src: "{{ terminal_build }}/gh-{{ terminal_gh_version }}.tar.gz"
+    dest: "{{ terminal_build }}"
+    remote_src: true
+    include: ["gh_{{ terminal_gh_version }}_linux_amd64/bin/gh"]
+    creates: "{{ terminal_build }}/gh_{{ terminal_gh_version }}_linux_amd64/bin/gh"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+# ADR-027 #13: seeds the sets in nftables.conf; the timer on CT 121 keeps them current
+- name: Read GitHub's ranges on the controller
+  ansible.builtin.command: python3 -I {{ role_path }}/files/github-meta.py --print
+  register: terminal_github_meta
+  changed_when: false
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
+- name: GitHub ranges for roles/firewall
+  ansible.builtin.set_fact:
+    terminal_github: "{{ terminal_github_meta.stdout | from_json }}"
+
+- name: Tmux and git
   ansible.builtin.apt:
-    name: tmux
+    name: [tmux, git]
 
 - name: Tmux look (Dracula)
   ansible.builtin.copy:
@@ -82,9 +116,70 @@
   loop:
     - { src: "{{ terminal_build }}/ttyd-{{ terminal_ttyd_version }}", name: ttyd }
     - { src: "{{ terminal_build }}/claude-{{ terminal_claude_version }}/package/claude", name: claude }
+    - { src: "{{ terminal_build }}/gh_{{ terminal_gh_version }}_linux_amd64/bin/gh", name: gh }
   loop_control:
     label: "{{ item.name }}"
   notify: Restart ttyd
+
+- name: GitHub set refresh script
+  ansible.builtin.copy:
+    src: github-meta.py
+    dest: /usr/local/sbin/github-meta
+    mode: "0755"
+
+- name: GitHub set refresh units
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/github-meta.{{ item.ext }}
+    content: "{{ item.body }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      body: |
+        # Managed by Ansible (roles/terminal). ADR-027 #13: replaces github4/github6, keeps them on any error
+        [Unit]
+        Description=Refresh the GitHub nft sets
+        Wants=network-online.target
+        After=network-online.target nftables.service
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/python3 -I /usr/local/sbin/github-meta
+        CapabilityBoundingSet=CAP_NET_ADMIN
+        NoNewPrivileges=true
+        PrivateTmp=true
+        ProtectSystem=strict
+        ProtectHome=true
+        ProtectKernelTunables=true
+        ProtectKernelModules=true
+        ProtectControlGroups=true
+        RestrictNamespaces=true
+        RestrictSUIDSGID=true
+        LockPersonality=true
+        RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+    - ext: timer
+      body: |
+        # Managed by Ansible (roles/terminal)
+        [Unit]
+        Description=Refresh the GitHub nft sets hourly
+
+        [Timer]
+        # ADR-027 #13: first run 10 min after the timer starts, so after roles/firewall has loaded the sets
+        OnActiveSec=10min
+        OnUnitActiveSec=1h
+        RandomizedDelaySec=5min
+
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: github-meta.{{ item.ext }}
+
+- name: Enable the GitHub set timer
+  ansible.builtin.systemd_service:
+    name: github-meta.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Managed settings folder
   ansible.builtin.file:
