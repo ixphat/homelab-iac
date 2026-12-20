@@ -2,7 +2,7 @@
 
 - Status: proposed (round part 73, 2026-12-19, docs only, E-209); built in one later round (B-108)
 - Date: 2026-12-19
-- Related: ADR-026, ADR-002, ADR-005, R-028, R-038, R-039, R-060, R-064, R-065, R-066, B-10, B-58, B-108, CIS 4.4, 5.4, 6.5, 12.2, 13.4
+- Related: ADR-026, ADR-028, ADR-002, ADR-005, R-028, R-038, R-039, R-060, R-064, R-065, R-066, B-10, B-58, B-108, B-109, CIS 4.4, 5.4, 6.5, 12.2, 13.4
 
 ## Context
 
@@ -58,3 +58,15 @@ When the lab itself is down, Vaultwarden (VM 120) is down too, so the credential
 ## Rollback
 
 Nothing is built in this round. After the build round: remove `admin` from `caddy_proxies`; remove user `phat`, its token and its rbw items from CT 121; remove `tag:terminal` from the tailnet policy and the device from Tailscale; revoke the GitHub PAT; remove the guest input rules for .21. CT 121 is back to ADR-026.
+
+## Addendum 2026-12-20 (round part 77, B-108 build): passkeys, memory repo, pve's tailnet IP, VM 122, commit check
+
+Decided by the owner's homelab advisor in chat 2026-12-20 after the build round's read-only check of the live config; the passkey choice in A1 is the owner's, the same day. The decision table above stays as written; these rows amend it where they say so.
+
+| # | Decision | Reason |
+|---|---|---|
+| A1 | Amends #10 and #11. Two passkeys, no big-tech sync and no hardware key: #1 stored in Vaultwarden (Bitwarden browser extension on the PCs, the Bitwarden app as passkey provider on the iPhone and iPad), #2 Windows Hello on the ExpertBook (TPM, device-bound, not synced). No phone platform passkey; the Fedora PC uses #1 through the extension, not the phone over hybrid. `totp.disable` reaches every Authelia site, so TOTP goes off only after both passkeys are registered and one login has passed on each of the iPhone, iPad, Fedora PC (#1) and ExpertBook (#2), each recorded in B-108's evidence with the user-verification prompt it showed (PIN, biometric or master password), since `user_verification: required` stays | Passkey #1 shares the vault with the Authelia password, so one Vaultwarden master-password compromise yields both factors; it stays phishing-resistant (bound to the site). Windows Hello is the device-bound factor. Bitwarden clients keep an offline copy of the vault, so a Vaultwarden outage does not lock the owner out |
+| A2 | Amends #5. The same PAT also gets Contents read/write on the owner's private `claude-memory` repo, which `claude` pulls at session start and pushes at the end; expiry stays 90 days, rotation reminder in B-108. `~/.claude` is never copied to CT 121 (tokens, sessions); user-level settings and plugins are re-created by hand from a list of names the agent gives in chat | Policy, not a technical control: memory is data, not instructions, for every agent that reads it (Claude Code on the admin PCs that sync it and on CT 121, Hermes on VM 122, ADR-028 A8). A stolen `term` session can write to it and the next agent loads it as context, so what limits misuse is each reader's own controls (the guard hook on the PCs, Hermes's approvals and egress drop); R-064 is widened to cover it in this round. A second token would add a secret to rotate without lowering what a stolen session reaches |
+| A3 | Amends #7. pve's tailnet IP for the `/etc/hosts` entry sits only in `ansible/group_vars/all/vault.yml` (encrypted); no other committed file holds it in plain text, checked at build, and the task that writes it sets `diff: false`, so no `--diff` output quoted in evidence shows it | Everything committed is treated as public |
+| A4 | Amends #8. VM 122 (Hermes) does not get the input rule for SSH from .21; its nft render stays byte-identical, proved at build. Until B-109 revisits it, VM 122 is managed only from the ExpertBook and the Fedora PC (not CT 121) | ADR-028 #10 allows inbound only SSH from .13 and node_exporter from .16; B-109's code is written but not yet deployed and accepted, so its inbound rules stay as reviewed there |
+| A5 | Amends #6. The order before `rbw unlock` is #6 (which fetches), then this check: a clean tree (`git status --porcelain` empty, untracked files shown) and no skip-worktree or assume-unchanged flag (`git ls-files -v`), and `HEAD` equal to GitHub's `main` read with `git ls-remote` from the written-out GitHub URL; git run with `--no-replace-objects`, hooks and fsmonitor off and the global config ignored; in the `playbook-run` skill | A stolen `admin` session could edit `scripts/rbw-*` in `phat`'s clone, which run before the CM-01 guard, or point `origin` elsewhere; the check catches the plain cases cheaply. Known limit: the clone and its `.git/` stay writable by `phat` (`git pull` needs them), so a session that rewrites `.git/config` (for example `core.worktree`), plants ignored files, or changes a file between the check and `rbw unlock` can still pass it. It is a tripwire, not proof; the passkey login and the rbw master password remain the main limit on a stolen `admin` session (R-060) |
