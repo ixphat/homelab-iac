@@ -29,7 +29,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 - [Assets and accounts](inventories/asset-inventory.md)
 - [Data](inventories/data-inventory.md)
 - [Cryptography](inventories/crypto-inventory.md)
-- [Router baseline](inventories/router-baseline.md)
+- [Router baseline](inventories/router-baseline.md), [travel router baseline](inventories/travel-router-baseline.md)
 - [Hosts and variables](inventories/hosts-and-variables.md), [playbooks and roles](inventories/playbooks-and-roles.md) (Ansible reference)
 
 ## Security design and testing

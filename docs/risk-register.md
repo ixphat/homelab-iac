@@ -92,6 +92,8 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
 | [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 3 | Proposed with ADR-028 (owner to sign at build) |
 | [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
+| [R-072](#r-072) | Travel router's uplink is a network other people run (dorm, hotel): they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
+| [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
 
@@ -852,6 +854,26 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp on loopback only (#8, addendum A4); allow-list on Discord (#7, addendum A1)
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
+### R-072
+**Travel router's uplink is a network other people run (dorm, hotel): they see and can tamper with traffic outside the tunnels (CIS 4.2, 12.1; CSF PR.IR-01; ADR-029)**
+- **Asset**: the owner's devices on the travel Wi-Fi and their traffic
+- **Threat**: whoever runs or shares the dorm or hotel network (or an evil-twin access point copying it) watches, blocks or changes traffic, serves a fake captive portal, or probes the router's WAN side
+- **Weakness**: the router has to trust whatever uplink the place offers; traffic that does not go through Tailscale or TLS is visible upstream; captive portals need plain HTTP once
+- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (likelihood stays "possible": shared networks are the normal case on the road; impact: lab traffic goes over Tailscale and apps over HTTPS, so what leaks is metadata and plain-text traffic only)
+- **Controls**: owner devices reach the lab only over their own Tailscale (WireGuard) tunnels (B-57); every lab app over HTTPS with the wildcard cert; the router's WAN side answers nothing (Remote Access Control, port forwards, DMZ, UPnP off; ADR-029 #4); DNS goes to AdGuard over the tailnet, or to an encrypted public resolver as the fallback (#7); the travel LAN is not advertised into the tailnet (#2); its Wi-Fi is WPA3 with a unique key (#6, #9)
+- **Gap**: no exit node (ADR-029 #3, accepted): non-lab internet traffic leaves through the place's network
+- **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
+
+### R-073
+**Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet (CIS 4.2, 4.6, 12.1; CSF PR.PS-02; ADR-029)**
+- **Asset**: the router itself, the owner's devices behind it, and its tailnet node
+- **Threat**: a firmware flaw in the admin or cloud components, a vendor cloud compromise like GoodCloud in November 2026, or a stolen router gives an attacker root on it: they spoof DNS or downgrade traffic for the owner's devices, or use its tailnet node
+- **Weakness**: GL.iNet firmware had authentication bypasses and command injections in each of its 2024–2026 advisories, and its cloud service was abused in 2026; the router is carried around and can be lost; its tagged node key may not expire by itself (state recorded in B-111)
+- **Score**: inherent L3 × I4 = 12, residual L2 × I3 = 6 (likelihood: GoodCloud never bound, no WAN admin, current stable firmware from a clean flash; impact: the node may only query DNS on .19, owner devices keep end-to-end WireGuard and TLS, and the travel LAN holds no data)
+- **Controls**: GoodCloud and GL.iNet Account off, Remote Access Control off, SSH off (ADR-029 #4); stock stable firmware at least 4.11.5, clean flash, updates within 14 days, monthly check and advisory watch (#5); one tailnet grant, DNS to .19 only, and no device may reach the router (#2, tests in [tailscale-policy.hujson](tailscale-policy.hujson)); device approval on; unique admin password and Wi-Fi key in Vaultwarden (#9); lost or suspect router = remove its machine in the Tailscale console, then reinstall without keeping settings (ADR-029 Rollback, GL.iNet recovery advice)
+- **Gap**: no log or alert from the router (its logs stay on the device); firmware updates are manual
+- **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -989,5 +1011,11 @@ Signed: Phat (owner), 2026-12-19
 ### Addendum <date> (Hermes Agent on VM 122, R-067–R-071)
 
 R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks this repo and `claude-memory`, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, and accept their residual risks until the 2027-02-15 review.
+
+Signed: <signhere>, <date>
+
+### Addendum <date> (travel router, R-072–R-073)
+
+R-072 (the travel router's uplink is a network other people run, residual L3 × I2 = 6) and R-073 (the travel router is taken over, residual L2 × I3 = 6) were added with [ADR-029](decisions/ADR-029-travel-router-beryl-ax.md). I have reviewed them with their controls and gaps, after B-111's install checks, and accept their residual risks until the 2027-02-15 review.
 
 Signed: <signhere>, <date>

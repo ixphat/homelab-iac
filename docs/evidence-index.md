@@ -8,7 +8,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 
 | ID | Safeguard | Status | Policy / process | Code | Evidence | Risks | Open backlog |
 |---|---|---|---|---|---|---|---|
-| 1.1 | Detailed asset inventory | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079, E-152 | — | — |
+| 1.1 | Detailed asset inventory | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-017, E-036, E-044, E-067, E-079, E-152 | — | B-111 |
 | 1.2 | Address unauthorized assets | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-017, E-042, E-044, E-079, E-146, E-149 | — | — |
 | 2.1 | Software inventory | 🟡 | [software-inventory](software-inventory.md) | [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-090, E-098, E-101, E-141, E-153, E-167, E-168, E-169, E-170, E-172, E-174, E-175, E-177, E-182, E-187, E-189, E-190, E-191, E-193, E-197, E-198 | R-031 | B-12, B-81, B-94 |
 | 2.2 | Authorized software is supported | ✅ | [software-inventory](software-inventory.md) | [`ansible/host.yml`](../ansible/host.yml), [`scripts/software-inventory.py`](../scripts/software-inventory.py) | E-009, E-126, E-138, E-139, E-141, E-152, E-158, E-161, E-183, E-184, E-185, E-187, E-194, E-200, E-211 | R-044, R-047, R-051, R-052, R-053 | B-35, B-55, B-109 |
@@ -20,14 +20,14 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 3.5 | Securely dispose of data | ✅ | [data-disposal](policies/data-disposal.md) | — | E-029, E-030, E-196 | — | — |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | — |
 | 4.1 | Secure configuration process | ✅ | — | — | E-032, E-033, E-037, E-058, E-077, E-122, E-139, E-140, E-144, E-150, E-151, E-152, E-153, E-154, E-156, E-157, E-158, E-159, E-160, E-162, E-170, E-171, E-172, E-173, E-174, E-175, E-176, E-177, E-178, E-181, E-182, E-196, E-199, E-201 | R-057, R-058, R-064, R-070 | B-36, B-54, B-55, B-60, B-68, B-78, B-80, B-82, B-92, B-95, B-99, B-102, B-105 |
-| 4.2 | Secure config for network infrastructure | ✅ | [router-baseline](inventories/router-baseline.md) | [`ansible/roles/adguard`](../ansible/roles/adguard), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053, E-192, E-194 | R-032, R-034 | B-25 |
+| 4.2 | Secure config for network infrastructure | ✅ | [router-baseline](inventories/router-baseline.md) | [`ansible/roles/adguard`](../ansible/roles/adguard), [`ansible/roles/caddy`](../ansible/roles/caddy), [`ansible/roles/tailscale`](../ansible/roles/tailscale) | E-010, E-042, E-043, E-051, E-053, E-192, E-194 | R-032, R-034, R-072, R-073 | B-111, B-112 |
 | 4.3 | Automatic session locking | ✅ | — | — | E-009, E-050, E-095, E-097, E-126, E-130 | R-045 | B-02 |
 | 4.4 | Firewall on servers | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/docker/templates/docker-user-firewall.service.j2`](../ansible/roles/docker/templates/docker-user-firewall.service.j2), [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/firewall`](../ansible/roles/firewall) | E-022, E-024, E-025, E-040, E-046, E-059, E-060, E-062, E-065, E-080, E-102, E-103, E-119, E-145, E-146, E-148, E-149, E-150, E-152, E-156, E-157, E-170, E-171, E-176, E-183, E-184, E-185, E-208, E-209, E-210, E-211 | R-027, R-061, R-062, R-065, R-067 | B-20, B-21, B-67, B-87, B-108, B-109 |
 | 4.5 | Firewall on end-user devices | ✅ | — | — | E-009, E-022, E-024, E-050, E-054, E-102, E-103, E-125, E-126, E-128 | — | B-02 |
-| 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | — | — |
-| 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111, E-192, E-195, E-196, E-197 | R-026, R-034 | B-25, B-28 |
+| 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | — | R-073 | B-111 |
+| 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111, E-192, E-195, E-196, E-197 | R-026, R-034 | B-28, B-111 |
 | 5.1 | Inventory of accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-136, E-137, E-146 | — | — |
-| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192 | R-037, R-038, R-063, R-068 | B-22 |
+| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192 | R-037, R-038, R-063, R-068 | B-22, B-111 |
 | 5.3 | Disable dormant accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134, E-136, E-137 | — | B-52 |
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151, E-154, E-159, E-170, E-182, E-194, E-197, E-209, E-211 | R-024, R-069 | B-13, B-28, B-60, B-93, B-108, B-109 |
 | 6.1 | Access granting process | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134 | — | — |
@@ -43,7 +43,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 8.2 | Collect audit logs | ✅ | — | [`ansible/roles/caddy`](../ansible/roles/caddy) | E-018, E-037, E-073, E-076, E-088, E-093, E-094, E-095, E-096, E-104, E-105, E-107, E-108, E-113, E-114, E-115, E-116, E-117, E-145, E-154, E-155, E-156, E-157, E-159, E-161, E-163, E-169, E-170, E-171, E-175, E-176, E-179, E-180, E-182, E-196, E-197, E-200, E-207, E-211 | R-006, R-048, R-058 | B-52, B-63, B-93, B-109 |
 | 8.3 | Adequate log storage | ✅ | [log-management](log-management.md) | — | E-018, E-073, E-106, E-112, E-113, E-154, E-196, E-197 | R-035 | — |
 | 9.1 | Supported browsers and email clients | ✅ | — | — | E-009, E-126, E-127 | — | B-02 |
-| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194, E-195, E-196 | R-032, R-062 | — |
+| 9.2 | DNS filtering | 🟡 | [ADR-017-adguard-home-not-pihole](decisions/ADR-017-adguard-home-not-pihole.md) | [`ansible/roles/adguard`](../ansible/roles/adguard) | E-042, E-043, E-045, E-047, E-051, E-052, E-053, E-174, E-175, E-176, E-194, E-195, E-196 | R-032, R-062 | B-111 |
 | 10.1 | Anti-malware software | ✅ | — | — | E-009, E-126, E-129, E-131 | — | B-02 |
 | 10.2 | Automatic signature updates | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
@@ -51,7 +51,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 11.2 | Automated backups | ✅ | [backup-policy](policies/backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165, E-171, E-180, E-183, E-199, E-201, E-202, E-211 | — | B-46, B-48, B-49, B-102, B-109 |
 | 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164, E-202, E-205, E-206 | R-017, R-054 | B-104 |
 | 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144, E-202, E-205, E-206 | R-009, R-054 | B-09, B-29, B-46, B-104 |
-| 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](inventories/router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060, E-194, E-196, E-197 | R-034, R-066 | B-25 |
+| 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](inventories/router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060, E-194, E-196, E-197 | R-034, R-066, R-072, R-073 | B-111, B-112 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
 | 14.3 | Authentication | ➖ | — | — | — | — | — |

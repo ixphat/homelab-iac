@@ -62,7 +62,6 @@ None.
 | B-20: Internal-only bridge (vmbr1, no physical port) for guests that need no LAN exposure;… | Open | [cis-ig1-assessment.md:112](cis-ig1-assessment.md?plain=1#L112) |
 | B-21: TLS on the Caddy → backend legs that are still plain HTTP, same pattern as Authelia:… | Open | [cis-ig1-assessment.md:113](cis-ig1-assessment.md?plain=1#L113) |
 | B-22: SSH with FIDO2 hardware keys instead of key passphrases. Plan only, no purchase decided.… | Open | [cis-ig1-assessment.md:114](cis-ig1-assessment.md?plain=1#L114) |
-| B-25: Own router (GL.iNet) behind the ISP CPE, ideally with the ONT in bridge mode: unique… | Open | [cis-ig1-assessment.md:117](cis-ig1-assessment.md?plain=1#L117) |
 | B-28: Ansible logs in to the CTs as a sudo user instead of root over SSH, then PermitRootLogin… | Open | [cis-ig1-assessment.md:119](cis-ig1-assessment.md?plain=1#L119) |
 | B-29: Build the off-site copy per ADR-006: rest-server --append-only on the Fedora PC,… | Open | [cis-ig1-assessment.md:120](cis-ig1-assessment.md?plain=1#L120) |
 | B-35: Move Immich's Postgres off 14 (past EOL 2026-11-12, R-044). Plan only: follow Immich's… | Open | [cis-ig1-assessment.md:126](cis-ig1-assessment.md?plain=1#L126) |
@@ -98,13 +97,16 @@ None.
 | B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
 | B-109: Hermes Agent on VM 122 as the owner's personal assistant (ADR-028, proposed 2026-12-19):… | Open | [cis-ig1-assessment.md:200](cis-ig1-assessment.md?plain=1#L200) |
 | B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md:201](cis-ig1-assessment.md?plain=1#L201) |
+| B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Open | [cis-ig1-assessment.md:202](cis-ig1-assessment.md?plain=1#L202) |
+| B-112: Stay-home router with VLANs (from B-25): a second device that never leaves home, behind… | Open | [cis-ig1-assessment.md:203](cis-ig1-assessment.md?plain=1#L203) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
 | ADR-027: CT 121 as the daily workplace, for development and administration | proposed (round part 73, 2026-12-19, docs only, E-209); built in one… | [decisions/ADR-027-workplace-on-ct-121.md:3](decisions/ADR-027-workplace-on-ct-121.md?plain=1#L3) |
 | ADR-028: Hermes Agent on VM 122, a personal assistant with no way into the lab | proposed (round part 74, 2026-12-19, docs only, E-211); built in one… | [decisions/ADR-028-hermes-agent-vm-122.md:3](decisions/ADR-028-hermes-agent-vm-122.md?plain=1#L3) |
+| ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md:3](decisions/ADR-029-travel-router-beryl-ax.md?plain=1#L3) |
 
-40 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+42 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
@@ -114,14 +116,15 @@ None.
 | daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:126](policies/backup-policy.md?plain=1#L126) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:33](policies/vulnerability-management.md?plain=1#L33) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
-| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:36](inventories/asset-inventory.md?plain=1#L36) |
+| monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:37](inventories/asset-inventory.md?plain=1#L37) |
+| monthly | Monthly and advisory check | [inventories/travel-router-baseline.md:62](inventories/travel-router-baseline.md?plain=1#L62) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:57](policies/backup-policy.md?plain=1#L57) |
 | monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
-| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:107](inventories/asset-inventory.md?plain=1#L107) |
-| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:113](inventories/asset-inventory.md?plain=1#L113) |
-| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:29](inventories/asset-inventory.md?plain=1#L29) |
-| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:95](inventories/asset-inventory.md?plain=1#L95) |
+| quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:109](inventories/asset-inventory.md?plain=1#L109) |
+| quarterly | GitHub third-party access review: Quarterly, with the account review above (B-51, ITGC-AM-01). Owner signs off: Phat.… | [inventories/asset-inventory.md:115](inventories/asset-inventory.md?plain=1#L115) |
+| quarterly | 1.2 Unauthorized devices (quarterly) | [inventories/asset-inventory.md:30](inventories/asset-inventory.md?plain=1#L30) |
+| quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:97](inventories/asset-inventory.md?plain=1#L97) |
 | quarterly | Data inventory (CIS 3.2): Every place homelab data is stored, with its class from data-management.md. Built from… | [inventories/data-inventory.md:3](inventories/data-inventory.md?plain=1#L3) |
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:25](log-management.md?plain=1#L25) |

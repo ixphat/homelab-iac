@@ -19,6 +19,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
+| Travel router (GL.iNet GL-MT3000; travels with the owner, never on the home LAN as gateway) | Own LAN, not the home LAN; tailnet `tag:travel-router` | Private Wi-Fi for the owner's devices on the road; DNS to .19 only ([ADR-029](../decisions/ADR-029-travel-router-beryl-ax.md)) | Manual, [travel-router-baseline.md](travel-router-baseline.md), B-111 |
 
 Static addresses: .11–.49, VMID = 100 + last octet.
 
@@ -82,6 +83,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | Syncthing | GUI `phat` | Admin, SSH tunnel only | Password | None; SSH key to reach it (R-023) | `vault_syncthing_gui_password_hash` | `roles/syncthing` |
 | Homepage | (none of its own) | Viewer (read-only dashboard) | Authelia login | Via Authelia | — | `auth: true` in `caddy_proxies` |
 | Router | ISP user account | Admin | Password (E-192) | None (B-25) | main vault | ISP-managed (R-034) |
+| Travel router | `root` (web admin, the only account) | Admin, LAN only | Password (B-111) | None (no WAN admin, ADR-029 #4) | main vault, with the config backup | Reset to factory settings; remove its machine in the Tailscale console |
 | GitHub | owner | Admin (repo, CI; also the Tailscale identity) | Passkey | Passkey + TOTP (E-007) | Main vault (unverified); recovery codes on paper (E-083) | No collaborators besides the owner (`gh api …/collaborators`, 2026-11-21); revoke = settings → sessions, SSH keys, tokens |
 | Tailscale | owner (GitHub identity) | Admin (tailnet, ACLs) | Via GitHub | Via GitHub (E-006) | — | Devices: approve/remove in the admin console; device approval on (E-146, 2026-11-28); auth keys `vault_tailscale_authkey`, `vault_tailscale_pve_authkey` |
 | Cloudflare | owner; API token | Admin; scoped API token | Password; token | TOTP (E-008); n/a (token) | Main vault (unverified); `vault_cloudflare_api_token` | Revoke the token in the dashboard, new one into ansible-vault |
