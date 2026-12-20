@@ -245,6 +245,19 @@
       when: backup_job.rc == 0
       changed_when: false
 
+    - name: Read CT 121 config (pending values included)
+      ansible.builtin.command: pct config 121
+      register: ct121_config
+      changed_when: false
+      failed_when: false # ADR-026 #18: host.yml runs before CT 121 exists
+      check_mode: false
+
+    # ADR-027 #9: devN is root@pam only, so not in terminal.tf
+    - name: Pass /dev/net/tun to CT 121
+      ansible.builtin.command: pct set 121 --dev0 /dev/net/tun
+      when: "ct121_config.rc == 0 and ct121_config.stdout_lines is not contains('dev0: /dev/net/tun')"
+      changed_when: true
+
     - name: Discord webhook URL looks right
       ansible.builtin.assert:
         that: vault_discord_webhook_url is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')

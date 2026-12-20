@@ -15,7 +15,7 @@ resource "proxmox_virtual_environment_container" "terminal" {
   }
 
   memory {
-    dedicated = 2048
+    dedicated = 4096 # ADR-027 #16
   }
 
   operating_system {
@@ -25,7 +25,7 @@ resource "proxmox_virtual_environment_container" "terminal" {
 
   disk {
     datastore_id = "local-lvm"
-    size         = 8
+    size         = 20 # ADR-027 #16
   }
 
   network_interface {
@@ -49,8 +49,8 @@ resource "proxmox_virtual_environment_container" "terminal" {
     }
   }
 
-  # Create-only, SSH keys via roles/base (HL-04)
+  # Create-only, SSH keys via roles/base (HL-04); /dev/net/tun via host.yml (ADR-027 #9: devN is root@pam only)
   lifecycle {
-    ignore_changes = [operating_system[0].template_file_id, initialization[0].user_account]
+    ignore_changes = [operating_system[0].template_file_id, initialization[0].user_account, device_passthrough]
   }
 }
