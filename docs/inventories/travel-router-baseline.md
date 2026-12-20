@@ -42,7 +42,7 @@ Current = installed and read back at home 2026-12-20 (E-214); the tailnet DNS pa
 | Port forwards, DMZ, DDNS, open ports | None, off | None, off | OK |
 | UPnP | Off | Off | OK |
 | Plugins | None | None (firmware built-in packages only) | OK |
-| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | WPA3-SAE on both bands (was WPA2-PSK until 2026-12-20); WPS not shown; guest off; network name left at the factory default; key source and join test not recorded | OK (key source not recorded) |
+| Wi-Fi | WPA3-SAE, unique key, WPS off, guest off | WPA3-SAE (was WPA2-PSK until 2026-12-20); 2.4 GHz radio off since 2026-12-20 (owner), 5 GHz only; WPS not shown; guest off; network name left at the factory default; key source and join test not recorded | OK (key source not recorded) |
 | Tailscale | `tag:travel-router`, approved, no subnets or exit node | Tagged (added in the console after the bind-link login), approved, no routes, exit node not allowed; key expiry on (6 months, kept); router's Tailscale 1.92.5 | OK |
 | DNS | `192.168.1.19` over the tailnet, rebinding protection on (fallback: encrypted public resolver, ADR-029 #7) | Manual static `192.168.1.19` only, "Router Itself" off, rebinding protection on (was off until 2026-12-20); path over the tailnet not yet tested | Open (B-111, next trip) |
 | Config backup | None; rebuild from this page (ADR-029 A1) | None | OK |
