@@ -19,7 +19,7 @@
         that:
           - svc.image == hermes_image and '@sha256:' in svc.image
           - svc.network_mode == 'host'
-          - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID']
+          - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID', 'CHOWN', 'DAC_OVERRIDE']
           - svc.security_opt == ['no-new-privileges:true']
           - svc.volumes == ['./data:/opt/data', './managed:/etc/hermes:ro']
           - "'docker.sock' not in (svc | to_json)"

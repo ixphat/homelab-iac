@@ -3,8 +3,8 @@
 hermes_image: docker.io/nousresearch/hermes-agent:v1.0.7@sha256:23c880e74ba785f7a6a39455a712bf2a1d4c798d63aa29034919a1464383c68f
 hermes_dir: /opt/hermes # ADR-028 A2: compose.yml, data/ (= /opt/data in the container), managed/ (= /etc/hermes, read-only)
 hermes_uid: 10000 # ADR-028 #5: the image's user; nft matches it (inventory firewall_output_rules)
-# ADR-028 #5: s6 starts as root and drops to the agent with s6-setuidgid; the B-109 test records what it needs
-hermes_cap_add: [SETUID, SETGID]
+# ADR-028 #5, A9
+hermes_cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE]
 # ADR-028 #13: first model only (seeded config.yaml); the owner switches with /model. Provider is pinned in managed/config.yaml
 hermes_model: kimi-k2.6
 hermes_webapp_port: 9120 # loopback only (ADR-028 #8), owner tunnels to it
