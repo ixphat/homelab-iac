@@ -1014,10 +1014,10 @@ Signed: Phat (owner), 2026-12-19
 
 R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks this repo and `claude-memory`, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, with the exceptions listed here, and accept their residual risks until the 2027-02-15 review. Known at acceptance: `HermesUnauthorizedUser` does not match the real refusal line (B-114), the free model's provider may log prompts (R-067, ADR-028 A12), and several B-109 tests were not run (B-115).
 
-Signed: <signhere>, <date>
+Signed: Phat (owner), 2026-12-21
 
-### Addendum <date> (travel router, R-072–R-073)
+### Addendum 2026-12-21 (travel router, R-072–R-073)
 
 R-072 (the travel router's uplink is a network other people run, residual L3 × I2 = 6) and R-073 (the travel router is taken over, residual L2 × I3 = 6) were added with [ADR-029](decisions/ADR-029-travel-router-beryl-ax.md). I have reviewed them with their controls and gaps, after B-111's install checks, and accept their residual risks until the 2027-02-15 review.
 
-Signed: <signhere>, <date>
+Signed: Phat (owner), 2026-12-21
