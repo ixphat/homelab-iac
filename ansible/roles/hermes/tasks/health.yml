@@ -25,6 +25,6 @@
 # ADR-028 #17: Hermes may reset the log folder's mode; then LogsMissing stays quiet (journal) but agent.log stops reaching Loki
 - name: User alloy can read agent.log
   ansible.builtin.command:
-    argv: [runuser, -u, alloy, --, test, -r, "{{ hermes_dir }}/data/logs/agent.log"]
+    argv: [runuser, -u, alloy, --, test, -r, "{{ hermes_dir }}/logs/agent.log"]
   changed_when: false
   check_mode: false

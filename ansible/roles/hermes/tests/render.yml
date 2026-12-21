@@ -21,7 +21,7 @@
           - svc.network_mode == 'host'
           - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID', 'CHOWN', 'DAC_OVERRIDE']
           - svc.security_opt == ['no-new-privileges:true']
-          - svc.volumes == ['./data:/opt/data', './managed:/etc/hermes:ro']
+          - svc.volumes == ['./data:/opt/data', './logs:/opt/data/logs', './managed:/etc/hermes:ro']
           - "'docker.sock' not in (svc | to_json)"
           - svc.ports is not defined and svc.privileged is not defined
           - svc.environment.HERMES_UID == hermes_uid | string
@@ -58,7 +58,7 @@
     - name: "Alloy ships agent.log from the host path Hermes writes to; nft accepts the agent's UID (ADR-028 #5, #17)"
       ansible.builtin.assert:
         that:
-          - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/data/logs/agent.log']
+          - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/logs/agent.log']
           - inv.vms.hosts.hermes.firewall_output_rules | select('search', 'meta skuid ' ~ hermes_uid ~ ' accept') | list | length == 1
       vars:
         inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"

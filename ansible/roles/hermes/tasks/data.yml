@@ -1,4 +1,4 @@
-# ADR-028 #17: before Alloy (its ACL needs the log file); 0750, not 0700: a group-less mode would mask Alloy's ACL
+# ADR-028 #17, A10: before Alloy (its ACL needs the log file); logs 0750, not 0700: a group-less mode would mask Alloy's ACL
 - name: Hermes folders
   ansible.builtin.file:
     path: "{{ hermes_dir }}/{{ item.path }}"
@@ -9,12 +9,12 @@
   loop:
     - { path: "", owner: 0, mode: "0755" }
     - { path: data, owner: "{{ hermes_uid }}", mode: "0750" }
-    - { path: data/logs, owner: "{{ hermes_uid }}", mode: "0750" }
+    - { path: logs, owner: "{{ hermes_uid }}", mode: "0750" }
     - { path: managed, owner: 0, mode: "0755" }
 
 - name: Agent log file for Alloy
   ansible.builtin.file:
-    path: "{{ hermes_dir }}/data/logs/agent.log"
+    path: "{{ hermes_dir }}/logs/agent.log"
     state: touch
     owner: "{{ hermes_uid }}"
     group: "{{ hermes_uid }}"

@@ -90,7 +90,7 @@ all:
         terminal: # ADR-026: shell host, SudoUnexpected and LogsMissing cover it
         hermes: # ADR-028 #17; its own play installs Alloy first: nft needs user alloy
           alloy_files:
-            - { path: /opt/hermes/data/logs/agent.log, job: hermes } # ADR-028 A6: INFO+, holds errors.log and gateway.log lines too
+            - { path: /opt/hermes/logs/agent.log, job: hermes } # ADR-028 A6: INFO+, holds errors.log and gateway.log lines too
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:

@@ -12,16 +12,6 @@
 - name: Folders and log file
   ansible.builtin.include_tasks: data.yml
 
-# ADR-028 #17: Alloy's own ACL covers logs/ and agent.log (alloy_files); it also needs to pass through data/
-- name: User alloy may pass through the data folder
-  ansible.posix.acl:
-    path: "{{ hermes_dir }}/data"
-    entity: alloy
-    etype: user
-    permissions: x
-    state: present
-  ignore_errors: "{{ ansible_check_mode }}" # ADR-028: first --check, user alloy not there yet
-
 - name: Compose file
   ansible.builtin.template:
     src: compose.yml.j2
