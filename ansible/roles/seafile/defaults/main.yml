@@ -1,6 +1,6 @@
 # Seafile CE (ADR-023): tag + digest from Docker Hub; 13.0 line until 14.0 leaves beta, MariaDB 10.11 as upstream (renovate.json)
 seafile_image: docker.io/seafileltd/seafile-mc:13.0.32@sha256:8d9c9a2c74baefff86ca77a48f639130c14ebd07a4f3ef2f278caf0650084672
-seafile_mariadb_image: docker.io/library/mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+seafile_mariadb_image: docker.io/library/mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
 seafile_redis_image: docker.io/library/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
 seafile_dir: /opt/seafile
 seafile_data_dir: /opt/seafile-data
