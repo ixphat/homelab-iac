@@ -34,6 +34,7 @@
           - managed.approvals.deny == ['git push*', 'gh *', '*api.github.com*']
           - managed.command_allowlist == []
           - managed.model.provider == 'opencode-go'
+          - managed.model.base_url == 'https://opencode.ai/zen/go/v1'
           - managed.terminal.backend == 'local'
           - managed.terminal.env_passthrough == ['HOMELAB_REPO_PAT']
           - managed.unauthorized_dm_behavior == 'ignore'
