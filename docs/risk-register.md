@@ -811,10 +811,10 @@ Signed: Phat (owner), 2026-11-15
 **Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (CIS 4.4, 13.4; CSF PR.IR-01; ADR-028)**
 - **Asset**: VM 122 and what it holds: the OpenCode Go key, the Discord bot token, the read-only PAT, the agent's memory and drafts; and the lab behind it
 - **Threat**: a web page, search result or file the agent reads carries instructions that the model follows: it runs commands, sends its keys or memory to an outside host, or tries to reach lab hosts
-- **Weakness**: the agent has a shell inside its container and open egress to the public internet; upstream says only the operating system is a boundary, and the approval gate is a pattern check
+- **Weakness**: the agent has a shell inside its container and open egress to the public internet; upstream says only the operating system is a boundary, and the approval gate is a pattern check; the model is a free tier whose provider may log and train on prompts (ADR-028 A12)
 - **Score**: inherent L4 × I4 = 16, residual L2 × I2 = 4 (likelihood: every dangerous command waits for the owner and routines never run one; impact: the container has no lab credential and every internal range is dropped, so the loss is limited to the three tokens, which can be revoked, and the agent's memory)
-- **Controls**: whole-process container, no Docker socket, `cap_drop: ALL`, `no-new-privileges` (ADR-028 #3–#5); VM boundary; nft drop of the LAN, tailnet and every private range for every UID, logged and alerted (#9, #17); plain DNS only to AdGuard (#9); `approvals.mode: manual`, cron/unattended/single-query `deny` (#11); built-in SSRF guard (#14); no third-party skills or plugins (#16); only three revocable secrets on the VM
-- **Gap**: data the agent can read (memory, drafts, the repo through the PAT) can still be sent to any public host
+- **Controls**: whole-process container, no Docker socket, `cap_drop: ALL` with CHOWN and DAC_OVERRIDE added back for root's s6 only (A9), `no-new-privileges` (ADR-028 #3–#5); VM boundary; nft drop of the LAN, tailnet and every private range for every UID, logged and alerted (#9, #17); no personal data, secret or live lab data to Hermes (A12); plain DNS only to AdGuard (#9); `approvals.mode: manual`, cron/unattended/single-query `deny` (#11); built-in SSRF guard (#14); no third-party skills or plugins (#16); only three revocable secrets on the VM
+- **Gap**: data the agent can read (memory, drafts, the repo through the PAT) can still be sent to any public host; prompts also reach the model provider, and the free model's provider may log and train on them, so only the rule above keeps personal data out (A12)
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-068
@@ -1012,7 +1012,7 @@ Signed: Phat (owner), 2026-12-19
 
 ### Addendum <date> (Hermes Agent on VM 122, R-067–R-071)
 
-R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks this repo and `claude-memory`, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, and accept their residual risks until the 2027-02-15 review.
+R-067 (prompt injection from the open web makes the Hermes agent misuse its shell, keys or token, residual L2 × I2 = 4), R-068 (Discord account takeover gives control of the bot, residual 4), R-069 (read-only GitHub token leaks this repo and `claude-memory`, residual 6), R-070 (no spend cap in Hermes, residual 4) and R-071 (daily releases with no backports, residual 6) were added with [ADR-028](decisions/ADR-028-hermes-agent-vm-122.md). I have reviewed them with their controls and gaps, after B-109's acceptance tests, with the exceptions listed here, and accept their residual risks until the 2027-02-15 review. Known at acceptance: `HermesUnauthorizedUser` does not match the real refusal line (B-114), the free model's provider may log prompts (R-067, ADR-028 A12), and several B-109 tests were not run (B-115).
 
 Signed: <signhere>, <date>
 
