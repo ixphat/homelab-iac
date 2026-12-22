@@ -689,12 +689,12 @@
         password: "{{ vault_phat_password_hash }}"
         update_password: on_create # later changes via passwd on pve are kept
 
-    # exclusive: keys not in phat_ssh_keys get removed
+    # exclusive: keys not listed below get removed
     - name: Deploy phat's SSH keys
       ansible.posix.authorized_key:
         user: phat
         path: /home/phat/.ssh/authorized_keys  # lets --check work before phat exists
-        key: "{{ phat_ssh_keys | join('\n') }}"
+        key: "{{ (phat_ssh_keys + terminal_ssh_keys) | join('\n') }}"
         exclusive: true
 
     - name: Check for phat@pam in Proxmox

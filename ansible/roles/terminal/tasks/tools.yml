@@ -1,0 +1,105 @@
+# ADR-027 #14, #15: CI's tools on CT 121, only with -e terminal_egress_open=true (services.yml); a normal run downloads nothing
+- name: Tool folders
+  ansible.builtin.file:
+    path: /opt/tools/{{ item }}
+    state: directory
+    mode: "0755"
+  loop: "{{ ['', 'archives', 'tofu-src'] + terminal_tools | map(attribute='name') | list }}"
+
+- name: Fetch the pinned tools
+  ansible.builtin.get_url:
+    url: "{{ item.url }}"
+    dest: /opt/tools/archives/{{ item.sha256 }}.tar.gz
+    checksum: sha256:{{ item.sha256 }}
+    mode: "0644"
+  loop: "{{ terminal_tools }}"
+  loop_control:
+    label: "{{ item.name }}"
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-027: --check creates no folder and downloads nothing, here and below
+
+- name: Unpack them, root-owned
+  ansible.builtin.unarchive:
+    src: /opt/tools/archives/{{ item.sha256 }}.tar.gz
+    dest: /opt/tools/{{ item.name }}
+    remote_src: true
+    owner: root
+    group: root
+    extra_opts: ["--strip-components={{ item.strip | default(0) }}"]
+  loop: "{{ terminal_tools }}"
+  loop_control:
+    label: "{{ item.name }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Hash locks for the Python tools
+  ansible.builtin.copy:
+    src: "{{ item }}.txt"
+    dest: /opt/tools/{{ item }}.txt
+    mode: "0644"
+  loop: "{{ terminal_venvs.keys() | list }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Release tools on the PATH
+  ansible.builtin.file:
+    src: /opt/tools/{{ item.0.name }}/{{ item.1 }}
+    dest: /usr/local/bin/{{ item.1 | basename }}
+    state: link
+  loop: "{{ terminal_tools | subelements('bins') }}"
+  loop_control:
+    label: "{{ item.1 | basename }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: One venv per lock, on Debian's Python
+  ansible.builtin.command: /usr/local/bin/uv venv --no-python-downloads --python /usr/bin/python3 /opt/tools/venv-{{ item }}
+  args:
+    creates: /opt/tools/venv-{{ item }}/bin/python
+  loop: "{{ terminal_venvs.keys() | list }}"
+
+- name: Python tools, exactly what the lock lists
+  ansible.builtin.command: >-
+    /usr/local/bin/uv pip sync --no-cache --require-hashes --only-binary :all:
+    --python /opt/tools/venv-{{ item }} /opt/tools/{{ item }}.txt
+  register: terminal_uv_sync
+  changed_when: "'nstalled ' in terminal_uv_sync.stderr"
+  loop: "{{ terminal_venvs.keys() | list }}"
+
+- name: Python tools on the PATH
+  ansible.builtin.file:
+    src: /opt/tools/venv-{{ item.0.key }}/bin/{{ item.1 }}
+    dest: /usr/local/bin/{{ item.1 }}
+    state: link
+  loop: "{{ terminal_venvs | dict2items | subelements('value') }}"
+  loop_control:
+    label: "{{ item.1 }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Collection list and OpenTofu lock file
+  ansible.builtin.copy:
+    src: "{{ terminal_repo }}/{{ item.src }}"
+    dest: /opt/tools/{{ item.dest }}
+    mode: "0644"
+  loop:
+    - { src: ansible/requirements.yml, dest: requirements.yml }
+    - { src: terraform/versions.tf, dest: tofu-src/versions.tf }
+    - { src: terraform/.terraform.lock.hcl, dest: tofu-src/.terraform.lock.hcl }
+  loop_control:
+    label: "{{ item.src }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Ansible collections, exact versions
+  ansible.builtin.command: /usr/local/bin/ansible-galaxy collection install -r /opt/tools/requirements.yml -p /usr/share/ansible/collections
+  register: terminal_collections
+  changed_when: "'was installed successfully' in terminal_collections.stdout"
+
+# ADR-027 #13: phat's egress has no provider registry; tofu checks this copy against the committed lock file
+- name: OpenTofu provider mirror
+  ansible.builtin.command:
+    argv: [/usr/local/bin/tofu, -chdir=/opt/tools/tofu-src, providers, mirror, -platform=linux_amd64, /opt/tools/tofu-mirror]
+  register: terminal_tofu_mirror
+  changed_when: "'Downloading package' in terminal_tofu_mirror.stdout"
+
+- name: Stamp the installed pins
+  ansible.builtin.copy:
+    content: "{{ terminal_pins | to_nice_json }}\n"
+    dest: /opt/tools/pins.json
+    mode: "0644"
+  ignore_errors: "{{ ansible_check_mode }}"

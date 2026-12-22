@@ -1,0 +1,110 @@
+# ADR-027 #2, A7: the owner's shell. Home and dotfile folders are root's, with the sticky bit, so phat can add files
+# but not replace the root-owned start files or config; a planted wrapper would catch the rbw master (R-060)
+- name: User {{ terminal_admin_user }}
+  ansible.builtin.user:
+    name: "{{ terminal_admin_user }}"
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+
+- name: Home and dotfile folders, root-owned and sticky
+  ansible.builtin.file:
+    path: /home/{{ terminal_admin_user }}{{ item }}
+    state: directory
+    owner: root
+    group: "{{ terminal_admin_user }}"
+    mode: "1770"
+  loop: ["", /.ssh, /.config, /.config/rbw]
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-027: the user does not exist in the first --check, here and below
+
+- name: Start files, ssh and rbw config, root-owned
+  ansible.builtin.template:
+    src: phat/{{ item.src }}.j2
+    dest: /home/{{ terminal_admin_user }}/{{ item.dest }}
+    owner: root
+    group: "{{ terminal_admin_user }}"
+    mode: "0640"
+  loop:
+    - { src: profile, dest: .bash_profile }
+    - { src: profile, dest: .profile }
+    - { src: bashrc, dest: .bashrc }
+    - { src: logout, dest: .bash_logout }
+    - { src: ssh_config, dest: .ssh/config }
+    - { src: rbw.json, dest: .config/rbw/config.json }
+  loop_control:
+    label: "{{ item.dest }}"
+  diff: false # ADR-027 A7: rbw's config names the ops account
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: OpenTofu reads providers only from the root-owned mirror
+  ansible.builtin.copy:
+    dest: /etc/tofu.rc
+    content: |
+      # Managed by Ansible (roles/terminal)
+      provider_installation {
+        filesystem_mirror {
+          path = "/opt/tools/tofu-mirror"
+        }
+      }
+    mode: "0644"
+
+- name: Owner commands, root-owned
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: /usr/local/bin/{{ item.dest }}
+    mode: "0755"
+  loop:
+    - { src: git-push-main, dest: git-push-main }
+    - { src: "{{ terminal_repo }}/scripts/host-run-check.sh", dest: host-run-check }
+  loop_control:
+    label: "{{ item.dest }}"
+
+- name: Tailnet address of pve, tailnet DNS is off here (ADR-027 A3)
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '\s{{ hostvars["pve"]["ansible_host"] | regex_escape }}$'
+    line: "{{ vault_pve_tailnet_ip }} {{ hostvars['pve']['ansible_host'] }}"
+  diff: false
+
+- name: Read the host keys of pve and the guests phat manages
+  ansible.builtin.slurp:
+    src: /etc/ssh/ssh_host_ed25519_key.pub
+  delegate_to: "{{ item }}"
+  loop: "{{ terminal_ssh_hosts }}"
+  register: terminal_host_keys
+
+- name: Known hosts, root-owned
+  ansible.builtin.copy:
+    dest: /etc/ssh/ssh_known_hosts
+    content: |
+      {% for r in terminal_host_keys.results %}
+      {{ hostvars[r.item]['ansible_host'] }} {{ (r.content | b64decode).split()[:2] | join(' ') }}
+      {% endfor %}
+    mode: "0644"
+
+- name: Tailscaled drop-in folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/tailscaled.service.d
+    state: directory
+    mode: "0755"
+
+- name: Only root talks to tailscaled
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/tailscaled.service.d/homelab.conf
+    content: |
+      # Managed by Ansible (roles/terminal)
+      [Service]
+      # ADR-027 A7: its status socket would show user claude the tailnet's devices
+      RuntimeDirectoryMode=0700
+    mode: "0644"
+
+- name: Service unit for the admin ttyd
+  ansible.builtin.template:
+    src: ttyd.service.j2
+    dest: /etc/systemd/system/ttyd-admin.service
+    mode: "0644"
+  vars:
+    terminal_user: "{{ terminal_admin_user }}"
+    terminal_port: "{{ terminal_admin_port }}"
+    terminal_admin: true
+  notify: Restart ttyd-admin

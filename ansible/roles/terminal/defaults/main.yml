@@ -10,9 +10,66 @@ terminal_claude_sha512: d77652855330a16b626d8bd3fa0977c040d38b0905a35b1562d5d158
 terminal_gh_version: 2.108.0
 terminal_gh_sha256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 
+# ADR-027 #15: CI's own pins, read from the workflow and package.json, so CT 121 needs no second version
+terminal_repo: "{{ playbook_dir }}/.."
+terminal_ci: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/.github/workflows/security.yml') }}"
+terminal_tofu_version: "{{ terminal_ci | regex_search('tofu_version: (\\S+)', '\\1') | first }}"
+terminal_node_version: "{{ terminal_ci | regex_search('node-version: (\\S+)', '\\1') | first }}"
+terminal_pnpm_version: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/package.json') | regex_search('pnpm@([0-9.]+)', '\\1') | first }}"
+# ADR-027 #15: no hash in CI for these three; from the release's checksum file, by hand after a bump
+terminal_tofu_sha256: f606b6117ee03177374806d56d580bde7b512aff69f86d2b9f3148dced4ca375
+terminal_node_sha256: 7a8cb04b4a1df4eaf432125324b81b29a088e73570a23259a8de1c65d07fc129
+terminal_pnpm_sha256: 2ba135c7cf9c8d7f07760309b153ccc38be7c9048501bc907d8db1206ab813a5
+terminal_tools:
+  - name: uv
+    url: "{{ terminal_ci | regex_search('https://github.com/astral-sh/\\S+') }}"
+    sha256: "{{ terminal_ci | regex_search('([0-9a-f]{64})  uv.tgz', '\\1') | first }}"
+    strip: 1
+    bins: [uv]
+  - name: gitleaks
+    url: "{{ terminal_ci | regex_search('https://github.com/gitleaks/\\S+') }}"
+    sha256: "{{ terminal_ci | regex_search('([0-9a-f]{64})  gl.tgz', '\\1') | first }}"
+    bins: [gitleaks]
+  - name: conftest
+    url: "{{ terminal_ci | regex_search('https://github.com/open-policy-agent/\\S+') }}"
+    sha256: "{{ terminal_ci | regex_search('([0-9a-f]{64})  ct.tgz', '\\1') | first }}"
+    bins: [conftest]
+  - name: d2
+    url: "{{ terminal_ci | regex_search('https://github.com/terrastruct/\\S+') }}"
+    sha256: "{{ terminal_ci | regex_search('([0-9a-f]{64})  [$]RUNNER_TEMP/d2.tgz', '\\1') | first }}"
+    strip: 1
+    bins: [bin/d2]
+  - name: tofu
+    url: https://github.com/opentofu/opentofu/releases/download/v{{ terminal_tofu_version }}/tofu_{{ terminal_tofu_version }}_linux_amd64.tar.gz
+    sha256: "{{ terminal_tofu_sha256 }}"
+    bins: [tofu]
+  - name: node
+    url: https://nodejs.org/dist/v{{ terminal_node_version }}/node-v{{ terminal_node_version }}-linux-x64.tar.gz
+    sha256: "{{ terminal_node_sha256 }}"
+    strip: 1
+    bins: [bin/node]
+  - name: pnpm
+    url: https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-{{ terminal_pnpm_version }}.tgz
+    sha256: "{{ terminal_pnpm_sha256 }}"
+    strip: 1
+    bins: [pnpm]
+# ADR-027 #15: files/<name>.txt is the hash lock CI installs from too
+terminal_venvs:
+  ansible: [ansible, ansible-config, ansible-doc, ansible-galaxy, ansible-inventory, ansible-lint, ansible-playbook, ansible-vault]
+  checkov: [checkov]
+terminal_pins: # ADR-027 #15: stamped by an install, so a later run can report what is behind
+  tools: "{{ terminal_tools | items2dict(key_name='name', value_name='url') }}"
+  ansible: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/roles/terminal/files/ansible.txt') | hash('sha256') }}"
+  checkov: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/roles/terminal/files/checkov.txt') | hash('sha256') }}"
+  collections: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/requirements.yml') | hash('sha256') }}"
+  providers: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/terraform/.terraform.lock.hcl') | hash('sha256') }}"
+
 terminal_build: "{{ playbook_dir }}/../build/terminal"
 terminal_user: claude
 terminal_port: 7681
+terminal_admin_user: phat # ADR-027 #2: the owner's shell, behind admin.ixphat.xyz
+terminal_admin_port: 7682 # ADR-027 A7: tests/render.yml checks it against the firewall and Caddy
+terminal_ssh_hosts: "{{ ['pve'] + (groups['containers'] + groups['vms']) | difference(['terminal', 'hermes']) | sort }}" # ADR-027 #8, A4
 
 # ADR-026: ttyd client options; the browser draws the text, so the font must be installed on the PC
 terminal_font: CaskaydiaCove Nerd Font, Cascadia Code, monospace

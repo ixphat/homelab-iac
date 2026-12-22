@@ -57,7 +57,13 @@ all:
           firewall_ssh_from_terminal: false # ADR-027 #8: its own SSH arrives on lo
           firewall_rules:
             - tcp dport 7681 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # ttyd, only via Caddy (ADR-026)
-          # ADR-026: egress allow-list; -e terminal_egress_open=true only for a first run (Alloy's key, user alloy), then rerun without it
+            - tcp dport 7682 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # admin ttyd, only via Caddy (ADR-027 #2)
+          # ADR-027 A7: no other local user may open phat's shell past Authelia; root only for the health check
+          firewall_output_first:
+            - oifname "lo" tcp dport 7682 meta skuid 0 accept
+            - oifname "lo" tcp dport 7682 drop
+            - tcp sport 7682 meta skuid != "phat" drop # ADR-027 A7.1: a fake shell on the port gets no answer out
+          # ADR-026: egress allow-list; -e terminal_egress_open=true only for a run that downloads (Alloy's key, tools: ADR-027 #14), then rerun without it
           firewall_output_policy: "{{ 'accept' if terminal_egress_open | default(false) | bool else 'drop' }}"
           firewall_sets: # ADR-026: Anthropic's published inbound ranges (API, claude.ai and console sign-in); ADR-027 #13: GitHub's
             anthropic4: { type: ipv4_addr, flags: interval, elements: [160.79.104.0/23, 153.61.224.0/22] }
@@ -73,6 +79,15 @@ all:
             - meta skuid "claude" tcp dport 443 ip6 daddr @github6 accept
             - meta skuid 0 tcp dport 443 ip daddr @github4 accept # ADR-027 #13: github-meta.service reads api.github.com
             - meta skuid 0 tcp dport 443 ip6 daddr @github6 accept
+            # ADR-027 #7, #8, #13: tailnet, guest SSH (not VM 122, A4) and Vaultwarden via Caddy only for phat
+            - meta skuid "phat" tcp dport 443 ip daddr @github4 accept
+            - meta skuid "phat" tcp dport 443 ip6 daddr @github6 accept
+            - meta skuid "phat" oifname "tailscale0" accept
+            - >-
+              meta skuid "phat" tcp dport 22 ip daddr { {{ (groups.containers + groups.vms) | difference(['terminal', 'hermes'])
+              | map('extract', hostvars, 'ansible_host') | sort | join(', ') }} } accept
+            - meta skuid "phat" tcp dport 443 ip daddr {{ hostvars['caddy']['ansible_host'] }} accept
+            - meta skuid 0 meta mark & 0x00ff0000 == 0x00080000 accept # ADR-027 #7: tailscaled marks its own sockets
             - meta skuid "_apt" tcp dport { 80, 443 } accept # ADR-026: apt downloads only, not user claude or root
             - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept # ADR-026: only Alloy may push logs (R-060)
             - icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept # ADR-026: IPv6 neighbour discovery for anthropic6

@@ -48,7 +48,9 @@
 
 # Auth key is only needed for the first login; from a root-only file, never on argv (A-25)
 - name: Join tailnet
-  when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
+  when:
+    - ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') != 'Running'
+    - tailscale_join
   block:
     - name: Write auth key file
       ansible.builtin.copy:
@@ -85,6 +87,7 @@
     --hostname={{ tailscale_hostname }}
     --advertise-routes={{ tailscale_routes }}
     --accept-routes=false
+    --accept-dns=false
   when: ((tailscale_status.stdout or '{}') | from_json).BackendState | default('') == 'Running'
   changed_when: false
 
@@ -103,6 +106,7 @@
   register: tailscale_serve_status
   changed_when: false
   check_mode: false
+  ignore_errors: "{{ ansible_check_mode }}" # B-108: no tailscale yet in the first --check
 
 - name: Funnel is off
   ansible.builtin.assert:

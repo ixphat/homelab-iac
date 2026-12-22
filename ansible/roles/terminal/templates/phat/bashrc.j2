@@ -1,0 +1,8 @@
+# Managed by Ansible (roles/terminal)
+# ADR-027 #2: no folder phat can write
+export PATH=/usr/local/bin:/usr/bin:/bin
+export HOMELAB_RBW_TOKEN_ITEM=homelab-pve-token-terminal
+export HOMELAB_RBW_SSH_ITEM=homelab-ssh-terminal
+export TF_CLI_CONFIG_FILE=/etc/tofu.rc
+export EDITOR=nano
+PS1='\[\e[38;2;255;85;85m\]\u@\h\[\e[0m\] \[\e[38;2;189;147;249m\]\w\[\e[0m\] \[\e[38;2;255;121;198m\]❯\[\e[0m\] '

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# ADR-027 A7: phat's push to main; the PAT goes from rbw to git over a pipe, never a file, URL or argument
+# ADR-027 A7.4 usage, in the clone: rbw unlock && git-push-main; rbw lock
+set -euo pipefail
+unset GIT_TRACE GIT_TRACE_CURL GIT_CURL_VERBOSE GIT_TRACE_PACKET
+# shellcheck disable=SC2016
+helper='!f() { [ "$1" = get ] || exit 0; printf "username=x-access-token\npassword="; rbw get homelab-github-pat-terminal; }; f'
+exec git -c credential.helper= -c credential.https://github.com.helper="$helper" push https://github.com/ixphat/homelab-iac.git HEAD:main

@@ -22,7 +22,7 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 | Caddy reverse proxy | caddy | `caddy`, `firewall` |
 | Monitoring | monitoring | `monitoring`, `firewall` |
 | Status page | gatus | `gatus`, `firewall` |
-| Web terminal | terminal | `terminal`, `firewall` |
+| Web terminal | terminal | `terminal`, `tailscale`, `firewall`, then the admin ttyd (`terminal`, `tasks_from: admin`), which must not start before the firewall ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
 | Hermes Agent VM, base; Hermes Agent | hermes | `docker`, `node_exporter`, `hermes` (folders only), `alloy`; then `firewall`, `hermes` (Alloy before the firewall: nft needs user `alloy`; the container starts only after egress is filtered, [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | Docker VM | docker | `docker`, `node_exporter`, `firewall`, `offsite_backup`, then each role in `docker_apps` |
 | Log shipping | `alloy:!pve` | `alloy` (tag `alloy`) |
@@ -47,13 +47,13 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `firewall` | Every guest | nftables, default drop; SSH from CT 113 plus `firewall_rules` |
 | `alloy` | Group `alloy` | Ships journald to Loki on CT 116, with redaction |
 | `node_exporter` | pve, VM 120 | Host metrics on port 9100 |
-| `tailscale` | CT 113, pve | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve) |
+| `tailscale` | CT 113, pve, CT 121 | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve); way to pve for user `phat` (CT 121, joined by hand) |
 | `adguard` | CT 119 | DNS filter, pinned release, config from `desired.yaml` ([ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)) |
 | `caddy` | CT 115 | Pinned Caddy build, Caddyfile from `caddy_proxies` ([ADR-008](../decisions/ADR-008-pinned-caddy-build.md)) |
 | `authelia` | CT 118 | SSO portal, users, OIDC clients ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)) |
 | `monitoring` | CT 116 | Prometheus, Alertmanager, Grafana, Loki, blackbox and pve exporters, alert rules, dashboards |
 | `gatus` | CT 117 | Status page, binary built from pinned source ([R-031](../risk-register.md#r-031)) |
-| `terminal` | CT 121 | ttyd + tmux + Claude Code, binaries pinned by hash and fetched on the controller ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)) |
+| `terminal` | CT 121 | ttyd + tmux + Claude Code, binaries pinned by hash and fetched on the controller ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)); user `phat`, the admin ttyd and CI's tools ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)) |
 | `hermes` | VM 122 | Hermes Agent container pinned by digest, managed scope at `/etc/hermes` (read-only), Discord allow-list, secrets from the vault ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
 | `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |

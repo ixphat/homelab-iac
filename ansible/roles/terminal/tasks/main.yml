@@ -73,16 +73,17 @@
   ansible.builtin.set_fact:
     terminal_github: "{{ terminal_github_meta.stdout | from_json }}"
 
-- name: Tmux and git
+# ADR-027 #15: jq and shellcheck are for the push gate
+- name: Packages
   ansible.builtin.apt:
-    name: [tmux, git]
+    name: [tmux, git, curl, jq, nano, openssh-client, pinentry-curses, rbw, shellcheck]
 
 - name: Tmux look (Dracula)
   ansible.builtin.copy:
     src: tmux.conf
     dest: /etc/tmux.conf
     mode: "0644"
-  notify: Restart ttyd
+  notify: [Restart ttyd, Restart ttyd-admin]
 
 # ADR-026: no sudo, no SSH key, password locked; the only way in is ttyd behind Authelia 2FA
 - name: User {{ terminal_user }}
@@ -119,7 +120,7 @@
     - { src: "{{ terminal_build }}/gh_{{ terminal_gh_version }}_linux_amd64/bin/gh", name: gh }
   loop_control:
     label: "{{ item.name }}"
-  notify: Restart ttyd
+  notify: [Restart ttyd, Restart ttyd-admin]
 
 - name: GitHub set refresh script
   ansible.builtin.copy:
@@ -198,6 +199,9 @@
     dest: /etc/claude-code/managed-settings.json
     mode: "0644"
     content: "{{ terminal_claude_settings | to_nice_json }}\n"
+
+- name: The owner's user and what it runs
+  ansible.builtin.import_tasks: phat.yml
 
 - name: Service unit for ttyd
   ansible.builtin.template:

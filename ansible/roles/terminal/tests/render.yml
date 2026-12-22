@@ -1,4 +1,4 @@
-# ADR-027 A6 render test: CT 121's managed settings run the repo's guard hook. From ansible/: ansible-playbook -i localhost, roles/terminal/tests/render.yml
+# ADR-027 A6, A7 render test: managed settings, tool pins, admin ttyd. From ansible/: ansible-playbook -i localhost, roles/terminal/tests/render.yml
 - name: Render CT 121's Claude Code managed settings
   hosts: localhost
   connection: local
@@ -33,3 +33,100 @@
         copy_src: >-
           {{ tasks_raw | selectattr('name', 'search', '^Guard hook') | map('dict2items') | flatten
              | selectattr('key', '==', 'ansible.builtin.copy') | map(attribute='value.src') | list }}
+
+- name: Tool pins and the admin ttyd (ADR-027 A7)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    unit_file: "{{ playbook_dir }}/../templates/ttyd.service.j2"
+    unit: "{{ lookup('ansible.builtin.template', unit_file) }}"
+    admin_unit: "{{ lookup('ansible.builtin.template', unit_file, template_vars={'terminal_user': 'phat', 'terminal_port': 7682, 'terminal_admin': true}) }}"
+    inventory_text: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') }}"
+    bashrc: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/phat/bashrc.j2') }}"
+    phat_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/phat.yml') | from_yaml }}"
+    play: >-
+      {{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../services.yml') | from_yaml
+         | selectattr('hosts', 'defined') | selectattr('hosts', 'eq', 'terminal') | first }}
+  tasks:
+    - name: Repo root, seen from the tests folder
+      ansible.builtin.set_fact:
+        terminal_repo: "{{ playbook_dir }}/../../../.."
+
+    - name: Every tool has a version in its URL and a SHA-256, read from CI's pins
+      ansible.builtin.assert:
+        that:
+          - item.url is match('^https://(github[.]com|nodejs[.]org|registry[.]npmjs[.]org)/\\S+[0-9]+[.][0-9]+[.][0-9]+\\S*(tar[.]gz|tgz)$')
+          - item.sha256 is match('^[0-9a-f]{64}$')
+        quiet: true
+      loop: "{{ terminal_tools }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Seven tools, no hash used twice, and a stamp for everything tools.yml installs from
+      ansible.builtin.assert:
+        that:
+          - terminal_tools | map(attribute='name') | sort == ['conftest', 'd2', 'gitleaks', 'node', 'pnpm', 'tofu', 'uv']
+          - terminal_tools | map(attribute='sha256') | unique | length == 7
+          - terminal_pins.keys() | sort == ['ansible', 'checkov', 'collections', 'providers', 'tools']
+          - terminal_pins.ansible != terminal_pins.checkov
+        quiet: true
+
+    - name: The admin unit differs from the claude unit only in user, port, tmux config and its firewall dependency
+      ansible.builtin.assert:
+        that:
+          - "'User=claude' in unit and '--port 7681' in unit and 'nftables.service' not in unit"
+          - "'User=phat' in admin_unit and '--port 7682' in admin_unit and 'Requires=nftables.service' in admin_unit"
+          - admin_unit is search('After=network-online.target nftables.service\n')
+          - admin_unit.split('[Service]')[1] | replace('phat', 'claude') | replace('7682', '7681') | replace('-f /etc/tmux.conf ', '')
+            == unit.split('[Service]')[1]
+          - admin_unit is not search('[{][{]|[{][%]')
+        quiet: true
+
+    - name: Same admin port in the role, the firewall and Caddy
+      ansible.builtin.assert:
+        that:
+          - terminal_admin_port == 7682
+          - inventory_text | regex_findall('dport ' ~ terminal_admin_port) | length == 3
+          - (caddy_sites | selectattr('name', 'eq', 'admin') | first).backend is search(':' ~ terminal_admin_port ~ '$')
+        quiet: true
+
+    - name: Downloads and the admin ttyd come after the firewall role, not in the role's own tasks
+      ansible.builtin.assert:
+        that:
+          - play.roles == ['terminal', 'firewall']
+          - post == [dict(name='terminal', tasks_from='tools'), dict(name='tailscale'), dict(name='terminal', tasks_from='admin')]
+          - play.post_tasks[0].when == 'terminal_egress_open | default(false) | bool'
+          - not play.post_tasks[1].vars.tailscale_join
+          - (phat_tasks | to_json) is not search('systemd_service|systemctl')
+        quiet: true
+      vars:
+        post: "{{ play.post_tasks | map('dict2items') | flatten | selectattr('key', 'eq', 'ansible.builtin.include_role') | map(attribute='value') | list }}"
+
+    - name: Phat can replace no start file, ssh or rbw config, and the PATH has no folder phat can write
+      ansible.builtin.assert:
+        that:
+          - folders['ansible.builtin.file'].owner == 'root' and folders['ansible.builtin.file'].mode == '1770'
+          - folders.loop == ['', '/.ssh', '/.config', '/.config/rbw']
+          - files['ansible.builtin.template'].owner == 'root' and files['ansible.builtin.template'].mode == '0640'
+          - files.diff == false
+          - bashrc is search('export PATH=/usr/local/bin:/usr/bin:/bin\n')
+        quiet: true
+      vars:
+        folders: "{{ phat_tasks | selectattr('name', 'search', '^Home and dotfile folders') | first }}"
+        files: "{{ phat_tasks | selectattr('name', 'search', '^Start files') | first }}"
+
+    - name: The tailnet address of pve and the rbw config never show in a diff (ADR-027 A3)
+      ansible.builtin.assert:
+        that: (phat_tasks | selectattr('name', 'search', '^Tailnet address of pve') | first).diff == false
+        quiet: true
+
+    - name: The rbw config is valid JSON
+      ansible.builtin.assert:
+        that: (lookup('ansible.builtin.template', playbook_dir ~ '/../templates/phat/rbw.json.j2') | from_json).base_url == 'https://vault.ixphat.xyz'
+        quiet: true
+      vars:
+        vault_rbw_ops_email: test@example.invalid

@@ -34,11 +34,14 @@ table inet homelab {
     {{ rule }}
 {% endfor %}
   }
-{% if firewall_output_policy != 'accept' %}
+{% if firewall_output_policy != 'accept' or firewall_output_first %}
 
   # ADR-026: egress allow-list (firewall_output_rules, inventory)
   chain output {
     type filter hook output priority 0; policy {{ firewall_output_policy }};
+{% for rule in firewall_output_first %}
+    {{ rule }}
+{% endfor %}
     oifname "lo" accept
     ct state established,related accept
 {% for rule in firewall_output_rules %}

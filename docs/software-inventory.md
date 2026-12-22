@@ -14,14 +14,14 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 28 |
+| checksum | 35 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
 | digest (commit SHA) | 7 |
-| distro | 24 |
+| distro | 31 |
 | unpinned | 3 |
-| version | 23 |
+| version | 20 |
 | version (label; image updated by GitHub) | 2 |
 
 ## Findings (unpinned or tag only)
@@ -68,7 +68,7 @@ Supported: `unknown` unless the repo proves it.
 | docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | docker, hermes | unknown |
 | sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | docker, hermes | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | docker, hermes | yes: Debian 13 security updates (unattended-upgrades) |
-| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, gatus, hermes, monitoring, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, caddy, docker, gatus, hermes, monitoring, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
@@ -81,9 +81,16 @@ Supported: `unknown` unless the repo proves it.
 | prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | docker, hermes, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale | unknown |
-| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:77` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:77` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale, terminal | unknown |
+| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| jq (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| nano (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| openssh-client (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| pinentry-curses (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| rbw (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| shellcheck (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:537` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:680` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
@@ -104,10 +111,13 @@ Supported: `unknown` unless the repo proves it.
 | https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | docker, hermes | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:212` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
-| https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale | unknown |
+| https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale, terminal | unknown |
 | https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |
 | https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.347.tgz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |
 | https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/tasks/main.yml:43` | terminal | unknown |
+| https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:43` | terminal | unknown |
+| https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:47` | terminal | unknown |
+| https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.28.0.tgz | - | checksum | `ansible/roles/terminal/defaults/main.yml:52` | terminal | unknown |
 
 ## Built from source
 
@@ -144,26 +154,27 @@ Supported: `unknown` unless the repo proves it.
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/renovate-alert.yml:18` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
 | action actions/checkout | see source | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
-| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:24` | CI | unknown |
+| gitleaks_8.30.1_linux_x64.tar.gz | 8.30.1 | checksum | `.github/workflows/security.yml:24` | CI, terminal | unknown |
 | action opentofu/setup-opentofu | see source | digest (commit SHA) | `.github/workflows/security.yml:40` | CI | unknown |
 | tofu | 1.13.10 | version | `.github/workflows/security.yml:42` | CI | unknown |
 | action terraform-linters/setup-tflint | see source | digest (commit SHA) | `.github/workflows/security.yml:47` | CI | unknown |
 | tflint | v0.66.0 | version | `.github/workflows/security.yml:49` | CI | unknown |
 | action actions/setup-python | see source | digest (commit SHA) | `.github/workflows/security.yml:59` | CI | unknown |
 | python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
-| checkov (PyPI, deps unpinned) | see source | version | `.github/workflows/security.yml:62` | CI | unknown |
-| conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:74` | CI | unknown |
-| ansible-lint (PyPI, deps unpinned) | see source | version | `.github/workflows/security.yml:91` | CI | unknown |
-| ansible-core (PyPI, deps unpinned) | 2.21.6 | version | `.github/workflows/security.yml:92` | CI | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:126` | CI | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:206` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:213` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:216` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:253` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:267` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:268` | CI | unknown |
-| node | 22.23.1 | version | `.github/workflows/security.yml:270` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:284` | CI | unknown |
+| uv-x86_64-unknown-linux-gnu.tar.gz | 0.13.7 | checksum | `.github/workflows/security.yml:64` | CI, terminal | unknown |
+| conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:79` | CI, terminal | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:136` | CI, terminal | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:217` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:224` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:227` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:264` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:278` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:279` | CI | unknown |
+| node | 22.23.1 | version | `.github/workflows/security.yml:281` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:295` | CI | unknown |
+| ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
+| ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
+| checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |
 | pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
 | @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |

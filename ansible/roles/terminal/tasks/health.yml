@@ -4,6 +4,12 @@
   register: terminal_unit
   failed_when: terminal_unit.status.ActiveState != 'active'
 
+- name: Admin ttyd is running, once enabled
+  ansible.builtin.systemd_service:
+    name: ttyd-admin
+  register: terminal_admin_unit
+  failed_when: terminal_admin_unit.status.UnitFileState | default('') == 'enabled' and terminal_admin_unit.status.ActiveState != 'active'
+
 - name: Ttyd answers  # checkov:skip=CKV2_ANSIBLE_1
   ansible.builtin.uri:
     url: http://127.0.0.1:{{ terminal_port }}/

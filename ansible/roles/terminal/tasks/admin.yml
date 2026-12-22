@@ -1,0 +1,38 @@
+- name: Read the pins of the last install
+  ansible.builtin.slurp:
+    src: /opt/tools/pins.json
+  register: terminal_pins_installed
+  failed_when: false
+
+# ADR-027 A7: report only, so a Renovate bump never fails a run
+- name: Tools behind the repo's pins
+  ansible.builtin.debug:
+    msg: "Tools on CT 121 differ from the repo's pins: rerun services.yml --limit terminal with -e terminal_egress_open=true, then without it"
+  when: (terminal_pins_installed.content | default('e30=') | b64decode | from_json) != terminal_pins
+
+# ADR-027 A7: runs after roles/firewall, so the admin ttyd never listens before the loopback drop is loaded
+- name: Enable the admin ttyd
+  ansible.builtin.systemd_service:
+    name: ttyd-admin
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: The admin ttyd answers root  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: http://127.0.0.1:{{ terminal_admin_port }}/
+  register: terminal_admin_ready
+  until: terminal_admin_ready.status == 200
+  retries: 6
+  delay: 5
+  when: not ansible_check_mode
+
+- name: No local address of the admin ttyd answers user claude (ADR-027 A7)  # noqa: command-instead-of-module
+  ansible.builtin.command:
+    argv: [runuser, -u, "{{ terminal_user }}", --, curl, -s, -o, /dev/null, --max-time, "3", "http://{{ item }}:{{ terminal_admin_port }}/"]
+  loop: [127.0.0.1, "[::1]", "{{ ansible_host }}"]
+  register: terminal_admin_refused
+  changed_when: false
+  failed_when: terminal_admin_refused.rc not in [7, 28]
+  when: not ansible_check_mode

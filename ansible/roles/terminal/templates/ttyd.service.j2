@@ -1,8 +1,12 @@
 # Managed by Ansible (roles/terminal)
 [Unit]
-Description=Web terminal (ttyd, tmux, Claude Code)
+Description=Web terminal (ttyd, tmux, {{ 'admin' if terminal_admin | default(false) else 'Claude Code' }})
 Wants=network-online.target
-After=network-online.target
+After=network-online.target{{ ' nftables.service' if terminal_admin | default(false) else '' }}
+{% if terminal_admin | default(false) %}
+# ADR-027 A7: no firewall, no admin shell
+Requires=nftables.service
+{% endif %}
 
 [Service]
 User={{ terminal_user }}
@@ -16,7 +20,7 @@ Environment=LANG=C.UTF-8
 ExecStart=/usr/local/bin/ttyd --port {{ terminal_port }} --writable --check-origin --max-clients 1 --ping-interval 30 \
   -t "fontFamily={{ terminal_font }}" -t fontSize={{ terminal_font_size }} \
   -t 'theme={{ terminal_theme | to_json(separators=(",", ":")) }}' \
-  /usr/bin/tmux new-session -A -s main
+  /usr/bin/tmux {{ '-f /etc/tmux.conf ' if terminal_admin | default(false) else '' }}new-session -A -s main
 Restart=on-failure
 NoNewPrivileges=true
 CapabilityBoundingSet=

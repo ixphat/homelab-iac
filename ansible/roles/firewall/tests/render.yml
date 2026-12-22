@@ -42,9 +42,33 @@
         firewall_rules: "{{ host_vars.firewall_rules | default([]) }}"
         firewall_output_policy: "{{ host_vars.firewall_output_policy | default('accept') }}"
         firewall_output_rules: "{{ host_vars.firewall_output_rules | default([]) }}"
+        firewall_output_first: "{{ host_vars.firewall_output_first | default([]) }}"
         firewall_sets: "{{ host_vars.firewall_sets | default({}) }}"
         firewall_ssh_from_terminal: "{{ host_vars.firewall_ssh_from_terminal | default(true) }}"
         loki_senders: "{{ host_vars.loki_senders | default([]) }}"
+
+- name: Render CT 121 with its egress open as well (ADR-027 A7)
+  hosts: terminal
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../../../inventory.yml
+    - ../defaults/main.yml
+  tasks:
+    - name: Render with the open policy
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/nftables.conf.j2') }}"
+        dest: /tmp/nftables-render/terminal-open.conf
+        mode: "0600"
+      vars:
+        host_vars: "{{ all.children.containers.hosts.terminal }}"
+        terminal_egress_open: true
+        firewall_rules: "{{ host_vars.firewall_rules }}"
+        firewall_output_policy: "{{ host_vars.firewall_output_policy }}"
+        firewall_output_rules: "{{ host_vars.firewall_output_rules }}"
+        firewall_output_first: "{{ host_vars.firewall_output_first | default([]) }}"
+        firewall_sets: "{{ host_vars.firewall_sets }}"
+        firewall_ssh_from_terminal: false
 
 - name: Output chain only where set (ADR-026)
   hosts: localhost
@@ -75,10 +99,39 @@
           - "'th dport 53 ip daddr 192.168.1.19 accept' in conf"
           - conf is not search('[{][{]|[{][%]')
           # ADR-027 #13: GitHub only for claude and root, never an open port 443
-          - conf | regex_findall('daddr @github[46] accept') | length == 4
+          - conf | regex_findall('daddr @github[46] accept') | length == 6
           - conf | regex_findall('meta skuid "claude" tcp dport 443 ip6? ?daddr @github[46] accept') | length == 2
           - conf is not search('\n    tcp dport 443 accept')
         quiet: true
+      loop: [terminal.conf]
+
+    # ADR-027 A7: nft stops at the first accept, so the drop must come before the loopback accept
+    - name: No other local user reaches or fakes the admin ttyd, only Caddy from outside
+      ansible.builtin.assert:
+        that:
+          - conf.index('oifname "lo" tcp dport 7682 meta skuid 0 accept') < conf.index('oifname "lo" tcp dport 7682 drop')
+          - conf.index('oifname "lo" tcp dport 7682 drop') < conf.index('oifname "lo" accept')
+          - conf.index('oifname "lo" tcp dport 7682 drop') < output.start + output.text.index('ct state established,related accept')
+          - conf.index('tcp sport 7682 meta skuid != "phat" drop') < conf.index('oifname "lo" accept')
+          - conf | regex_findall('dport 7682[^\n]*accept') == ['dport 7682 ip saddr 192.168.1.15 accept', 'dport 7682 meta skuid 0 accept']
+        quiet: true
+      vars:
+        output: { start: "{{ conf.index('chain output') }}", text: "{{ conf[conf.index('chain output'):] }}" }
+      loop: [terminal.conf, terminal-open.conf]
+
+    - name: Tailnet, guest SSH and Vaultwarden only for phat, never VM 122 (ADR-027 A4)
+      ansible.builtin.assert:
+        that:
+          - conf | regex_findall('\n[^\n]*"tailscale0"[^\n]*') == ['\n    meta skuid "phat" oifname "tailscale0" accept']
+          - out | regex_findall('\n[^\n]*dport 22 [^\n]*') | length == 1
+          - out is search('\n    meta skuid "phat" tcp dport 22 ip daddr [{] [0-9., ]+ [}] accept\n')
+          - "'192.168.1.22' not in conf"
+          - out | regex_findall('\n[^\n]*192[.]168[.]1[.]15 accept') == ['\n    meta skuid "phat" tcp dport 443 ip daddr 192.168.1.15 accept']
+          - out | regex_findall('[^\n]*meta mark[^\n]*') == ['    meta skuid 0 meta mark & 0x00ff0000 == 0x00080000 accept']
+          - out | regex_findall('skuid "claude"') | length == 2
+        quiet: true
+      vars:
+        out: "{{ conf[conf.index('chain output'):] }}"
       loop: [terminal.conf]
 
     # ADR-028 #9: order matters, nft stops at the first accept or drop

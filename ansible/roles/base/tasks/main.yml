@@ -24,12 +24,13 @@
   ansible.builtin.import_tasks: sudo-user.yml
   when: base_sudo_user | bool
 
-# OpenTofu only seeds keys at creation; exclusive: keys not in phat_ssh_keys get removed
+# OpenTofu only seeds keys at creation; exclusive: keys not listed below get removed
+# ADR-027 A4: CT 121's key only where the firewall lets CT 121 in, so never on VM 122
 - name: Deploy SSH keys for the login users
   ansible.posix.authorized_key:
     user: "{{ item }}"
     path: "{{ '/root' if item == 'root' else '/home/' ~ item }}/.ssh/authorized_keys" # lets --check work before phat exists
-    key: "{{ phat_ssh_keys | join('\n') }}"
+    key: "{{ (phat_ssh_keys + (terminal_ssh_keys if firewall_ssh_from_terminal | default(true) | bool else [])) | join('\n') }}"
     exclusive: true
   loop: "{{ base_login_users }}"
 

@@ -48,6 +48,26 @@
   roles:
     - terminal
     - firewall
+  post_tasks: # ADR-027 #14: downloads only work once the firewall role has opened egress
+    - name: Tools from CI's pins
+      ansible.builtin.include_role:
+        name: terminal
+        tasks_from: tools
+      when: terminal_egress_open | default(false) | bool
+
+    - name: Tailscale in kernel mode, joined once by hand (ADR-027 A7.10)
+      ansible.builtin.include_role:
+        name: tailscale
+      vars:
+        tailscale_userspace: false
+        tailscale_hostname: terminal
+        tailscale_routes: ""
+        tailscale_join: false
+
+    - name: Admin ttyd, only behind the loaded firewall (ADR-027 A7)
+      ansible.builtin.include_role:
+        name: terminal
+        tasks_from: admin
 
 - name: Docker VM
   hosts: docker
