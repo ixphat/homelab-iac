@@ -227,6 +227,12 @@
     mode: "0644"
     content: "{{ terminal_claude_settings | to_nice_json }}\n"
 
+- name: Claude Code MCP servers, root-owned
+  ansible.builtin.copy:
+    dest: /etc/claude-code/managed-mcp.json
+    mode: "0644"
+    content: "{{ terminal_claude_mcp | to_nice_json }}\n"
+
 - name: The owner's user and what it runs
   ansible.builtin.import_tasks: phat.yml
 

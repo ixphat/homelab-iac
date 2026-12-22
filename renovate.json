@@ -4,8 +4,8 @@
   "extends": ["config:recommended"],
   "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "pip-compile", "custom.regex"],
   "pip-compile": {
-    "description": "ADR-027 #15: ansible-core, ansible-lint and checkov with every dependency's hash; Renovate reruns the uv command in the header. CI and CT 121 install the same lock",
-    "managerFilePatterns": ["/^ansible/roles/terminal/files/(ansible|checkov)\\.txt$/"]
+    "description": "ADR-027 #15: ansible-core, ansible-lint and checkov with every dependency's hash; Renovate reruns the uv command in the header. CI and CT 121 install the same lock. graphify is only on CT 121 (ADR-027 A8.3)",
+    "managerFilePatterns": ["/^ansible/roles/terminal/files/(ansible|checkov|graphify)\\.txt$/"]
   },
   "timezone": "Asia/Bangkok",
   "schedule": ["after 9am and before 5pm on monday"],
@@ -108,8 +108,8 @@
       "groupName": "docs site"
     },
     {
-      "description": "Must match the admin PCs: ansible-core (same core), d2, gitleaks and conftest (the pre-push gate runs them, A-46); opened only after approval on the Dependency Dashboard",
-      "matchDepNames": ["ansible-core", "terrastruct/d2", "gitleaks/gitleaks", "open-policy-agent/conftest"],
+      "description": "Must match the admin PCs: ansible-core (same core), d2, gitleaks and conftest (the pre-push gate runs them, A-46), graphify (same graph format, ADR-027 A8.3); opened only after approval on the Dependency Dashboard",
+      "matchDepNames": ["ansible-core", "graphifyy","terrastruct/d2", "gitleaks/gitleaks", "open-policy-agent/conftest"],
       "dependencyDashboardApproval": true
     },
     {

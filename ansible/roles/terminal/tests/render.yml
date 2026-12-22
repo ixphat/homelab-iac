@@ -21,6 +21,15 @@
           - (terminal_claude_settings | to_nice_json) is not search('[{][{]|[{][%]')
         quiet: true
 
+    - name: Context7 is the only MCP server, and no claude.ai connector loads (ADR-027 A8.2)
+      ansible.builtin.assert:
+        that:
+          - terminal_claude_mcp.mcpServers.keys() | list == ['context7']
+          - terminal_claude_mcp.mcpServers.context7.url == 'https://mcp.context7.com/mcp'
+          - settings.disableClaudeAiConnectors
+          - "'allowAllClaudeAiMcps' not in settings"
+        quiet: true
+
     - name: The hook the role copies is the repo's, whose push cases run in scripts/test-guard-bash.sh
       ansible.builtin.assert:
         that:
@@ -71,7 +80,8 @@
         that:
           - terminal_tools | map(attribute='name') | sort == ['conftest', 'd2', 'gitleaks', 'node', 'pnpm', 'tofu', 'uv']
           - terminal_tools | map(attribute='sha256') | unique | length == 7
-          - terminal_pins.keys() | sort == ['ansible', 'checkov', 'collections', 'providers', 'tools']
+          - terminal_pins.keys() | sort == ['ansible', 'checkov', 'collections', 'graphify', 'providers', 'tools']
+          - terminal_venvs.keys() | difference(terminal_pins.keys()) | length == 0
           - terminal_pins.ansible != terminal_pins.checkov
         quiet: true
 

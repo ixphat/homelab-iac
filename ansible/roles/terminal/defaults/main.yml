@@ -61,10 +61,12 @@ terminal_tools:
 terminal_venvs:
   ansible: [ansible, ansible-config, ansible-doc, ansible-galaxy, ansible-inventory, ansible-lint, ansible-playbook, ansible-vault]
   checkov: [checkov]
+  graphify: [graphify] # ADR-027 A8.3: for claude, not in CI
 terminal_pins: # ADR-027 #15: stamped by an install, so a later run can report what is behind
   tools: "{{ terminal_tools | items2dict(key_name='name', value_name='url') }}"
   ansible: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/roles/terminal/files/ansible.txt') | hash('sha256') }}"
   checkov: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/roles/terminal/files/checkov.txt') | hash('sha256') }}"
+  graphify: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/roles/terminal/files/graphify.txt') | hash('sha256') }}"
   collections: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/ansible/requirements.yml') | hash('sha256') }}"
   providers: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/terraform/.terraform.lock.hcl') | hash('sha256') }}"
 
@@ -101,6 +103,10 @@ terminal_theme: # ADR-026: Dracula (MIT), xterm.js names
   brightWhite: "#ffffff"
 
 terminal_guard_hook: /etc/claude-code/guard-bash.py # ADR-027 A6: root-owned copy of the repo's hook
+
+terminal_claude_mcp: # ADR-027 A8.2: managed-mcp.json is exclusive, so no other MCP server or claude.ai connector loads
+  mcpServers:
+    context7: { type: http, url: "https://mcp.context7.com/mcp" }
 
 terminal_claude_settings: # ADR-026: managed settings outrank the user's; updates only via this role, no telemetry, no connectors
   forceLoginMethod: claudeai # ADR-026: subscription sign-in, no API key

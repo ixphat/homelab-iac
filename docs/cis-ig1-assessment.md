@@ -338,6 +338,7 @@ Update 2026-11-28 (B-66, A-41, E-155): 8.3 "Docker `local` rotation" is out of d
 | healthchecks.io (+ ntfy, email) | Dead man's switch | Job names, ping times | R-018, R-019 |
 | Discord | Alerts | Alert text | — |
 | Backblaze B2 | Off-site backup (ADR-012) | restic ciphertext, object names and sizes, upload times, source IP | R-054 |
+| Context7 (Upstash) | Library docs for Claude Code on CT 121 (ADR-027 A8.2), no account | The questions the agent asks, home IP | R-062 |
 | caddyserver.com build service | Caddy with plugin | — (supplies the binary) | R-004 |
 | Docker Hub / ghcr.io, Debian, Proxmox, Grafana, AdGuard Home (GitHub, pinned by SHA-256) | Software sources | — | R-004 (R-005 closed with Pi-hole's removal 2026-12-12, E-196) |
 

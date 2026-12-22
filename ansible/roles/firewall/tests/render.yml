@@ -98,12 +98,27 @@
           - "'tcp dport 443 ip daddr @anthropic4 accept' in conf"
           - "'th dport 53 ip daddr 192.168.1.19 accept' in conf"
           - conf is not search('[{][{]|[{][%]')
-          # ADR-027 #13: GitHub only for claude and root, never an open port 443
-          - conf | regex_findall('daddr @github[46] accept') | length == 6
-          - conf | regex_findall('meta skuid "claude" tcp dport 443 ip6? ?daddr @github[46] accept') | length == 2
+          # ADR-027 A8.1: claude gets public HTTPS over IPv4 only, never an internal range
+          - conf | regex_findall('daddr @github[46] accept') | length == 4
+          - conf | regex_findall('[^\n]*skuid "claude"[^\n]*accept') == ['    meta skuid "claude" tcp dport 443 ip daddr != @internal4 accept']
           - conf is not search('\n    tcp dport 443 accept')
         quiet: true
       loop: [terminal.conf]
+
+    # ADR-027 A8.1: "!= @internal4" would open the lab if a range went missing
+    - name: No new connection from claude to an internal range, also while egress is open
+      ansible.builtin.assert:
+        that:
+          - conf | regex_findall('set internal4 [{][^}]*elements = [{] ([^}]*) [}]') == [ranges | join(', ')]
+          - conf.index(lan) < out + 1 + conf[out:].index('oifname "lo" accept')
+          - conf.index(v6) < out + 1 + conf[out:].index('oifname "lo" accept')
+        quiet: true
+      vars:
+        ranges: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
+        out: "{{ conf.index('chain output') }}"
+        lan: "\n    meta skuid \"claude\" ct state new ip daddr @internal4 ip daddr != 192.168.1.19 reject\n"
+        v6: "\n    meta skuid \"claude\" ct state new oifname != \"lo\" ip6 daddr != @anthropic6 reject\n"
+      loop: [terminal.conf, terminal-open.conf]
 
     # ADR-027 A7: nft stops at the first accept, so the drop must come before the loopback accept
     - name: No other local user reaches or fakes the admin ttyd, only Caddy from outside
@@ -128,7 +143,7 @@
           - "'192.168.1.22' not in conf"
           - out | regex_findall('\n[^\n]*192[.]168[.]1[.]15 accept') == ['\n    meta skuid "phat" tcp dport 443 ip daddr 192.168.1.15 accept']
           - out | regex_findall('[^\n]*meta mark[^\n]*') == ['    meta skuid 0 meta mark & 0x00ff0000 == 0x00080000 accept']
-          - out | regex_findall('skuid "claude"') | length == 2
+          - out | regex_findall('skuid "claude"') | length == 3
         quiet: true
       vars:
         out: "{{ conf[conf.index('chain output'):] }}"

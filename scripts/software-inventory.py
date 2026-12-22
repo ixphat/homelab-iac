@@ -282,7 +282,8 @@ def scan_ci():
         lock = f.with_suffix(".txt")
         for n, line in enumerate(lock.read_text().splitlines(), 1):
             if (m := re.match(r"([\w.-]+)==(\S+)", line)) and re.search(rf"^{re.escape(m.group(1))}==", f.read_text(), re.M):
-                add("ci", f"{m.group(1)} (PyPI, deps in {lock.name})", m.group(2), "checksum", f"{rel(lock)}:{n}", "CI, terminal")
+                add("ci", f"{m.group(1)} (PyPI, deps in {lock.name})", m.group(2), "checksum", f"{rel(lock)}:{n}",
+                    "terminal" if f.stem == "graphify" else "CI, terminal")
     pkg = ROOT / "package.json"
     lines = pkg.read_text().splitlines()
     for n, line in enumerate(lines, 1):

@@ -14,7 +14,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 36 |
+| checksum | 37 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
@@ -175,6 +175,7 @@ Supported: `unknown` unless the repo proves it.
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |
+| graphifyy (PyPI, deps in graphify.txt) | 0.9.109 | checksum | `ansible/roles/terminal/files/graphify.txt:3` | terminal | unknown |
 | pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
 | @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |

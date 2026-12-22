@@ -90,6 +90,14 @@ The build plan, approved by the owner in chat on 2026-12-22. The rows above stay
 | A7.10 | Amends #7. The owner joins CT 121 to the tailnet once by hand, as root there: `tailscale up --hostname=terminal --advertise-tags=tag:terminal --accept-routes=false --accept-dns=false`, with a one-time key read from a file. The role keeps routes and DNS off on every later run | No auth key for this node stays in the vault |
 | A7.11 | Amends #15. `rbw` is the one package file from Debian forky, pinned by version and SHA-256 and fetched on the admin PC. CT 121 gets no forky package source | Debian 13 and its backports have no `rbw`. The package's dependencies are met by Debian 13. unattended-upgrades does not update it: a new version is a bump by hand |
 
+**A8, web access for `claude`** (owner's decision in chat 2026-12-22, after the first acceptance tests):
+
+| # | Decision | Reason |
+|---|---|---|
+| A8.1 | Amends #13. `claude` may open HTTPS (TCP 443) to any public IPv4 address. Every internal range (LAN, tailnet, private, link-local, multicast) stays blocked for it, as on VM 122 (ADR-028 #9), also during a run with `terminal_egress_open=true`; only DNS on AdGuard is allowed. No new IPv6: devices at home have public IPv6 addresses, so an open IPv6 rule would reach them. `phat` and root keep their lists | Reading vendor docs is part of the work, and `WebFetch` connects from CT 121 itself. A list of documentation hosts would need a proxy and constant upkeep. Cost: whatever `claude` can read can now go to any website, and web pages can carry instructions for the agent (R-060, R-062, R-064) |
+| A8.2 | Amends ADR-026. `/etc/claude-code/managed-mcp.json` (root-owned) loads one MCP server, Context7, without an account or key. While that file exists, Claude Code loads no other MCP server and no claude.ai connector | Library docs without opening the owner's Drive, mail or other connectors to this host. Context7 sees the questions asked |
+| A8.3 | Amends #15. graphify is installed from its own hash lock (`files/graphify.txt`), at the version the ExpertBook runs. Its skill file comes out of that package: `claude` runs `graphify install` once | Same tool as on the PCs, no download outside the role |
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).

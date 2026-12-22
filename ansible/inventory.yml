@@ -63,11 +63,18 @@ all:
             - oifname "lo" tcp dport 7682 meta skuid 0 accept
             - oifname "lo" tcp dport 7682 drop
             - tcp sport 7682 meta skuid != "phat" drop # ADR-027 A7.1: a fake shell on the port gets no answer out
-          # ADR-026: egress allow-list; -e terminal_egress_open=true only for a run that downloads (Alloy's key, tools: ADR-027 #14), then rerun without it
+            # ADR-027 A8.1: also while egress is open; "ct state new" lets claude's ttyd answer Caddy, AdGuard is DNS
+            - meta skuid "claude" ct state new ip daddr @internal4 ip daddr != {{ hostvars['adguard']['ansible_host'] }} reject
+            - meta skuid "claude" ct state new oifname != "lo" ip6 daddr != @anthropic6 reject
+          # ADR-026: egress rules per user; -e terminal_egress_open=true only for a run that downloads (Alloy's key, tools: ADR-027 #14), then rerun without it
           firewall_output_policy: "{{ 'accept' if terminal_egress_open | default(false) | bool else 'drop' }}"
           firewall_sets: # ADR-026: Anthropic's published inbound ranges (API, claude.ai and console sign-in); ADR-027 #13: GitHub's
             anthropic4: { type: ipv4_addr, flags: interval, elements: [160.79.104.0/23, 153.61.224.0/22] }
             anthropic6: { type: ipv6_addr, flags: interval, elements: ["2607:6bc0::/48"] }
+            internal4: # ADR-027 A8.1: same ranges as VM 122
+              type: ipv4_addr
+              flags: interval
+              elements: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
             # ADR-027 #13: seeded by roles/terminal from GitHub's meta, refreshed hourly by github-meta.timer
             github4: { type: ipv4_addr, flags: interval, elements: "{{ terminal_github.github4 | default([]) }}" }
             github6: { type: ipv6_addr, flags: interval, elements: "{{ terminal_github.github6 | default([]) }}" }
@@ -75,8 +82,7 @@ all:
             - meta l4proto { tcp, udp } th dport 53 ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
             - tcp dport 443 ip daddr @anthropic4 accept
             - tcp dport 443 ip6 daddr @anthropic6 accept
-            - meta skuid "claude" tcp dport 443 ip daddr @github4 accept # ADR-027 #13: git and gh
-            - meta skuid "claude" tcp dport 443 ip6 daddr @github6 accept
+            - meta skuid "claude" tcp dport 443 ip daddr != @internal4 accept # ADR-027 A8.1: IPv4 only, LAN devices have public IPv6 addresses
             - meta skuid 0 tcp dport 443 ip daddr @github4 accept # ADR-027 #13: github-meta.service reads api.github.com
             - meta skuid 0 tcp dport 443 ip6 daddr @github6 accept
             # ADR-027 #7, #8, #13: tailnet, guest SSH (not VM 122, A4) and Vaultwarden via Caddy only for phat

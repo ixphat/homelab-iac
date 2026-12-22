@@ -12,7 +12,7 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 | CT 117 gatus | .17 | status page |
 | CT 118 authelia | .18 | SSO + MFA |
 | CT 119 adguard | .19 | AdGuard Home: DNS only, owner devices via Tailscale global nameserver (ADR-001, ADR-017) |
-| CT 121 terminal | .21 | ttyd + Claude Code behind Authelia 2FA, user claude without sudo, egress allow-list (ADR-026) |
+| CT 121 terminal | .21 | ttyd + Claude Code behind Authelia 2FA, user claude without sudo, public HTTPS only, no lab access (ADR-026, ADR-027) |
 | VM 120 docker | .20 | Vaultwarden, Immich ×2, Syncthing, Homepage, ezBookkeeping, Seafile (ADR-023), off-site backup |
 | VM 122 hermes | .22 | Hermes Agent (personal assistant, Discord), no lab access: internal ranges dropped, managed scope (ADR-028) |
 | router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1) |
