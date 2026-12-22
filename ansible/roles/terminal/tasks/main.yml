@@ -60,6 +60,16 @@
   become: false
   check_mode: false
 
+- name: Fetch the pinned rbw package on the controller
+  ansible.builtin.get_url:
+    url: https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/r/rust-rbw/rbw_{{ terminal_rbw_version }}_amd64.deb
+    dest: "{{ terminal_build }}/rbw_{{ terminal_rbw_version }}_amd64.deb"
+    checksum: sha256:{{ terminal_rbw_sha256 }}
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+  check_mode: false
+
 # ADR-027 #13: seeds the sets in nftables.conf; the timer on CT 121 keeps them current
 - name: Read GitHub's ranges on the controller
   ansible.builtin.command: python3 -I {{ role_path }}/files/github-meta.py --print
@@ -76,7 +86,24 @@
 # ADR-027 #15: jq and shellcheck are for the push gate
 - name: Packages
   ansible.builtin.apt:
-    name: [tmux, git, curl, jq, nano, openssh-client, pinentry-curses, rbw, shellcheck]
+    name: [tmux, git, curl, jq, nano, openssh-client, pinentry-curses, shellcheck]
+
+- name: Pinned rbw package
+  ansible.builtin.copy:
+    src: "{{ terminal_build }}/rbw_{{ terminal_rbw_version }}_amd64.deb"
+    dest: /var/cache/rbw.deb
+    mode: "0644"
+
+- name: Install rbw
+  ansible.builtin.apt:
+    deb: /var/cache/rbw.deb
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-027 A7.11: the file is not there in the first --check
+
+- name: Rbw starts on Debian 13
+  ansible.builtin.command: /usr/bin/rbw --version
+  register: terminal_rbw
+  changed_when: false
+  failed_when: terminal_rbw_version.split('-') | first not in terminal_rbw.stdout
 
 - name: Tmux look (Dracula)
   ansible.builtin.copy:

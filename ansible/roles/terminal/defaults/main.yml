@@ -10,6 +10,10 @@ terminal_claude_sha512: d77652855330a16b626d8bd3fa0977c040d38b0905a35b1562d5d158
 terminal_gh_version: 2.108.0
 terminal_gh_sha256: 09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 
+# ADR-027 A7.11: Debian forky's rbw package (Debian 13 has none), SHA-256 from packages.debian.org; bump by hand, with the snapshot date in tasks/main.yml
+terminal_rbw_version: 1.15.0-2+b3
+terminal_rbw_sha256: 50d245ea14f6a0fbdd2f225a6b737c637fc5888ea503e09ca034ec893712492e
+
 # ADR-027 #15: CI's own pins, read from the workflow and package.json, so CT 121 needs no second version
 terminal_repo: "{{ playbook_dir }}/.."
 terminal_ci: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/.github/workflows/security.yml') }}"

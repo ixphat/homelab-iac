@@ -118,12 +118,12 @@ None.
 |---|---|---|
 | daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [policies/backup-policy.md:123](policies/backup-policy.md?plain=1#L123) |
 | daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:126](policies/backup-policy.md?plain=1#L126) |
-| daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:33](policies/vulnerability-management.md?plain=1#L33) |
-| weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
+| daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
+| weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:37](inventories/asset-inventory.md?plain=1#L37) |
 | monthly | Monthly and advisory check | [inventories/travel-router-baseline.md:62](inventories/travel-router-baseline.md?plain=1#L62) |
 | monthly | USB offline copy refresh (monthly, ADR-013) | [policies/backup-policy.md:57](policies/backup-policy.md?plain=1#L57) |
-| monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
+| monthly | Cadence: Monthly, owner, 30 min: read the latest image-scan summary and the release pages of the… | [policies/vulnerability-management.md:36](policies/vulnerability-management.md?plain=1#L36) |
 | monthly | What to watch (each monthly check, vulnerability-management.md) | [runbooks/immich-postgres-upgrade.md:13](runbooks/immich-postgres-upgrade.md?plain=1#L13) |
 | quarterly | Certificate Transparency (quarterly) | [inventories/asset-inventory.md:100](inventories/asset-inventory.md?plain=1#L100) |
 | quarterly | 5.3 Dormant accounts (quarterly) | [inventories/asset-inventory.md:112](inventories/asset-inventory.md?plain=1#L112) |
@@ -135,7 +135,7 @@ None.
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [policies/backup-policy.md:3](policies/backup-policy.md?plain=1#L3) |
 | quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [policies/backup-policy.md:81](policies/backup-policy.md?plain=1#L81) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [policies/data-management.md:3](policies/data-management.md?plain=1#L3) |
-| quarterly | Cadence: Quarterly: with the risk register review: open exceptions, and whether an SLA was missed | [policies/vulnerability-management.md:36](policies/vulnerability-management.md?plain=1#L36) |
+| quarterly | Cadence: Quarterly: with the risk register review: open exceptions, and whether an SLA was missed | [policies/vulnerability-management.md:37](policies/vulnerability-management.md?plain=1#L37) |
 | quarterly | Quarterly restore test (one CT + Vaultwarden) | [runbooks/restore-test.md:1](runbooks/restore-test.md?plain=1#L1) |
 | yearly | Yearly tabletop exercise | [incident-response.md:23](incident-response.md?plain=1#L23) |
 | yearly | Vulnerability management: Covers CIS 7.1 (process) and 7.2 (remediation). Owner: Phat, the only admin. Review:… | [policies/vulnerability-management.md:3](policies/vulnerability-management.md?plain=1#L3) |

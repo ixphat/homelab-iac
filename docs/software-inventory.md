@@ -14,12 +14,12 @@ Supported: `unknown` unless the repo proves it.
 
 | Pin type | Count |
 |---|---|
-| checksum | 35 |
+| checksum | 36 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
 | digest (commit SHA) | 7 |
-| distro | 31 |
+| distro | 30 |
 | unpinned | 3 |
 | version | 20 |
 | version (label; image updated by GitHub) | 2 |
@@ -82,15 +82,14 @@ Supported: `unknown` unless the repo proves it.
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:26` | pve, tailscale, terminal | unknown |
-| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| jq (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| nano (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| openssh-client (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| pinentry-curses (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| rbw (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| shellcheck (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| jq (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| nano (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| openssh-client (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| pinentry-curses (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| shellcheck (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:88` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:537` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:680` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
@@ -115,9 +114,10 @@ Supported: `unknown` unless the repo proves it.
 | https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |
 | https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-2.1.347.tgz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |
 | https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/tasks/main.yml:43` | terminal | unknown |
-| https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:43` | terminal | unknown |
-| https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:47` | terminal | unknown |
-| https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.28.0.tgz | - | checksum | `ansible/roles/terminal/defaults/main.yml:52` | terminal | unknown |
+| https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/r/rust-rbw/rbw_1.15.0-2+b3_amd64.deb | - | checksum | `ansible/roles/terminal/tasks/main.yml:64` | terminal | unknown |
+| https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:47` | terminal | unknown |
+| https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:51` | terminal | unknown |
+| https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.28.0.tgz | - | checksum | `ansible/roles/terminal/defaults/main.yml:56` | terminal | unknown |
 
 ## Built from source
 
