@@ -74,6 +74,8 @@ Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the sta
 
 **Restore test method** (web vault refuses plain HTTP, even on localhost): copy the newest dated folder to `/tmp/vw-restore`, delete any `db.sqlite3-wal`, run the pinned image on a private network with `SIGNUPS_ALLOWED=false`, front it with a throwaway `caddy reverse-proxy --from localhost --to <container>:80 --internal-certs` on `127.0.0.1:18443`, SSH tunnel, log in, compare items, then remove containers, network and folder.
 
+**Reading the vault with the lab down**: `bash scripts/vault-offline.sh` on the ExpertBook starts the pinned image in rootless Podman from a copy of the newest synced backup, reachable only from that PC, and removes both at Enter. Tested 2026-12-22 (E-220) with the lab up but not used and the image already pulled. Run it once after each image bump, so the image is there when it is needed; otherwise run `tailscale set --accept-dns=false` first, because the pull needs DNS that does not go through the lab. A passkey as second step does not work there, because it is bound to the real address. On another PC, give the backup folder as the argument (not tested on the Fedora PC, B-119).
+
 **ezBookkeeping restore test method**: copy the newest `ezbookkeeping.db` into a temp `data/` and its `storage/` next to it (owner 1103), run the pinned image as 1103 with `EBK_LOG_MODE=console` on an `--internal` Docker network, check the schema update and an HTTP 200 from a curl container on that network, compare `transaction`/`account` row counts with live, then remove container, network and folder.
 
 ## Secrets recovery test
@@ -85,7 +87,7 @@ The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab
 | Secret | Copies | Safe test (owner, Fedora WSL in `~/homelab-iac` unless noted) |
 |---|---|---|
 | Vaultwarden master password | Paper A only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
-| Vaultwarden `ops` master password (rbw on both admin PCs) | Main Vaultwarden account + paper B | Once per copy: log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
+| Vaultwarden `ops` master password (rbw on both admin PCs) | Paper B only: the main Vaultwarden account must not hold it, or one stolen master password would open every `ops` item (R-060). If it is lost, the items are created again | Log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
 | Vaultwarden `ops` 2FA recovery code | Paper D | None (using it turns 2FA off): check present |
 | Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper C | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
 | Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper B | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |

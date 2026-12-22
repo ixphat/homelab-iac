@@ -44,7 +44,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | Role | Applied to | Purpose |
 |---|---|---|
 | `base` | Every guest; parts on pve | Security updates and their verdict line, time zone, journald retention, idle shell timeout, sudo user, SSH keys |
-| `firewall` | Every guest | nftables, default drop; SSH from CT 113 plus `firewall_rules` |
+| `firewall` | Every guest | nftables, default drop; SSH from CT 113 and, except on VM 122, CT 121, plus `firewall_rules` |
 | `alloy` | Group `alloy` | Ships journald to Loki on CT 116, with redaction |
 | `node_exporter` | pve, VM 120 | Host metrics on port 9100 |
 | `tailscale` | CT 113, pve, CT 121 | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve); way to pve for user `phat` (CT 121, joined by hand) |

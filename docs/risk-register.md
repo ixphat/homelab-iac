@@ -80,13 +80,13 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
 | [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (signed 2026-12-11, expires 2027-02-15) |
-| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | 15 | 4 | Accept (signed 2026-12-19, review 2027-02-15) |
+| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027; `term` 4, `admin` 5) | 15 | 5 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Accept (signed 2026-12-19, review 2027-02-15) |
-| [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
+| [R-062](#r-062) | Data leaves CT 121 through DNS queries or HTTPS (web access for `claude`) | 6 | 6 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
-| [R-064](#r-064) | Unapproved commit on main or `claude-memory` from CT 121 (stolen `term` session or misused agent; main takes any push) | 15 | 10 | Proposed with ADR-027 (owner to sign at build; planned fix B-113) |
-| [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Proposed with ADR-027 (owner to sign at build) |
-| [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
+| [R-064](#r-064) | Unapproved commit on main or `claude-memory` from CT 121 (stolen `term` session or misused agent; main takes any push) | 15 | 10 | Accept (signed 2026-12-22, no planned fix: B-113 closed, review 2027-02-15) |
+| [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Accept (signed 2026-12-22, review 2027-02-15) |
+| [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
@@ -95,7 +95,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 
-No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
+No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
 ## Risks
 
@@ -524,6 +524,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: strong unique master on the `ops` account with 2FA on Vaultwarden login (E-083); rbw's local copy uses Argon2id and sits on LUKS (Fedora PC) or BitLocker (ExpertBook) while off; `lock_timeout` 300 s and `rbw lock` at the end of every command; the key lives in a one-command ssh-agent for at most 30 min; SSH passphrases also on paper section C; admin-PC sudo stays typed (E-057); each PC has its own key, token and Tailscale node, so a lost PC is revoked on its own ([incident response](incident-response.md): remove its key, then rotate every `ops` item)
 - **Gaps**: a running, unlocked PC taken while rbw is unlocked gives everything at once; the window is short (300 s) and the PCs lock on idle
 - **Fix if needed**: FIDO2 hardware keys (B-22) take the SSH factor out of rbw
+- **Update 2026-12-22** (ADR-027, E-220): CT 121 holds a third copy, user `phat`'s own SSH key and an rbw cache, on a disk that is not encrypted (R-043). Whoever takes the server's disk or gets root there has both files, and only the `ops` master password, long, unique and hashed with Argon2id, protects them. That disk already held the `ops` items inside Vaultwarden's database. Score kept at L1 × I5 = 5, confirmed by the owner in chat with this update
 
 ### R-039
 **main takes any push without review; CI runs only after push** (until 2026-12-22: "main has no branch protection; CI runs only after push")
@@ -758,6 +759,7 @@ Signed: Phat (owner), 2026-11-15
 - **Gap with ADR-027 addendum A1** (2026-12-20): passkey #1 is kept in Vaultwarden next to the Authelia password, and `totp.disable` reaches every Authelia site, `term` included, so one compromise of that Vaultwarden account's master password (with an unlocked client or the vault data) yields both factors for every site; Windows Hello (#2) is the only device-bound factor. L1 still holds for `term` and `admin`: the attacker also needs a LAN or tailnet path to Caddy. For `admin` it also rests on rbw's items sitting in a separate Vaultwarden account (`ops`), whose master is typed only at each unlock (ADR-005, ADR-027 #2), so the shell holds no key without it; this assumes the `ops` master is not stored in the main account, which the owner confirms at signing. The `playbook-run` commit check before `rbw unlock` (ADR-027 A5) is a tripwire, not a control a stolen `admin` session cannot pass. R-030's fallback (Authelia TOTP in Ente Auth) ends with `totp.disable`; its text is updated in the build round
 - **Proposed update 2026-12-22** (ADR-027 A7, applies when B-108 is deployed): the shell of `claude` also reaches GitHub, all of it, so a stolen `term` session can send out what `claude` can read (the public repo, `claude-memory`, session transcripts, its own two tokens); *Score*'s "its egress allows only DNS on .19 and Anthropic's ranges" describes the state before. Residual for `term` stays L1 × I4 = 4: no lab secret and no way to a host is added. Both users share one host, so user `claude` could have opened `phat`'s web shell over loopback without a login; the firewall refuses that for every local address (A7.1, render test, acceptance test as `claude`). The sticky, root-owned home (A7.2) is a tripwire against a planted wrapper, not proof against someone inside a live `admin` session. The owner reports that the `ops` master password is not stored in the main Vaultwarden account (owner-reported, not verified by the agent)
 - **Proposed update 2026-12-22, web access** (ADR-027 A8.1): `claude` reaches every public website over HTTPS, no longer only Anthropic and GitHub; every internal range stays blocked. A stolen `term` session can therefore send what `claude` can read anywhere, fetch tools from anywhere, and open an outbound tunnel that keeps a shell as `claude` after the Authelia session ends, so "worst case a shell lives ~2 h" no longer holds; `sudo pct stop 121` ends it. Proposed residual for `term` stays L1 × I4 = 4, for the owner to confirm with that in view: still no lab secret and no way to a host
+- **Update 2026-12-22** (E-220): built and tested, so the three proposed updates above are in force: residual `term` L1 × I4 = 4, `admin` L1 × I5 = 5; the register's table shows the higher one. As `claude`, no local address of the admin shell and none of the lab addresses and ports tried in E-220 answered (only DNS on .19 is open by design); a stand-in for that shell started by `claude` got no answer to Caddy. Signed in the addendum for ADR-027 at the end
 
 ### R-061
 **Egress allow-list of CT 121 drifts from Anthropic's published ranges (CIS 4.4, 12.2; ADR-026)**
@@ -770,7 +772,7 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-22** (ADR-027 A8.1): `claude` now reaches any public IPv4 address, so a move of Anthropic's hosts no longer cuts it off over IPv4; the sets still matter for its IPv6. Score unchanged
 
 ### R-062
-**Data leaves CT 121 through DNS queries (CIS 4.4, 9.2; ADR-026)**
+**Data leaves CT 121 through DNS queries or HTTPS (CIS 4.4, 9.2; ADR-026, ADR-027)**
 - **Asset**: anything user `claude` can read on CT 121 (its home, the session transcripts)
 - **Threat**: a prompt-injected or misused Claude Code, or an attacker with the shell (R-060), encodes data into DNS names that AdGuard forwards to the internet
 - **Weakness**: DNS to AdGuard must stay open for name lookups; AdGuard forwards any name
@@ -779,6 +781,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept; **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
 - **Proposed update 2026-12-22** (ADR-027 A7.8, applies when B-108 is deployed): "egress has no other open channel" stops being true. HTTPS to all of GitHub opens for `claude`, a much wider way out than DNS and one that AdGuard's log does not show. What can leave is the same: only what `claude` can read. Accepted by the owner in chat on 2026-12-22, before deployment; score unchanged
 - **Proposed update 2026-12-22, web access** (ADR-027 A8.1): HTTPS now opens to every public site, so the network no longer limits where data can go, only what `claude` can read does: the public repo, `claude-memory`, session transcripts, its GitHub and claude.ai tokens. Proposed residual L2 × I3 = 6 (likelihood up from L1: `claude` reads web pages, which can carry instructions). AdGuard's query log is a weaker control too: DNS over HTTPS bypasses it. Owner signs with R-064–R-066
+- **Update 2026-12-22** (E-220): built, so residual L2 × I3 = 6 replaces the 3 in *Score*. Signed in the addendum for ADR-027 at the end
 
 ### R-063
 **claude.ai login token on CT 121's disk (CIS 3.11, 5.2; ADR-026)**
@@ -796,7 +799,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: user `claude` on CT 121 holds a GitHub token that may push to `main` (force-push and branch deletion included) and to `claude-memory`, and GitHub Free has no branch protection or rulesets for private repos (checked for this repo 2026-12-19, HTTP 403, E-209; `claude-memory` is private on the same plan, not checked separately)
 - **Score**: inherent L3 × I5 = 15, residual L2 × I5 = 10, raised from L1 by the owner on 2026-12-20 (ADR-027 A6) (likelihood: a prompt-injected or determined agent is on the threat list, and the only control it must pass is the owner's manual commit check before any host run (ADR-027 #6, with A5 so that what runs is what was checked), which compares the listed commits with the SHAs the agent reported after each approved commit, not only their messages (A6); those SHAs come from the agent, so the check binds a careless agent, not a lying one, hence L2; the root-owned push ask and guard hook (ADR-027 #4, A6) stop the agent's mistakes, not a determined agent or a stolen 2FA session; impact: code run as root on every host). The `claude-memory` path is rated inside the same score: it has no commit check, so its likelihood rests on each reader's own controls and the data-not-instructions policy (Controls); its impact is bounded by those readers, the worst being Claude Code on the PCs running as the owner (R-028), below root on every host
 - **Controls**: `git push` set to ask, bypass mode off and the repo's guard hook (asks on every push form it knows) in `/etc/claude-code/managed-settings.json` (root-owned, outranks the user's settings; ADR-027 #4, A6); the owner checks `origin/main` from the last approved commit before every real host run, `merge-base --is-ancestor` catching a rewritten history (ADR-027 #6, `playbook-run` skill from the build round); CM-01 guard (runs only from GitHub's main, CI green); CI on every push; fine-grained PAT for this repo and `claude-memory` only, no Workflows permission, 90-day expiry; host runs only by `phat`, never by `claude`. For `claude-memory` there is no commit check or CI: the owner's policy is that memory is data, not instructions, for every agent that reads it (a stated policy, not a technical control), and what limits a planted note is each reader's own controls (the guard hook and deny rules on the PCs, CT 121's managed settings and egress, Hermes's approvals and egress drop; R-060)
-- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. Residual 10 is in the 9–14 band: the owner signs it only with the reason above and the planned fix B-113. **Review 2027-02-15**
+- **Treatment**: accept; built 2026-12-22 (E-220), signed in the addendum for ADR-027 at the end. Residual 10 is in the 9–14 band: the owner signs it with the reason above and no planned fix, because B-113 is closed (ADR-027 A7.9); that is an exception to the scoring rule for this band, which asks for both. **Review 2027-02-15**
 - **Update 2026-12-22** (E-219): the ruleset `main` blocks force pushes and deletion for every token on this repo, so that part of *Weakness* is closed here. An ordinary push still reaches `main`, and the ruleset cannot tell the agent from the owner (B-113). `claude-memory` stays private and without a ruleset. Residual stays 10
 - **Proposed update 2026-12-22** (ADR-027 A7.9): B-113 is decided, no second GitHub identity, so no planned fix lowers this score and the owner signs it at 10 on the reasons above. The repo is public, so a pushed mistake is visible to everyone at once and cannot be taken back; GitHub's push protection and the local pre-push gate (gitleaks, vault check) lower the chance that it holds a secret. `phat`'s own PAT can also write workflows, is read from rbw for one push at a time and is out of `claude`'s reach (A7.4)
 - **Proposed update 2026-12-22, web access** (ADR-027 A8.1): web pages become a direct way to inject instructions into the agent that can push to `main`. The score already assumes a prompt-injected agent (L2), so 10 stays proposed, and it rests even more on the owner's commit check before every host run
@@ -808,7 +811,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: two users with different reach share one nft table; the GitHub set is copied from GitHub's meta ranges by a timer
 - **Score**: inherent L2 × I3 = 6, residual L2 × I2 = 4 (impact: a stale set fails closed, git cannot reach GitHub; a wrong per-uid rule would widen `claude`'s reach, caught by the tests below)
 - **Controls**: the set is replaced atomically and kept as it was when the fetch fails; the firewall render test asserts the per-uid rules; acceptance tests as `claude` (tailnet, guest SSH, Vaultwarden all blocked) after each change; LogsMissing and the timer's own failure in the journal
-- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
+- **Treatment**: accept; built 2026-12-22 (E-220), signed in the addendum for ADR-027 at the end. **Review 2027-02-15**
 - **Proposed update 2026-12-22** (ADR-027 A7): a failed refresh, or none for 3 h, raises `GithubSetRefreshFailed` from Loki, because `JobFailed` reads node_exporter and CT 121 has none. The render test also asserts that no local user reaches the admin ttyd (A7.1)
 - **Proposed update 2026-12-22, web access** (ADR-027 A8.1): `claude`'s rule now fails open: a range missing from `internal4` would open port 443 there. The render test compares the whole set and checks that new connections to it are refused before anything is accepted, also while egress is open; the acceptance test as `claude` is repeated after each change. Score unchanged
 
@@ -818,8 +821,8 @@ Signed: Phat (owner), 2026-11-15
 - **Threat**: CT 121, Caddy, Authelia, AdGuard or VM 120 (Vaultwarden, for rbw) is down or broken when it is needed, and the owner has fallen out of practice with the admin PCs
 - **Weakness**: daily work moves into one browser path that depends on several parts of the lab: pve, CT 113 (tailnet to Caddy), Caddy, Authelia, AdGuard, CT 121 and VM 120 (Vaultwarden, for rbw)
 - **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4 (impact: slower recovery, not data loss; both PCs keep working copies)
-- **Controls**: both admin PCs kept with their own keys (ADR-027 #18); quarterly break-glass test alternating between them; Authelia break-glass in [incident response](incident-response.md#authelia-down-or-locked-out-break-glass); pve console and tailnet GUI; paper key sheet tested quarterly; Vaultwarden's backup on both PCs and the USB, with a first off-lab start test planned in B-108
-- **Treatment**: proposed with ADR-027; owner signs when B-108 is built. **Review 2027-02-15**
+- **Controls**: both admin PCs kept with their own keys (ADR-027 #18); quarterly break-glass test alternating between them; Authelia break-glass in [incident response](incident-response.md#authelia-down-or-locked-out-break-glass); pve console and tailnet GUI; paper key sheet tested quarterly; Vaultwarden's backup on both PCs and the USB, opened from that backup on the ExpertBook 2026-12-22, with the lab up but not used (`scripts/vault-offline.sh`, E-220)
+- **Treatment**: accept; built 2026-12-22 (E-220), signed in the addendum for ADR-027 at the end. Recovery steps not tried yet: B-119. **Review 2027-02-15**
 
 ### R-067
 **Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (CIS 4.4, 13.4; CSF PR.IR-01; ADR-028)**
@@ -1040,5 +1043,19 @@ Signed: Phat (owner), 2026-12-21
 ### Addendum 2026-12-22 (public repo and ruleset, R-039, R-051, R-069)
 
 This repo is public since 2026-12-22, and the ruleset `main` blocks force pushes and deletion for everyone, me included (E-219). I have reviewed the updates of that date to R-039 (residual L2 × I3 = 6), R-051 (residual L1 × I5 = 5) and R-069 (residual L2 × I3 = 6), keep the three ratings, and accept their residual risks until the 2027-02-15 review. R-064 is not part of this acceptance: it stays at 10 and is signed when B-108 is built.
+
+Signed: Phat (owner), 2026-12-22
+
+### Addendum for ADR-027 (CT 121 as the daily workplace, R-060, R-062, R-064–R-066)
+
+CT 121 is my daily workplace since 2026-12-22 ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md), E-220). I have reviewed these risks with their updates, controls and gaps, and accept their residual risks until the 2027-02-15 review:
+
+- R-060 (stolen Authelia session gives a shell in the lab): `term` stays L1 × I4 = 4, knowing that a stolen session can now open an outbound tunnel that outlives it; `admin` L1 × I5 = 5. The `ops` master password is not stored in my main Vaultwarden account.
+- R-062 (data leaves CT 121 through DNS or HTTPS): up from 3 to L2 × I3 = 6, because I want Claude there to read the web.
+- R-064 (unapproved commit on `main` or `claude-memory` from CT 121): L2 × I5 = 10, with no planned fix, as an exception to this register's rule for 9–14. I decided against a second GitHub identity (B-113), and rely on my own check of the commits before every host run.
+- R-065 (per-user egress of CT 121 drifts): L2 × I2 = 4.
+- R-066 (`term.ixphat.xyz` becomes the single daily way in): L2 × I2 = 4.
+
+Known at acceptance: the recovery steps listed in B-119 have not been tried.
 
 Signed: Phat (owner), 2026-12-22

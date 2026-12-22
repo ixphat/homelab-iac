@@ -49,6 +49,7 @@ Backup columns: **local** = on pve or an admin PC that can be on the server's si
 | Offline restic repository, USB drive (ADR-013) | Secret (ciphertext) | `restic-homelab` on the owner's 32 GB USB flash drive, unplugged; filled monthly from B2 by `scripts/usb-offline-copy.sh` on the ExpertBook | LUKS2 (passphrase in main Vaultwarden + paper) + restic AES-256 (own password, Vaultwarden `ops` + paper) | — (it is the offline copy of the B2 repo) | Every snapshot copied from B2 is kept (no `forget`); first copy 2026-11-27, restore match (E-143) |
 | Hermes Agent state: `state.db` (sessions), memories, drafts, cron jobs, `.env` (Discord and OpenCode Go tokens, read-only PAT) | Secret | VM 122 `/opt/hermes/data` (`roles/hermes/defaults/main.yml`, [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) | no | vzdump (snapshot, guest-agent fs-freeze) / none: the off-site copy takes only VM 120's app folders | Hermes's own defaults (**unverified**); `agent.log` lines in Loki 30 days |
 | Claude Code login token and session transcripts (CT 121) | Secret | CT 121 `/home/claude/.claude/` (`.credentials.json` 0600, `projects/`; `roles/terminal`, ADR-026) | no | None: CT 121 is left out of vzdump (`backup_exclude`, `ansible/group_vars/all/main.yml`); rebuilt from code, sign in again | Token until revoked (R-063); transcripts: Claude Code's default cleanup (**unverified**) |
+| GitHub token of `claude`, clones of this repo and `claude-memory` (CT 121) | Secret | CT 121 `/home/claude/.config/gh/hosts.yml` (0600), `~/homelab-iac`, `~/claude-memory` (ADR-027) | no | None: the clones are on GitHub, the token is replaced (R-064) | Token until 2027-03-22 (B-120) |
 | OpenTofu state | Secret | `terraform/terraform.tfstate` in git | AES-GCM with the state passphrase (`terraform/versions.tf:12-24`) | GitHub + both PC clones (off-site) | Git history: forever |
 | Ansible vault | Secret | `ansible/group_vars/all/vault.yml` in git | ansible-vault AES-256 (file starts with `$ANSIBLE_VAULT`, checked before each commit) | GitHub + both PCs (off-site) | Git history: forever (old values stay under the old password) |
 | Repo, everything else (code, docs, evidence) | Public (E-219) | GitHub (public) + both PCs | PCs encrypted | GitHub (off-site) | Forever (evidence is append-only) |
@@ -62,9 +63,9 @@ The owner's other files on the PCs are outside the homelab scope. Homelab data o
 | Store | Class | Where (proof) | At rest | Retention |
 |---|---|---|---|---|
 | Syncthing receive copies: camellia, `backups` (Vaultwarden + ezBookkeeping) | Secret | ExpertBook (path in [backup-policy.md](../policies/backup-policy.md)); Fedora PC `~/homelab-sync` (receiver since 2026-11-24, E-120; off-site) | BitLocker (E-071), LUKS2 (E-050, E-070) | All (ignoreDelete) + versions up to 365 days; Fedora PC: set by `scripts/syncthing-receiver.sh`, verified (E-120, E-124); ExpertBook: set by hand, **unverified**; R-016 |
-| rbw local cache (`ops` account, ten `homelab-*` items) | Secret | Both PCs ([runbooks/rbw.md](../runbooks/rbw.md)) | Encrypted with the `ops` master password + disk encryption | Until the items are rotated |
-| SSH private keys (one per PC) | Secret | Both PCs, `~/.ssh` (not read by the agent) | Passphrase + disk encryption | Until rotated |
-| Repo clones (with the encrypted vault and state) | Secret | Both PCs, `~/homelab-iac` | Disk encryption | Same as git |
+| rbw local cache (`ops` account, 13 `homelab-*` items) | Secret | Both PCs and CT 121, user `phat` ([runbooks/rbw.md](../runbooks/rbw.md)) | Encrypted with the `ops` master password + disk encryption (CT 121: no disk encryption, R-043) | Until the items are rotated |
+| SSH private keys (one per PC and CT 121) | Secret | Both PCs and CT 121 (user `phat`), `~/.ssh` (not read by the agent) | Passphrase + disk encryption (CT 121: passphrase only) | Until rotated |
+| Repo clones (with the encrypted vault and state) | Secret | Both PCs and CT 121 (users `phat` and `claude`), `~/homelab-iac` | Disk encryption (CT 121: none; vault and state are encrypted themselves) | Same as git |
 
 ## Paper
 

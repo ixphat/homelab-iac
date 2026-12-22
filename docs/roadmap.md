@@ -21,9 +21,9 @@ None.
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md:146](cis-ig1-assessment.md?plain=1#L146) |
 | after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md:167](cis-ig1-assessment.md?plain=1#L167) |
-| by 2027-02-15 | B-113: Planned fix for R-064 (residual 10 since ADR-027 A6, 2026-12-20): separate the actor… | Open | [cis-ig1-assessment.md:204](cis-ig1-assessment.md?plain=1#L204) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md:111](cis-ig1-assessment.md?plain=1#L111) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md:127](cis-ig1-assessment.md?plain=1#L127) |
+| expire 2027-03-22 | B-120: Renew CT 121's two GitHub tokens before they expire on 2027-03-22: terminal-claude (this… | Open | [cis-ig1-assessment.md:211](cis-ig1-assessment.md?plain=1#L211) |
 | expires 2027-02-15 | R-041: immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md:65](risk-register.md?plain=1#L65) |
 | expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (signed 2026-12-11, expires 2027-02-15) | [risk-register.md:82](risk-register.md?plain=1#L82) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md:68](risk-register.md?plain=1#L68) |
@@ -42,10 +42,13 @@ None.
 | review 2027-02-15 | R-056: Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN… | Mitigate (B-89) + accept (review 2027-02-15) | [risk-register.md:79](risk-register.md?plain=1#L79) |
 | review 2027-02-15 | R-057: Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | Accept (signed 2026-12-06, review 2027-02-15) | [risk-register.md:80](risk-register.md?plain=1#L80) |
 | review 2027-02-15 | R-058: Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules,… | Accept (signed 2026-12-11, review 2027-02-15) | [risk-register.md:81](risk-register.md?plain=1#L81) |
-| review 2027-02-15 | R-060: Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026) | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:83](risk-register.md?plain=1#L83) |
+| review 2027-02-15 | R-060: Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027;… | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md:83](risk-register.md?plain=1#L83) |
 | review 2027-02-15 | R-061: Egress allow-list of CT 121 drifts from Anthropic's published ranges | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:84](risk-register.md?plain=1#L84) |
-| review 2027-02-15 | R-062: Data leaves CT 121 through DNS queries (open DNS to AdGuard) | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:85](risk-register.md?plain=1#L85) |
+| review 2027-02-15 | R-062: Data leaves CT 121 through DNS queries or HTTPS (web access for claude) | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md:85](risk-register.md?plain=1#L85) |
 | review 2027-02-15 | R-063: claude.ai login token on CT 121's disk | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md:86](risk-register.md?plain=1#L86) |
+| review 2027-02-15 | R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Accept (signed 2026-12-22, no planned fix: B-113 closed, review 2027-02-15) | [risk-register.md:87](risk-register.md?plain=1#L87) |
+| review 2027-02-15 | R-065: CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md:88](risk-register.md?plain=1#L88) |
+| review 2027-02-15 | R-066: term.ixphat.xyz becomes the single daily way in | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md:89](risk-register.md?plain=1#L89) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, asset-inventory, crypto-inventory, risk-register | Scheduled | [cis-ig1-assessment.md:3](cis-ig1-assessment.md?plain=1#L3), [compliance/iso27001-soa.md:3](compliance/iso27001-soa.md?plain=1#L3), [compliance/nist-csf-2.0-profile.md:3](compliance/nist-csf-2.0-profile.md?plain=1#L3), [incident-response.md:3](incident-response.md?plain=1#L3), [inventories/asset-inventory.md:3](inventories/asset-inventory.md?plain=1#L3), [inventories/crypto-inventory.md:3](inventories/crypto-inventory.md?plain=1#L3), [risk-register.md:4](risk-register.md?plain=1#L4) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md:67](risk-register.md?plain=1#L67) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md:69](risk-register.md?plain=1#L69) |
@@ -95,7 +98,6 @@ None.
 | B-104: Delete-proof off-site copy (ADR-025, proposed 2026-12-14; start only after the owner… | Open | [cis-ig1-assessment.md:195](cis-ig1-assessment.md?plain=1#L195) |
 | B-105: The pre-push gate (scripts/pre-push-check.sh) runs none of CI's localhost render tests… | Open | [cis-ig1-assessment.md:196](cis-ig1-assessment.md?plain=1#L196) |
 | B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md:197](cis-ig1-assessment.md?plain=1#L197) |
-| B-108: CT 121 as the daily workplace for development and administration (ADR-027, proposed… | Open | [cis-ig1-assessment.md:199](cis-ig1-assessment.md?plain=1#L199) |
 | B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md:201](cis-ig1-assessment.md?plain=1#L201) |
 | B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Installed 2026-12-20, checked at home | [cis-ig1-assessment.md:202](cis-ig1-assessment.md?plain=1#L202) |
 | B-112: Fixed home router with VLANs (from B-25): a second device, behind the ISP CPE (ONT in… | Open | [cis-ig1-assessment.md:203](cis-ig1-assessment.md?plain=1#L203) |
@@ -103,21 +105,21 @@ None.
 | B-115: B-109 tests not run on 2026-12-21 (E-212): Webapp API tamper on 127.0.0.1:9120 and .env… | Open | [cis-ig1-assessment.md:206](cis-ig1-assessment.md?plain=1#L206) |
 | B-117: Bring the tools on the Fedora PC to the versions CI pins: OpenTofu 1.11.5 → 1.13.10,… | Open | [cis-ig1-assessment.md:208](cis-ig1-assessment.md?plain=1#L208) |
 | B-118: Low priority: syncthing-check raises a false alarm when only deletions are pending: it… | Open | [cis-ig1-assessment.md:209](cis-ig1-assessment.md?plain=1#L209) |
+| B-119: B-108 tests not run on 2026-12-22 (E-220), to be done with the quarterly break-glass… | Open | [cis-ig1-assessment.md:210](cis-ig1-assessment.md?plain=1#L210) |
+| B-121: Low priority, Hermes noise seen on 2026-12-22 (E-220): roles/hermes sets… | Open | [cis-ig1-assessment.md:212](cis-ig1-assessment.md?plain=1#L212) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
-| R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Proposed with ADR-027 (owner to sign at build; planned fix B-113) | [risk-register.md:87](risk-register.md?plain=1#L87) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |
-| ADR-027: CT 121 as the daily workplace, for development and administration | proposed (round part 73, 2026-12-19, docs only, E-209); built in one… | [decisions/ADR-027-workplace-on-ct-121.md:3](decisions/ADR-027-workplace-on-ct-121.md?plain=1#L3) |
 | ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md:3](decisions/ADR-029-travel-router-beryl-ax.md?plain=1#L3) |
 
-41 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+39 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
 | Cadence | Checkup | Source |
 |---|---|---|
-| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [policies/backup-policy.md:123](policies/backup-policy.md?plain=1#L123) |
-| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:126](policies/backup-policy.md?plain=1#L126) |
+| daily | Monitoring: Discord alerts: PVE errors incl. backup job failures; daily check (homelab-check on pve)… | [policies/backup-policy.md:125](policies/backup-policy.md?plain=1#L125) |
+| daily | Monitoring: syncthing-check in the Docker VM, daily 08:00 (roles/syncthing): Discord alert when a PC… | [policies/backup-policy.md:128](policies/backup-policy.md?plain=1#L128) |
 | daily | Cadence: Daily, automatic: Debian security and Tailscale updates (above) | [policies/vulnerability-management.md:34](policies/vulnerability-management.md?plain=1#L34) |
 | weekly | Cadence: Weekly, automatic: CI image scan, Monday 08:00 Bangkok (01:00 UTC; kept out of the… | [policies/vulnerability-management.md:35](policies/vulnerability-management.md?plain=1#L35) |
 | monthly | 2.3 Unauthorized software (monthly) | [inventories/asset-inventory.md:37](inventories/asset-inventory.md?plain=1#L37) |
@@ -133,7 +135,7 @@ None.
 | quarterly | Quarterly re-check | [inventories/router-baseline.md:36](inventories/router-baseline.md?plain=1#L36) |
 | quarterly | Process: Review quarterly with the risk register: on each host journalctl --list-boots / head -2… | [log-management.md:25](log-management.md?plain=1#L25) |
 | quarterly | Backup policy (homelab): Owner: Phat. Review: quarterly, together with a restore test (runbook) and the secrets… | [policies/backup-policy.md:3](policies/backup-policy.md?plain=1#L3) |
-| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [policies/backup-policy.md:81](policies/backup-policy.md?plain=1#L81) |
+| quarterly | Secrets recovery test: Quarterly, with the restore test (added after INC-001: a copy that was never tested… | [policies/backup-policy.md:83](policies/backup-policy.md?plain=1#L83) |
 | quarterly | Data management process (CIS 3.1): How data in this homelab is classified, where each class may live, and how it is… | [policies/data-management.md:3](policies/data-management.md?plain=1#L3) |
 | quarterly | Cadence: Quarterly: with the risk register review: open exceptions, and whether an SLA was missed | [policies/vulnerability-management.md:37](policies/vulnerability-management.md?plain=1#L37) |
 | quarterly | Quarterly restore test (one CT + Vaultwarden) | [runbooks/restore-test.md:1](runbooks/restore-test.md?plain=1#L1) |

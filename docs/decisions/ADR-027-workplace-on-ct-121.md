@@ -1,6 +1,6 @@
 # ADR-027: CT 121 as the daily workplace, for development and administration
 
-- Status: proposed (round part 73, 2026-12-19, docs only, E-209); built in one later round (B-108)
+- Status: accepted (owner, 2026-12-22, round part 81); built 2026-12-22 (B-108), acceptance tests passed with the exceptions listed in E-220. First written 2026-12-19 (E-209)
 - Date: 2026-12-19
 - Related: ADR-026, ADR-028, ADR-002, ADR-005, R-028, R-038, R-039, R-060, R-064, R-065, R-066, B-10, B-58, B-108, B-109, B-113, CIS 4.4, 5.4, 6.5, 12.2, 13.4
 
@@ -101,3 +101,5 @@ The build plan, approved by the owner in chat on 2026-12-22. The rows above stay
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).
+
+**Built 2026-12-22** (E-220): the first test named under *Last resort* is done: the owner opened the vault from its backup on the ExpertBook, with the lab up but not used, by [scripts/vault-offline.sh](../../scripts/vault-offline.sh). Tests not run are in E-220 and B-119.

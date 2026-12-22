@@ -111,7 +111,7 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
 
-**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-108). Run from an admin PC, never from CT 121:
+**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-119). Run from an admin PC, never from CT 121:
 
 1. One passkey left: log in with it and register a new one.
 2. None left: run `services.yml --limit caddy` with `-e authelia_passkey_only=false` first, which takes `admin.ixphat.xyz` down, then `--limit authelia` with the same `-e`, which turns TOTP back on. Log in with the TOTP code from Ente Auth and register a passkey. Authelia writes the one-time code for that to `/var/lib/authelia/notification.txt` on CT 118; ask for it once, repeats hit its rate limit.
@@ -121,7 +121,7 @@ Step 2 of the break-glass above also takes `admin.ixphat.xyz` down, because ttyd
 
 ### CT 113 (subnet router) down
 
-Since B-58 (E-148) every guest accepts SSH only from CT 113 (`192.168.1.13`), and pve drops LAN 22/8006 (B-10). With CT 113 down there is no SSH to any guest and no LAN path to pve. Turning Tailscale off does not help: it brings back only the PC's LAN web access and cuts pve's tailnet path too.
+Since B-58 (E-148) every guest accepts SSH only from CT 113 (`192.168.1.13`) and, since E-220 and except on VM 122, from CT 121 (user `phat`); pve drops LAN 22/8006 (B-10). With CT 113 down there is no SSH from a PC to any guest and no LAN path to pve. `admin.ixphat.xyz` is normally reached through CT 113 too, so don't count on it. Turning Tailscale off does not help: it brings back only the PC's LAN web access and cuts pve's tailnet path too.
 
 1. Keep Tailscale on (at home "use subnet routes" may be off for LAN web access). Reach pve over its own tailnet node: GUI `https://pve.tail35e118.ts.net`, or `ssh -t phat@pve.tail35e118.ts.net 'sudo …'`.
 2. Guests from pve: `sudo pct enter <id>` or `sudo pct exec <id> -- <cmd>`; VM 120: `sudo qm guest exec 120 -- <cmd>` (no shell; the GUI console is the interactive fallback).
@@ -141,7 +141,7 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 7. Fedora PC only, once B-29 is built: it also holds the off-site restic repo. The data is restic-encrypted and the repo password is not stored there (ADR-006), so the copy is only lost, not exposed: start a new repo on a new disk and run the first copy.
 8. Sign out every app session the PC held in Immich (both instances), ezBookkeeping and Grafana, from each app's own session list: they outlive the Authelia login (R-050).
 
-**CT 121 compromised** (the third workplace, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)): work from a PC. Not tested yet (B-108).
+**CT 121 compromised** (the third workplace, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)): work from a PC. Not tested yet (B-119).
 
 1. Run `sudo pct stop 121` on pve, then revoke both GitHub tokens made for it and sign out its claude.ai session (R-063).
 2. Before any host run: `scripts/host-run-check.sh <last approved SHA>`, and read every commit since then on `main` and the recent ones in `claude-memory`. The intruder may have pushed (R-064).

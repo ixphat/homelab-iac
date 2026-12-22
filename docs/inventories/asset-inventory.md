@@ -13,7 +13,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | CT 117 gatus | 192.168.1.17 | Status page (Gatus, built from source, R-031) | `terraform/gatus.tf`, `roles/gatus`, `scripts/build-gatus.sh` |
 | CT 118 authelia | 192.168.1.18 | SSO + MFA portal (Authelia) | `terraform/authelia.tf`, `roles/authelia` |
 | CT 119 adguard | 192.168.1.19 | DNS filter for the owner's devices (AdGuard Home, ADR-017; Tailscale global nameserver since B-83) | `terraform/adguard.tf`, `roles/adguard` |
-| CT 121 terminal | 192.168.1.21 | Web terminal with Claude Code (ttyd, tmux), egress rules per user: `claude` reaches public websites over HTTPS, no internal address (A8.1); `phat` GitHub, Vaultwarden, pve over the tailnet and guest SSH ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md); [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md), being built, B-108) | `terraform/terminal.tf`, `roles/terminal` |
+| CT 121 terminal | 192.168.1.21 | Web terminal with Claude Code (ttyd, tmux), egress rules per user: `claude` reaches public websites over HTTPS, no internal address (A8.1); `phat` GitHub, Vaultwarden, pve over the tailnet and guest SSH ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md); [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md), E-220) | `terraform/terminal.tf`, `roles/terminal` |
 | VM 122 hermes | 192.168.1.22 | Hermes Agent, the owner's personal assistant on Discord; every internal range dropped ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) | `terraform/hermes.tf`, `roles/hermes` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage, Seafile (parallel run, ADR-023) | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
@@ -23,7 +23,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 
 Static addresses: .11–.49, VMID = 100 + last octet.
 
-**Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113, pve (`tag:pve`, B-10, E-020).
+**Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113, pve (`tag:pve`, B-10, E-020), CT 121 (`tag:terminal`, ADR-027, E-220).
 
 **Other LAN devices** (out of scope, no admin access; DHCP): household devices.
 
@@ -48,7 +48,7 @@ Not covered: the two admin PCs (installed apps are listed only by `scripts/pc-ev
 
 ## 5.1 Accounts
 
-Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential** = where the secret lives, by name only: `ops` items are the ten `homelab-*` items read by rbw ([rbw.md](../runbooks/rbw.md)), `vault_*` keys are in ansible-vault (`ansible/group_vars/all/vault.yml`), "main vault" = the owner's own Vaultwarden account (item names there are not recorded in the repo: unverified); **Grant / revoke** = where the account is created and removed (process in [6.1](#61-granting-access) and [6.2](#62-revoking-access)).
+Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential** = where the secret lives, by name only: `ops` items are the 13 `homelab-*` items read by rbw ([rbw.md](../runbooks/rbw.md)), `vault_*` keys are in ansible-vault (`ansible/group_vars/all/vault.yml`), "main vault" = the owner's own Vaultwarden account (item names there are not recorded in the repo: unverified); **Grant / revoke** = where the account is created and removed (process in [6.1](#61-granting-access) and [6.2](#62-revoking-access)).
 
 | System | Account | Kind | Login | MFA | Credential | Grant / revoke |
 |---|---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | GitHub | fine-grained PAT for `phat` on CT 121 (B-108): this repo only, Contents and Workflows read/write; expires 2027-03-22 (ADR-027 A7.4) | Write | Read from rbw for each push by `git-push-main`, never stored on CT 121 | n/a (token) | `homelab-github-pat-terminal` (`ops`) | Revoke in GitHub settings; renew before it expires |
 | Vaultwarden | owner | User | Master password | TOTP (E-004) | Master password on paper (R-030) | Signups off; created via `/admin` |
 | Vaultwarden | `/admin` | Admin | Admin token | None, off by default (E-014, R-023) | `vault_vaultwarden_admin_token` (argon2 hash) | Off unless `-e vaultwarden_admin_enabled=true` for one run (`roles/vaultwarden`) |
-| Vaultwarden | `ops` (owner) | User: only the ten `homelab-*` items, read by rbw on both admin PCs (E-069, ADR-005; three for the USB copy on the ExpertBook, ADR-013) | Master password (Argon2id KDF) | TOTP, Ente Auth (E-083) | Master password on paper (R-030) | Invited via `/admin`, signups stay off; revoke = delete the user in `/admin` |
+| Vaultwarden | `ops` (owner) | User: only the 13 `homelab-*` items, read by rbw on both admin PCs and by `phat` on CT 121 (E-069, ADR-005; three for the USB copy on the ExpertBook, ADR-013; three for CT 121, ADR-027) | Master password (Argon2id KDF) | TOTP, Ente Auth (E-083) | Master password on paper (R-030) | Invited via `/admin`, signups stay off; revoke = delete the user in `/admin` |
 | Authelia | `phat` (group `admins`) | Admin (SSO for the apps behind it) | Password | Passkey (two_factor policy; TOTP off, ADR-027 A7) | `vault_authelia_phat_password_hash` | File backend (`roles/authelia`); revoke = remove from the users file, run `services.yml` |
 | Immich family, camellia | owner, admin account | Admin (users, jobs; settings come from the repo) | Password; break-glass only (`immich_password_login`) | None (break-glass, R-023) | Main vault (item names unverified) | Created at first start; Auto Register off |
 | Immich family, camellia | owner, daily account (also the mobile app) | User | Authelia OIDC, linked by hand (Account Settings → OAuth) | Via Authelia (E-066) | Authelia login | No `immich_role` claim, Auto Register off: OIDC never creates users; revoke = delete the user in Immich |

@@ -152,3 +152,10 @@ Pi-hole (CT 114) is removed. Wherever sections 1–5 name Pi-hole or CT 114, rea
 ### Update 2026-12-22 (public repo, E-219)
 
 Anyone with a GitHub account can now open issues and pull requests here and comment on them. That text, and the code in a stranger's pull request, is untrusted input for every agent that reads the repo (Claude Code on the PCs and CT 121, Hermes on VM 122): it is data to report to the owner, never an instruction (R-028, R-064, R-067). This is a policy, not a technical control; `CLAUDE.md` states it for Claude Code, while Hermes has no such line in this repo yet; what limits a planted instruction is each agent's own controls (guard hook, deny rules, egress rules, approvals).
+
+### Update 2026-12-22 (CT 121 as the owner's workplace, ADR-027, E-220)
+
+- **New way in**: `admin.ixphat.xyz` gives user `phat`'s shell, which starts host runs. It needs the password and a passkey, each websocket is closed after 15 minutes (at most about 1 h 15 min after the last login), and every key stays behind the rbw master password (R-060). Authelia's TOTP is off for every site.
+- **New SSH source**: every guest except VM 122 also accepts SSH from CT 121 (.21), so "SSH only from CT 113" above now means "from CT 113 and CT 121". On CT 121 only user `phat` may open those connections.
+- **Two users on one host**: `claude` (the agent) and `phat` share CT 121. The firewall keeps `claude` away from `phat`'s shell on every local address and from every internal range except DNS on AdGuard, and `claude` cannot stand in for that shell towards Caddy.
+- **New way out**: `claude` reaches every public website over HTTPS, so web pages can carry instructions to an agent that may push to `main` after the owner's OK (R-062, R-064).
