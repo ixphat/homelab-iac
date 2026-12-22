@@ -102,6 +102,7 @@ None.
 | B-114: Fix HermesUnauthorizedUser: its regex wants a line with Unauthorized user ...… | Open | [cis-ig1-assessment.md:205](cis-ig1-assessment.md?plain=1#L205) |
 | B-115: B-109 tests not run on 2026-12-21 (E-212): Webapp API tamper on 127.0.0.1:9120 and .env… | Open | [cis-ig1-assessment.md:206](cis-ig1-assessment.md?plain=1#L206) |
 | B-117: Bring the tools on the Fedora PC to the versions CI pins: OpenTofu 1.11.5 → 1.13.10,… | Open | [cis-ig1-assessment.md:208](cis-ig1-assessment.md?plain=1#L208) |
+| B-118: Low priority: syncthing-check raises a false alarm when only deletions are pending: it… | Open | [cis-ig1-assessment.md:209](cis-ig1-assessment.md?plain=1#L209) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Proposed with ADR-027 (owner to sign at build; planned fix B-113) | [risk-register.md:87](risk-register.md?plain=1#L87) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
