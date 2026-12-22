@@ -83,7 +83,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Ten alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Eleven alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
@@ -92,10 +92,25 @@
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
             == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
-                'SecurityUpdateFailed', 'SecurityUpdateMissing']
+                'GithubSetRefreshFailed', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
+
+    - name: GitHub set refresh, a failed run or no good run fires, on systemd's own lines for the unit roles/terminal deploys (R-065)
+      ansible.builtin.assert:
+        that:
+          - texts | length == 2
+          - texts[0] in failed_line
+          - texts[1] in good_line
+          - expr is search('Failed with result" \\[75m\\]\\)\\) > 0\\nor absent_over_time\\(')
+          - "'name: github-meta.timer' in lookup('ansible.builtin.file', playbook_dir ~ '/../../terminal/tasks/main.yml')"
+          - alloy is contains('terminal')
+      vars:
+        expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'GithubSetRefreshFailed') | first).expr }}"
+        texts: "{{ expr | regex_findall('[|]= \"([^\"]+)\"') }}"
+        failed_line: "github-meta.service: Failed with result 'exit-code'."
+        good_line: "github-meta.service: Deactivated successfully."
 
     - name: LogsMissing covers every Alloy host, one absent_over_time each (A-09)
       ansible.builtin.assert:

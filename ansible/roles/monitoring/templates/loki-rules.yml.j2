@@ -113,6 +113,20 @@ groups:
           action: "Grafana Explore, host hermes, nft-lan-drop: which UID and port; R-067"
           link: "https://grafana.ixphat.xyz"
 
+      # R-065: JobFailed cannot see CT 121 (no node_exporter); a failed hourly run, or no good run for 3 h (timer dead).
+      # R-060: unit init.scope = PID 1's own lines, so user claude cannot fake a good run with logger
+      - alert: GithubSetRefreshFailed
+        expr: |
+          sum by (host) (count_over_time({host="terminal", unit="init.scope"} |= "github-meta.service: Failed with result" [75m])) > 0
+          or absent_over_time({host="terminal", unit="init.scope"} |= "github-meta.service: Deactivated successfully" [3h])
+        labels:
+          host: terminal
+        annotations:
+          title: "GitHub address refresh failed"
+          summary: "CT 121 did not refresh its GitHub address set; the old set stays, git may stop working later"
+          action: "journalctl -u github-meta on CT 121; R-065"
+          link: "https://grafana.ixphat.xyz"
+
       - alert: SecurityUpdateFailed # B-77: verdict line from roles/base upgrade-result
         expr: |
           sum by (host) (count_over_time({identifier="upgrade-result"} |= "run FAILED" [1h])) > 0

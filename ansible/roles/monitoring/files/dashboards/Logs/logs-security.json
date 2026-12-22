@@ -642,7 +642,7 @@
       "gridPos": {
         "x": 0,
         "y": 12,
-        "w": 12,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -703,9 +703,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 12,
+        "x": 8,
         "y": 12,
-        "w": 12,
+        "w": 8,
         "h": 4
       },
       "targets": [
@@ -716,6 +716,69 @@
           },
           "expr": "sum by (dst) (count_over_time({host=\"hermes\"} |= \"nft-lan-drop \" | regexp ` DST=(?P<dst>\\S+) ` [5m])) > 0\n",
           "legendFormat": "{{dst}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "GithubSetRefreshFailed now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = CT 121's hourly GitHub address refresh works; terminal = a failed run in the last 75 min or no good run for 3 h, an alert is going to Discord (R-065).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 12,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host) (count_over_time({host=\"terminal\", unit=\"init.scope\"} |= \"github-meta.service: Failed with result\" [75m])) > 0\nor absent_over_time({host=\"terminal\", unit=\"init.scope\"} |= \"github-meta.service: Deactivated successfully\" [3h])\n",
+          "legendFormat": "{{host}}",
           "queryType": "instant",
           "refId": "A"
         }
