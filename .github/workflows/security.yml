@@ -59,7 +59,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install checkov==3.4.15
+      - name: Install uv (checksum from the release's .sha256 file)
+        run: |
+          curl -sSLo uv.tgz https://github.com/astral-sh/uv/releases/download/0.13.7/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo "c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83  uv.tgz" | sha256sum -c -
+          tar xzf uv.tgz -C "$RUNNER_TEMP" --strip-components=1 && rm uv.tgz
+      - run: "$RUNNER_TEMP/uv pip install --system --require-hashes -r ansible/roles/terminal/files/checkov.txt" # ADR-027 #15: CT 121 installs the same lock
       - run: checkov -d . --framework terraform ansible github_actions --compact --quiet
 
   # B-62: compliance policy as code, rules HL-01..HL-05 in policy/ (Rego), accepted findings in policy/exceptions.yaml
@@ -88,8 +93,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install ansible-lint==26.11.1
-      - run: pip install ansible-core==2.21.6 && pip check # same core as the admin PCs; pip check fails if ansible-lint needs another
+      - name: Install uv (checksum from the release's .sha256 file)
+        run: |
+          curl -sSLo uv.tgz https://github.com/astral-sh/uv/releases/download/0.13.7/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo "c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83  uv.tgz" | sha256sum -c -
+          tar xzf uv.tgz -C "$RUNNER_TEMP" --strip-components=1 && rm uv.tgz
+      - run: "$RUNNER_TEMP/uv pip install --system --require-hashes -r roles/terminal/files/ansible.txt" # ADR-027 #15: ansible-core (as on the admin PCs) and ansible-lint, same lock as CT 121
       - run: ansible-galaxy collection install -r requirements.yml
       - run: ansible-lint # profile in .ansible-lint
       - run: python3 ../scripts/software-inventory.py --check # docs/software-inventory.md matches the code (CIS 2.1)
@@ -106,7 +115,8 @@ jobs:
       - run: ansible-playbook -i localhost, roles/gatus/tests/render.yml # ADR-021 branding: Authelia logo/favicon, self-contained CSS
       - run: ansible-playbook -i localhost, roles/firewall/tests/render.yml # ADR-026, ADR-028: output chain only on CT 121 and VM 122
       - run: ansible-playbook -i localhost, roles/hermes/tests/render.yml # ADR-028: container, managed scope, Discord allow-list
-      - run: ansible-playbook -i localhost, roles/terminal/tests/render.yml # ADR-027 A6: CT 121's managed settings run the repo's guard hook
+      - run: ansible-playbook -i localhost, roles/terminal/tests/render.yml # ADR-027 A6, A7: managed settings, tool pins, admin ttyd unit
+      - run: ansible-playbook -i localhost, roles/authelia/tests/render.yml # ADR-027 A7: TOTP off and admin.* on move together
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
       - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
@@ -136,6 +146,7 @@ jobs:
       - run: python3 ../scripts/comment-ratchet.py # E-172: no file gains a comment without a record ID
       - run: ../scripts/test-comment-ratchet.sh # E-172: comment ratchet fixtures
       - run: ../scripts/test-git-env.sh # B-73: fixture tests never write to the repo an inherited GIT_DIR names (INC-005)
+      - run: ../scripts/test-host-run-check.sh # ADR-027 A5: the check before a host run stops on each kind of difference
       - run: ../scripts/test-reviewer-bash.sh # B-71: reviewer subagent's Bash hook allows only read-only commands
       - run: ../scripts/context-size-check.sh # B-72: CLAUDE.md and .claude rules/skills/agents under their size caps
       - name: Context-size check fails on an oversize file (B-72)

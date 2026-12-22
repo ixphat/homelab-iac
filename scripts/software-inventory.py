@@ -76,6 +76,17 @@ def resolve(s):
     return s
 
 
+CT121 = (ANS / "roles/terminal/defaults/main.yml").read_text()  # ADR-027 #15: takes CI's pins
+
+
+def ci_pin(m):
+    """{{ var }} whose default is a regex_search over the workflow or package.json (ADR-027 #15)."""
+    expr = VARS[m.group(1)][0]
+    pinned_in = ROOT / ("package.json" if "package.json" in expr else ".github/workflows/security.yml")
+    pattern = re.search(r"regex_search\('(.+?)'", expr).group(1).replace("\\\\", "\\")
+    return re.search(pattern, pinned_in.read_text()).group(1)
+
+
 def role_hosts():
     """role -> host groups, from the plays in services.yml and host.yml."""
     apps = re.search(r"docker_apps: \[([^\]]+)\]", (ANS / "inventory.yml").read_text()).group(1)
@@ -87,7 +98,7 @@ def role_hosts():
                 hosts, in_roles = m.group(1), False
             elif line.startswith("  roles:"):
                 in_roles = True
-            elif in_roles and (m := re.match(r"^    - (?:role: )?(\w+)\s*$", line)):
+            elif in_roles and (m := re.match(r"^    - (?:role: )?(\w+)\s*(?:#.*)?$", line)):
                 out.setdefault(m.group(1), set()).add(hosts)
             elif re.match(r"^  \S", line):
                 in_roles = False
@@ -157,6 +168,13 @@ def scan_tasks():
             add("pip", f"{name} (PyPI, deps unpinned)", ver or "newest", "version" if ver else "unpinned", f"{src}:{n}", w)
         for n, body in module_blocks(f, "get_url"):
             url, ck = resolve(field(body, "url")), field(body, "checksum")
+            if url == "{{ item.url }}":  # ADR-027 #15: terminal_tools; entries read from CI's URLs are scan_ci rows
+                defaults = f.parents[1] / "defaults/main.yml"
+                for k, line in enumerate(defaults.read_text().splitlines(), 1):
+                    if m := re.match(r"^    url: (https://.+)$", line):
+                        add("download", re.sub(r"\{\{\s*(\w+)\s*\}\}", ci_pin, m.group(1)), "-",
+                            "checksum" if ck else "unpinned", f"{rel(defaults)}:{k}", w)
+                continue
             # ADR-013: the same restic release also runs on the ExpertBook (USB offline copy)
             also = ", ExpertBook (USB offline copy)" if "/restic/restic/" in url else ""
             add("download", url, "-", "checksum" if ck else "unpinned", f"{src}:{n}", w + also)
@@ -251,15 +269,20 @@ def scan_ci():
             elif (m := re.search(r"(\w+)[_-]version: \"?([\w.]+)\"?", line)) and m.groups() not in seen:
                 seen.add(m.groups())
                 add("ci", m.group(1), m.group(2), "version", f"{src}:{n}", "CI")
-            elif m := re.search(r"pip install (\S+)==(\S+)", line):
-                add("ci", f"{m.group(1)} (PyPI, deps unpinned)", m.group(2), "version", f"{src}:{n}", "CI")
-            elif m := re.search(r"curl .*?(https://\S+)", line):
+            elif (m := re.search(r"curl .*?(https://\S+)", line)) and m.group(1) not in seen:
+                seen.add(m.group(1))
                 ck = any("sha256sum -c" in x for x in lines[n:n + 2])
                 ver = re.search(r"/v?(\d[\w.]*)/", m.group(1))
-                add("ci", m.group(1).rsplit("/", 1)[1], ver.group(1) if ver else "-", "checksum" if ck else "unpinned", f"{src}:{n}", "CI")
+                used = "CI, terminal" if "/".join(m.group(1).split("/")[:4]) + "/" in CT121 else "CI"
+                add("ci", m.group(1).rsplit("/", 1)[1], ver.group(1) if ver else "-", "checksum" if ck else "unpinned", f"{src}:{n}", used)
             elif (m := re.search(r"runs-on: (\S+)", line)) and ("runs-on", m.group(1)) not in seen:
                 seen.add(("runs-on", m.group(1)))
                 add("ci", "GitHub runner image", m.group(1), "version (label; image updated by GitHub)", f"{src}:{n}", "CI")
+    for f in sorted((ANS / "roles/terminal/files").glob("*.in")):
+        lock = f.with_suffix(".txt")
+        for n, line in enumerate(lock.read_text().splitlines(), 1):
+            if (m := re.match(r"([\w.-]+)==(\S+)", line)) and re.search(rf"^{re.escape(m.group(1))}==", f.read_text(), re.M):
+                add("ci", f"{m.group(1)} (PyPI, deps in {lock.name})", m.group(2), "checksum", f"{rel(lock)}:{n}", "CI, terminal")
     pkg = ROOT / "package.json"
     lines = pkg.read_text().splitlines()
     for n, line in enumerate(lines, 1):

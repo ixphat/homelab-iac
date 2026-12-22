@@ -28,7 +28,7 @@ from pathlib import Path
 BASELINE = "scripts/comment-ratchet.baseline"
 EXCLUDE = re.compile(
     r"^docs/|\.md$|(^|/)LICENSE|dashboards-upstream/|software-baseline/|^scripts/comment-ratchet\.baseline$"
-    r"|\.terraform\.lock\.hcl$|\.(png|ico|pem|crt|json|tfstate|sum|mod)$"
+    r"|\.terraform\.lock\.hcl$|^ansible/roles/terminal/files/(ansible|checkov)\.txt$|\.(png|ico|pem|crt|json|tfstate|sum|mod)$"
 )
 SLASH = re.compile(r"(\.alloy(\.j2)?|\.go|/20auto-upgrades|/52homelab-security)$")
 BLOCK = re.compile(r"\.(css|js|go|alloy|tmpl|tf|hcl)(\.j2)?$")

@@ -1,8 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main requires no status checks). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended). Renovate cannot regenerate docs/software-inventory.md either: every update of a component other than actions, checkov and ansible-lint is done on main with the inventory regenerated, and its PR is closed by Renovate (ADR-024 update 2026-12-14).",
+  "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main requires no status checks). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended). Exception: CT 121's tofu, node and pnpm hashes (roles/terminal/defaults) are checked only at the next tool install, which refuses a wrong one. Renovate cannot regenerate docs/software-inventory.md either: every update of a component other than actions, checkov and ansible-lint is done on main with the inventory regenerated, and its PR is closed by Renovate (ADR-024 update 2026-12-14).",
   "extends": ["config:recommended"],
-  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "custom.regex"],
+  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "pip-compile", "custom.regex"],
+  "pip-compile": {
+    "description": "ADR-027 #15: ansible-core, ansible-lint and checkov with every dependency's hash; Renovate reruns the uv command in the header. CI and CT 121 install the same lock",
+    "managerFilePatterns": ["/^ansible/roles/terminal/files/(ansible|checkov)\\.txt$/"]
+  },
   "timezone": "Asia/Bangkok",
   "schedule": ["after 9am and before 5pm on monday"],
   "automerge": false,
@@ -41,18 +45,11 @@
     },
     {
       "customType": "regex",
-      "description": "CI tools downloaded from GitHub releases (gitleaks, grype, lokitool, conftest); the sha256sum line is updated by hand",
+      "description": "CI tools downloaded from GitHub releases (gitleaks, grype, lokitool, conftest, d2, uv: no v in its tags); the sha256sum line is updated by hand",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
-      "matchStrings": ["https://github\\.com/(?<depName>[\\w-]+/[\\w-]+)/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/\\S+"],
+      "matchStrings": ["https://github\\.com/(?<depName>[\\w-]+/[\\w-]+)/releases/download/v?(?<currentValue>\\d+\\.\\d+\\.\\d+)/\\S+"],
       "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.+)$"
-    },
-    {
-      "customType": "regex",
-      "description": "CI Python tools pinned with ==",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.yml$/"],
-      "matchStrings": ["pip install (?<depName>[\\w-]+)==(?<currentValue>[\\w.]+)"],
-      "datasourceTemplate": "pypi"
+      "extractVersionTemplate": "^v?(?<version>.+)$"
     },
     {
       "customType": "regex",
@@ -167,8 +164,8 @@
       "commitBody": "Renovate-Automerge: ADR-024"
     },
     {
-      "description": "ADR-024: CI-only linters with no hash to set by hand",
-      "matchManagers": ["custom.regex"],
+      "description": "ADR-024: linters with no hash to set by hand; they reach CT 121 only on the owner's next tool install (ADR-027 #14)",
+      "matchManagers": ["pip-compile"],
       "matchDepNames": ["checkov", "ansible-lint"],
       "matchUpdateTypes": ["patch"],
       "automerge": true,

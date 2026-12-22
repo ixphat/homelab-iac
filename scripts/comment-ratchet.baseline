@@ -2,7 +2,7 @@
 12	.claude/hooks/guard-bash.py
 2	.claude/hooks/reviewer-bash.py
 1	.gitattributes
-22	.github/workflows/security.yml
+21	.github/workflows/security.yml
 2	.gitignore
 2	.gitleaksignore
 2	admin-pc/fedora/rest-server/install.sh
@@ -29,7 +29,7 @@
 3	ansible/roles/authelia/tasks/health.yml
 9	ansible/roles/authelia/tasks/main.yml
 1	ansible/roles/authelia/tasks/update.yml
-17	ansible/roles/authelia/templates/configuration.yml.j2
+16	ansible/roles/authelia/templates/configuration.yml.j2
 2	ansible/roles/authelia/templates/homelab.conf.j2
 2	ansible/roles/authelia/templates/users.yml.j2
 3	ansible/roles/base/defaults/main.yml
