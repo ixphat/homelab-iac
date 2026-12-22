@@ -676,6 +676,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: repo key pinned by sha256 and scoped to this repo only (`signed-by`); unattended-upgrades takes only Debian-Security and the Tailscale origin; the software inventory lists tailscale as unpinned on purpose; recovery without the tailnet is hands-on at pve (R-036)
 - **Why accepted**: Tailscale security fixes reach the only admin path the same day instead of waiting for a manual bump
 - **Treatment**: accept (owner decision 2026-11-23, recorded in B-31; risk entry added 2026-11-27 from audit A-11/F-11, E-139; accepted by the owner 2026-11-27, addendum below). **Review 2027-02-15** with the register
+- **Note 2026-12-22**: the *Weakness* text "every other third-party apt package is held at an exact version" is no longer true. `claude-code` on CT 121 is a second exception: unattended-upgrades takes it daily from Anthropic's signed repository ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A9, with the trade-off and its limits). Proposed score for CT 121: inherent L2 × I5 = 10, residual L1 × I5 = 5 (impact: a compromised package runs as root next to `phat`'s admin session; likelihood: it needs Anthropic's signing key, which is scoped to this one package). Tailscale's score does not change
 
 ### R-054
 **Third-party cloud (Backblaze B2) holds the encrypted off-site backup (ADR-012, CIS 11.3, 11.4, 15.1)**
@@ -1059,3 +1060,9 @@ CT 121 is my daily workplace since 2026-12-22 ([ADR-027](decisions/ADR-027-workp
 Known at acceptance: the recovery steps listed in B-119 have not been tried.
 
 Signed: Phat (owner), 2026-12-22
+
+### Addendum (Claude Code updates itself on CT 121, R-053)
+
+`claude-code` on CT 121 is the second third-party apt package that is not held at an exact version ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A9). I have reviewed the note of 2026-12-22 in R-053 and the trade-off in A9: a bad release reaches CT 121 within about a day, and a compromised one would run as root there. I accept this residual risk (L1 × I5 = 5) until the 2027-02-15 review. R-053's score for Tailscale stays L1 × I5 = 5.
+
+Signed: <signhere>, <date>

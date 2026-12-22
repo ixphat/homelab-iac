@@ -53,7 +53,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `authelia` | CT 118 | SSO portal, users, OIDC clients ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)) |
 | `monitoring` | CT 116 | Prometheus, Alertmanager, Grafana, Loki, blackbox and pve exporters, alert rules, dashboards |
 | `gatus` | CT 117 | Status page, binary built from pinned source ([R-031](../risk-register.md#r-031)) |
-| `terminal` | CT 121 | ttyd + tmux + Claude Code, binaries pinned by hash and fetched on the controller ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)); user `phat`, the admin ttyd and CI's tools ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)) |
+| `terminal` | CT 121 | ttyd + tmux, binaries pinned by hash and fetched on the controller ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)); Claude Code from Anthropic's signed apt repository, updated daily (ADR-027 A9); user `phat`, the admin ttyd and CI's tools ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)) |
 | `hermes` | VM 122 | Hermes Agent container pinned by digest, managed scope at `/etc/hermes` (read-only), Discord allow-list, secrets from the vault ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
 | `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |

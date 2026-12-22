@@ -98,6 +98,19 @@ The build plan, approved by the owner in chat on 2026-12-22. The rows above stay
 | A8.2 | Amends ADR-026. `/etc/claude-code/managed-mcp.json` (root-owned) loads one MCP server, Context7, without an account or key. While that file exists, Claude Code loads no other MCP server and no claude.ai connector | Library docs without opening the owner's Drive, mail or other connectors to this host. Context7 sees the questions asked |
 | A8.3 | Amends #15. graphify is installed from its own hash lock (`files/graphify.txt`), at the version the ExpertBook runs. Its skill file comes out of that package: `claude` runs `graphify install` once | Same tool as on the PCs, no download outside the role |
 
+**A9, Claude Code updates itself** (owner's decision in chat 2026-12-22, round part 81b):
+
+| # | Decision | Reason |
+|---|---|---|
+| A9.1 | Amends #15 and ADR-026 #4 and #5. Claude Code, and only Claude Code, is an exception to "every tool on CT 121 is pinned". It is installed from Anthropic's signed apt repository, channel `latest`, and the daily unattended upgrade (06:00–07:00) updates it. No 3-day wait (B-96). `DISABLE_UPDATES=1` stays, so apt is the only update path, and `/usr/bin/claude` belongs to root | A new model needs a new client version, releases are frequent, and the packages are signed by Anthropic |
+| A9.2 | The signing key is a file in the repo, checked against the fingerprint in [Anthropic's setup page](https://code.claude.com/docs/en/setup) (`31DD DE24 DDFA B679 F42D 7BD2 BAA9 29FF 1A7E CACE`; the render test checks it again) and valid for this repository only. An apt preference blocks every other package from it, so the unattended-upgrades origin can only ever bring `claude-code` | A second package in that repository could otherwise replace a Debian one |
+| A9.3 | Amends ADR-026 #14. No new egress rule: apt downloads as user `_apt`, which may already reach any public address on 80 and 443. Root gets no access to downloads.claude.ai. New: `_apt` may open no connection to an internal IPv4 range except to AdGuard (.19), its DNS server | Less than a rule for root. A redirect from a package source can no longer reach the LAN over IPv4 |
+| A9.4 | The version is in no pin, so Renovate has nothing to propose, the drift check compares package names only, and the software inventory lists it as "auto-updated, signed apt". `/var/log/apt/history.log` on CT 121 is the version record | A version that changes by itself must not raise an alert |
+
+Trade-off: a bad release reaches CT 121 within about a day. For a faulty but honest one, the root-owned managed settings and guard hook, the egress rules for `claude` and the missing lab secrets in its home limit the damage, and the ExpertBook, which does not take its version from here, stays a second workplace. A compromised package is worse: its scripts run as root on CT 121, so none of those limits hold there, and `phat`'s admin session is on the same host. Then only this remains: the attacker needs Anthropic's signing key, rbw is locked except during a host run, and the ExpertBook is separate. Rated in the R-053 note.
+
+A failed download of the package stops that whole unattended run, Debian's security updates included, until the next day; the verdict line then says FAILED and `SecurityUpdateFailed` fires. A repository that cannot be reached at the index refresh raises nothing, as for every other apt source. Rollback and the check of the guard: [runbook](../runbooks/claude-code-ct121.md).
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).
