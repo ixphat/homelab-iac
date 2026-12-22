@@ -26,7 +26,7 @@ Supported: `unknown` unless the repo proves it.
 
 ## Findings (unpinned or tag only)
 
-- **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:25`
+- **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:26`
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
 - **unpinned**: Caddy custom build, `caddy upgrade` (caddyserver.com; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/update.yml:9`
 
@@ -81,7 +81,7 @@ Supported: `unknown` unless the repo proves it.
 | prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | docker, hermes, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:25` | pve, tailscale, terminal | unknown |
+| tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:26` | pve, tailscale, terminal | unknown |
 | tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:78` | terminal | yes: Debian 13 security updates (unattended-upgrades) |

@@ -5,6 +5,7 @@
     # Pinned (key 2596A99EAAB33821893C0A79458CA832957F5868); also keeps --check from reporting changed
     checksum: sha256:3e03dacf222698c60b8e2f990b809ca1b3e104de127767864284e6c228f1fb39
     mode: "0644"
+  ignore_errors: "{{ ansible_check_mode }}" # B-108: CT 121's egress is still closed in the first --check
 
 - name: Add Tailscale repo
   ansible.builtin.copy:
@@ -110,5 +111,5 @@
 
 - name: Funnel is off
   ansible.builtin.assert:
-    that: not ((tailscale_serve_status.stdout | trim or '{}') | from_json).get('AllowFunnel')
+    that: not ((tailscale_serve_status.stdout | trim or '{}') | from_json or {}).get('AllowFunnel')
     fail_msg: "Funnel is on; turn it off with: tailscale funnel --https=443 off"
