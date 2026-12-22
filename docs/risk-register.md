@@ -60,7 +60,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-036](#r-036) | pve can need hands-on recovery that remote access can't give | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
-| [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
+| [R-039](#r-039) | main takes any push without review; CI runs only after push (force push and deletion blocked since 2026-12-22) | 6 | 6 | Accept |
 | [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612), fixed in 2.2.0 (exception, B-32) | 6 | — | Closed 2026-12-04 (E-163) |
 | [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (extension signed 2026-12-11, expires 2027-02-15) |
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | — | Closed 2026-12-11 (E-186) |
@@ -84,7 +84,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Accept (signed 2026-12-19, review 2027-02-15) |
 | [R-062](#r-062) | Data leaves CT 121 through DNS queries (open DNS to AdGuard) | 6 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
 | [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
-| [R-064](#r-064) | Unapproved commit on main or `claude-memory` from CT 121 (stolen `term` session or misused agent; no branch protection) | 15 | 10 | Proposed with ADR-027 (owner to sign at build; planned fix B-113) |
+| [R-064](#r-064) | Unapproved commit on main or `claude-memory` from CT 121 (stolen `term` session or misused agent; main takes any push) | 15 | 10 | Proposed with ADR-027 (owner to sign at build; planned fix B-113) |
 | [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Proposed with ADR-027 (owner to sign at build) |
 | [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Proposed with ADR-027 (owner to sign at build) |
 | [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
@@ -524,7 +524,7 @@ Signed: Phat (owner), 2026-11-15
 - **Fix if needed**: FIDO2 hardware keys (B-22) take the SSH factor out of rbw
 
 ### R-039
-**main has no branch protection; CI runs only after push**
+**main takes any push without review; CI runs only after push** (until 2026-12-22: "main has no branch protection; CI runs only after push")
 - **Asset**: the repo (all config, the encrypted tofu state, the evidence log) and every host it configures
 - **Threat**: a wrong or harmful commit lands on main unreviewed and is applied from the other admin PC after `git pull`; or a force push rewrites history, including a `terraform.tfstate` commit (a stolen GitHub session or token on an admin PC, or a mistake)
 - **Weakness**: every commit goes straight to main; gitleaks, lint and scans run only after the push; no rule blocks force pushes or branch deletion. Branch protection and rulesets are not available to a private repo on GitHub's free plan (API answer 403 "Upgrade to GitHub Pro or make this repository public", checked 2026-11-20)
@@ -533,6 +533,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: single owner and only committer; the agent shows each commit message and pushes only on "OK push, wait for ci", then watches the run until green; CI on every push (gitleaks over the full history, tofu fmt/validate/tflint, checkov, ansible-lint, render tests); GitHub login with passkey + TOTP (E-007); apply only from a clean, up-to-date main with `git pull --ff-only`, which refuses rewritten history on the other PC; each PC holds a full clone, so a force push can be undone from it
 - **Gaps**: a red CI run is seen only after the commit is on main; nothing stops a force push on GitHub itself
 - **Fix if needed**: GitHub Pro (rulesets: block force push and deletion, require the `security` checks via pull requests), or a pre-push hook that runs the same linters locally
+- **Update 2026-12-22** (E-219): the repo is public, so rulesets are available. The ruleset `main` (active, empty bypass list, the owner included) blocks force pushes and deletion of `main`, so that part of *Threat*, *Weakness* and *Gaps* is closed for a stolen token. Whoever holds an admin session could still remove the ruleset. Unchanged: every commit goes straight to `main`, no pull request or status check is required, and a red run is seen only afterwards. Score unchanged; the owner re-rates (addendum 2026-12-22)
 
 ### R-040
 **ezbookkeeping 2.1.1 ships Go 1.27.1 and x/net v0.59.0 with GO-2026-6612 (critical), fixed in 2.2.0**
@@ -652,6 +653,7 @@ Signed: Phat (owner), 2026-11-15
 - **Gaps**: no branch protection on the free plan (R-039), so a push to main by the app is seen only afterwards (`git log`, CI run on push, `git pull --ff-only` refuses rewritten history); Renovate's PR text and changelogs are third-party content, not a review
 - **Treatment**: mitigate and accept the rest; accepted by the owner 2026-11-27 (addendum below). **Review 2027-02-15** with the register, or at once on a Mend or Renovate security advisory
 - **Update 2026-12-13** (owner, [ADR-024](decisions/ADR-024-renovate-automerge-ci-alert.md), E-200): two controls above changed. Renovate now automerges CI-only updates (GitHub Actions digest/pin/patch, checkov and ansible-lint patch) once every status check is green, without the owner's review; platform automerge stays off, and everything else (images, collections, provider, OpenTofu, Go, Caddy modules, every hash-bearing pin) still needs the owner's merge. The repo now holds one Actions secret, `DISCORD_WEBHOOK_CI` (a webhook of its own in the alerts channel), read only by `renovate-alert.yml`; on the free plan any branch's workflow could read it, the app's included. Score unchanged: an automerged update cannot reach a host without the owner's run, and the app could already push to main
+- **Update 2026-12-22** (E-219): the ruleset `main` stops the app from rewriting or deleting `main`; it can still push ordinary commits there. The repo is public, so Mend holding a copy of its content no longer adds exposure. Score unchanged; the owner re-rates (addendum 2026-12-22)
 
 ### R-052
 **pve-exporter's Python dependencies are not pinned (CIS 2.2, 16.x supply chain)**
@@ -788,6 +790,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I5 = 15, residual L2 × I5 = 10, raised from L1 by the owner on 2026-12-20 (ADR-027 A6) (likelihood: a prompt-injected or determined agent is on the threat list, and the only control it must pass is the owner's manual commit check before any host run (ADR-027 #6, with A5 so that what runs is what was checked), which compares the listed commits with the SHAs the agent reported after each approved commit, not only their messages (A6); those SHAs come from the agent, so the check binds a careless agent, not a lying one, hence L2; the root-owned push ask and guard hook (ADR-027 #4, A6) stop the agent's mistakes, not a determined agent or a stolen 2FA session; impact: code run as root on every host). The `claude-memory` path is rated inside the same score: it has no commit check, so its likelihood rests on each reader's own controls and the data-not-instructions policy (Controls); its impact is bounded by those readers, the worst being Claude Code on the PCs running as the owner (R-028), below root on every host
 - **Controls**: `git push` set to ask, bypass mode off and the repo's guard hook (asks on every push form it knows) in `/etc/claude-code/managed-settings.json` (root-owned, outranks the user's settings; ADR-027 #4, A6); the owner checks `origin/main` from the last approved commit before every real host run, `merge-base --is-ancestor` catching a rewritten history (ADR-027 #6, `playbook-run` skill from the build round); CM-01 guard (runs only from GitHub's main, CI green); CI on every push; fine-grained PAT for this repo and `claude-memory` only, no Workflows permission, 90-day expiry; host runs only by `phat`, never by `claude`. For `claude-memory` there is no commit check or CI: the owner's policy is that memory is data, not instructions, for every agent that reads it (a stated policy, not a technical control), and what limits a planted note is each reader's own controls (the guard hook and deny rules on the PCs, CT 121's managed settings and egress, Hermes's approvals and egress drop; R-060)
 - **Treatment**: proposed with ADR-027; owner signs when B-108 is built. Residual 10 is in the 9–14 band: the owner signs it only with the reason above and the planned fix B-113. **Review 2027-02-15**
+- **Update 2026-12-22** (E-219): the ruleset `main` blocks force pushes and deletion for every token on this repo, so that part of *Weakness* is closed here. An ordinary push still reaches `main`, and the ruleset cannot tell the agent from the owner (B-113). `claude-memory` stays private and without a ruleset. Residual stays 10
 
 ### R-065
 **CT 121 per-user egress drifts (CIS 4.4, 12.2; ADR-027)**
@@ -835,6 +838,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (impact stays I3, limited data exposure: the repo is written to be public by default, with no secrets, emails or identifying data and only ciphertext in `vault.yml` and the state file, but its layout and history still help an attacker; `claude-memory` is not written for publication, which keeps impact at I3 rather than lower; the token cannot write)
 - **Controls**: fine-grained PAT, this repo and `claude-memory` only, Contents read + Metadata read, expires 2027-01-19 (ADR-028 #12, addendum A8); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109, both repos); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Update 2026-12-22** (E-219): this repo is public, so leaking its contents no longer counts here; what is left is `claude-memory`, which is private and keeps the impact at I3. Score unchanged; the owner re-rates (addendum 2026-12-22)
 
 ### R-070
 **No spend cap in Hermes: a loop or misuse burns the model plan (CIS 4.1; CSF GV.SC-07; ADR-028)**
@@ -1021,3 +1025,9 @@ Signed: Phat (owner), 2026-12-21
 R-072 (the travel router's uplink is a network other people run, residual L3 × I2 = 6) and R-073 (the travel router is taken over, residual L2 × I3 = 6) were added with [ADR-029](decisions/ADR-029-travel-router-beryl-ax.md). I have reviewed them with their controls and gaps, after B-111's install checks, and accept their residual risks until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-21
+
+### Addendum 2026-12-22 (public repo and ruleset, R-039, R-051, R-069)
+
+This repo is public since 2026-12-22, and the ruleset `main` blocks force pushes and deletion for everyone, me included (E-219). I have reviewed the updates of that date to R-039 (residual L2 × I3 = 6), R-051 (residual L1 × I5 = 5) and R-069 (residual L2 × I3 = 6), keep the three ratings, and accept their residual risks until the 2027-02-15 review. R-064 is not part of this acceptance: it stays at 10 and is signed when B-108 is built.
+
+Signed: Phat (owner), 2026-12-22

@@ -20,7 +20,7 @@
 | Tailscale | Control plane (SaaS), tailnet of the owner's devices + pve | Device keys, ACL policy |
 | Router (ISP CPE) | CGNAT, no port forwards, UPnP off, TR-069 by the ISP (R-034) | DHCP, household Wi-Fi |
 | Travel router | GL-MT3000 for use on other networks; tailnet `tag:travel-router`, DNS to .19 only; no device reaches it (ADR-029, R-072, R-073) | The owner's Wi-Fi there, its config backup (kept in Vaultwarden) |
-| GitHub + CI | This repo, written as if public (B-116); CI = gitleaks, tofu validate, tflint, checkov, ansible-lint, render tests; no secrets | Config, encrypted tofu state, evidence |
+| GitHub + CI | Public repo (E-219); CI = gitleaks, tofu validate, tflint, checkov, ansible-lint, render tests; no secrets | Config, encrypted tofu state, evidence |
 | SaaS outbound | Cloudflare (DNS-01), Discord (alerts), healthchecks.io (dead man's switch), apt/GitHub/Docker registries | Webhook URLs, ping key |
 | Off-site copy (B-29, being built) | restic from pve → append-only rest-server on the Fedora PC (ADR-006) | Encrypted vzdumps |
 
@@ -71,7 +71,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TB5 | E | Guest escape to pve | Unprivileged LXC, only `nesting`; Docker only in the VM | virtiofsd runs as root, no uid mapping (R-008); four apps share VM 120 (R-011) |
 | TB5 | T | Guest writes into pve-backup | virtiofs maps only the two Immich folders, never `/mnt/data1tb` itself (R-008) | — |
 | TB6 | S/E | Compromised admin PC or AI agent acts as the owner | rbw locked except while the agent is idle, per-command ssh-agent, settings deny ssh/tofu apply/rbw (R-028, ADR-005); LUKS2 on both PCs | Agent runs as the owner's user; ExpertBook daily account is local admin (R-024); one master guards key passphrase + sudo (R-038) |
-| TB6 | R | Change without a record | Git history, evidence log, CI on push | No branch protection, CI only after push (R-039) |
+| TB6 | R | Change without a record | Git history, evidence log, CI on push | Any push reaches `main` without review, CI only after push (R-039); force push and deletion blocked since 2026-12-22 (E-219) |
 | TB6 | I | Secret pasted or echoed | INC-001/INC-002 rules, gitleaks in CI, `no_log` | Human discipline; paper copies (R-030) |
 | TB7 | T | Malicious build or package | Pins + checksums (Grafana, Loki, Authelia, Immich digests, rest-server), Gatus reproducible build (R-031), actions pinned by SHA | Caddy plugin build unsigned (R-004); Pi-hole installer unpinned, as root (R-005); scanners pinned by version (R-021) |
 | TB8 | T/D | pve root deletes or encrypts the off-site copy | rest-server `--append-only --private-repos --max-size` (ADR-006); a full cap only refuses new uploads | Not built yet (R-009, B-29); restore from it untested. Fact: zstd vzdumps don't deduplicate, so each run stores up to ~47 GB; keep 4 weekly + 3 monthly under the 400 GB cap, and the owner prunes on time (ADR-006 update) |

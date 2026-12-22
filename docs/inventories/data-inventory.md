@@ -51,8 +51,8 @@ Backup columns: **local** = on pve or an admin PC that can be on the server's si
 | Claude Code login token and session transcripts (CT 121) | Secret | CT 121 `/home/claude/.claude/` (`.credentials.json` 0600, `projects/`; `roles/terminal`, ADR-026) | no | None: CT 121 is left out of vzdump (`backup_exclude`, `ansible/group_vars/all/main.yml`); rebuilt from code, sign in again | Token until revoked (R-063); transcripts: Claude Code's default cleanup (**unverified**) |
 | OpenTofu state | Secret | `terraform/terraform.tfstate` in git | AES-GCM with the state passphrase (`terraform/versions.tf:12-24`) | GitHub + both PC clones (off-site) | Git history: forever |
 | Ansible vault | Secret | `ansible/group_vars/all/vault.yml` in git | ansible-vault AES-256 (file starts with `$ANSIBLE_VAULT`, checked before each commit) | GitHub + both PCs (off-site) | Git history: forever (old values stay under the old password) |
-| Repo, everything else (code, docs, evidence) | Internal, written as if public (B-116) | GitHub + both PCs | PCs encrypted | GitHub (off-site) | Forever (evidence is append-only) |
-| CI logs and artifacts | Internal | GitHub Actions; `caddy` build artifact, manual runs only (`caddy-build` job, B-103) | GitHub | — | Artifact 1 day (B-103); run logs: GitHub default (**unverified**) |
+| Repo, everything else (code, docs, evidence) | Public (E-219) | GitHub (public) + both PCs | PCs encrypted | GitHub (off-site) | Forever (evidence is append-only) |
+| CI logs and artifacts | Public (E-219) | GitHub Actions; `caddy` build artifact, manual runs only (`caddy-build` job, B-103) | GitHub | — | Artifact 1 day (B-103); run logs: GitHub default (**unverified**) |
 | Alert messages (Discord, healthchecks.io, ntfy) | Internal | SaaS | SaaS | — | Provider default (**unverified**); must not carry Secret or Personal content |
 
 ## Admin PCs (homelab data only)

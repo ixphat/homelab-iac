@@ -1,18 +1,18 @@
 # Publish the repo
 
-Turns this repo public and sets the GitHub protection that goes with it. **Status: not run yet. The blocker B-116 (rotate credentials before publication) is cleared since 2026-12-22 (E-218); the open boxes below come first.** The publication review is E-217. Steps 1 to 5 are the owner's, in the browser; the agent reads the settings back afterwards.
+Turns this repo public and sets the GitHub protection that goes with it. **Status: done 2026-12-22 (E-219); the repo is public.** The blocker B-116 (rotate credentials before publication) was cleared the same day (E-218). The publication review is E-217. Steps 1 to 5 are the owner's, in the browser; the agent reads the settings back afterwards.
 
 ## Before
 
 - [x] B-116 is done for every credential in its scope, and its evidence entry shows each old one refused (E-218)
-- [ ] GitHub two-factor authentication is on, recovery codes checked
-- [ ] gitleaks over every ref finds nothing new, and every commit since E-217 was read as public text
-- [ ] No open pull request, and no workflow log or artifact added since E-217 that was not checked
+- [x] GitHub two-factor authentication is on, recovery codes checked (owner-reported, E-219)
+- [x] gitleaks over every ref finds nothing new, and every commit since E-217 was read as public text (E-219)
+- [ ] No open pull request, and no workflow log or artifact added since E-217 that was not checked. Not met as written: six Renovate pull requests were open; their content was checked and publication went ahead. Every log was checked, and there was no artifact (E-219)
 
 ## Steps
 
 1. Settings → General → Danger Zone: change the visibility to public.
-2. Settings → Advanced Security: turn on secret scanning and push protection.
+2. Settings → Advanced Security: turn on secret scanning and push protection. They are two switches: read both back.
 3. Settings → Actions → General:
    - Approval for running fork pull request workflows: **Require approval for all external contributors**
    - Actions permissions: **Require actions to be pinned to a full-length commit SHA** (every action here already is)
