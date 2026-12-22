@@ -4,6 +4,7 @@
 	"tagOwners": {
 		"tag:pve":           ["autogroup:admin"],
 		"tag:travel-router": ["autogroup:admin"],
+		"tag:terminal":      ["autogroup:admin"],
 	},
 
 	// Tailnet IPs stay fixed per device (re-check after re-adding a device)
@@ -38,6 +39,12 @@
 		// Only the two PCs reach pve: SSH, serve (GUI), GUI fallback
 		{
 			"src": ["expertbook", "fedora"],
+			"dst": ["tag:pve"],
+			"ip":  ["tcp:22", "tcp:443", "tcp:8006"],
+		},
+		// ADR-027 #7: CT 121 reaches pve only, like the PCs; guests over the LAN, not CT 113; no grant has it as dst
+		{
+			"src": ["tag:terminal"],
 			"dst": ["tag:pve"],
 			"ip":  ["tcp:22", "tcp:443", "tcp:8006"],
 		},
@@ -135,5 +142,30 @@
 		{"src": "expertbook", "deny": ["tag:travel-router:22", "tag:travel-router:80", "tag:travel-router:443"]},
 		{"src": "fedora", "deny": ["tag:travel-router:22", "tag:travel-router:80", "tag:travel-router:443"]},
 		{"src": "iphone", "deny": ["tag:travel-router:22", "tag:travel-router:80", "tag:travel-router:443"]},
+		// ADR-027 #7: pve and nothing else; no device reaches CT 121 at its tailnet address (web only via Caddy)
+		{
+			"src":    "tag:terminal",
+			"accept": ["tag:pve:22", "tag:pve:443", "tag:pve:8006"],
+			"deny": [
+				"tag:pve:9100",
+				"192.168.1.13:22",
+				"192.168.1.15:443",
+				"192.168.1.16:22",
+				"192.168.1.19:53",
+				"192.168.1.20:22",
+				"192.168.1.22:22",
+				"192.168.1.42:22",
+				"192.168.1.42:8006",
+				"expertbook:22",
+				"fedora:22",
+				"tag:travel-router:22",
+			],
+		},
+		{"src": "tag:terminal", "proto": "udp", "deny": ["192.168.1.19:53"]},
+		{"src": "expertbook", "deny": ["tag:terminal:22", "tag:terminal:7681", "tag:terminal:7682"]},
+		{"src": "fedora", "deny": ["tag:terminal:22", "tag:terminal:7681", "tag:terminal:7682"]},
+		{"src": "iphone", "deny": ["tag:terminal:22", "tag:terminal:7681", "tag:terminal:7682"]},
+		{"src": "ipad", "deny": ["tag:terminal:22", "tag:terminal:7681", "tag:terminal:7682"]},
+		{"src": "tag:travel-router", "deny": ["tag:terminal:22", "tag:terminal:7681", "tag:terminal:7682"]},
 	],
 }
