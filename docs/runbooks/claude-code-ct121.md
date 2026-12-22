@@ -2,7 +2,7 @@
 
 Claude Code on CT 121 updates itself daily from Anthropic's signed apt repository ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9). `/var/log/apt/history.log` there is the version record. Use this page only when a release causes a major problem.
 
-**Status: install of an older version, hold and unhold tested in a Debian 13 container 2026-12-22, not yet on CT 121.**
+**Status: install of an older version, hold and unhold tested in a Debian 13 container 2026-12-22, not yet on CT 121. Steps 1 and 3 of the guard check passed on CT 121 2026-12-23 (E-221).**
 
 ## Roll back and hold
 

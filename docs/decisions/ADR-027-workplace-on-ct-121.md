@@ -109,7 +109,7 @@ The build plan, approved by the owner in chat on 2026-12-22. The rows above stay
 
 Trade-off: a bad release reaches CT 121 within about a day. For a faulty but honest one, the root-owned managed settings and guard hook, the egress rules for `claude` and the missing lab secrets in its home limit the damage, and the ExpertBook, which does not take its version from here, stays a second workplace. A compromised package is worse: its scripts run as root on CT 121, so none of those limits hold there, and `phat`'s admin session is on the same host. Then only this remains: the attacker needs Anthropic's signing key, rbw is locked except during a host run, and the ExpertBook is separate. Rated in the R-053 note.
 
-A failed download of the package stops that whole unattended run, Debian's security updates included, until the next day; the verdict line then says FAILED and `SecurityUpdateFailed` fires. A repository that cannot be reached at the index refresh raises nothing, as for every other apt source. Rollback and the check of the guard: [runbook](../runbooks/claude-code-ct121.md).
+A failed download of the package stops that whole unattended run, Debian's security updates included, until the next day; the verdict line then says FAILED and `SecurityUpdateFailed` fires. A repository that cannot be reached at the index refresh raises nothing, as for every other apt source. Rollback and the check of the guard: [runbook](../runbooks/claude-code-ct121.md). Built 2026-12-23 (E-221).
 
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
