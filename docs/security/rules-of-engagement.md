@@ -18,7 +18,7 @@ In scope, all owned and run by the owner (addresses as in [inventory.md](../inve
 
 - The router (.1) and the ISP's equipment and network.
 - Every household device: the DHCP pool .50–.99 and anything not in section 1. No scan of the whole 192.168.1.0/24; target single in-scope addresses only.
-- Other networks: the off-site network, any network the ExpertBook travels to, public Wi-Fi, mobile networks, other tailnets.
+- Other networks: the off-site network, any other network the ExpertBook joins, public Wi-Fi, mobile networks, other tailnets.
 - Third-party services (healthchecks.io, Backblaze B2, Discord, GitHub, Tailscale, the DNS provider, Let's Encrypt): only read-only API calls on the owner's own accounts; no scanning, load or auth testing.
 - Vaultwarden data: vault contents, its database, its backups, the off-site and USB copies.
 - `/mnt/data1tb`: no test writes to, formats or mounts it differently (CLAUDE.md hard rule, R-008).

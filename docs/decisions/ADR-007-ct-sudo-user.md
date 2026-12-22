@@ -8,7 +8,7 @@
 
 - Ansible logs in to the six CTs (113–118) as root by key; their sshd has `PermitRootLogin prohibit-password`. pve and VM 120 already use `phat` (pve: sudo with password from rbw; VM 120: passwordless sudo from cloud-init).
 - In roles/base the keys task and `PermitRootLogin` both followed `ansible_user`. Switching a CT to `phat` would have turned root login off in the same run, so there was no safe step between "phat works" and "root is gone".
-- Rescue path for any CT: `pct enter <id>` as root on pve, which is reachable over the tailnet. It does not go through the CT's sshd or through CT 113. So a CT lockout can be fixed off-site while pve is up. B-28 assumed this needed a home visit; it doesn't.
+- Rescue path for any CT: `pct enter <id>` as root on pve, which is reachable over the tailnet. It does not go through the CT's sshd or through CT 113. So a CT lockout can be fixed off-site while pve is up. B-28 assumed this needed physical access; it doesn't.
 
 ## Decisions
 

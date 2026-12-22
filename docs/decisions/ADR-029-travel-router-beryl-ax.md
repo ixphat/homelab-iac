@@ -6,8 +6,8 @@
 
 ## Context
 
-- The owner bought a GL.iNet Beryl AX (GL-MT3000). It travels with the owner between the dorm, home and other places, like the ExpertBook. It is not a home device: the home LAN stays flat behind the ISP router (R-027, R-034), and B-25 already noted on 2026-12-12 that this router does not replace it.
-- Its job is a trusted private Wi-Fi for the owner's devices wherever they are. The uplink is whatever the place offers: dorm or hotel Wi-Fi (repeater mode) or an Ethernet port. Other people control that uplink.
+- The owner bought a GL.iNet Beryl AX (GL-MT3000). It is for use on networks other than the home LAN. It is not a home device: the home LAN stays flat behind the ISP router (R-027, R-034), and B-25 already noted on 2026-12-12 that this router does not replace it.
+- Its job is a trusted private Wi-Fi for the owner's devices on such networks. The uplink is whatever the network offers: shared Wi-Fi (repeater mode) or an Ethernet port. Other people control that uplink.
 - The owner's devices already reach the lab with their own Tailscale identities (B-57 grants); the router adds nothing they need for that.
 - Lab DNS is AdGuard Home on CT 119 (.19), reachable over the tailnet through CT 113 (ADR-017). The Tailscale policy is code in [tailscale-policy.hujson](../tailscale-policy.hujson), applied by hand in the console (B-57) and compared daily with the live policy by homelab-check (ADR-014 C1).
 
@@ -37,16 +37,16 @@ Research, read 2026-12-20 (sources at the end):
 
 ## Alternatives
 
-- **Home VLAN gateway** (the original B-25 plan): rejected. The device travels, so the home LAN would lose its gateway every time the owner leaves. B-112 tracks a stay-home device for VLANs.
-- **Subnet router for the travel LAN** (Advertise LAN Subnets): rejected. It would put dorm or hotel networks and every client on them into the tailnet, and the lab would gain a path from an untrusted network. Owner devices already run Tailscale themselves.
-- **Lab as exit node for travel traffic**: rejected for now. For: the dorm or hotel network sees only tailnet traffic. Against: travel internet then depends on pve, CT 113 and the home upload; CT 113 runs in userspace mode and would need exit-node rights and an `autogroup:internet` grant; household and lab bandwidth would share one line. The owner's own devices can still pick an exit node on their own later, through an addendum.
+- **Home VLAN gateway** (the original B-25 plan): rejected. The device is used on other networks, so the home LAN would lose its gateway each time. B-112 tracks a fixed device for VLANs.
+- **Subnet router for the travel LAN** (Advertise LAN Subnets): rejected. It would put shared networks and every client on them into the tailnet, and the lab would gain a path from an untrusted network. Owner devices already run Tailscale themselves.
+- **Lab as exit node for travel traffic**: rejected for now. For: the shared network sees only tailnet traffic. Against: travel internet then depends on pve, CT 113 and the home upload; CT 113 runs in userspace mode and would need exit-node rights and an `autogroup:internet` grant; household and lab bandwidth would share one line. The owner's own devices can still pick an exit node on their own later, through an addendum.
 - **OpenWrt build instead of stock firmware**: rejected. Smaller vendor attack surface, but the owner would track patches for the Wi-Fi driver and kernel alone; stock firmware gets the vendor's fixes, and the components at fault stay off (#4).
 - **No Tailscale on the router**: possible, and the fallback if B-111 shows problems. Then travel clients use the encrypted public DNS of #7 all the time and lose AdGuard filtering unless they run Tailscale themselves.
 
 ## Consequences
 
 - The router has one tailnet permission (DNS to .19). If it is taken over, the attacker gets DNS queries to AdGuard and nothing else in the lab (R-073).
-- The travel Wi-Fi is the owner's own network, but the uplink is not: whoever runs the dorm or hotel network sees the router's encrypted tailnet traffic and its other traffic, and can tamper with plain-text traffic upstream of it (R-072).
+- The travel Wi-Fi is the owner's own network, but the uplink is not: whoever runs that network sees the router's encrypted tailnet traffic and its other traffic, and can tamper with plain-text traffic upstream of it (R-072).
 - When the lab, CT 113 or CT 119 is down, travel clients that use the router's DNS lose DNS until the break-glass in #7.
 - homelab-check reports Tailscale policy drift from the moment the console policy is saved until host.yml copies the new parsed policy to pve (ADR-014 C1); both happen in the same owner session.
 - Updates are manual: the owner checks for firmware monthly and on each advisory (#5).

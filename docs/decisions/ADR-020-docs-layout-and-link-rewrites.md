@@ -20,7 +20,7 @@ Research: [Diataxis](https://diataxis.fr/how-to-use-diataxis/) (restructure in s
 
 ## Moves (round part 53)
 
-`backup-policy`, `data-management`, `data-disposal`, `vulnerability-management` to `policies/`; `inventory` (renamed `asset-inventory`), `data-inventory`, `crypto-inventory`, `router-baseline` to `inventories/`; `threat-model`, `pve-firewall-plan` to `security/`; `runbooks/home-visit-2026-11-22` and `runbooks/tailscale-policy-b57` to `archive/`.
+`backup-policy`, `data-management`, `data-disposal`, `vulnerability-management` to `policies/`; `inventory` (renamed `asset-inventory`), `data-inventory`, `crypto-inventory`, `router-baseline` to `inventories/`; `threat-model`, `pve-firewall-plan` to `security/`; `runbooks/on-site-session-2026-11-22` (renamed 2026-12-22, E-217) and `runbooks/tailscale-policy-b57` to `archive/`.
 
 ## Not moved (reason)
 

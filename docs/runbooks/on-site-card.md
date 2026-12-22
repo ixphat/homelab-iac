@@ -1,12 +1,12 @@
-# Home helper card
+# On-site card
 
-For a family member at home when the owner is away and the home server (pve) is down. One page, plain words. Print it and keep it next to the server. Risk: [R-036](../risk-register.md#r-036). Thai version: [home-helper-th.md](home-helper-th.md).
+For hands-on steps at the server (pve) when remote access can't bring it back. One page, plain words. Print it and keep it next to the server. Risk: [R-036](../risk-register.md#r-036). Thai version: [on-site-card-th.md](on-site-card-th.md).
 
-**The server**: the Dell PC (OptiPlex 5060) the owner showed you. It normally runs day and night with a white power light.
+**The server**: the Dell PC (OptiPlex 5060). It normally runs day and night with a white power light.
 
 **You never need a password.** If anyone asks you for one, for the server, the router or a website, say no and call the owner.
 
-## Only when the owner asks you, on the phone
+## Only when the owner asks
 
 1. **Look at the power light** on the front and tell the owner:
    - steady white: on
@@ -19,9 +19,9 @@ For a family member at home when the owner is away and the home server (pve) is 
 
 ## Never
 
-- **Never hold the power button down**, unless the owner asks for it on the phone
+- **Never hold the power button down**, unless the owner asks for it
 - **Never open the case** or touch anything inside it, unless the owner guides you step by step
-- **Never unplug or move any disk** or its cables (one of them holds all the family photos)
+- **Never unplug or move any disk** or its cables (one of them holds all the photos)
 - **Never reset the router** (no pressing its reset hole), and don't change its settings
 - **Never press keys** on a keyboard attached to the server, unless the owner says which one
 

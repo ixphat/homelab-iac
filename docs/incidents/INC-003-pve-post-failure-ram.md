@@ -4,7 +4,7 @@ Blameless postmortem. Date: 2026-11-19. Handler: owner, at home (see [incident r
 
 ## Summary
 
-During the home visit (B-18), a planned reboot without monitor and keyboard left pve stuck at POST: no display, no network, Dell power-LED code amber 2 / white 7 (memory stage). Every service was down for 76 minutes, including Pi-hole DNS for the owner's devices and Vaultwarden. Every RAM stick passed POST on its own; a different layout of the same four sticks booted. No data loss: the data disk is not touched during POST.
+During the on-site session (B-18), a planned reboot without monitor and keyboard left pve stuck at POST: no display, no network, Dell power-LED code amber 2 / white 7 (memory stage). Every service was down for 76 minutes, including Pi-hole DNS for the owner's devices and Vaultwarden. Every RAM stick passed POST on its own; a different layout of the same four sticks booted. No data loss: the data disk is not touched during POST.
 
 ## Timeline (2026-11-19, Asia/Bangkok)
 
@@ -43,16 +43,16 @@ Most likely: memory setup with four mixed sticks (2 × 8 GB + 2 × 4 GB) is marg
 | # | Action | Owner | Status |
 |---|---|---|---|
 | 1 | Keep the working RAM layout; note it in the inventory | Owner | Done 2026-11-19 (E-081) |
-| 2 | Retest a reboot without monitor and keyboard while someone is at home | Owner | Done 2026-11-19 23:22–23:31: warm reboot and power cut both boot (E-082) |
-| 3 | Home-helper card: what a non-technical person at home may do (power cycle, read the LED code, report the screen), no credentials | Owner | Done 2026-11-20 (E-084); card written 2026-11-19 ([home-helper.md](../runbooks/home-helper.md)) |
-| 4 | New risk [R-036](../risk-register.md#r-036): pve can need hands-on recovery while the owner is off-site | Owner | Added and accepted 2026-11-19 |
+| 2 | Retest a reboot without monitor and keyboard while someone is on site | Owner | Done 2026-11-19 23:22–23:31: warm reboot and power cut both boot (E-082) |
+| 3 | On-site card: hands-on steps at pve for a non-technical person (power cycle, read the LED code, report the screen), no credentials | Owner | Done 2026-11-20 (E-084); card written 2026-11-19 ([on-site-card.md](../runbooks/on-site-card.md)) |
+| 4 | New risk [R-036](../risk-register.md#r-036): pve can need hands-on recovery that remote access can't give | Owner | Added and accepted 2026-11-19 |
 | 5 | Later: two matched sticks (2 × 16 GB) instead of four mixed ones | Owner | Open, optional |
 
 ## What went well
 
 - Monitoring and the agent's watcher showed at once that pve wasn't back, although the power light was on
 - The fault was narrowed down step by step (one stick, every stick, layout) without opening anything near the data disk
-- The test ran while the owner was at home; off-site, pve would have stayed down until the next visit
+- The test ran with the owner on site; without hands at pve it would have stayed down
 
 ## What to do differently
 

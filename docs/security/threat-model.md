@@ -19,8 +19,8 @@
 | Admin PCs | ExpertBook (Windows + WSL), Fedora PC (off-site, LUKS2); each runs the AI agent as the owner (R-028) | SSH keys, rbw (`ops`), repo, Syncthing copies of backups |
 | Tailscale | Control plane (SaaS), tailnet of the owner's devices + pve | Device keys, ACL policy |
 | Router (ISP CPE) | CGNAT, no port forwards, UPnP off, TR-069 by the ISP (R-034) | DHCP, household Wi-Fi |
-| Travel router | GL-MT3000 that travels with the owner; tailnet `tag:travel-router`, DNS to .19 only; no device reaches it (ADR-029, R-072, R-073) | The owner's Wi-Fi on the road, its config backup (kept in Vaultwarden) |
-| GitHub + CI | Private repo; CI = gitleaks, tofu validate, tflint, checkov, ansible-lint, render tests; no secrets | Config, encrypted tofu state, evidence |
+| Travel router | GL-MT3000 for use on other networks; tailnet `tag:travel-router`, DNS to .19 only; no device reaches it (ADR-029, R-072, R-073) | The owner's Wi-Fi there, its config backup (kept in Vaultwarden) |
+| GitHub + CI | This repo, written as if public (B-116); CI = gitleaks, tofu validate, tflint, checkov, ansible-lint, render tests; no secrets | Config, encrypted tofu state, evidence |
 | SaaS outbound | Cloudflare (DNS-01), Discord (alerts), healthchecks.io (dead man's switch), apt/GitHub/Docker registries | Webhook URLs, ping key |
 | Off-site copy (B-29, being built) | restic from pve → append-only rest-server on the Fedora PC (ADR-006) | Encrypted vzdumps |
 

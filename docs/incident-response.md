@@ -5,7 +5,7 @@ Covers CIS 17.1–17.3. Risks and their accepted gaps are in the [risk register]
 ## 17.1 Who handles incidents
 
 - **Owner and only handler**: me (no backup person, see R-012). I decide, act and write it down.
-- **Hands at home**: a family member may power-cycle pve and report the LED code or screen when I ask, using the [home-helper card](runbooks/home-helper.md); no credentials, no decisions (R-036).
+- **Hands at pve**: a person on site may power-cycle pve and report the LED code or screen, only when I ask, using the [on-site card](runbooks/on-site-card.md); no credentials, no decisions (R-036).
 - **If I'm unreachable**: nothing is internet-facing (E-010) and the guests keep running. Every app has a single user (the owner); the household uses the router's DNS, not AdGuard Home (ADR-001, ADR-017).
 - **Roles**: the owner is incident lead, handler, scribe and approver in one person. External parties are named by role only (provider support, ISP, bank; table in 17.2), never by person.
 
@@ -137,7 +137,7 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 
 SEV1. Assume everything pve can write is untrusted: every guest, `backup-hdd` on `/mnt/data1tb`, the Syncthing copies newer than the first sign of compromise.
 
-1. Contain: at home, unplug pve's network cable (keep power on, the RAM is evidence). Off-site: remove pve and CT 113 from the tailnet in the admin console (cuts every remote path, the owner's included). The [home-helper card](runbooks/home-helper.md) forbids touching cables and covers only power actions, so if encryption is still running guide the helper on the phone to one short press of the power button while pve is on (clean shutdown; not a step on the card; RAM evidence is lost, data is kept).
+1. Contain: at home, unplug pve's network cable (keep power on, the RAM is evidence). Off-site: remove pve and CT 113 from the tailnet in the admin console (cuts every remote path, the owner's included). The [on-site card](runbooks/on-site-card.md) forbids touching cables and covers only power actions, so if encryption is still running, direct the person on site to one short press of the power button while pve is on (clean shutdown; not a step on the card; RAM evidence is lost, data is kept).
 2. Rotate from a clean admin PC, before rebuilding: ansible-vault rekey with a new random password, every `vault_*` value, PVE tokens, Cloudflare token, Discord webhook, healthchecks ping key, Tailscale auth keys; Vaultwarden server key and master passwords (Vaultwarden playbook above).
 3. Rebuild: fresh PVE install from the official ISO on the system disk only. **Never format or wipe `/mnt/data1tb`** (hard rule): leave it unplugged, decide its fate later on a new disk. Then `host.yml`, `tofu apply`, `services.yml` from git (the code is not on pve, so it is trusted if GitHub and the PCs are).
 4. Restore data from outside pve: the off-site restic copy on the Fedora PC ([ADR-006](decisions/ADR-006-offsite-backup.md), append-only, so pve could not delete or change it; steps in [restore-test.md](runbooks/restore-test.md)), picking a snapshot from **before** the first sign of compromise; app backups and photos from the PCs' Syncthing copies (receive-only, versioned). Until B-29 is built, only the PC copies exist (R-009).

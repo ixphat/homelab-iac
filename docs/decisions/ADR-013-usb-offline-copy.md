@@ -47,13 +47,13 @@
 | Root on VM 120 deletes the B2 copy and its prior versions (R-054) | Yes: the USB copy is offline and its password and key are not on VM 120 |
 | Ransomware encrypts VM 120 and the bad state reaches B2 | Yes, back to the last monthly copy |
 | B2 account lost or closed | Yes |
-| Fire or theft at home | **Only while the drive is away from home.** It is stored with the owner when the owner is away; when the owner is home, it is on the same site as the server (B2 stays the off-site copy) |
+| Fire or theft at home | **Only while the drive is off-site.** Otherwise it is on the same site as the server (B2 stays the off-site copy) |
 | Loss of the drive | Ciphertext only; the password is in Vaultwarden + paper, not on the drive |
 
 ## Limits
 
 - **Manual and monthly**: up to a month of data loss in the B2-deleted case; a missed month is caught only by the roadmap's recurring item.
-- **Same site when the owner is home** (above).
+- **Sometimes on the server's site** (above).
 - **Same data as B2**: vzdumps and Immich family are not in it (R-009).
 - **The ExpertBook's rbw holds a B2 read key and both restic passwords** (`ops` account, three new items). An attacker with the owner's user while rbw is unlocked could read the backup, as with every other `ops` item (R-028, R-038); they can't delete it (read-only key, drive unplugged).
   - Correction 2026-11-27 (audit part 12, F-08, E-144): rbw syncs the whole `ops` account, so the Fedora PC's rbw holds the three items too; the same limits apply there (R-028 update).

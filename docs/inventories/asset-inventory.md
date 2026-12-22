@@ -19,13 +19,13 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
 | Fedora PC | Off-site | Admin PC, backup copy | Manual, B-02 |
-| Travel router (GL.iNet GL-MT3000; travels with the owner, never on the home LAN as gateway) | Own LAN, not the home LAN; tailnet `tag:travel-router` | Private Wi-Fi for the owner's devices on the road; DNS to .19 only ([ADR-029](../decisions/ADR-029-travel-router-beryl-ax.md)) | Manual, [travel-router-baseline.md](travel-router-baseline.md), B-111 |
+| Travel router (GL.iNet GL-MT3000; never on the home LAN as gateway) | Own LAN, not the home LAN; tailnet `tag:travel-router` | Private Wi-Fi for the owner's devices on other networks; DNS to .19 only ([ADR-029](../decisions/ADR-029-travel-router-beryl-ax.md)) | Manual, [travel-router-baseline.md](travel-router-baseline.md), B-111 |
 
 Static addresses: .11–.49, VMID = 100 + last octet.
 
 **Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113, pve (`tag:pve`, B-10, E-020).
 
-**Other LAN devices** (out of scope, no admin access; DHCP): air conditioner, IP camera, 5 phones, 1 iPad, guests' phones.
+**Other LAN devices** (out of scope, no admin access; DHCP): household devices.
 
 ## 1.2 Unauthorized devices (quarterly)
 
@@ -139,7 +139,7 @@ Backblaze B2 application keys: the owner runs `scripts/b2-keys.sh list` (typed m
 |---|---|---|---|
 | 2026-11-15 | Tailnet: 5 devices, all owner's; iPad last seen 87 days ago, kept (still in use). LAN: owner listed devices from memory, router lease table not checked yet | Every app has only the owner's account; pve users and tokens match `host.yml` | No unknown device or account (E-016) |
 | 2026-11-15 | Ping sweep from pve: 11 hosts; all servers and .50 (ExpertBook) match; .51, .54, .56 unidentified (.56 randomized MAC, likely a phone). Router lease table blocked (E-011) | — | Open: identify .51, .54, .56 once the router password is reset (E-017) |
-| 2026-11-17 | Router swapped by the ISP; lease table after reboot: ExpertBook .50, Windows 10 PC .51, phones .52, .56; two randomized-MAC Wi-Fi clients still at .35 and .41 (static range) | — | Open: identify and move .35, .41 (R-033, B-15) |
-| 2026-11-19 | Router "Lan Host Information" after a router reboot: every client in .50–.61. .35/.41 were the owner's iPad and iPhone (randomized MACs), now .55/.61; household PC .50, ExpertBook .51, three household phones, IP camera, air conditioner. Ping sweep of .11–.49 from pve: only the guests | — | No unknown device; static range clear, R-033 closed (E-079) |
+| 2026-11-17 | Router swapped by the ISP; lease table after reboot: ExpertBook .50, the rest household devices; two randomized-MAC Wi-Fi clients still at .35 and .41 (static range) | — | Open: identify and move .35, .41 (R-033, B-15) |
+| 2026-11-19 | Router "Lan Host Information" after a router reboot: every client in .50–.61. .35/.41 were the owner's iPad and iPhone (randomized MACs), now .55/.61; ExpertBook .51, the rest household devices. Ping sweep of .11–.49 from pve: only the guests | — | No unknown device; static range clear, R-033 closed (E-079) |
 | 2026-11-27 | — | GitHub third-party grants: OAuth apps 15 → 11, GitHub Apps authorized 9 → 4, installations 6 → 2 (both left have all-repository access, R-028); deploy keys 0. Keys and PVE tokens as in E-134 | Unused grants revoked (E-136, B-51) |
 | 2026-11-27 (addendum) | — | Both installations restricted to selected repos (0 with all-repository access); PATs classic 0, fine-grained 0; account SSH, signing and GPG keys 0 | Every scope row counted (E-137, B-51) |

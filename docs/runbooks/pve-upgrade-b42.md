@@ -2,7 +2,7 @@
 
 Upgrades the 28 packages pending on pve (read 2026-11-23: 20 from the Debian 13 point release, 8 from pve-no-subscription) and reboots pve, because `intel-microcode` and libc only take effect after a reboot. Prepared 2026-11-23; **run 2026-11-23 22:21–22:38** ([E-118](../evidence-log.md)), with the fixes found that night folded in below.
 
-- **At home only**, with monitor and keyboard on pve (docs/archive/home-visit-2026-11-19 rule: never upgrade or reboot pve from off-site). Admin PC: ExpertBook (bash). Tailscale commands go in a Windows terminal, never in WSL.
+- **On site only**, with monitor and keyboard on pve (docs/archive/on-site-session-2026-11-19 rule: never upgrade or reboot pve from off-site). Admin PC: ExpertBook (bash). Tailscale commands go in a Windows terminal, never in WSL.
 - **No-go window 02:00–03:30:** Immich dumps (02:00), app backups (02:30/02:35), vzdump (03:00). Start before 01:00 at the latest: the reboot plus Loki's cold start takes about 20 min.
 - Keep the full output of every command (`tee` below) for the evidence entry (next free E-number on the day).
 - The agent may run the read-only checks marked *agent* (Gatus API, Loki, Prometheus through a tunnel); everything on pve is run by the owner.
@@ -142,7 +142,7 @@ Only for a package that breaks something; pve has no whole-system rollback. Old 
 
 | Class | Symptom | Rollback |
 |---|---|---|
-| `pve-qemu-kvm` | VMs fail to start | `apt install pve-qemu-kvm=<old>`, then VM 120 full stop/start (home-visit-2026-11-22 2b) |
+| `pve-qemu-kvm` | VMs fail to start | `apt install pve-qemu-kvm=<old>`, then VM 120 full stop/start (on-site-session-2026-11-22 2b) |
 | `proxmox-firewall`, `pve-firewall` | Lockout, or rules not as in 4c | Console `pve-firewall stop`; `apt install <pkg>=<old>`; `pve-firewall start`; recheck 4c |
 | `librrd8t64`, `librrds-perl`, `rrdcached`; `swtpm*` | GUI graphs empty; a VM with a TPM fails to start (none today) | `apt install <pkg>=<old>` for the whole trio, `systemctl restart rrdcached pvestatd` |
 | `intel-microcode` | Boot hang or MCE errors | At the boot menu add `dis_ucode_ldr` once, then `apt install intel-microcode=<old>` and reboot |

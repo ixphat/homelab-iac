@@ -6,7 +6,7 @@
 
 ## Context
 
-- The only off-site copy of camellia and the app backups is the Syncthing copy on the Fedora PC (E-120). It is off-site only while that PC is away from home; when it comes home (semester break) nothing that can't be rebuilt is off-site (R-009).
+- The only off-site copy of camellia and the app backups is the Syncthing copy on the Fedora PC (E-120). It is off-site only while that PC is; when that PC is on the server's site, nothing that can't be rebuilt is off-site (R-009).
 - ADR-006 (restic to a rest-server on the Fedora PC) depends on the same PC and is not built (B-29).
 - The data that can't be rebuilt is small: camellia's originals and Immich DB dumps, 4,357,719,902 bytes (E-123/E-124, 2026-11-24), plus the app backups, 9,832,441 bytes (E-123). About 4.4 GB; the "~6 GB" estimate included `thumbs/` and `encoded-video/` (1.73 GB), which Immich regenerates.
 

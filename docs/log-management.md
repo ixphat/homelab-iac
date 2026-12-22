@@ -30,7 +30,7 @@ Update 2026-11-28 (B-66, A-41, E-155): three statements above are out of date. L
 
 Per [ADR-004](decisions/ADR-004-central-logs-loki-alloy.md). **Deployed 2026-11-23** on CTs 113–118 (E-093, E-104) and pve (E-108); VM 120 and the pveproxy access log too (B-38, E-113). The table above still holds on each host; Loki keeps a 30-day copy. Role `alloy` (services.yml, inventory group `alloy`; a host joins the group when the rollout reaches it):
 
-- **Hosts, in order**: CT 117 (first, home visit 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
+- **Hosts, in order**: CT 117 (first, on-site session 2026-11-23) → CTs 113–116, 118 → pve (needs its own play in host.yml with become, plus the pveproxy access-log ACL) → VM 120 (Docker log driver `local` → `journald` last, in `roles/docker`)
 - **Source**: journald only (`loki.source.journal`, 12 h back-fill on first start). Container logs arrive through journald (VM 120's `journald` log driver since E-113); no docker.sock
 - **Labels**: `host` (inventory name), `job="journal"`, `unit`, `identifier`, `level`; `job="relay-test"` holds one test line per real monitoring run (R-035). Never secrets, user names or IPs; those stay in the line
 - **Redaction**: query values of `key|token|access_token|id_token|code|state|password|secret|api_key`, `Bearer`/`Basic` credentials and `PVEAPIToken=` become `REDACTED` on the host (`alloy_redact`; `roles/alloy/tests/render.yml` proves each regex captures exactly the secret, run in CI)

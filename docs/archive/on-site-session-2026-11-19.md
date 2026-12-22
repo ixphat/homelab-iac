@@ -1,17 +1,17 @@
-# Home visit 2026-11-19 (Thursday, physical access)
+# On-site session 2026-11-19 (Thursday, physical access)
 
-Checklist for the jobs that need someone at home: BIOS, power-cut test, pve upgrade with reboot, router password, clients in the static range. Backlog B-18. Never do the pve upgrade or the power-cut test from off-site.
+Checklist for the jobs that need physical access to pve: BIOS, power-cut test, pve upgrade with reboot, router password, clients in the static range. Backlog B-18. Never do the pve upgrade or the power-cut test from off-site.
 
 Log each part as its own evidence entry (next free E-number). pve commands run from an admin PC as `ssh -t phat@pve.<tailnet>.ts.net 'sudo …'`; keep a monitor and keyboard on pve for the BIOS and in case the tailnet doesn't come back.
 
-## 0. Before leaving for the home visit
+## 0. Before the on-site session
 
 - [ ] Nothing on pve still uncommitted or half-applied (`git status` clean, last check run shows no changes except the PVE upgrade)
 - [ ] Gatus all green, healthchecks.io all up
 
-## 1. Pre-checks (at home, before touching anything)
+## 1. Pre-checks (on site, before touching anything)
 
-- [ ] On the PC at home: Tailscale "use subnet routes" off (or Tailscale disconnected), else the PC loses the LAN while CT 113 is down (R-007). pve stays reachable over the tailnet directly
+- [ ] On the PC on the LAN: Tailscale "use subnet routes" off (or Tailscale disconnected), else the PC loses the LAN while CT 113 is down (R-007). pve stays reachable over the tailnet directly
 - [ ] Last nightly vzdump OK for every guest: `pvesh get /nodes/pve/tasks --typefilter vzdump --limit 3` (status OK) and healthchecks `vzdump` green
 - [ ] Backup job still enabled: `pvesh get /cluster/backup`
 - [ ] Every guest starts on boot: `grep -H onboot /etc/pve/qemu-server/120.conf /etc/pve/lxc/*.conf` shows `onboot: 1` for all 7 (fix in OpenTofu first if not)
@@ -56,7 +56,7 @@ Only after step 4 is green and a vzdump from last night is OK.
 
 ## 7. Afterwards
 
-- [ ] Tailscale subnet routes back on for the PC once you leave home (R-007)
+- [ ] Tailscale subnet routes back on for the PC when it leaves the LAN (R-007)
 - [ ] Evidence entries for: pve upgrade, BIOS + power-cut test, router password, static range clear
 - [ ] Still open (needs an IPv6-capable outside network, not the home LAN): router inbound IPv6 filtering test (R-032)
 
@@ -74,4 +74,4 @@ Run from the ExpertBook with the rbw command forms from CLAUDE.md; pve reached b
 | 6. Router and LAN | R-026 deferred to the owner's own router (B-25); B-15 done; Syncthing direct over the LAN proven | E-079, E-080 |
 | Extra | Reboot without monitor and keyboard ended in a POST stop (memory), fixed with another RAM layout; 76 min outage | E-081, E-082, [INC-003](../incidents/INC-003-pve-post-failure-ram.md) |
 
-Headless retest the same night: warm reboot and a power cut, both boot without monitor and keyboard (E-082). Afterwards the ExpertBook went back to normal: subnet routes on, `accept-dns=true`, pve reached by name again. Still open: the router's inbound IPv6 test (R-032, needs an outside IPv6 network). Lessons for the next visit: change one thing per boot; after a reboot judge Gatus by results newer than the boot; with pve down, use `tailscale set --accept-dns=false`, never turn Tailscale off.
+Headless retest the same night: warm reboot and a power cut, both boot without monitor and keyboard (E-082). Afterwards the ExpertBook went back to normal: subnet routes on, `accept-dns=true`, pve reached by name again. Still open: the router's inbound IPv6 test (R-032, needs an outside IPv6 network). Lessons for the next on-site session: change one thing per boot; after a reboot judge Gatus by results newer than the boot; with pve down, use `tailscale set --accept-dns=false`, never turn Tailscale off.

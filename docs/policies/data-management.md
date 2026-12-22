@@ -12,15 +12,15 @@ Defined for a one-person homelab: the only people whose data is stored are the o
 |---|---|---|
 | **Secret** | Gives access to other data or systems if read | Vaultwarden DB and backups, ansible-vault, OpenTofu state, rendered secrets on hosts (`.env`, `/etc/authelia/secrets`, Caddy's wildcard cert key, Syncthing device keys, `rsa_key.pem`), SSH keys, rbw cache, paper key sheet |
 | **Personal** | About the owner or family; harm if exposed or lost, but grants no access | Photos and their Immich DB (faces, places), finances (ezBookkeeping), DNS query history (AdGuard Home), access logs with client IPs and paths, Authelia login history |
-| **Internal** | Infrastructure and operational data; low harm, but helps an attacker map the setup | This repo (outside the vault and state), metrics, uptime history, dashboards, alert texts |
+| **Internal** | Infrastructure and operational data; low harm, but helps an attacker map the setup | This repo (outside the vault and state; written as if public, B-116), metrics, uptime history, dashboards, alert texts |
 | **Public** | Already public or meant to be | Upstream software and images, public DNS records, certificate transparency entries for `*.ixphat.xyz` |
 
 ## Handling rules
 
 | Rule | Secret | Personal | Internal | Public |
 |---|---|---|---|---|
-| May live in | Vaultwarden; ansible-vault and encrypted OpenTofu state in git; the host that uses it, readable only by root or the service user (0600/0440); encrypted admin PCs; paper key sheet | pve data disk, VM 120 and CT disks; encrypted admin PCs (Syncthing copies) | Git (GitHub, private repo), hosts, CI logs and artifacts, SaaS alerts (Discord, healthchecks.io) | Anywhere |
-| Never in | Chat, shell history, plain files on a PC, logs, CI, Discord/ntfy messages, the repo outside the vault (INC-002, gitleaks in CI) | Git, CI, chat, alert messages, any SaaS (except via end-to-end-encrypted apps) | Public places (repo is private) | — |
+| May live in | Vaultwarden; ansible-vault and encrypted OpenTofu state in git; the host that uses it, readable only by root or the service user (0600/0440); encrypted admin PCs; paper key sheet | pve data disk, VM 120 and CT disks; encrypted admin PCs (Syncthing copies) | Git (GitHub), hosts, CI logs and artifacts, SaaS alerts (Discord, healthchecks.io) | Anywhere |
+| Never in | Chat, shell history, plain files on a PC, logs, CI, Discord/ntfy messages, the repo outside the vault (INC-002, gitleaks in CI) | Git, CI, chat, alert messages, any SaaS (except via end-to-end-encrypted apps) | Public places, until the owner publishes it (this repo: B-116) | — |
 | At rest | Encrypted: Vaultwarden items end-to-end, ansible-vault AES-256, state AES-GCM, PC disks BitLocker/LUKS2. Exception: secrets rendered onto server disks, which are not encrypted (accepted as [R-043](../risk-register.md#r-043)) | Encrypted on PCs; **not** encrypted on pve (same exception) | No requirement | — |
 | In transit | TLS or SSH only; never pasted between machines by hand | TLS (Caddy, Syncthing mutual TLS, Loki pinned TLS). Exception: Caddy → backend legs on the LAN are plain HTTP (B-21, R-027) | TLS where offered | — |
 | Who/what may read | The owner; the one service that needs it | The owner (through Authelia/app login with 2FA); the app's own uid on the host | The owner; monitoring and CI | Anyone |

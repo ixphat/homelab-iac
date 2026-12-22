@@ -2,7 +2,7 @@
 
 Proves that a guest and the most critical app data come back from backup, and measures the real restore time (RTO) against the "same day" target in [backup-policy.md](../policies/backup-policy.md#targets). Quarterly, with the secrets recovery test; next due 2027-02-15.
 
-**First run: the first home visit after B-09/B-29** (ADR-006), so part A can restore from the off-site copy and a monitor and keyboard are at pve if a step goes wrong. Until then the method in backup-policy.md (Vaultwarden in a throwaway container) stays the tested path.
+**First run: the first on-site session after B-09/B-29** (ADR-006), so part A can restore from the off-site copy and a monitor and keyboard are at pve if a step goes wrong. Until then the method in backup-policy.md (Vaultwarden in a throwaway container) stays the tested path.
 
 Rules:
 - Run between 08:00 and 22:00; finish cleanup the same day. Never during 02:00–03:30 (Immich dumps, app backups, vzdump): the nightly job backs up **all** guests, so a forgotten scratch guest would be backed up and reported by `homelab-check`.

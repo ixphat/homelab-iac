@@ -57,7 +57,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-033](#r-033) | DHCP clients hold addresses in the static range | 6 | — | Closed 2026-11-19 (B-15, E-079) |
 | [R-034](#r-034) | New router is ISP-managed CPE the owner can't fully control | 12 | 8 | Accept |
 | [R-035](#r-035) | Logs live on the host they monitor (central Loki on the same pve, ADR-004) | 6 | 6 | Accept |
-| [R-036](#r-036) | pve can need hands-on recovery while the owner is off-site | 9 | 6 | Mitigate + accept |
+| [R-036](#r-036) | pve can need hands-on recovery that remote access can't give | 9 | 6 | Mitigate + accept |
 | [R-037](#r-037) | Shared password pattern across the owner's online accounts | 20 | 4 | Mitigated (E-083) + accept |
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 | [R-039](#r-039) | main has no branch protection; CI runs only after push | 6 | 6 | Accept |
@@ -92,7 +92,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
 | [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 3 | Proposed with ADR-028 (owner to sign at build) |
 | [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
-| [R-072](#r-072) | Travel router's uplink is a network other people run (dorm, hotel): they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
+| [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141).
@@ -184,12 +184,12 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Threat**: fire or theft at home destroys the server and the PCs together
 - **Score**: inherent L1 × I5 = 5, residual L1 × I3 = 3 (was 5; owner signed 2026-11-27, see the proposed rating below)
 - **Treatment**: accept
-- **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients; camellia (originals + Immich DB dumps) and the app backups (Vaultwarden, ezBookkeeping) have one off-site copy, on the Fedora PC (E-120: receive-only, ignoreDelete, versioned, LUKS2). The ExpertBook's copy (E-123) is a second copy, not an off-site one: the laptop travels with the owner, so a fire or theft at home can take it with pve
+- **Controls**: the family photos have an offline hard copy; Vaultwarden items are also cached on clients; camellia (originals + Immich DB dumps) and the app backups (Vaultwarden, ezBookkeeping) have one off-site copy, on the Fedora PC (E-120: receive-only, ignoreDelete, versioned, LUKS2). The ExpertBook's copy (E-123) is a second copy, not an off-site one: the laptop has no fixed site, so a fire or theft can take it with pve
 - **Update 2026-11-24** (E-120): stays open. Off-site: only the Fedora PC copy above. None: every vzdump (all guests, e.g. Authelia, monitoring history) and Immich family's DB dumps, until B-29; Immich family has only the offline hard copy. Rating unchanged: no restore from an off-site copy yet (Design line)
 - **Planned fix** (owner, 2026-11-15): off-site copy on the Fedora PC, which is kept off-site (B-09); until then, keep the offline hard copy outside the home and refresh it
 - **Design** (2026-11-21, [ADR-006](decisions/ADR-006-offsite-backup.md), proposed): weekly restic push of the newest vzdumps to an append-only rest-server on the Fedora PC over Tailscale; build is B-29. Rating unchanged until the off-site restore is proven
 - **Update 2026-11-27** ([ADR-012](decisions/ADR-012-offsite-backup-b2.md)): treatment adds a daily restic backup from VM 120 to Backblaze B2 of the data that can't be rebuilt (app backups, camellia originals + Immich DB dumps), independent of the Fedora PC; new third-party risk [R-054](#r-054). Not covered by it: vzdumps and Immich family (media, offline hard copy). Code only; rating unchanged until the first B2 restore is evidenced (E-142 planned)
-- **Update 2026-11-27** (E-142): deployed; first backup and a first restore from B2 proven (SHA-256 match). camellia and the app backups now stay off-site when the Fedora PC is at home. Still not off-site: vzdumps (Authelia DB, monitoring history, Immich Postgres) and Immich family's DB dumps. Rating unchanged pending owner review: the residual left is mostly rebuildable state
+- **Update 2026-11-27** (E-142): deployed; first backup and a first restore from B2 proven (SHA-256 match). camellia and the app backups now stay off-site wherever the Fedora PC is. Still not off-site: vzdumps (Authelia DB, monitoring history, Immich Postgres) and Immich family's DB dumps. Rating unchanged pending owner review: the residual left is mostly rebuildable state
 - **Proposed rating 2026-11-27** (advisor; owner sign-off required): impact 5 → 3, residual **L1 × I3 = 3**. Everything that can't be rebuilt has an off-site copy with a proven restore (B2, E-142), plus an offline copy from ADR-013. Fire or theft at home would still lose every vzdump: guests are rebuilt from git (OpenTofu + Ansible), Authelia 2FA re-enrolled, monitoring history and Immich family's albums and faces lost (its photos have the offline hard copy). Days of rebuild work, no lost photos, passwords or finances. Summary table changes only after the owner signs
 
 - **Update 2026-11-27** (audit part 12, F-04, E-144): title shortened from "No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)": camellia and the app backups are off-site in B2 (E-142) and offline on USB (E-143). No rating change
@@ -345,10 +345,10 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Controls**: admin UI only from the LAN; remote web access off and the router refuses it while the default password is set (E-010); Wi-Fi is password-protected; Tailscale and MFA-protected services don't depend on the router's settings
 - **Fix if needed**: set a password no longer than the form accepts (type it, then check it logs in before saving it in Vaultwarden)
 - **Update 2026-11-17**: the ISP replaced the router ([R-034](#r-034)); its admin password change is pending, so this risk now applies to the new device and stays at 8. The E-010 controls (remote web access off, default password refused from WAN) were the old device's and are not yet checked on the new one ([router-baseline.md](inventories/router-baseline.md)). Close this risk once the owner has set and tested a unique password
-- **Update 2026-11-19 (home visit)**: password change deferred (owner decision). The router is the ISP's CPE (R-034), and the last changed password ended in an ISP reset (E-011). Fix: the owner's own router (GL.iNet, B-25) with a unique password from Vaultwarden; then close this risk. Score unchanged (8), accepted until then
+- **Update 2026-11-19 (on-site session)**: password change deferred (owner decision). The router is the ISP's CPE (R-034), and the last changed password ended in an ISP reset (E-011). Fix: the owner's own router (GL.iNet, B-25) with a unique password from Vaultwarden; then close this risk. Score unchanged (8), accepted until then
 
 ### R-027
-**IP camera and air conditioner share the flat LAN with pve, the guests and the router admin page**
+**IoT devices share the flat LAN with pve, the guests and the router admin page**
 - **Asset**: pve (8006, 22), guest services, router settings; the LAN as a whole
 - **Threat**: a cheap IoT device is taken over (cloud/P2P service, old firmware, default login; the owner can't patch or audit them) and is used from inside the LAN: it logs in to the router with the default password (R-026), sniffs or ARP-spoofs the router's HTTP admin page, or attacks pve's SSH and web UI. ARP spoofing / MITM: household devices share one L2 segment with pve, the guests (vmbr0 bridges the physical NIC) and the router, so a taken-over device can claim a guest's or the router's IP and sit in the middle; every Caddy → backend leg except Authelia is plain HTTP on that segment (Vaultwarden, Immich, ezBookkeeping, Homepage, Grafana, Gatus, Pi-hole UI), so session cookies and photos could be read or changed. Owner device → Caddy is TLS and tailnet traffic is WireGuard, so those legs are safe
 - **Weakness**: one flat /24, no VLANs or client isolation, no ARP protection; router default password over HTTP; Caddy → backends plain HTTP on the shared L2
@@ -361,7 +361,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Done (round 4)**: CTs 113–115 drop all inbound except what each service needs; Pi-hole's web UI only from Caddy, Caddy's admin port and Pi-hole's 443 no longer reachable from the LAN (E-025). SSH on the CTs stays open to the LAN (key-only). Score unchanged (router path)
 - **Done (B-58, 2026-11-28)**: guest SSH only from CT 113 on all CTs and VM 120, and VM 120 drops all other host input (E-148). A LAN device can no longer reach any guest's SSH. Score unchanged (router path)
 - **Gaps**: router admin page still reachable by every LAN device with the default password; the LAN clients E-017 could not identify are settled: every client on the router's list was matched on 2026-11-19 (E-079); ARP spoofing of the Caddy → backend HTTP legs (added 2026-11-17, B-17a). Score unchanged: still needs a LAN-aware, targeted attacker (L2), and the worst case stays I4 (app sessions, photos; Vaultwarden data is encrypted client-side and the master password is never sent)
-- **Fix if needed**: put the camera and AC on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN: ONT in bridge mode with an own router ([R-034](#r-034) fix). Until then: B-20, an internal-only bridge for guests that need no LAN exposure (plan only)
+- **Fix if needed**: put the IoT devices on the router's guest Wi-Fi with client isolation, if the ISP firmware offers it (check after the reset, E-011); or own router with an IoT VLAN: ONT in bridge mode with an own router ([R-034](#r-034) fix). Until then: B-20, an internal-only bridge for guests that need no LAN exposure (plan only)
 
 ### R-028
 **An AI coding agent (Claude Code) proposes or runs a harmful change; admin credentials on two PCs, one off-site**
@@ -491,14 +491,14 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-05** (B-66 item 5, E-170, owner decision option A): .16:3100 is now Alloy's push-only relay (`loki.source.api`, same pinned cert, `use_incoming_timestamp = true` so sender timestamps stay), Loki listens on 127.0.0.1:3100 only; Grafana, the probe and the health check read on loopback. Senders can no longer read or delete logs; mTLS was rejected because every sender would still read. `roles/alloy` proves it on every real run (test push lands in Loki, `/loki/api/v1/labels` on .16:3100 answers 404/405); a local run of the relay (Alloy 1.21.3) gave 204 for a push, 200 for `/ready` and 404 for query, query_range, labels and delete. **Residual, unchanged**: any sender can still push lines labelled as another host (Loki is single-tenant, the relay keeps the incoming labels), and root on CT 116 or pve can still change the logs. Live after the owner's services.yml run. No rating change
 
 ### R-036
-**pve can need hands-on recovery while the owner is off-site**
+**pve can need hands-on recovery that remote access can't give**
 - **Asset**: availability of every service (photos, password vault, DNS for the owner's devices)
-- **Threat**: after a power cut, an update reboot or a hardware fault, pve doesn't get back to the OS (POST stop, memory, disk) and nobody at home acts; services stay down until the next visit
-- **Weakness**: one physical host; the owner lives off-site; remote admin goes through pve's own Tailscale, which needs the OS running (R-029); no remote power or console. Seen in [INC-003](incidents/INC-003-pve-post-failure-ram.md): a POST stop the owner fixed only because they were at home
+- **Threat**: after a power cut, an update reboot or a hardware fault, pve doesn't get back to the OS (POST stop, memory, disk); services stay down until someone acts at the machine
+- **Weakness**: one physical host; remote admin goes through pve's own Tailscale, which needs the OS running (R-029); no remote power or console. Seen in [INC-003](incidents/INC-003-pve-post-failure-ram.md): a POST stop that could only be fixed at the machine
 - **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6. The household is not affected (router DNS, ADR-001) and data is not at risk, so impact stays moderate even for several days
 - **Treatment**: mitigate, then accept
-- **Controls**: AC Recovery = Power On, POST continues on warnings, new CMOS battery, power-cut test passed (E-077, E-078); RAM layout that passes POST, also without monitor and keyboard (E-081, E-082); PVE upgrades with a reboot only at home visits (B-18 runbook); Gatus, Alertmanager and the healthchecks.io dead man's switch tell the owner within minutes; DNS break-glass for the owner's devices (ADR-001)
-- **Gaps**: the helper is not technical and can only power-cycle and report; the [home-helper card](runbooks/home-helper.md), written 2026-11-19, was walked through with the helper on 2026-11-20 (E-084)
+- **Controls**: AC Recovery = Power On, POST continues on warnings, new CMOS battery, power-cut test passed (E-077, E-078); RAM layout that passes POST, also without monitor and keyboard (E-081, E-082); PVE upgrades with a reboot only on site (B-18 runbook); Gatus, Alertmanager and the healthchecks.io dead man's switch tell the owner within minutes; DNS break-glass for the owner's devices (ADR-001)
+- **Gaps**: the [on-site card](runbooks/on-site-card.md) covers only power-cycling and reporting; written 2026-11-19, walked through 2026-11-20 (E-084)
 - **Fix if needed**: later remote power or console (e.g. Intel AMT, if this board has it), weighed against its own attack surface
 
 ### R-037
@@ -527,7 +527,7 @@ Signed: Phat (owner), 2026-11-15
 **main has no branch protection; CI runs only after push**
 - **Asset**: the repo (all config, the encrypted tofu state, the evidence log) and every host it configures
 - **Threat**: a wrong or harmful commit lands on main unreviewed and is applied from the other admin PC after `git pull`; or a force push rewrites history, including a `terraform.tfstate` commit (a stolen GitHub session or token on an admin PC, or a mistake)
-- **Weakness**: every commit goes straight to main; gitleaks, lint and scans run only after the push; no rule blocks force pushes or branch deletion. The repo is private on GitHub's free plan, where branch protection and rulesets are not available (API answer 403 "Upgrade to GitHub Pro or make this repository public", checked 2026-11-20)
+- **Weakness**: every commit goes straight to main; gitleaks, lint and scans run only after the push; no rule blocks force pushes or branch deletion. Branch protection and rulesets are not available to a private repo on GitHub's free plan (API answer 403 "Upgrade to GitHub Pro or make this repository public", checked 2026-11-20)
 - **Score**: inherent L2 × I3 = 6, residual L2 × I3 = 6. Impact I3: nothing is applied automatically; every change still passes the owner's `--check --diff` or `tofu plan` before a real run
 - **Treatment**: accept (owner, 2026-11-21)
 - **Controls**: single owner and only committer; the agent shows each commit message and pushes only on "OK push, wait for ci", then watches the run until green; CI on every push (gitleaks over the full history, tofu fmt/validate/tflint, checkov, ansible-lint, render tests); GitHub login with passkey + TOTP (E-007); apply only from a clean, up-to-date main with `git pull --ff-only`, which refuses rewritten history on the other PC; each PC holds a full clone, so a force push can be undone from it
@@ -601,9 +601,9 @@ Signed: Phat (owner), 2026-11-15
 
 ### R-046
 **One off-pve copy of camellia and the app backups (ExpertBook only)**
-**Closed 2026-11-24** (owner, E-120): the Fedora PC (off-site) is a second receiver, 100% on both folders in the E-100 dump with VM 120 send-only, and its copy matches VM 120 by file count, bytes and content digest. "Both devices at 100%" in the treatment is read as the device that (1) added: the ExpertBook was not connected that night (backups 90.4%, camellia 99.7%) and catches up when it next connects; `syncthing-check` alerts after 3 days unseen. (2) stays with B-29. Kept for history. **Update 2026-11-24 (E-123)**: the ExpertBook caught up the same evening; `homelab-backups` and the synced camellia subfolders (`library`, `upload`, `profile`, `backups`; `thumbs` and `encoded-video` ignored on that PC) match VM 120 by count, bytes and digest, so both receivers now hold a current copy. Only the Fedora PC counts as off-site ([R-009](#r-009)): the ExpertBook travels with the owner, so it can be at home with pve when fire or theft strikes.
+**Closed 2026-11-24** (owner, E-120): the Fedora PC (off-site) is a second receiver, 100% on both folders in the E-100 dump with VM 120 send-only, and its copy matches VM 120 by file count, bytes and content digest. "Both devices at 100%" in the treatment is read as the device that (1) added: the ExpertBook was not connected that night (backups 90.4%, camellia 99.7%) and catches up when it next connects; `syncthing-check` alerts after 3 days unseen. (2) stays with B-29. Kept for history. **Update 2026-11-24 (E-123)**: the ExpertBook caught up the same evening; `homelab-backups` and the synced camellia subfolders (`library`, `upload`, `profile`, `backups`; `thumbs` and `encoded-video` ignored on that PC) match VM 120 by count, bytes and digest, so both receivers now hold a current copy. Only the Fedora PC counts as off-site ([R-009](#r-009)): the ExpertBook has no fixed site, so it can be next to pve when fire or theft strikes.
 - **Asset**: camellia originals (not in vzdump: virtiofs, R-008) and the `backups` folder (Vaultwarden, ezBookkeeping)
-- **Threat**: the ExpertBook is lost, stolen or its disk fails while pve's data disk also fails or is wiped; or the ExpertBook stays away from home and its copy goes stale
+- **Threat**: the ExpertBook is lost, stolen or its disk fails while pve's data disk also fails or is wiped; or the ExpertBook stays off the LAN and its copy goes stale
 - **Weakness**: VM 120's Syncthing has one remote device, `expertbook` (E-100, 2026-11-23); the Fedora PC was assumed to be a receiver but is not configured, so `syncthing-check` (configured devices only) never watched it
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: ExpertBook copy is receive-only, ignoreDelete, versioned and disk-encrypted (E-071); `syncthing-check` alerts after 3 days unseen or out of sync; Vaultwarden and ezBookkeeping are also in the nightly vzdump; family photos have an offline hard copy (R-009)
@@ -639,7 +639,7 @@ Signed: Phat (owner), 2026-11-15
 ### R-051
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
 - **Asset**: the repo (all config, encrypted vault and tofu state, evidence log) and every host it configures
-- **Threat**: Mend's hosted Renovate service or its app credentials are compromised and push a harmful change; or a genuine Renovate PR proposes a malicious upstream release (a hijacked image, action or module) and the owner merges it. Also: Mend clones the private repo, so the repo content (network layout, encrypted secrets) sits with a third party
+- **Threat**: Mend's hosted Renovate service or its app credentials are compromised and push a harmful change; or a genuine Renovate PR proposes a malicious upstream release (a hijacked image, action or module) and the owner merges it. Also: Mend clones the repo, so the repo content (network layout, encrypted secrets) sits with a third party
 - **Weakness**: the app has write access to code (contents), pull requests, issues, workflows, checks and commit statuses, and read access to administration, Dependabot alerts and packages (as granted at install, E-138). With no branch protection (R-039) that write access also reaches main, not only Renovate's own branches; a push by the app needs no PR. The impact covers every host because the repo drives them all
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5. Likelihood L1: a harmful change reaches a host only if it gets past the owner's review of the PR and the owner's `--check --diff` or `tofu plan` before a real run. Impact stays I5: nothing in the repo limits what a merged change can do
 - **Controls**:
@@ -665,7 +665,7 @@ Signed: Phat (owner), 2026-11-15
 ### R-053
 **Tailscale apt package left unpinned on pve and CT 113 (owner decision, CIS 2.2, 7.3)**
 - **Asset**: pve (hypervisor) and CT 113 (subnet router); Tailscale is the only remote admin path (R-029)
-- **Threat**: a bad Tailscale release installs itself through unattended-upgrades and cuts the admin path while the owner is off-site; or a compromised Tailscale repo or signing key serves a package whose scripts run as root on pve
+- **Threat**: a bad Tailscale release installs itself through unattended-upgrades and cuts the remote admin path; or a compromised Tailscale repo or signing key serves a package whose scripts run as root on pve
 - **Weakness**: every other third-party apt package is held at an exact version; tailscale is not, on purpose, and unattended-upgrades takes the Tailscale origin daily (`roles/tailscale`)
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: repo key pinned by sha256 and scoped to this repo only (`signed-by`); unattended-upgrades takes only Debian-Security and the Tailscale origin; the software inventory lists tailscale as unpinned on purpose; recovery without the tailnet is hands-on at pve (R-036)
@@ -679,7 +679,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: restic needs a key with delete rights (lock files, prune), and that right also removes prior versions for good; the 30-day lifecycle only covers plain deletes, `forget` and `prune`. No Object Lock (clashes with restic's prune). The key and password sit on a server disk that is not encrypted (R-043). The key is the B2 UI's bucket-restricted "Read and Write" key, which also carries bucket-setting capabilities (advisor, 2026-11-27; exact list to confirm in B-56): root on VM 120 could change bucket settings, such as removing the 30-day prior-versions rule, then delete (superseded 2026-11-28, see update)
 - **Score**: inherent L2 × I5 = 10, residual L1 × I5 = 5
 - **Controls**: client-side encryption (AES-256), B2 sees ciphertext only; key restricted to one private bucket; SSE-B2; 30-day prior versions; env file root `0600`, backup user has only `CAP_DAC_READ_SEARCH` under `ProtectSystem=strict`; restic pinned by version + SHA-256 (signed SHA256SUMS); local copies on VM 120 and on both PCs are unaffected by anything at B2; password in Vaultwarden + paper, in the quarterly secrets recovery test; failure alerts through JobFailed, `syncthing-check`, healthchecks.io and a 48 h check in `homelab-check`; B2 account with its own unique password and 2FA (owner, at signup)
-- **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is at home ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
+- **Why accepted**: the alternative today is no off-site copy at all while the Fedora PC is on the server's site ([R-009](#r-009)); an attacker with root on VM 120 already holds the live data, so reading the backup adds little. Deletion by that attacker is the gap, covered later by the offline USB copy (ADR-012, Later)
 - **Treatment**: mitigate, then accept. Deployed 2026-11-27, restore proven (E-142). **Signed** by the owner 2026-11-27 (addendum at the end). **Review 2027-02-15** with the register
 - **Update 2026-11-27** ([ADR-013](decisions/ADR-013-usb-offline-copy.md)): the deletion gap gets an offline copy: monthly `restic copy` from B2 to a USB drive by the owner on the ExpertBook, with a separate read-only B2 key; the drive stays unplugged and VM 120 never reaches it. Code only; first copy and restore check pending (E-143). Residual unchanged at 5
 - **Update 2026-11-27** (E-143): first USB copy done (snapshot `0feda9e6`, 5.1 GB, 10% read-back clean) and restore-tested against B2 (match). B2 download cap raised to $0.10 a day (ADR-012 amendment). Files-only key for VM 120 opened as B-56. Residual unchanged at 5
@@ -856,11 +856,11 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-072
-**Travel router's uplink is a network other people run (dorm, hotel): they see and can tamper with traffic outside the tunnels (CIS 4.2, 12.1; CSF PR.IR-01; ADR-029)**
+**Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels (CIS 4.2, 12.1; CSF PR.IR-01; ADR-029)**
 - **Asset**: the owner's devices on the travel Wi-Fi and their traffic
-- **Threat**: whoever runs or shares the dorm or hotel network (or an evil-twin access point copying it) watches, blocks or changes traffic, serves a fake captive portal, or probes the router's WAN side
+- **Threat**: whoever runs or shares that network (or an evil-twin access point copying it) watches, blocks or changes traffic, serves a fake captive portal, or probes the router's WAN side
 - **Weakness**: the router has to trust whatever uplink the place offers; traffic that does not go through Tailscale or TLS is visible upstream; captive portals need plain HTTP once
-- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (likelihood stays "possible": shared networks are the normal case on the road; impact: lab traffic goes over Tailscale and apps over HTTPS, so what leaks is metadata and plain-text traffic only)
+- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (likelihood stays "possible": shared networks are the normal case for this router; impact: lab traffic goes over Tailscale and apps over HTTPS, so what leaks is metadata and plain-text traffic only)
 - **Controls**: owner devices reach the lab only over their own Tailscale (WireGuard) tunnels (B-57); every lab app over HTTPS with the wildcard cert; the router's WAN side answers nothing (Remote Access Control, port forwards, DMZ, UPnP off; ADR-029 #4); DNS goes to AdGuard over the tailnet, or to an encrypted public resolver as the fallback (#7); the travel LAN is not advertised into the tailnet (#2); its Wi-Fi is WPA3 with a unique key (#6, #9)
 - **Gap**: no exit node (ADR-029 #3, accepted): non-lab internet traffic leaves through the place's network
 - **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
@@ -869,7 +869,7 @@ Signed: Phat (owner), 2026-11-15
 **Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet (CIS 4.2, 4.6, 12.1; CSF PR.PS-02; ADR-029)**
 - **Asset**: the router itself, the owner's devices behind it, and its tailnet node
 - **Threat**: a firmware flaw in the admin or cloud components, a vendor cloud compromise like GoodCloud in November 2026, or a stolen router gives an attacker root on it: they spoof DNS or downgrade traffic for the owner's devices, or use its tailnet node
-- **Weakness**: GL.iNet firmware had authentication bypasses and command injections in each of its 2024–2026 advisories, and its cloud service was abused in 2026; the router is carried around and can be lost; its tagged node key may not expire by itself (state recorded in B-111)
+- **Weakness**: GL.iNet firmware had authentication bypasses and command injections in each of its 2024–2026 advisories, and its cloud service was abused in 2026; the router is portable and can be lost; its tagged node key may not expire by itself (state recorded in B-111)
 - **Score**: inherent L3 × I4 = 12, residual L2 × I3 = 6 (likelihood: GoodCloud never bound, no WAN admin, current stable firmware from a clean flash; impact: the node may only query DNS on .19, owner devices keep end-to-end WireGuard and TLS, and the travel LAN holds no data)
 - **Controls**: GoodCloud and GL.iNet Account off, Remote Access Control off, SSH off (ADR-029 #4); stock stable firmware at least 4.11.5, clean flash, updates within 14 days, monthly check and advisory watch (#5); one tailnet grant, DNS to .19 only, and no device may reach the router (#2, tests in [tailscale-policy.hujson](tailscale-policy.hujson)); device approval on; unique admin password and Wi-Fi key in Vaultwarden (#9); lost or suspect router = remove its machine in the Tailscale console, then reinstall without keeping settings (ADR-029 Rollback, GL.iNet recovery advice)
 - **Gap**: no log or alert from the router (its logs stay on the device); firmware updates are manual
@@ -914,9 +914,9 @@ R-035 (logs live on the host they monitor, residual L2 × I3 = 6) was added with
 
 Signed: Phat (owner), 2026-11-18
 
-### Addendum 2026-11-19 (home visit, R-036)
+### Addendum 2026-11-19 (on-site session, R-036)
 
-At the home visit (B-18) pve was upgraded, its BIOS set to power on after a power loss, and a power-cut test passed (E-075–E-078). R-033 is closed (E-079). R-026 stays at 8, with its fix moved to the owner's own router (B-25). A planned reboot then ended in a POST stop ([INC-003](incidents/INC-003-pve-post-failure-ram.md)), which added R-036 (pve needs hands-on recovery while the owner is off-site, residual 6). I have reviewed R-036 with its controls, its gaps and its planned fix (walking the helper through the home-helper card) and accept its residual risk.
+At the [redacted for publication] (B-18) pve was upgraded, its BIOS set to power on after a power loss, and a power-cut test passed (E-075–E-078). R-033 is closed (E-079). R-026 stays at 8, with its fix moved to the owner's own router (B-25). A planned reboot then ended in a POST stop ([INC-003](incidents/INC-003-pve-post-failure-ram.md)), which added R-036 (pve needs hands-on recovery [redacted for publication], residual 6). I have reviewed R-036 with its controls, its gaps and its planned fix ([redacted for publication]) and accept its residual risk.
 
 Signed: Phat (owner), 2026-11-19
 

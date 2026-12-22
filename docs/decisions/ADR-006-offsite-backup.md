@@ -64,7 +64,7 @@ No new risk entry: the restic password on pve lets an attacker who already has r
 2. Owner, Tailscale admin console: the grant and test above
 3. Agent: vault keys added by the owner (`ansible-vault edit`), `offsite_copy_enabled: true`, `host.yml --check --diff --skip-tags upgrade`; owner runs it
 4. Owner: first run by hand (`systemctl start offsite-copy.service`), `restic snapshots` on the PC, a delete attempt from pve refused (evidence for criterion 1)
-5. First restore from the off-site copy at the next home visit ([restore-test.md](../runbooks/restore-test.md)); then CIS 11.4 can be rerated
+5. First restore from the off-site copy at the next on-site session ([restore-test.md](../runbooks/restore-test.md)); then CIS 11.4 can be rerated
 
 ## Updates
 

@@ -10,7 +10,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 - **Roll-up per control**, as in the CSF profile: N/A safeguards (➖) are left out; **Implemented** = every remaining safeguard ✅ and at least one link Equivalent or Superset; **Partial (subset coverage)** = all ✅ but every link Subset; **Partial** = a mix of ✅ and 🟡.
 - **Applicability** (owner decisions 2026-11-23):
   - N/A: 5.4, 5.11, 6.1, 6.2, 6.4, 6.5, 6.6 (no workforce, employment or contracts) and 6.3 (CIS 14.x N/A for the same reason).
-  - Physical 7.1–7.14 applicable: pve and its disks are in the family home, and none of it is evidenced.
+  - Physical 7.1–7.14 applicable: pve and its disks are in a private home, and none of it is evidenced.
   - Development 8.25–8.31 and 8.33 applicable: the repo is code that changes production, and an AI coding agent writes code (R-028).
   - 5.3 and 5.35 **Not implemented (risk accepted)**: one operator, no second reviewer, accepted in R-012.
 - **Source notes**: the CIS file lists 7.10 *Storage media* neither as mapped nor as unmapped; it is treated as having no CIS link. For 5.11, 5.31 and 5.36 the file uses other wording than the Annex A titles; the standard titles are used here.
@@ -77,7 +77,7 @@ Owner and assessor: Phat. Date: 2026-11-25. Snapshot of the [CIS IG1 self-assess
 | 6.6 Confidentiality or non-disclosure agreements | N | One-person lab: no workforce, no employment or contracts | — | N/A | — | — |
 | 6.7 Remote working | Y | The owner administers the lab remotely over the tailnet | 3.6 ✅, 4.5 ✅, 6.4 ✅ | Partial (subset coverage) | E-006, E-007, E-009, E-022, E-024, E-050, E-054, E-070, E-071, E-102, E-103, E-125, E-126, E-128 | — |
 | 6.8 Information security event reporting | Y | Events reach the owner through alerts | 14.6 ➖, 17.3 ✅ (Equivalent) | Implemented | E-015, E-034, E-038 | — |
-| 7.1 Physical security perimeters | Y | pve and its disks sit in the family home | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
+| 7.1 Physical security perimeters | Y | pve and its disks sit in a private home | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 7.2 Physical entry | Y | Entry to the home is the only physical barrier | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 7.3 Securing offices, rooms and facilities | Y | The room holding pve is part of the home | — | No evidence (no IG1 mapping: CIS maps none) | — | — |
 | 7.4 Physical security monitoring | Y | The home has no physical monitoring of the server | — | No evidence (no IG1 mapping: CIS maps none) | — | — |

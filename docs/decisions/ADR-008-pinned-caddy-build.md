@@ -26,9 +26,9 @@
 - Update 2026-11-21: three GitHub runner builds (runs 44868367411, 44868991418, 44869318226) gave the same SHA-256 as `caddy_sha256` (E-090), so the build is reproducible across machines and the compare now gates: `continue-on-error` removed, a mismatch fails CI
 - Update 2026-12-13 (B-103): the job still builds and compares on every run, but uploads the `caddy` artifact only on a manual run (`workflow_dispatch`), kept 1 day; per-push artifacts had filled the account's Actions storage. "The CI artifact" above means the artifact of such a manual run
 
-## Rollout (owner, next home visit after Thu 2026-11-26)
+## Rollout (owner, next on-site session after Thu 2026-11-26)
 
-~~Same visit: **B-34** (strip query values from the Caddy access log) also changes CT 115; deploy it in this window under the same `pre-adr008` snapshot, after step 5 passes, then repeat step 5.~~ Update 2026-11-23: B-34 was deployed on its own (E-107), so it is no longer part of this rollout; the step 3 check should show no Caddyfile change.
+~~Same session: **B-34** (strip query values from the Caddy access log) also changes CT 115; deploy it in this window under the same `pre-adr008` snapshot, after step 5 passes, then repeat step 5.~~ Update 2026-11-23: B-34 was deployed on its own (E-107), so it is no longer part of this rollout; the step 3 check should show no Caddyfile change.
 
 Not while off-site: Caddy fronts every web service, Vaultwarden included, so a failed flip means no rbw sync and no web UIs until it is fixed. pve and SSH stay reachable over the tailnet without Caddy, so the rollback below works from the home LAN or the tailnet.
 

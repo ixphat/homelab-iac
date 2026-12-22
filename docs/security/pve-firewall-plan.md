@@ -24,9 +24,9 @@ Allowing Caddy (.15) to reach 8006 lets **every** LAN device reach the Proxmox l
 DHCP reservations ExpertBook .101, Fedora .102; pve firewall `management` IPSet = .101, .102, .13 (tailnet via CT 113), .15, .16; Caddy `proxmox` limited to the same IPs.
 
 - Needs the router (blocked, E-011) and reservations outside the pool, which the ISP firmware may refuse
-- Works away from home only through .13, which is **every** tailnet device (R-006) and anything CT 113 forwards
-- IP allowlists are weak against the threat it targets: on a flat LAN a compromised device can ARP-spoof or take over an allowed IP while that PC is away
-- Tailscale down: no effect at home; away, no access (same as today)
+- Works off-site only through .13, which is **every** tailnet device (R-006) and anything CT 113 forwards
+- IP allowlists are weak against the threat it targets: on a flat LAN a compromised device can ARP-spoof or take over an allowed IP while that PC is off the LAN
+- Tailscale down: no effect on the LAN; off-site, no access (same as today)
 
 ## Design B: Tailscale on pve (recommended)
 
@@ -35,13 +35,13 @@ DHCP reservations ExpertBook .101, Fedora .102; pve firewall `management` IPSet 
 - Remove the `proxmox` Caddy site (pve no longer allows .15). Daily use: `tailscale serve` on pve gives `https://pve.<tailnet>.ts.net` with a valid cert, tailnet only (to verify: whether `serve` traffic passes the host firewall on `tailscale0`, i.e. needs IN ACCEPT 443 there)
 - Tailscale ACLs: only the owner's PCs may reach pve (`tcp:22,443,8006`); phones and iPad can't. Optional: Tailnet Lock, so a new node needs a signature from a trusted device
 - Ansible: `ansible_host` for pve becomes its tailnet name; templates that use `hostvars['pve']['ansible_host']` as the LAN IP (Caddy backend if kept, Prometheus targets, node_exporter) move to a new `pve_lan_ip` var first
-- Works the same at home and away; doesn't need the router
+- Works the same on the LAN and off-site; doesn't need the router
 - Tailscale down:
   - tailscaled on pve stops: no remote admin; monitoring and backups unaffected (LAN, .16); fix at the console
   - Tailscale coordination outage: existing peers keep working on their cached map; a new or re-logged device can't join
   - Tailscale account lost: console, then `pve-firewall stop`
 
-**Recommendation: B.** It doesn't wait on the router, it protects against a LAN attacker with keys (WireGuard) rather than IPs, it removes Caddy and CT 113 from the paths to pve, and the owner already relies on the tailnet when away. A is weaker against exactly the R-027 threat and only covers home.
+**Recommendation: B.** It doesn't wait on the router, it protects against a LAN attacker with keys (WireGuard) rather than IPs, it removes Caddy and CT 113 from the paths to pve, and the owner already relies on the tailnet for remote access. A is weaker against exactly the R-027 threat and only covers the LAN.
 
 ## Effect on risks (B)
 

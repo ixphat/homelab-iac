@@ -14,7 +14,7 @@
 - Lowercase letters, digits and hyphens; dots only for the extension or a version (`nist-csf-2.0-profile.md`).
 - Records: `ADR-nnn-<title>.md`, `INC-nnn-<title>.md`, next free number.
 - Dates as `YYYY-MM-DD` (or `YYYY-MM` for a period).
-- A translation adds the language code: `home-helper-th.md`.
+- A translation adds the language code: `on-site-card-th.md`.
 
 ## Moving a file
 

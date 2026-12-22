@@ -1,4 +1,4 @@
-# Home visit 2026-11-22 (Sunday–Monday, physical access)
+# On-site session 2026-11-22 (Sunday–Monday, physical access)
 
 Admin PC: ExpertBook (Fedora WSL, bash). Tailscale runs on Windows only; Tailscale commands go in a Windows terminal, never in WSL. Monitor and keyboard on pve available. Log each part as its own evidence entry (next free E-number).
 

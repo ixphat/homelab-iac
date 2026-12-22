@@ -1,6 +1,6 @@
 # Immich PostgreSQL 14 → supported major (B-35, R-044)
 
-**Status: blocked on upstream** (checked 2026-11-21). Prepared only; nothing here has been run. When unblocked: a **home visit**, between 08:00 and 22:00, **never during 02:00–03:30** (Immich dumps 02:00, app backups 02:30/02:35, vzdump 03:00). One instance per session: family first (static archive), camellia after family has run a week.
+**Status: blocked on upstream** (checked 2026-11-21). Prepared only; nothing here has been run. When unblocked: an **on-site session**, between 08:00 and 22:00, **never during 02:00–03:30** (Immich dumps 02:00, app backups 02:30/02:35, vzdump 03:00). One instance per session: family first (static archive), camellia after family has run a week.
 
 ## What upstream says (Immich v3.4.1, the pinned version)
 
