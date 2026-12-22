@@ -425,6 +425,7 @@ Signed: Phat (owner), 2026-11-15
   - Authelia passkey is stored in Vaultwarden, so it syncs to every device with Vaultwarden and is in its backups; it is not tied to one device. If Vaultwarden is down: Authelia TOTP (seed in Ente Auth, a separate app), then break-glass (`authelia_forward_auth=false`, Grafana local `admin`)
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password from rbw (`scripts/rbw-vault-pass`, E-069), `--ask-vault-pass` as fallback; no password file
 - **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and VM 120 are at home, so fire or theft there takes them; the Vaultwarden app backups also sit on the off-site Fedora PC (E-120), but they open only with a master password kept on paper ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
+- **Update 2026-12-22** (ADR-027 A7): Authelia's TOTP is off, so it is no longer the fallback when Vaultwarden is down. In its place: the second passkey (Windows Hello on the ExpertBook), the offline copy of the vault in the Bitwarden clients, then the "Passkeys lost" steps in [incident-response.md](incident-response.md), which turn TOTP back on. The TOTP seed stays in Ente Auth for that
 
 ### R-031
 **Gatus binary is built from source on the admin PC (no upstream package or release binary)**

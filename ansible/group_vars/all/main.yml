@@ -85,7 +85,7 @@ authelia_forward_auth: true
 
 # ADR-027 A7: one switch, so admin.* is never up while TOTP still logs in. true = TOTP off for every site, admin.* on.
 # ADR-027 A1: only after both passkeys and the four device logins; break-glass: docs/incident-response.md
-authelia_passkey_only: false
+authelia_passkey_only: true
 
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
