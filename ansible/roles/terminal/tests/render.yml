@@ -85,14 +85,15 @@
           - terminal_pins.ansible != terminal_pins.checkov
         quiet: true
 
-    - name: The admin unit differs from the claude unit only in user, port, tmux config and its firewall dependency
+    - name: The admin unit differs from the claude unit only in user, port, tab name, tmux config and its firewall dependency
       ansible.builtin.assert:
         that:
           - "'User=claude' in unit and '--port 7681' in unit and 'nftables.service' not in unit"
           - "'User=phat' in admin_unit and '--port 7682' in admin_unit and 'Requires=nftables.service' in admin_unit"
           - admin_unit is search('After=network-online.target nftables.service\n')
+          - "'titleFixed=term (claude)' in unit and 'titleFixed=admin (phat)' in admin_unit"
           - admin_unit.split('[Service]')[1] | replace('phat', 'claude') | replace('7682', '7681') | replace('-f /etc/tmux.conf ', '')
-            == unit.split('[Service]')[1]
+            | replace('titleFixed=admin', 'titleFixed=term') == unit.split('[Service]')[1]
           - admin_unit is not search('[{][{]|[{][%]')
         quiet: true
 
