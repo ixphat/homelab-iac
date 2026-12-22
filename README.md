@@ -93,4 +93,4 @@ Backups and restore tests: [docs/policies/backup-policy.md](docs/policies/backup
 
 ## License and contact
 
-MIT ([LICENSE](LICENSE)) for this repo's own work. Third-party files keep their own licenses, recorded next to them: the community Grafana dashboards (`ansible/roles/monitoring/files/dashboards-upstream/`: manifest plus `LICENSE-<id>`) and the diagram icons ([docs/assets/icons/](docs/assets/icons/README.md), Apache-2.0; the logos stay their projects' trademarks). Contact through the owner's GitHub profile.
+MIT ([LICENSE](LICENSE)) for this repo's own work. Third-party files keep their own licenses, recorded next to them: the community Grafana dashboards (`ansible/roles/monitoring/files/dashboards-upstream/`: manifest plus `LICENSE-<id>`), the diagram icons ([docs/assets/icons/](docs/assets/icons/README.md), Apache-2.0; the logos stay their projects' trademarks) and two Compose templates modified from upstream: `ansible/roles/immich/templates/compose.yml.j2` (AGPL-3.0) and `ansible/roles/seafile/templates/compose.yml.j2` (Apache-2.0), each with its `LICENSE-compose`. Contact through the owner's GitHub profile.
