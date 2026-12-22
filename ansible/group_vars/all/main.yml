@@ -42,6 +42,8 @@ offsite_repo: rest:http://100.106.181.19:8000/pve/
 phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMYgBKsOOcD3VtpGcgp1y0pJvCB1a0atS2F1MO/8/cG8 phat@expertbook-wsl"
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEB4Vkwgybw++TewT8BhquU7vjwFiFxuwLA6b5Rg30n phat@fedora"
+# ADR-027 #17: CT 121's key, apart from phat_ssh_keys: OpenTofu reads that list, and VM 122 must not get this one (A4)
+terminal_ssh_keys: []
 # phat password hash lives in vault.yml (vault_phat_password_hash)
 
 # OpenTofu: least-privilege role, on / and repeated on /vms/<id> and /nodes/pve (host.yml)
@@ -80,11 +82,19 @@ pve_dir_mappings:
 # Break-glass: false removes every Authelia check from Caddy (docs/incident-response.md)
 authelia_forward_auth: true
 
+# ADR-027 A7: one switch, so admin.* is never up while TOTP still logs in. true = TOTP off for every site, admin.* on.
+# ADR-027 A1: only after both passkeys and the four device logins; break-glass: docs/incident-response.md
+authelia_passkey_only: false
+
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 # stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)
+# passkey_only: true = left out until authelia_passkey_only is true, and in the Authelia break-glass: ttyd has no login (ADR-027 A7)
 proxy_domain: ixphat.xyz
-caddy_proxies:
+caddy_proxies: >-
+  {{ caddy_sites if authelia_passkey_only | bool and authelia_forward_auth | bool
+     else caddy_sites | rejectattr('passkey_only', 'defined') | list }}
+caddy_sites:
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
     backend: 192.168.1.20:8081
   # Immich: Caddy has no upload size limit or proxy timeout by default; websockets pass through
@@ -120,3 +130,9 @@ caddy_proxies:
     probe: /token # ADR-026: tiny static JSON (no credential set); the shell is only on /ws
     auth: true
     stream_timeout: 1h # ADR-026: Caddy closes each websocket 1 h after it opens; a reload then needs a valid Authelia session
+  - name: admin # ADR-027 #2: phat's shell on CT 121, for host runs, LAN/tailnet only
+    backend: 192.168.1.21:7682
+    probe: /token # ADR-026
+    auth: true
+    passkey_only: true
+    stream_timeout: 15m # ADR-027 #12

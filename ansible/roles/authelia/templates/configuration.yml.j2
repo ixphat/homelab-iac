@@ -1,6 +1,6 @@
 # Managed by Ansible (roles/authelia). Secrets come from /etc/authelia/secrets via *_FILE env (unit drop-in)
 theme: dark
-default_2fa_method: webauthn # passkey/security key first, TOTP as backup
+default_2fa_method: webauthn # ADR-027 A1: TOTP is only the backup until authelia_passkey_only turns it off
 
 server:
   address: tcp://0.0.0.0:9091/ # nftables: only Caddy may connect
@@ -18,10 +18,13 @@ telemetry:
     address: tcp://0.0.0.0:9959/metrics
 
 totp:
+  disable: {{ authelia_passkey_only | bool | to_json }}
   issuer: {{ proxy_domain }}
 
 webauthn:
   display_name: Homelab
+  selection_criteria:
+    user_verification: required # ADR-027 #10: PIN, biometric or master password at each login
 
 authentication_backend:
   password_reset:

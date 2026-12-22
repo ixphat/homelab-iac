@@ -106,6 +106,14 @@
 - name: Apply service changes
   ansible.builtin.meta: flush_handlers
 
+# ADR-027 A7.3: the Authelia play may have failed or been left out by --limit; not in --check, which changes neither host
+- name: TOTP is off on CT 118 before admin.* goes up (ADR-027 A7)
+  ansible.builtin.command:
+    argv: [grep, -qxF, "  disable: true", /etc/authelia/homelab.yml]
+  delegate_to: authelia
+  changed_when: false
+  when: authelia_passkey_only | bool and not ansible_check_mode
+
 # HTTPS backends: Caddy trusts only the backend's own cert, read from that host (no skip-verify)
 - name: Read backend certs
   ansible.builtin.slurp:

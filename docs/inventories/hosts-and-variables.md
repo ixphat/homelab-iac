@@ -17,7 +17,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
-| `firewall_output_policy`, `firewall_output_rules`, `firewall_sets` | terminal, hermes | Egress chain and named sets for `roles/firewall`; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
+| `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept (terminal only); the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
@@ -32,7 +32,9 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 
 | Variable | Read by | Meaning |
 |---|---|---|
-| `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns` |
+| `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | The sites that are on: `caddy_sites` without the `passkey_only` ones while `authelia_passkey_only` is `false` |
+| `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only` |
+| `authelia_passkey_only` | authelia, and all readers of `caddy_proxies` | `true` turns TOTP off for every site and `admin` on ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
 | `proxy_domain` | Same | `ixphat.xyz` |
 | `authelia_forward_auth` | caddy | `false` removes every Authelia check (break-glass) |
 | `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |
@@ -42,6 +44,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `backup_job_opts` | host.yml | Nightly vzdump schedule and retention |
 | `pve_dir_mappings` | host.yml, `terraform/docker.tf` | virtiofs folders attached to VM 120 (rule HL-06) |
 | `phat_ssh_keys` | base, host.yml, `terraform/` | One public key per admin PC |
+| `terminal_ssh_keys` | base, host.yml | CT 121's key, on every guest its firewall rule covers, so not on VM 122 ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A4) |
 | `tofu_privs`, `tofu_node_privs`, `tofu_vm_privs`, `tofu_token_ids` | host.yml | OpenTofu API role privileges and one token per admin PC |
 | `retention_enforce` | host.yml, base, docker, immich | Applies the log and data retention values (B-33) |
 

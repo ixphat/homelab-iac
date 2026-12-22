@@ -16,4 +16,5 @@ Human doc: [ADR-010](../../docs/decisions/ADR-010-authelia-not-authentik.md), [i
 - Break-glass: `-e authelia_forward_auth=false` on services.yml --limit caddy removes every forward_auth (template uses `| bool`: -e passes a string); docs/incident-response.md, tested E-038.
 - Session: 5 min idle, 1 h max (single sign-on window, owner's choice 2026-11-18); OIDC consent once per app (1y).
 - OIDC clients (`authelia_oidc_clients`, policy admins_2fa, PKCE S256 unless `pkce: false`): Grafana, immich-family, immich-camellia, ezbookkeeping, seafile (no PKCE: Seahub cannot send it). Signing key made on CT 118 (/etc/authelia/oidc.key, vzdump only); HMAC secret and client digests from vault, read via the template filter (`X_AUTHELIA_CONFIG_FILTERS=template`).
+- `authelia_passkey_only` (group_vars, ADR-027 A7): one switch, TOTP off for every site and `admin.ixphat.xyz` on. Turn it only in one `--limit caddy,adguard,authelia,monitoring,gatus,docker` run. tests/render.yml renders both positions.
 - 9091 only from Caddy, metrics 9959 only from CT 116. DB backup = vzdump only (lost DB = re-enrol 2FA; restore needs `storage_key`).

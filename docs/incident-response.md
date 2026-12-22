@@ -51,7 +51,7 @@ All four Discord senders (Alertmanager `alertmanager-discord.tmpl`, `homelab-che
 ## 17.3 Process
 
 1. **Detect**: an alert, a log entry or something odd. Write the time and what I saw.
-2. **Contain**: stop the affected guest or service, or remove its `caddy_proxies` entry. Before changing anything, take a snapshot (`qm snapshot` / `pct snapshot`) so the evidence stays.
+2. **Contain**: stop the affected guest or service, or remove its `caddy_sites` entry. Before changing anything, take a snapshot (`qm snapshot` / `pct snapshot`) so the evidence stays.
 3. **Eradicate**: rotate what may be exposed (ansible-vault values, tokens, SSH keys in `phat_ssh_keys`), then rebuild from code (OpenTofu + Ansible).
 4. **Recover**: restore data per the [backup policy](policies/backup-policy.md) and run `update.yml` health checks.
 5. **Learn**: add or change the risk in the [risk register](risk-register.md); add an evidence entry if a control changed.
@@ -110,6 +110,14 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
    Grafana also logs in through Authelia (OIDC); its local login is off: `services.yml --limit monitoring` with `-e monitoring_grafana_password_login=true` turns it back on (restarts Grafana), then sign in at grafana.ixphat.xyz as the local `admin` (password-only break-glass from Vaultwarden, R-023)
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
+
+**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-108). Run from an admin PC, never from CT 121:
+
+1. One passkey left: log in with it and register a new one.
+2. None left: run `services.yml --limit caddy` with `-e authelia_passkey_only=false` first, which takes `admin.ixphat.xyz` down, then `--limit authelia` with the same `-e`, which turns TOTP back on. Log in with the TOTP code from Ente Auth and register a passkey.
+3. Run the same limits without the `-e`, `authelia` first. To leave TOTP on for longer, set the variable to `false` in the repo instead.
+
+Step 2 of the break-glass above also takes `admin.ixphat.xyz` down, because ttyd has no login of its own. `term.ixphat.xyz` stays up without one, so stop `ttyd` on CT 121 first.
 
 ### CT 113 (subnet router) down
 

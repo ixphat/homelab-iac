@@ -1,0 +1,76 @@
+# ADR-027 A7 render test: Authelia config and Caddyfile with the passkey switch off and on, no host or vault.
+- name: TOTP off and admin.* on move together
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all }}"
+    out_dir: /tmp/passkey-render
+    templates:
+      - { name: authelia, src: authelia/templates/configuration.yml.j2 }
+      - { name: caddy, src: caddy/templates/Caddyfile.j2 }
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Render both files in both positions
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../../' ~ item.1.src, template_vars=facts) }}"
+        dest: "{{ out_dir }}/{{ item.1.name }}-{{ item.0 }}"
+        mode: "0600"
+      vars:
+        authelia_passkey_only: "{{ item.0 == 'on' }}"
+        facts:
+          hostvars: "{{ inv.hosts | combine(inv.children.containers.hosts, inv.children.vms.hosts) }}"
+          caddy_auth_sources: [192.168.1.13]
+      loop: "{{ ['off', 'on'] | product(templates) }}"
+      loop_control:
+        label: "{{ item.1.name }} {{ item.0 }}"
+
+    - name: Authelia config is valid YAML, asks for user verification, and has TOTP off only with the switch on
+      ansible.builtin.assert:
+        that:
+          - conf.webauthn.selection_criteria.user_verification == 'required'
+          - conf.totp.disable == (item == 'on')
+          - conf.default_2fa_method == 'webauthn'
+          - conf.access_control.default_policy == 'deny'
+          - conf.access_control.rules[-1] == dict(domain='*.ixphat.xyz', subject='group:admins', policy='two_factor')
+          - ('admin.ixphat.xyz' in conf.access_control.rules | selectattr('policy', 'eq', 'bypass') | map(attribute='domain')) == (item == 'on')
+          - conf.session.inactivity == '5m' and conf.session.expiration == '1h'
+        quiet: true
+      vars:
+        conf: "{{ lookup('ansible.builtin.file', out_dir ~ '/authelia-' ~ item) | regex_replace('[{][{] secret [^}]+[}][}]', 'x') | from_yaml }}"
+      loop: ['off', 'on']
+
+    - name: The line roles/caddy looks for exists only with the switch on
+      ansible.builtin.assert:
+        that: "('  disable: true' in lookup('ansible.builtin.file', out_dir ~ '/authelia-' ~ item).splitlines()) == (item == 'on')"
+        quiet: true
+      loop: ['off', 'on']
+
+    - name: No admin.* in the Authelia break-glass, whatever the switch says
+      ansible.builtin.assert:
+        that: "'admin' not in caddy_proxies | map(attribute='name')"
+        quiet: true
+      vars:
+        authelia_passkey_only: true
+        authelia_forward_auth: "false"
+
+    - name: Caddy knows admin.* only with the switch on, behind Authelia, with the 15 min cap
+      ansible.builtin.assert:
+        that:
+          - "'admin' not in without"
+          - site is search('^\\s*import authelia\\n\\s*reverse_proxy 192[.]168[.]1[.]21:7682 [{]')
+          - site is search('stream_timeout 15m\\n')
+          - with_admin is not search('[{][{]|[{][%]')
+        quiet: true
+      vars:
+        without: "{{ lookup('ansible.builtin.file', out_dir ~ '/caddy-off') }}"
+        with_admin: "{{ lookup('ansible.builtin.file', out_dir ~ '/caddy-on') }}"
+        site: "{{ with_admin.split('handle @admin {\n')[1].split('\n\t}\n')[0] }}"

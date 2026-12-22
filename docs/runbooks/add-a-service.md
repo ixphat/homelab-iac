@@ -74,7 +74,7 @@ New secrets go into `vault.yml` with `ansible-vault edit`; generate each value i
 
 ## 5. Route and login
 
-Add an entry to `caddy_proxies` in [group_vars/all/main.yml](../../ansible/group_vars/all/main.yml):
+Add an entry to `caddy_sites` (the source of `caddy_proxies`) in [group_vars/all/main.yml](../../ansible/group_vars/all/main.yml):
 
 ```yaml
   - name: myapp
