@@ -27,8 +27,9 @@ THIRD_PARTY = {
     "containerd.io": "download.docker.com", "docker-compose-plugin": "download.docker.com",
     "caddy": "Cloudsmith (Caddy)", "tailscale": "pkgs.tailscale.com",
     "grafana": "apt.grafana.com", "loki": "apt.grafana.com", "alloy": "apt.grafana.com",
-    "authelia": "apt.authelia.com",
+    "authelia": "apt.authelia.com", "claude-code": "downloads.claude.ai",
 }
+AUTO_UPDATED = {"claude-code"}  # ADR-027 A9: newest version on purpose, not a finding
 REPO_WITHOUT_INSTALL = {"ansible/host.yml"}  # pve repo: upgraded as a whole by the full-upgrade task
 
 # Installs the generic scanners can't see. Each must match once, or the rule is stale and the run fails
@@ -159,6 +160,9 @@ def scan_tasks():
                 repo = THIRD_PARTY.get(name)
                 if ver:
                     add("apt", f"{name} ({repo})", ver, "version", f"{src}:{n}", w)
+                elif name in AUTO_UPDATED:
+                    add("apt", f"{name} ({repo})", "newest in repo", "auto-updated, signed apt", f"{src}:{n}", w,
+                        "yes: every release, daily (unattended-upgrades)")
                 elif repo:
                     add("apt", f"{name} ({repo})", "newest in repo", "unpinned", f"{src}:{n}", w)
                 else:
@@ -397,7 +401,9 @@ def render():
            "(see `scripts/pc-evidence.*`), packages that come with the base images, Python deps of CI tools.", "",
            "Pin types: **digest** = content hash of an image or commit; **checksum** = SHA-256/512 of a download "
            "or lock-file hashes; **version** = exact version; **distro** = Debian 13 stable package, version follows "
-           "Debian security updates (not a finding); **tag only** = image tag without digest (mutable); "
+           "Debian security updates (not a finding); **auto-updated, signed apt** = newest version on purpose, "
+           "the host's apt history is the version record (ADR-027 A9, not a finding); "
+           "**tag only** = image tag without digest (mutable); "
            "**unpinned** = newest at run time or a version range.", "",
            "GitHub Actions, checkov and ansible-lint read `see source`: Renovate updates them on its own "
            "(ADR-024), so their version is only on the pinned line.", "",

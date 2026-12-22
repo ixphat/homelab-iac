@@ -16,7 +16,7 @@
           - settings.hooks.PreToolUse[0].matcher == 'Bash|Monitor'
           - hook.command == 'python3 -I ' ~ terminal_guard_hook
           - hook.onFailure == 'block'
-          - terminal_claude_version is version('2.1.295', '>=') # E-151: onFailure needs it
+          - settings.env.DISABLE_UPDATES == '1'
           - terminal_guard_hook is match('^/etc/claude-code/')
           - (terminal_claude_settings | to_nice_json) is not search('[{][{]|[{][%]')
         quiet: true
@@ -42,6 +42,30 @@
         copy_src: >-
           {{ tasks_raw | selectattr('name', 'search', '^Guard hook') | map('dict2items') | flatten
              | selectattr('key', '==', 'ansible.builtin.copy') | map(attribute='value.src') | list }}
+
+    - name: Read the signing key the role ships
+      ansible.builtin.command: gpg --show-keys --with-colons {{ playbook_dir }}/../files/claude-code.asc
+      register: terminal_key
+      changed_when: false
+
+    - name: Claude Code comes only from Anthropic's signed repo, which may supply nothing else (ADR-027 A9)
+      ansible.builtin.assert:
+        that:
+          - terminal_key.stdout | regex_findall('(?m)^fpr:+([0-9A-F]{40}):') == ['31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE']
+          - files['/etc/apt/sources.list.d/claude-code.list']
+            == 'deb [signed-by=/usr/share/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/latest latest main\n'
+          - files['/etc/apt/preferences.d/claude-code'].split('\n\n') | map('trim') | list == [pin ~ '-1', pin | replace('*', 'claude-code') ~ '500']
+          - files['/etc/apt/apt.conf.d/53unattended-upgrades-claude-code']
+            == 'Unattended-Upgrade::Origins-Pattern { "origin=Anthropic,codename=latest,site=downloads.claude.ai"; };\n'
+          - binaries.loop | map(attribute='name') | list == ['ttyd', 'gh']
+        quiet: true
+      vars:
+        role_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | from_yaml }}"
+        binaries: "{{ role_tasks | selectattr('name', 'eq', 'Binaries, root-owned') | first }}"
+        pin: "Package: *\nPin: origin downloads.claude.ai\nPin-Priority: "
+        files: >-
+          {{ role_tasks | map('dict2items') | flatten | selectattr('key', 'eq', 'ansible.builtin.copy') | map(attribute='value')
+             | selectattr('content', 'defined') | items2dict(key_name='dest', value_name='content') }}
 
 - name: Tool pins and the admin ttyd (ADR-027 A7)
   hosts: localhost

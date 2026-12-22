@@ -106,12 +106,13 @@
       loop: [terminal.conf]
 
     # ADR-027 A8.1: "!= @internal4" would open the lab if a range went missing
-    - name: No new connection from claude to an internal range, also while egress is open
+    - name: No new connection from claude or apt to an internal range, also while egress is open
       ansible.builtin.assert:
         that:
           - conf | regex_findall('set internal4 [{][^}]*elements = [{] ([^}]*) [}]') == [ranges | join(', ')]
           - conf.index(lan) < out + 1 + conf[out:].index('oifname "lo" accept')
           - conf.index(v6) < out + 1 + conf[out:].index('oifname "lo" accept')
+          - conf.index(lan | replace('claude', '_apt')) < out + 1 + conf[out:].index('oifname "lo" accept')
         quiet: true
       vars:
         ranges: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]

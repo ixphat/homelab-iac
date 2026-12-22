@@ -1,7 +1,7 @@
 # ADR-026: binaries fetched and hash-checked on the controller, so CT 121 needs no egress to release downloads or npm
 - name: Download folder on the controller
   ansible.builtin.file:
-    path: "{{ terminal_build }}/claude-{{ terminal_claude_version }}"
+    path: "{{ terminal_build }}"
     state: directory
     mode: "0755"
   delegate_to: localhost
@@ -14,27 +14,6 @@
     dest: "{{ terminal_build }}/ttyd-{{ terminal_ttyd_version }}"
     checksum: sha256:{{ terminal_ttyd_sha256 }}
     mode: "0644"
-  delegate_to: localhost
-  become: false
-  check_mode: false
-
-- name: Fetch the pinned Claude Code package on the controller
-  ansible.builtin.get_url:
-    url: https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-{{ terminal_claude_version }}.tgz
-    dest: "{{ terminal_build }}/claude-code-{{ terminal_claude_version }}.tgz"
-    checksum: sha512:{{ terminal_claude_sha512 }}
-    mode: "0644"
-  delegate_to: localhost
-  become: false
-  check_mode: false
-
-- name: Unpack Claude Code on the controller
-  ansible.builtin.unarchive:
-    src: "{{ terminal_build }}/claude-code-{{ terminal_claude_version }}.tgz"
-    dest: "{{ terminal_build }}/claude-{{ terminal_claude_version }}"
-    remote_src: true
-    include: [package/claude]
-    creates: "{{ terminal_build }}/claude-{{ terminal_claude_version }}/package/claude"
   delegate_to: localhost
   become: false
   check_mode: false
@@ -143,7 +122,6 @@
     mode: "0755"
   loop:
     - { src: "{{ terminal_build }}/ttyd-{{ terminal_ttyd_version }}", name: ttyd }
-    - { src: "{{ terminal_build }}/claude-{{ terminal_claude_version }}/package/claude", name: claude }
     - { src: "{{ terminal_build }}/gh_{{ terminal_gh_version }}_linux_amd64/bin/gh", name: gh }
   loop_control:
     label: "{{ item.name }}"
@@ -232,6 +210,53 @@
     dest: /etc/claude-code/managed-mcp.json
     mode: "0644"
     content: "{{ terminal_claude_mcp | to_nice_json }}\n"
+
+# ADR-027 A9: the one tool that updates itself, by unattended-upgrades; after the managed settings, so no version runs without them
+- name: Claude Code's signing key
+  ansible.builtin.copy:
+    src: claude-code.asc
+    dest: /usr/share/keyrings/claude-code.asc
+    mode: "0644"
+
+- name: Only claude-code may come from Anthropic's repository
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/claude-code
+    content: |
+      Package: *
+      Pin: origin downloads.claude.ai
+      Pin-Priority: -1
+
+      Package: claude-code
+      Pin: origin downloads.claude.ai
+      Pin-Priority: 500
+    mode: "0644"
+
+- name: Claude Code repository, latest channel
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/claude-code.list
+    content: |
+      deb [signed-by=/usr/share/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/latest latest main
+    mode: "0644"
+
+# ADR-027 A9: 53 sorts after 52's #clear, so this appends
+- name: Unattended-upgrades also take Claude Code
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/53unattended-upgrades-claude-code
+    content: |
+      Unattended-Upgrade::Origins-Pattern { "origin=Anthropic,codename=latest,site=downloads.claude.ai"; };
+    mode: "0644"
+
+- name: Install Claude Code
+  ansible.builtin.apt:
+    name: claude-code
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-027 A9: the repo isn't really added in --check
+
+- name: Remove the old pinned binary (ADR-027 A9)
+  ansible.builtin.file:
+    path: /usr/local/bin/claude
+    state: absent
+  notify: [Restart ttyd, Restart ttyd-admin]
 
 - name: The owner's user and what it runs
   ansible.builtin.import_tasks: phat.yml

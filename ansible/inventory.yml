@@ -66,6 +66,7 @@ all:
             # ADR-027 A8.1: also while egress is open; "ct state new" lets claude's ttyd answer Caddy, AdGuard is DNS
             - meta skuid "claude" ct state new ip daddr @internal4 ip daddr != {{ hostvars['adguard']['ansible_host'] }} reject
             - meta skuid "claude" ct state new oifname != "lo" ip6 daddr != @anthropic6 reject
+            - meta skuid "_apt" ct state new ip daddr @internal4 ip daddr != {{ hostvars['adguard']['ansible_host'] }} reject # ADR-027 A9
           # ADR-026: egress rules per user; -e terminal_egress_open=true only for a run that downloads (Alloy's key, tools: ADR-027 #14), then rerun without it
           firewall_output_policy: "{{ 'accept' if terminal_egress_open | default(false) | bool else 'drop' }}"
           firewall_sets: # ADR-026: Anthropic's published inbound ranges (API, claude.ai and console sign-in); ADR-027 #13: GitHub's

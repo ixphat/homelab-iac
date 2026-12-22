@@ -28,7 +28,14 @@
   failed_when: item.want not in terminal_version.stdout
   loop:
     - { bin: ttyd, arg: --version, want: "{{ terminal_ttyd_version }}" }
-    - { bin: claude, arg: --version, want: "{{ terminal_claude_version }}" }
     - { bin: gh, arg: --version, want: "{{ terminal_gh_version }}" }
   loop_control:
     label: "{{ item.bin }}"
+
+- name: Claude Code starts and can fail closed on a broken hook
+  ansible.builtin.command: /usr/bin/claude --version
+  register: terminal_claude
+  changed_when: false
+  check_mode: false
+  failed_when: terminal_claude.rc != 0 or terminal_claude.stdout.split(' ') | first is version('2.1.295', '<') # E-151: onFailure needs it
+  ignore_errors: "{{ ansible_check_mode }}"
