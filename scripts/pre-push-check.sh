@@ -49,6 +49,7 @@ scripts/test-comment-constraints.sh
 scripts/test-cm01-guard.sh
 scripts/test-upgrade-result.sh
 scripts/test-git-env.sh
+scripts/test-host-run-check.sh
 python3 scripts/comment-ratchet.py
 scripts/test-comment-ratchet.sh
 python3 scripts/gen-repo-tree.py --check

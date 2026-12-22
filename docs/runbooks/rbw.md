@@ -12,6 +12,8 @@ rbw (unofficial Bitwarden CLI) reads ten items from the dedicated Vaultwarden ac
 | `homelab-pve-sudo` | also `scripts/rbw-pve-sudo` (one command as root on pve, `sudo -S` on stdin) |
 | `homelab-b2-readonly` (username = B2 key ID, password = application key, custom field `repository` = the restic repo URL), `homelab-restic-b2`, `homelab-restic-usb` | `scripts/usb-offline-copy.sh` (ADR-013): read-only B2 key, B2 and USB restic repo passwords; used only on the ExpertBook, but rbw syncs the whole `ops` account, so both PCs hold them (R-028) |
 
+CT 121 becomes the third workplace with B-108 ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)), for user `phat` only. It adds three items: `homelab-pve-token-terminal`, `homelab-ssh-terminal`, and `homelab-github-pat-terminal` for `git-push-main`. `roles/terminal` writes the rbw config and the two item names there, so *Setup* is only `rbw login; rbw sync; rbw lock`. Before each `rbw unlock` there, run `host-run-check <last approved SHA>` and stop if it stops. Like every item in `ops`, the three also reach both PCs.
+
 Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM` is unset. `rbw-ssh-add` also exits 1 outside an ssh-agent and gives up after one wrong passphrase.
 
 ## Rule
@@ -56,7 +58,7 @@ The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw 
 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
-After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 10). Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 10; 13 once CT 121's three items exist). Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
 
 ## Fallback
 
