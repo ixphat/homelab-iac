@@ -171,6 +171,10 @@
   notify: Restart authelia
   ignore_errors: "{{ ansible_check_mode }}"
 
+# ADR-027 A7.3: a later failure must not leave the old config running
+- name: Restart Authelia now if its config changed
+  ansible.builtin.meta: flush_handlers
+
 - name: Enable Authelia
   ansible.builtin.systemd_service:
     name: authelia

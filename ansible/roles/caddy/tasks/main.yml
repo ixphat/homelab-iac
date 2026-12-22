@@ -108,11 +108,14 @@
 
 # ADR-027 A7.3: the Authelia play may have failed or been left out by --limit; not in --check, which changes neither host
 - name: TOTP is off on CT 118 before admin.* goes up (ADR-027 A7)
-  ansible.builtin.command:
-    argv: [grep, -qxF, "  disable: true", /etc/authelia/homelab.yml]
+  ansible.builtin.shell: |
+    grep -qxF '  disable: true' /etc/authelia/homelab.yml || { echo 'TOTP is still on in the config' >&2; exit 1; }
+    systemctl is-active --quiet authelia || { echo 'authelia is not running' >&2; exit 1; }
+    started=$(date -d "$(systemctl show -P ActiveEnterTimestamp authelia)" +%s) || exit 1
+    [ "$started" -ge "$(stat -c %Y /etc/authelia/homelab.yml)" ] || { echo 'authelia runs an older config: restart it' >&2; exit 1; }
   delegate_to: authelia
   changed_when: false
-  when: authelia_passkey_only | bool and not ansible_check_mode
+  when: authelia_passkey_only | bool and authelia_forward_auth | bool and not ansible_check_mode
 
 # HTTPS backends: Caddy trusts only the backend's own cert, read from that host (no skip-verify)
 - name: Read backend certs
@@ -123,6 +126,7 @@
   loop_control:
     label: "{{ item.name }}"
   register: caddy_backend_certs
+  when: authelia_forward_auth | bool # ADR-027 A7: break-glass with CT 118 down; the last cert stays on CT 115
   check_mode: false # read-only
   ignore_errors: "{{ ansible_check_mode }}" # first --check: the backend hasn't made its cert yet
 
