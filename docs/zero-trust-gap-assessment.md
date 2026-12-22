@@ -98,8 +98,8 @@
 | `root@pam` | Built-in | GUI only, TOTP, SSH off | Break-glass | — | ITGC-AM-01 AM-05 |
 | `root` on CTs 113–116, 118 | Admin login | SSH with either PC key | A sudo user | Direct root login | `ansible/inventory.yml:13-17`; B-28 |
 | `phat` on CT 117 and VM 120 | Admin login | Passwordless sudo | sudo | Key alone = root | `ansible/inventory.yml:41,61-64`; ITGC-AM-01 AM-04 (observation, revisit 2027-02-15) |
-| SSH keys (2, ed25519, one per PC) | Credential | Root or sudo on every guest; phat on pve | Same | Passphrase in rbw, no hardware factor | `group_vars/all/main.yml:40-42`; R-038; B-22 |
-| `tofu@pve!expertbook`, `!fedora` | API tokens, privsep 0 | Role TofuLXC on `/` (incl. `VM.Allocate`, `Datastore.AllocateTemplate`), TofuVM on `/vms/120`, TofuNode (`Sys.AccessNetwork`, template download) on `/nodes/pve`, PVEMappingUser on the two mappings | Same (no `Sys.Modify` since A-11, E-170) | No expiry | `group_vars/all/main.yml:45-71`; `ansible/host.yml:656-742`; accepted at ITGC-AM-01 section 9 |
+| SSH keys (3, ed25519, one per PC and CT 121) | Credential | Root or sudo on every guest (CT 121's key: not on CT 121 and VM 122); phat on pve | Same | Passphrase in rbw, no hardware factor | `group_vars/all/main.yml:40-42`; R-038; B-22 |
+| `tofu@pve!expertbook`, `!fedora`, `!terminal` | API tokens, privsep 0 | Role TofuLXC on `/` (incl. `VM.Allocate`, `Datastore.AllocateTemplate`), TofuVM on `/vms/120`, TofuNode (`Sys.AccessNetwork`, template download) on `/nodes/pve`, PVEMappingUser on the two mappings | Same (no `Sys.Modify` since A-11, E-170) | No expiry | `group_vars/all/main.yml:45-71`; `ansible/host.yml:656-742`; accepted at ITGC-AM-01 section 9 |
 | `prometheus@pve!exporter` | API token, privsep 1 | PVEAuditor on `/` | Read-only | — | `ansible/host.yml:744-772`; R-052 |
 | `alloy` (log shipper, every host) | Service user | Group `systemd-journal`; ACL on pve's pveproxy log | Same | — | `ansible/inventory.yml:9-11`; drift checked by homelab-check |
 | `offsite-backup` (VM 120) | Service user | `CAP_DAC_READ_SEARCH` only, `ProtectSystem=strict`, sandboxed | Same | — | `ansible/roles/offsite_backup/templates/offsite.service.j2:9-29`; E-144 |

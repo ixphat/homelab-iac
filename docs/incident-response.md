@@ -141,6 +141,13 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 7. Fedora PC only, once B-29 is built: it also holds the off-site restic repo. The data is restic-encrypted and the repo password is not stored there (ADR-006), so the copy is only lost, not exposed: start a new repo on a new disk and run the first copy.
 8. Sign out every app session the PC held in Immich (both instances), ezBookkeeping and Grafana, from each app's own session list: they outlive the Authelia login (R-050).
 
+**CT 121 compromised** (the third workplace, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)): work from a PC. Not tested yet (B-108).
+
+1. Run `sudo pct stop 121` on pve, then revoke both GitHub tokens made for it and sign out its claude.ai session (R-063).
+2. Before any host run: `scripts/host-run-check.sh <last approved SHA>`, and read every commit since then on `main` and the recent ones in `claude-memory`. The intruder may have pushed (R-064).
+3. Steps 1–4 and 6 above with CT 121's own credentials: tailnet device `terminal`, key list `terminal_ssh_keys`, PVE token `tofu@pve!terminal`, item `homelab-ssh-terminal`.
+4. If the way in was the Authelia login (R-060): end its sessions, change the password and the second factor, then do step 8 above.
+
 ### pve compromise or ransomware
 
 SEV1. Assume everything pve can write is untrusted: every guest, `backup-hdd` on `/mnt/data1tb`, the Syncthing copies newer than the first sign of compromise.
