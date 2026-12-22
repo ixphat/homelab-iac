@@ -1,10 +1,10 @@
 # Publish the repo
 
-Turns this repo public and sets the GitHub protection that goes with it. **Status: blocked until B-116 (rotate credentials before publication) is done.** Nothing here has been run. The publication review is E-217. Steps 1 to 5 are the owner's, in the browser; the agent reads the settings back afterwards.
+Turns this repo public and sets the GitHub protection that goes with it. **Status: not run yet. The blocker B-116 (rotate credentials before publication) is cleared since 2026-12-22 (E-218); the open boxes below come first.** The publication review is E-217. Steps 1 to 5 are the owner's, in the browser; the agent reads the settings back afterwards.
 
 ## Before
 
-- [ ] B-116 is done for every credential in its scope, and its evidence entry shows each old one refused
+- [x] B-116 is done for every credential in its scope, and its evidence entry shows each old one refused (E-218)
 - [ ] GitHub two-factor authentication is on, recovery codes checked
 - [ ] gitleaks over every ref finds nothing new, and every commit since E-217 was read as public text
 - [ ] No open pull request, and no workflow log or artifact added since E-217 that was not checked
@@ -18,7 +18,7 @@ Turns this repo public and sets the GitHub protection that goes with it. **Statu
    - Actions permissions: **Require actions to be pinned to a full-length commit SHA** (every action here already is)
    - Workflow permissions: leave at **Read repository contents**, and leave "Allow GitHub Actions to create and approve pull requests" off
 4. Settings → Rules → Rulesets: create the ruleset below.
-5. Run the `security` workflow on `main` and wait for green. It covers the commits pushed on the local gate alone, listed in E-212 and E-217.
+5. Run the `security` workflow on `main` and wait for green. It covers the commits pushed on the local gate alone, listed in E-212, E-217 and E-218.
 6. Commit the classification change below, with an evidence entry.
 
 ## Ruleset for main

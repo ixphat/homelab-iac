@@ -101,7 +101,6 @@ None.
 | B-112: Fixed home router with VLANs (from B-25): a second device, behind the ISP CPE (ONT in… | Open | [cis-ig1-assessment.md:203](cis-ig1-assessment.md?plain=1#L203) |
 | B-114: Fix HermesUnauthorizedUser: its regex wants a line with Unauthorized user ...… | Open | [cis-ig1-assessment.md:205](cis-ig1-assessment.md?plain=1#L205) |
 | B-115: B-109 tests not run on 2026-12-21 (E-212): Webapp API tamper on 127.0.0.1:9120 and .env… | Open | [cis-ig1-assessment.md:206](cis-ig1-assessment.md?plain=1#L206) |
-| B-116: Rotate credentials before publication: a separate round on the ExpertBook that creates,… | Open | [cis-ig1-assessment.md:207](cis-ig1-assessment.md?plain=1#L207) |
 | B-117: Bring the tools on the Fedora PC to the versions CI pins: OpenTofu 1.11.5 → 1.13.10,… | Open | [cis-ig1-assessment.md:208](cis-ig1-assessment.md?plain=1#L208) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Proposed with ADR-027 (owner to sign at build; planned fix B-113) | [risk-register.md:87](risk-register.md?plain=1#L87) |
