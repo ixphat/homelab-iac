@@ -62,11 +62,11 @@
     hermes_unauth: # ADR-028: both v1.0.7 line forms (agent.log adds a timestamp prefix), Discord user ID or '' = no count
       - - >-
           2026-12-21 10:00:00,123 WARNING gateway.run: Unauthorized user (ignored):
-          Dropped a message from unrecognized discord user Ursula (284102345871466496). If
-        - '284102345871466496'
+          Dropped a message from unrecognized discord user Example (100000000000000001). If
+        - '100000000000000001'
       - ["Unauthorized user (ignored): Dropped a message from unrecognized discord user 198765432109876543. If that is you", "198765432109876543"]
       - ["Unauthorized user: 1234567890123456789 on discord", "1234567890123456789"]
-      - ["Unauthorized user (ignored): Dropped a message from unrecognized discord user 99999999999999999999 (284102345871466497). If", "284102345871466497"]
+      - ["Unauthorized user (ignored): Dropped a message from unrecognized discord user 99999999999999999999 (100000000000000002). If", "100000000000000002"]
       - ["Failed to deliver unauthorized-DM decline on discord", ""]
     nft_drop: # ADR-028: kernel log line, destination the rule must extract
       - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=192.168.1.20 LEN=60 TOS=0x00 PROTO=TCP SPT=40000 DPT=443 UID=10000", "192.168.1.20"]
