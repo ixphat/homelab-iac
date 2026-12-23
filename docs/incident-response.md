@@ -86,6 +86,7 @@ Plus one evidence-log row: `| E-xxx | date | safeguards, INC-nnn | what | how it
 | [INC-001](incidents/INC-001-vault-password-loss.md) | 2026-11-15 | Ansible vault password lost (first real use of this process) |
 | [INC-002](incidents/INC-002-immich-db-passwords-in-chat.md) | 2026-11-16 | Immich DB passwords pasted into an AI chat, rotated the same day |
 | [INC-003](incidents/INC-003-pve-post-failure-ram.md) | 2026-11-19 | pve stopped at POST after a headless reboot (memory stage), 76 min outage |
+| [INC-005](incidents/INC-005-gate-fixtures-pushed-to-pr-branch.md) | 2026-11-30 | Pre-push gate's test commits pushed to a pull request branch; nothing merged |
 | [INC-006](incidents/INC-006-image-scan-filled-ct-121-memory.md) | 2026-12-23 | An image scan filled CT 121's memory and slowed every guest for about 21 minutes |
 
 Worked examples: INC-001 (SEV2, recovery of a lost secret, led to R-030), INC-002 (SEV2, leaked secret: rotate first, same day; the pattern for the leaked-secret playbook below), INC-003 (SEV2, availability, hands-on recovery at home, led to R-036).
