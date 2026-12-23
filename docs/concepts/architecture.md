@@ -44,7 +44,7 @@ Three layers, each default-deny inbound:
 | Layer | Applies to | Allows |
 |---|---|---|
 | pve firewall | The host | SSH, the GUI (8006) and `tailscale serve` (443) only on `tailscale0`; 8006 and 9100 from CT 116 for metrics; Tailscale UDP 41641 and ICMP from anywhere |
-| nftables (`roles/firewall`) | Every guest | SSH only from CT 113 and, except on VM 122, CT 121; each host's `firewall_rules` from the inventory |
+| nftables (`roles/firewall`) | Every guest | SSH only from CT 113 and CT 121; each host's `firewall_rules` from the inventory |
 | `DOCKER-USER` chain (`roles/docker`) | Published ports on VM 120 | Only Caddy, except Syncthing's sync port (22000) from the LAN |
 
 Rule HL-03 fails CI if any guest has no play that applies `roles/firewall`. The guest template:

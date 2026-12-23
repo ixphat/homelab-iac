@@ -25,7 +25,7 @@
   when: base_sudo_user | bool
 
 # OpenTofu only seeds keys at creation; exclusive: keys not listed below get removed
-# ADR-027 A4: CT 121's key only where the firewall lets CT 121 in, so never on VM 122
+# ADR-027 #8: CT 121's key only where the firewall lets CT 121 in, so never on CT 121 itself
 - name: Deploy SSH keys for the login users
   ansible.posix.authorized_key:
     user: "{{ item }}"

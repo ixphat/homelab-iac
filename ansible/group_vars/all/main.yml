@@ -42,7 +42,7 @@ offsite_repo: rest:http://100.106.181.19:8000/pve/
 phat_ssh_keys:
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMYgBKsOOcD3VtpGcgp1y0pJvCB1a0atS2F1MO/8/cG8 phat@expertbook-wsl"
   - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEB4Vkwgybw++TewT8BhquU7vjwFiFxuwLA6b5Rg30n phat@fedora"
-# ADR-027 #17: CT 121's key, apart from phat_ssh_keys: OpenTofu reads that list, and VM 122 must not get this one (A4)
+# ADR-027 #17: CT 121's key, apart from phat_ssh_keys: OpenTofu reads that list, and CT 121 itself must not get this one
 terminal_ssh_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMjRS1IXi+qXtRLtabF1xxlmWoSDZ5EgBQGJx7VyXMZd phat@terminal
 # phat password hash lives in vault.yml (vault_phat_password_hash)

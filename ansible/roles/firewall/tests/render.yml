@@ -83,11 +83,11 @@
         quiet: true
       loop: "{{ groups['render'] | difference(['terminal', 'hermes']) | map('regex_replace', '$', '.conf') }}"
 
-    - name: Guests take SSH from CT 113 and CT 121, VM 122 only from CT 113 (ADR-027 A4)
+    - name: Guests take SSH from CT 113 and CT 121, CT 121 itself only from CT 113 (ADR-027 A14)
       ansible.builtin.assert:
         that:
           - "'tcp dport 22 ip saddr 192.168.1.13 accept' in conf"
-          - ('tcp dport 22 ip saddr 192.168.1.21 accept' in conf) == (item not in ['hermes.conf', 'terminal.conf'])
+          - ('tcp dport 22 ip saddr 192.168.1.21 accept' in conf) == (item != 'terminal.conf')
         quiet: true
       loop: "{{ groups['render'] | map('regex_replace', '$', '.conf') }}"
 
@@ -135,13 +135,15 @@
         output: { start: "{{ conf.index('chain output') }}", text: "{{ conf[conf.index('chain output'):] }}" }
       loop: [terminal.conf, terminal-open.conf]
 
-    - name: Tailnet, guest SSH and Vaultwarden only for phat, never VM 122 (ADR-027 A4)
+    - name: Tailnet, guest SSH (VM 122 too) and Vaultwarden only for phat (ADR-027 A14)
       ansible.builtin.assert:
         that:
           - conf | regex_findall('\n[^\n]*"tailscale0"[^\n]*') == ['\n    meta skuid "phat" oifname "tailscale0" accept']
           - out | regex_findall('\n[^\n]*dport 22 [^\n]*') | length == 1
           - out is search('\n    meta skuid "phat" tcp dport 22 ip daddr [{] [0-9., ]+ [}] accept\n')
-          - "'192.168.1.22' not in conf"
+          # ADR-027 A14: the one line that names VM 122 is phat's SSH rule, so no way back in from it
+          - conf | regex_findall('[^\n]*192[.]168[.]1[.]22[ ,][^\n]*') | map('regex_search', '^    meta skuid "phat" tcp dport 22 ip daddr ')
+            == ['    meta skuid "phat" tcp dport 22 ip daddr ']
           - out | regex_findall('\n[^\n]*192[.]168[.]1[.]15 accept') == ['\n    meta skuid "phat" tcp dport 443 ip daddr 192.168.1.15 accept']
           - out | regex_findall('[^\n]*meta mark[^\n]*') == ['    meta skuid 0 meta mark & 0x00ff0000 == 0x00080000 accept']
           - out | regex_findall('skuid "claude"') | length == 3
@@ -155,6 +157,7 @@
       ansible.builtin.assert:
         that:
           - "'type filter hook output priority 0; policy drop;' in conf"
+          - conf | regex_findall('[^\n]*192[.]168[.]1[.]21[^0-9][^\n]*') == ['    tcp dport 22 ip saddr 192.168.1.21 accept'] # ADR-027 A14
           - conf.index('th dport { 53, 853 } ip daddr 192.168.1.19 accept') < conf.index('th dport { 53, 853 } drop')
           - conf.index('meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept') < conf.index('ip daddr @internal4 drop')
           - conf.index('th dport { 53, 853 } drop') < conf.index('meta skuid 10000 accept')

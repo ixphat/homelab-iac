@@ -86,12 +86,12 @@ all:
             - meta skuid "claude" tcp dport 443 ip daddr != @internal4 accept # ADR-027 A8.1: IPv4 only, LAN devices have public IPv6 addresses
             - meta skuid 0 tcp dport 443 ip daddr @github4 accept # ADR-027 #13: github-meta.service reads api.github.com
             - meta skuid 0 tcp dport 443 ip6 daddr @github6 accept
-            # ADR-027 #7, #8, #13: tailnet, guest SSH (not VM 122, A4) and Vaultwarden via Caddy only for phat
+            # ADR-027 #7, #8, #13, A14: tailnet, guest SSH and Vaultwarden via Caddy only for phat
             - meta skuid "phat" tcp dport 443 ip daddr @github4 accept
             - meta skuid "phat" tcp dport 443 ip6 daddr @github6 accept
             - meta skuid "phat" oifname "tailscale0" accept
             - >-
-              meta skuid "phat" tcp dport 22 ip daddr { {{ (groups.containers + groups.vms) | difference(['terminal', 'hermes'])
+              meta skuid "phat" tcp dport 22 ip daddr { {{ (groups.containers + groups.vms) | difference(['terminal'])
               | map('extract', hostvars, 'ansible_host') | sort | join(', ') }} } accept
             - meta skuid "phat" tcp dport 443 ip daddr {{ hostvars['caddy']['ansible_host'] }} accept
             - meta skuid 0 meta mark & 0x00ff0000 == 0x00080000 accept # ADR-027 #7: tailscaled marks its own sockets
@@ -137,7 +137,6 @@ all:
             - { name: camellia, port: 2284, uid: 1102 }
         hermes:
           ansible_host: 192.168.1.22
-          firewall_ssh_from_terminal: false # ADR-027 A4: B-109 revisits
           firewall_rules:
             - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept # ADR-028 #10: node_exporter, only Prometheus
           # ADR-028 #9: every internal range dropped for every UID, logged except multicast (A14); open internet only for the agent (UID 10000)

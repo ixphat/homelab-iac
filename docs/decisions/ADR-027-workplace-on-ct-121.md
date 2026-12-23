@@ -145,6 +145,16 @@ What the right adds: a workflow can read the repo's Actions secrets, and can ask
 |---|---|---|
 | A13.1 | Amends A7.6. `roles/caddy` and `roles/gatus` first hash the binary on the host. If it is the pinned one, the run needs no `build/` folder, so it can start on CT 121. If it is not, the old path applies in full: local file, hash check, copy. A run that installs a new binary therefore starts from an admin PC | The binaries are not in git, and most Caddy runs change only the Caddyfile. The hash check is never skipped: a missing or empty pin stops the run first |
 
+**A14, VM 122 (Hermes) from CT 121** (owner's decision in chat 2026-12-24, round part 88):
+
+| # | Decision | Reason |
+|---|---|---|
+| A14.1 | Replaces A4. VM 122 accepts SSH from .21 and `phat@terminal`'s key, like every other guest; on CT 121 only user `phat` may open that connection. `claude` still cannot reach VM 122, and VM 122 still cannot open a connection to CT 121 or any other lab address | Hermes is deployed and accepted (E-212, E-227), so A4's reason to wait is gone, and its runs no longer need the ExpertBook |
+
+Consequence of A14: a stolen `admin` session (R-060) now reaches SSH on VM 122 too. It still needs the rbw master password for the key, and with that it already had root on pve, and so VM 122. The logs of a Hermes run lie on CT 121, where `claude` reads them: text from a hijacked VM 122 could try to instruct it. It is data (CLAUDE.md), which is a rule, not a lock. SSH logins on VM 122 are in Loki, without an alert.
+
+Way back for A14: put `firewall_ssh_from_terminal: false` back under `hermes` in the inventory and `hermes` back in the two `difference([...])` lists (`ansible/inventory.yml`, `roles/terminal/defaults/main.yml`), then run `services terminal,hermes` from an admin PC. `roles/base` removes the key again.
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).

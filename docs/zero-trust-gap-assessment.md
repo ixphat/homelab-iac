@@ -98,7 +98,7 @@
 | `root@pam` | Built-in | GUI only, TOTP, SSH off | Break-glass | — | ITGC-AM-01 AM-05 |
 | `root` on CTs 113–116, 118 | Admin login | SSH with either PC key | A sudo user | Direct root login | `ansible/inventory.yml:13-17`; B-28 |
 | `phat` on CT 117 and VM 120 | Admin login | Passwordless sudo | sudo | Key alone = root | `ansible/inventory.yml:41,61-64`; ITGC-AM-01 AM-04 (observation, revisit 2027-02-15) |
-| SSH keys (3, ed25519, one per PC and CT 121) | Credential | Root or sudo on every guest (CT 121's key: not on CT 121 and VM 122); phat on pve | Same | Passphrase in rbw, no hardware factor | `group_vars/all/main.yml:40-42`; R-038; B-22 |
+| SSH keys (3, ed25519, one per PC and CT 121) | Credential | Root or sudo on every guest (CT 121's key: not on CT 121); phat on pve | Same | Passphrase in rbw, no hardware factor | `group_vars/all/main.yml:40-42`; R-038; B-22 |
 | `tofu@pve!expertbook`, `!fedora`, `!terminal` | API tokens, privsep 0 | Role TofuLXC on `/` (incl. `VM.Allocate`, `Datastore.AllocateTemplate`), TofuVM on `/vms/120`, TofuNode (`Sys.AccessNetwork`, template download) on `/nodes/pve`, PVEMappingUser on the two mappings | Same (no `Sys.Modify` since A-11, E-170) | No expiry | `group_vars/all/main.yml:45-71`; `ansible/host.yml:656-742`; accepted at ITGC-AM-01 section 9 |
 | `prometheus@pve!exporter` | API token, privsep 1 | PVEAuditor on `/` | Read-only | — | `ansible/host.yml:744-772`; R-052 |
 | `alloy` (log shipper, every host) | Service user | Group `systemd-journal`; ACL on pve's pveproxy log | Same | — | `ansible/inventory.yml:9-11`; drift checked by homelab-check |
@@ -175,5 +175,7 @@ Update 2026-11-28 (E-146): B-57 done. Closed: tenet 3 row "Network access is not
 Update 2026-12-12 (ADR-017, B-85, E-196): Pi-hole (CT 114) is removed. Wherever the rows above name Pi-hole, read AdGuard Home on CT 119 (.19): the owner's DNS path is the same (Tailscale DNS, WireGuard to CT 113, plain DNS on the LAN leg), the phone and iPad grant is Caddy 443 + `.19:53` (`docs/tailscale-policy.hujson`), and its UI sits behind Authelia (`auth: true`) instead of Pi-hole's own password + TOTP.
 
 Update 2026-12-22 (ADR-027, E-220): guest SSH has a second source. Every guest except VM 122 accepts it from CT 113 (`.13`) and from CT 121 (`.21`), where only user `phat` may open it; pve accepts CT 121 over the tailnet only (`tag:terminal`). Authelia takes passkeys only, TOTP is off for every site.
+
+Update 2026-12-24 (ADR-027 A14): VM 122 accepts SSH from CT 121 too, also only from user `phat`.
 
 - 2026-11-27, advisor decision on N-3: no expiry and no IP filter on the Cloudflare token are accepted (one zone, DNS-01 only, home IP behind CGNAT). The token's scope is now a line in the quarterly account review ([inventory.md](inventories/asset-inventory.md#github-third-party-access-review) 5.3).

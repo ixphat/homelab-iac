@@ -178,7 +178,7 @@ The password plus a one-time code from CT 118 is enough to register a new passke
 
 ### CT 113 (subnet router) down
 
-Since B-58 (E-148) every guest accepts SSH only from CT 113 (`192.168.1.13`) and, since E-220 and except on VM 122, from CT 121 (user `phat`); pve drops LAN 22/8006 (B-10). With CT 113 down there is no SSH from a PC to any guest and no LAN path to pve. `admin.ixphat.xyz` is normally reached through CT 113 too, so don't count on it. Turning Tailscale off does not help: it brings back only the PC's LAN web access and cuts pve's tailnet path too.
+Since B-58 (E-148) every guest accepts SSH only from CT 113 (`192.168.1.13`) and, since E-220 (VM 122: ADR-027 A14), from CT 121 (user `phat`); pve drops LAN 22/8006 (B-10). With CT 113 down there is no SSH from a PC to any guest and no LAN path to pve. `admin.ixphat.xyz` is normally reached through CT 113 too, so don't count on it. Turning Tailscale off does not help: it brings back only the PC's LAN web access and cuts pve's tailnet path too.
 
 1. Keep Tailscale on (at home "use subnet routes" may be off for LAN web access). Reach pve over its own tailnet node: GUI `https://pve.tail35e118.ts.net`, or `ssh -t phat@pve.tail35e118.ts.net 'sudo …'`.
 2. Guests from pve: `sudo pct enter <id>` or `sudo pct exec <id> -- <cmd>`; VM 120: `sudo qm guest exec 120 -- <cmd>` (no shell; the GUI console is the interactive fallback).

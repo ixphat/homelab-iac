@@ -44,7 +44,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `backup_job_opts` | host.yml | Nightly vzdump schedule and retention |
 | `pve_dir_mappings` | host.yml, `terraform/docker.tf` | virtiofs folders attached to VM 120 (rule HL-06) |
 | `phat_ssh_keys` | base, host.yml, `terraform/` | One public key per admin PC |
-| `terminal_ssh_keys` | base, host.yml | CT 121's key, on every guest its firewall rule covers, so not on VM 122 ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A4) |
+| `terminal_ssh_keys` | base, host.yml | CT 121's key, on every guest its firewall rule covers, so not on CT 121 itself ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) #8, A14) |
 | `tofu_privs`, `tofu_node_privs`, `tofu_vm_privs`, `tofu_token_ids` | host.yml | OpenTofu API role privileges and one token per admin PC |
 | `retention_enforce` | host.yml, base, docker, immich | Applies the log and data retention values (B-33) |
 

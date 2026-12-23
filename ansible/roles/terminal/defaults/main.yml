@@ -73,7 +73,7 @@ terminal_admin_user: phat # ADR-027 #2: the owner's shell, behind admin.ixphat.x
 terminal_admin_port: 7682 # ADR-027 A7: tests/render.yml checks it against the firewall and Caddy
 terminal_tmp_bytes: 1073741824 # INC-006: 1 GB of the container's 4 GB
 terminal_runs_dir: /var/log/homelab-runs # ADR-027 A10: scripts/play names it too, tests/render.yml compares them
-terminal_ssh_hosts: "{{ ['pve'] + (groups['containers'] + groups['vms']) | difference(['terminal', 'hermes']) | sort }}" # ADR-027 #8, A4
+terminal_ssh_hosts: "{{ ['pve'] + (groups['containers'] + groups['vms']) | difference(['terminal']) | sort }}" # ADR-027 #8, A14
 
 # ADR-026: ttyd client options; the browser draws the text, so the font must be installed on the PC
 terminal_font: CaskaydiaCove Nerd Font, Cascadia Code, monospace

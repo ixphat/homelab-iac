@@ -1,6 +1,6 @@
 # Home LAN; tailnet clients arrive from CT 113 (.13), so this covers them too
 firewall_lan: 192.168.1.0/24
-# ADR-027 #8: guest SSH also from CT 121; off on VM 122 (ADR-027 A4)
+# ADR-027 #8: guest SSH also from CT 121; off on CT 121 itself
 firewall_ssh_from_terminal: true
 # Extra nft input rules for this host (inventory)
 firewall_rules: []
