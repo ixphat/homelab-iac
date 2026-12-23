@@ -67,6 +67,10 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 - Nothing checks the commits or saves a log here: run `scripts/host-run-check.sh <last approved SHA>` first if GitHub answers.
 - Without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass` and `-K` ([rbw runbook](rbw.md#fallback)).
 
+## After a tofu apply
+
+Commit and push `terraform/terraform.tfstate` at once, whatever the result. "state after …" in the message is only for an apply that exited 0. After a failed apply the message says so: `chore(tofu): state after a PARTIAL apply, <what is missing>`. State commit `815226d` is the case that led to this rule (E-220).
+
 ## After the run
 
 1. Confirm the result: Gatus at `status.ixphat.xyz`, no new alert in Discord, the role's own health check passed.
