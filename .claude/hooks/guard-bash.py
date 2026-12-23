@@ -13,7 +13,8 @@ import sys
 
 BLOCKED = {"ssh", "scp", "sftp", "ssh-agent", "ssh-add", "sudo", "su", "doas", "run0", "pkexec",
            "rbw", "rbw-agent", "restic", "b2", "cryptsetup", "mount", "sshpass", "rsync",
-           "ansible", "ansible-console", "ansible-pull"}  # ad-hoc Ansible is owner-only (F-04)
+           "ansible", "ansible-console", "ansible-pull",  # ad-hoc Ansible is owner-only (F-04)
+           "play"}  # ADR-027 A10: the owner's host-run command, also without --apply
 SHELLS = {"bash", "sh", "fish", "zsh", "dash", "busybox"}
 # Words that run the next word as a command; their own flags and numbers are skipped too (A-04: keywords)
 WRAPPERS = SHELLS | {"env", "exec", "command", "builtin", "nohup", "nice", "time", "timeout", "stdbuf",
@@ -23,7 +24,11 @@ WRAPPERS = SHELLS | {"env", "exec", "command", "builtin", "nohup", "nice", "time
                      "and", "or", "not", "begin"}  # fish keywords: fish is the Fedora PC's login shell
 WRAPPER_ARG = {"timeout": {"-s", "-k", "--signal", "--kill-after"}, "env": {"-u", "-C", "--unset", "--chdir"},
                "xargs": {"-I", "-P", "-d", "-a", "-E", "-L", "-n", "-s"}, "flock": {"-w", "-E", "--timeout"},
-               "systemd-run": {"-u", "--unit", "-p", "--property", "-M"}}  # options that take a value
+               "systemd-run": {"-u", "--unit", "-p", "--property", "-M"},
+               "bash": {"--rcfile", "--init-file", "-rcfile", "-init-file"}}  # options that take a value
+# ADR-027 A10: a shell's option group (-euo, -oc); bash also takes its long options with one dash (-norc), those are no group
+SHELL_GROUP = re.compile(r"[-+](?!(?:norc|rcfile|noprofile|noediting|login|posix|protected|verbose|version|wordexp)$)[A-Za-z]+")
+SHELL_TEXT = re.compile(r"[\s;&|<>()]")  # ADR-027 A10: a word with one of these is shell text, also without a space
 FIND_EXEC = {"-exec", "-execdir", "-ok", "-okdir"}  # find runs the words after these
 NO_RUN = {"--check", "-C", "--syntax-check", "--list-tasks", "--list-hosts", "--list-tags"}
 TOFU_OK = {"init", "validate", "fmt", "plan", "version", "providers", "-help", "--help"}  # A-35
@@ -161,19 +166,23 @@ def parse(s, i, out, close=None):
 
 def program(words):
     """First real command word of one segment, after wrappers, keywords, VAR=x and wrapper flags."""
-    i, cur, shell, lockfile = 0, None, False, False
+    i, cur, shell, lockfile, cstring = 0, None, False, False, False
     while i < len(words):
         w = words[i]
         b = os.path.basename(w)
         if cur == "command" and w in ("-v", "-V"):  # lookup only, runs nothing
             return "", []
-        script = cur == "eval" or (cur in SHELLS and re.fullmatch(r"-[a-z]*c", words[i - 1]))
-        if script and re.search(r"\s", w):  # the command string of bash -c / eval
+        group = w if cur in SHELLS and SHELL_GROUP.fullmatch(w) else ""
+        script = cur == "eval" or (cur in SHELLS and cstring)
+        if script and SHELL_TEXT.search(w):  # the command string of bash -c / eval
             break
         if b in WRAPPERS or re.match(r"^[A-Za-z_]\w*=", w):
             cur = b if b in WRAPPERS else cur
             shell |= b in SHELLS
             lockfile = b == "flock"
+        elif group:
+            cstring |= "c" in group
+            i += group.count("o") + group.count("O")  # ADR-027 A10: each takes the next word as its value
         elif cur and w in WRAPPER_ARG.get(cur, ()):
             i += 1
         elif cur and (w.startswith("-") or re.fullmatch(r"\d+[smhd]?", w)):
@@ -183,7 +192,7 @@ def program(words):
         else:
             break
         i += 1
-    if i == len(words) and shell or shell and "-s" in words[:i]:
+    if i >= len(words) and shell or shell and "-s" in words[:i]:
         return "<stdin shell>", []
     return (os.path.basename(words[i]), words[i:]) if i < len(words) else ("", [])
 
@@ -204,7 +213,7 @@ def check(cmd):
         prog, words = program(words)
         if prog == "<stdin shell>":
             deny("a shell reading commands from a pipe or stdin")
-        if re.search(r"\s", prog) or (words and re.search(r"\s", words[0])):  # bash -c '...', eval "..."
+        if SHELL_TEXT.search(prog) or (words and SHELL_TEXT.search(words[0])):  # bash -c '...', eval "..."
             parse(words[0], 0, segs)
             continue
         if prog == "find":

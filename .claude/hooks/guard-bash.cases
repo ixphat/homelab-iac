@@ -193,3 +193,49 @@ Q	cd /tmp && gh pr merge 1
 Q	gh repo edit --visibility public
 A	gh repo view o/r --json url
 A	gh run list --limit 3
+# ADR-027 A10: scripts/play is the owner's, in every form, also as a check run
+D	scripts/play services gatus
+D	./scripts/play services gatus --apply
+D	play host pve
+D	/usr/local/bin/play services caddy
+D	cd ansible && ../scripts/play services gatus
+D	bash scripts/play services gatus
+D	bash -c 'scripts/play services gatus'
+D	bash -o pipefail scripts/play services gatus
+D	bash -euo pipefail -c 'scripts/play services gatus'
+D	bash -oc pipefail 'scripts/play services gatus'
+D	bash -oc pipefail 'ssh root@h'
+D	bash -oce pipefail 'scripts/play services gatus'
+D	bash -oce pipefail 'ssh root@h'
+D	bash -Oc extglob 'scripts/play services gatus'
+D	bash -Oc extglob 'ssh root@h'
+D	bash -co pipefail 'scripts/play services gatus'
+D	bash -co pipefail 'ssh root@h'
+D	bash -oOc pipefail extglob 'scripts/play services gatus'
+D	bash -oc pipefail 'A=1 scripts/play services gatus'
+D	bash -c 'scripts/play;true'
+D	bash -oc pipefail 'true&&ssh'
+D	bash -norc scripts/play services gatus
+D	bash --norc scripts/play services gatus
+D	bash --rcfile /dev/null scripts/play services gatus
+D	bash --rcfile /dev/null -c 'ssh root@h'
+D	bash --init-file /dev/null scripts/play services gatus
+D	bash --init-file /dev/null -c 'ssh root@h'
+D	bash -rcfile /dev/null scripts/play services gatus
+D	bash -init-file /dev/null -c 'ssh root@h'
+D	echo y | scripts/play services gatus
+D	env HOME=/tmp timeout 60 scripts/play services gatus
+D	if scripts/play services gatus; then true; fi
+D	echo $(scripts/play services gatus)
+A	cat scripts/play
+A	sed -n 1,40p scripts/play
+A	scripts/test-play.sh
+A	bash scripts/test-play.sh
+A	bash -euo pipefail -c 'scripts/test-play.sh'
+A	bash -oc pipefail 'echo ok'
+A	bash -c 'true;date'
+A	bash --rcfile /dev/null -c 'echo ok'
+A	shellcheck scripts/play
+A	git add scripts/play
+A	git log -1 -- scripts/play
+A	grep -n play docs/runbooks/run-a-playbook.md

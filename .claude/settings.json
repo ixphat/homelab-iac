@@ -48,7 +48,11 @@
       "Bash(rsync:*)",
       "Bash(ansible:*)",
       "Bash(ansible-console:*)",
-      "Bash(ansible-pull:*)"
+      "Bash(ansible-pull:*)",
+      "Bash(play:*)",
+      "Bash(scripts/play:*)",
+      "Bash(./scripts/play:*)",
+      "Bash(../scripts/play:*)"
     ],
     "ask": [
       "Bash(ansible-playbook:*)",
