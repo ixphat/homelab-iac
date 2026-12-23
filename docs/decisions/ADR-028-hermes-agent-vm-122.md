@@ -2,7 +2,7 @@
 
 - Status: accepted 2026-12-21 (E-212): built and tested in B-109 (round part 75b); open items B-114, B-115 and the CI exceptions listed in E-212. Proposed in round part 74 (2026-12-19, docs only, E-211)
 - Date: 2026-12-19
-- Related: ADR-026, ADR-027, ADR-004, ADR-009, R-028, R-067, R-068, R-069, R-070, R-071, B-96, B-109, B-114, B-115, CIS 2.2, 4.4, 4.8, 5.4, 8.2, 11.2, 12.2, 13.4; ADR-006
+- Related: ADR-026, ADR-027, ADR-004, ADR-009, R-028, R-067, R-068, R-069, R-070, R-071, R-074, B-96, B-109, B-114, B-115, B-125, CIS 2.2, 4.4, 4.8, 5.4, 8.2, 11.2, 12.2, 13.4; ADR-006
 
 ## Context
 

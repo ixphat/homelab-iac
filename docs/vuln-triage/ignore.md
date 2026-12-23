@@ -34,3 +34,9 @@ Basis, one of:
 | CVE-2026-49261 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-85746 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | MariaDB server code, unused ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-92262 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
+| CVE-2026-115557 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | python 3.14.9 ssl denylist; the CA lists Hermes uses no longer trust the affected roots |
+| CVE-2026-135736 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | ffmpeg in PyAV (voice transcription); needs filter commands Hermes does not use |
+| CVE-2026-135743 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | ffmpeg in PyAV, as above |
+| GO-2026-4337 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | Go in `/usr/bin/docker`, TLS client; no Docker socket |
+| GO-2026-6604 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | Go in `/usr/bin/docker`; Windows only |
+| GO-2026-6612 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | Go in `/usr/bin/docker`; affects servers only |

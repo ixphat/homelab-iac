@@ -94,6 +94,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
 | [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
+| [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -898,6 +899,18 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-20** (E-214): the router joined by bind link as the owner and was tagged afterwards, so its key expiry stayed on (6 months): the node drops off the tailnet by itself unless re-authenticated, which narrows the stolen-router window; re-authenticating with the tag may turn expiry off, so check it then. The router runs Tailscale 1.92.5 from the firmware, older than the other nodes
 - **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
 
+### R-074
+**Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (CIS 7.2, 7.4; CSF ID.RA-08; ISO 8.8; ADR-028)**
+- **Asset**: the Hermes bot on VM 122, its three tokens (Discord bot, model provider, read-only GitHub PAT), its memory, and the private `claude-memory` repo that the PAT can read
+- **Threat**: someone on the network path between VM 122 and the internet poses as Discord, the model provider or GitHub with a certificate from a compromised eMudhra CA (CVE-2026-115557); or someone triggers one of the five library flaws
+- **Weakness**: the image has Python 3.14.9, without the block on those CA keys (3.14.10 has it), and v1.0.8 has the same six findings. The keys are not secret: [the disclosure](https://emudhra.we-have-a-problem.com/) says anyone can compute them from the certificates
+- **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4 (likelihood: the attacker needs a place on the network path, and the CA lists Hermes uses no longer trust the two roots behind these keys; impact as in R-068: a false Discord could give orders and approve commands, but the lab stays out of reach)
+- **Controls**: the image's Debian CA list (`ca-certificates` 20250419+deb13u1) and its `certifi` 2026.10.19 contain neither affected root, `emSign ECC Root CA - G3` nor `AAA Certificate Services`; the same two lists refused the disclosure's test servers on 2026-12-23, tried from CT 121 with a Python that also lacks the block. Egress rules drop the LAN, the tailnet and every private range (R-067); the GitHub token can only read (R-069); all three tokens can be revoked
+- **The other five**, no known path from outside: CVE-2026-135736 and CVE-2026-135743 (FFmpeg, need special filter commands that Hermes's code does not use); GO-2026-4337, GO-2026-6604 and GO-2026-6612 (Go in the `docker` command-line tool: it has no Docker socket to talk to, is not on Windows, and is not a server)
+- **Gap**: two libraries in the image bring their own older CA lists that still contain an affected root: `botocore` (AWS) and `grpc` (Google). Neither service is set up here, so do not add an AWS or Google provider while this exception runs. The browser tool's own CA list was not checked; it does not use Python's `ssl` module, so this CVE does not cover it. All of this was read from the code and the image, or tried from CT 121, not tried inside the container
+- **Treatment**: accept for a short time (owner decision 2026-12-23), signed in the addendum at the end. If Hermes ever behaves strangely, the owner revokes the three tokens at once
+- **Exit**: the first Hermes release with Python 3.14.10 or newer (B-125), then scan that image and drop the rows in `vuln-triage/ignore.md`. **Expires 2027-01-31**
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -1069,3 +1082,9 @@ Signed: Phat (owner), 2026-12-22
 `claude-code` on CT 121 is the second third-party apt package that is not held at an exact version ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A9). I have reviewed the note of 2026-12-22 in R-053 and the trade-off in A9: a bad release reaches CT 121 within about a day, and a compromised one would run as root there. I accept this residual risk (L1 × I5 = 5) until the 2027-02-15 review. R-053's score for Tailscale stays L1 × I5 = 5.
 
 Signed: Phat (owner), 2026-12-22
+
+### Addendum 2026-12-23 (Hermes image exception, R-074)
+
+R-074 (Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image, residual L1 × I4 = 4) was added from the Renovate round of 2026-12-23. I know that the CA keys behind CVE-2026-115557 are public, and that the protection is Hermes's two main CA lists, which no longer trust the roots behind them; the lists inside its AWS and Google libraries still do, so I add neither provider. I have reviewed the risk with its controls and gap, keep Hermes running, and accept its residual risk until the first Hermes release with Python 3.14.10 or newer, or 2027-01-31 if that comes first. I revoke its three tokens if it ever behaves strangely.
+
+Signed: Phat (owner), 2026-12-23
