@@ -8,3 +8,4 @@ caddy_sha256: feddd3577d36296b0691926ecb9dadd2f9297e15ef4ea09f121336f2ddf0bd97 #
 caddy_go_version: go1.27.5 # checked against go.dev's published SHA-256
 caddy_go_sha256: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 caddy_build: "{{ playbook_dir }}/../build/caddy" # on the controller
+caddy_binary: /usr/bin/caddy.custom

@@ -139,6 +139,12 @@ Limits: the check follows vault values. It does not see secrets a command makes 
 
 What the right adds: a workflow can read the repo's Actions secrets, and can ask for a write `GITHUB_TOKEN` that works for this repo until the job ends, at most 6 hours ([GitHub docs](https://docs.github.com/en/actions/concepts/security/github_token), read 2026-12-23). With that token it could push to `main`, set false green checks and delete run logs. It can also switch the CI checks off. Not chosen: a GitHub App with a pull request for every change, which would separate author and approver but is too much for one person (B-113 stays closed). The way back is in the [runbook](../runbooks/claude-code-ct121.md#a-workflow-changed-without-your-ok).
 
+**A13, Caddy and Gatus runs from CT 121** (owner's decision in chat 2026-12-24, round part 88):
+
+| # | Decision | Reason |
+|---|---|---|
+| A13.1 | Amends A7.6. `roles/caddy` and `roles/gatus` first hash the binary on the host. If it is the pinned one, the run needs no `build/` folder, so it can start on CT 121. If it is not, the old path applies in full: local file, hash check, copy. A run that installs a new binary therefore starts from an admin PC | The binaries are not in git, and most Caddy runs change only the Caddyfile. The hash check is never skipped: a missing or empty pin stops the run first |
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).

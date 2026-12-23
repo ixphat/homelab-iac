@@ -103,7 +103,7 @@ Worked examples: INC-001 (SEV2, recovery of a lost secret, led to R-030), INC-00
 
 ### Authelia down or locked out (break-glass)
 
-Every site with `auth: true` in `caddy_proxies` answers only after an Authelia login, so if Authelia (CT 118) is down, broken or bans you, those sites are locked. pve (tailnet GUI and SSH), Gatus and Vaultwarden (main and `ops` account) are not behind Authelia and keep working. Work from an admin PC with Tailscale on, never from CT 121. The PC needs the current `build/caddy`, or the Caddy run stops before it changes anything: `scripts/build-caddy.sh` makes it. The run also needs the internet (apt).
+Every site with `auth: true` in `caddy_proxies` answers only after an Authelia login, so if Authelia (CT 118) is down, broken or bans you, those sites are locked. pve (tailnet GUI and SSH), Gatus and Vaultwarden (main and `ops` account) are not behind Authelia and keep working. Work from an admin PC with Tailscale on, never from CT 121. The PC needs `build/caddy` only if CT 115 does not run the pinned build (ADR-027 A13): then the Caddy run stops before it changes the Caddyfile, and `scripts/build-caddy.sh` makes the file. The run also needs the internet (apt).
 
 The app runs in the table get a check run first, like any other. Immich and ezBookkeeping are on the same host: to open both, put both `-e` in one run, because a run without a flag closes that app's password login again.
 

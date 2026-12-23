@@ -1,0 +1,48 @@
+# ADR-027 A13: one case of render.yml, pair = [role, case]
+- name: Empty test folder
+  ansible.builtin.file:
+    path: "{{ dir }}"
+    state: "{{ item }}"
+    mode: "0700"
+  loop: [absent, directory]
+
+- name: Files of this case
+  ansible.builtin.copy:
+    dest: "{{ dir }}/{{ item }}"
+    content: "{{ pair.1[item] }}"
+    mode: "0600"
+  loop: [host, build]
+  when: pair.1[item] | length > 0
+
+- name: Run the role's tasks
+  vars:
+    caddy_sha256: "{{ pair.1.pin }}"
+    caddy_binary: "{{ dir }}/host"
+    caddy_build: "{{ dir }}/build"
+    gatus_sha256: "{{ pair.1.pin }}"
+    gatus_binary: "{{ dir }}/host"
+    gatus_build: "{{ dir }}/build"
+  block:
+    - name: Include them
+      ansible.builtin.include_tasks: "../../{{ pair.0 }}/tasks/pinned.yml"
+
+    - name: They passed
+      ansible.builtin.set_fact:
+        gatus_case_passed: true
+  rescue:
+    - name: They refused
+      ansible.builtin.set_fact:
+        gatus_case_passed: false
+
+- name: Read the binary on the host
+  ansible.builtin.stat:
+    path: "{{ dir }}/host"
+    checksum_algorithm: sha256
+  register: gatus_case_after
+
+- name: Right verdict, and only the pinned file was ever installed
+  ansible.builtin.assert:
+    that:
+      - gatus_case_passed == pair.1.ok
+      - gatus_case_after.stat.checksum | default('') == (pair.1.after | hash('sha256') if pair.1.after else '')
+    quiet: true

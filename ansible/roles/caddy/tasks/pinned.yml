@@ -1,25 +1,42 @@
 # Pinned build (ADR-008): only the binary with caddy_sha256 goes to /usr/bin/caddy.custom (main.yml and update.yml)
-- name: Hash of the locally built Caddy
-  ansible.builtin.stat:
-    path: "{{ caddy_build }}"
-    checksum_algorithm: sha256
-  delegate_to: localhost
-  become: false
-  register: caddy_local
-
-- name: Refuse any Caddy but the pinned build
+- name: A Caddy hash is pinned
   ansible.builtin.assert:
-    that:
-      - caddy_sha256 | length == 64
-      - caddy_local.stat.exists
-      - caddy_local.stat.checksum == caddy_sha256
-    fail_msg: build/caddy is missing or is not the pinned build; run scripts/build-caddy.sh (or take the artifact of a manual CI run) and check caddy_sha256
+    that: caddy_sha256 is match('^[0-9a-f]{64}$')
+    fail_msg: caddy_sha256 is not a SHA-256
     quiet: true
 
-- name: Pinned Caddy binary
-  ansible.builtin.copy:
-    src: "{{ caddy_build }}"
-    dest: /usr/bin/caddy.custom
-    mode: "0755"
-    backup: true # old binary kept as /usr/bin/caddy.custom.<pid>.<date>~ for a quick rollback
-  notify: Restart caddy
+- name: Hash of the Caddy on this host
+  ansible.builtin.stat:
+    path: "{{ caddy_binary }}"
+    checksum_algorithm: sha256
+  register: caddy_installed
+
+# ADR-027 A13: a clone without build/caddy (CT 121) can run this role while the host has the pinned binary
+- name: Install the pinned Caddy
+  when: caddy_installed.stat.checksum | default('') != caddy_sha256
+  block:
+    - name: Hash of the locally built Caddy
+      ansible.builtin.stat:
+        path: "{{ caddy_build }}"
+        checksum_algorithm: sha256
+      delegate_to: localhost
+      become: false
+      register: caddy_local
+
+    - name: Refuse any Caddy but the pinned build
+      ansible.builtin.assert:
+        that:
+          - caddy_local.stat.exists
+          - caddy_local.stat.checksum == caddy_sha256
+        fail_msg: >-
+          This run installs a new Caddy, and build/caddy is missing or is not the pinned build.
+          Start it from an admin PC, not CT 121: run scripts/build-caddy.sh (or take the artifact of a manual CI run), then check caddy_sha256
+        quiet: true
+
+    - name: Pinned Caddy binary
+      ansible.builtin.copy:
+        src: "{{ caddy_build }}"
+        dest: "{{ caddy_binary }}"
+        mode: "0755"
+        backup: true # old binary kept as /usr/bin/caddy.custom.<pid>.<date>~ for a quick rollback
+      notify: Restart caddy

@@ -34,3 +34,32 @@
           - ui['custom-css'] | regex_findall('rgba\\(46, 158, 153, ([0-9.]+)\\)') | map('float') | max <= 0.3
           - "'--muted-foreground: 215.3 19.3% 34.5%' in ui['custom-css']"
           - ui['custom-css'] | regex_findall('rgba\\(143, 224, 218, ([0-9.]+)\\)') | map('float') | max <= 0.14
+
+# ADR-027 A13: the real tasks of both roles on dummy files; the hash check is only skipped when the host has the pinned binary
+- name: Pinned Caddy and Gatus binaries
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    dir: /tmp/pinned-binary-test
+    pin: "{{ 'pinned' | hash('sha256') }}"
+  handlers:
+    - name: Restart caddy
+      ansible.builtin.meta: noop
+    - name: Restart gatus
+      ansible.builtin.meta: noop
+  tasks:
+    - name: Each case
+      ansible.builtin.include_tasks: pinned-case.yml
+      loop: "{{ ['caddy', 'gatus'] | product(cases) }}"
+      loop_control:
+        loop_var: pair
+        label: "{{ pair.0 }}: {{ pair.1.name }}"
+      vars:
+        cases:
+          - { name: host has it and no local file, host: pinned, build: "", pin: "{{ pin }}", ok: true, after: pinned }
+          - { name: host has it and a wrong local file, host: pinned, build: evil, pin: "{{ pin }}", ok: true, after: pinned }
+          - { name: old on the host and no local file, host: old, build: "", pin: "{{ pin }}", ok: false, after: old }
+          - { name: old on the host and a wrong local file, host: old, build: evil, pin: "{{ pin }}", ok: false, after: old }
+          - { name: old on the host and the pinned local file, host: old, build: pinned, pin: "{{ pin }}", ok: true, after: pinned }
+          - { name: nothing on the host and no pin, host: "", build: evil, pin: "", ok: false, after: "" }
