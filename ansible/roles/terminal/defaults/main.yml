@@ -71,6 +71,7 @@ terminal_user: claude
 terminal_port: 7681
 terminal_admin_user: phat # ADR-027 #2: the owner's shell, behind admin.ixphat.xyz
 terminal_admin_port: 7682 # ADR-027 A7: tests/render.yml checks it against the firewall and Caddy
+terminal_runs_dir: /var/log/homelab-runs # ADR-027 A10: scripts/play names it too, tests/render.yml compares them
 terminal_ssh_hosts: "{{ ['pve'] + (groups['containers'] + groups['vms']) | difference(['terminal', 'hermes']) | sort }}" # ADR-027 #8, A4
 
 # ADR-026: ttyd client options; the browser draws the text, so the font must be installed on the PC

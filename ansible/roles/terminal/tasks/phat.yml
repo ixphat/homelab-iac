@@ -56,8 +56,19 @@
   loop:
     - { src: git-push-main, dest: git-push-main }
     - { src: "{{ terminal_repo }}/scripts/host-run-check.sh", dest: host-run-check }
+    - { src: "{{ terminal_repo }}/scripts/play", dest: play }
   loop_control:
     label: "{{ item.dest }}"
+
+# ADR-027 A10: phat writes, group claude (only that user) reads; /var/log is root's, so claude can plant no file or link
+- name: Folder for the logs of host runs
+  ansible.builtin.file:
+    path: "{{ terminal_runs_dir }}"
+    state: directory
+    owner: "{{ terminal_admin_user }}"
+    group: "{{ terminal_user }}"
+    mode: "2750"
+  ignore_errors: "{{ ansible_check_mode }}"
 
 - name: Tailnet address of pve, tailnet DNS is off here (ADR-027 A3)
   ansible.builtin.lineinfile:

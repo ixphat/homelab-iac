@@ -109,7 +109,22 @@
           - terminal_pins.ansible != terminal_pins.checkov
         quiet: true
 
-    - name: The admin unit differs from the claude unit only in user, port, tab name, tmux config and its firewall dependency
+    - name: Run logs, written by phat, read by claude, and the play command is root's copy of the repo's (ADR-027 A10)
+      ansible.builtin.assert:
+        that:
+          - runs.path is search('terminal_runs_dir') and runs.state == 'directory' and runs.mode == '2750'
+          - runs.owner is search('terminal_admin_user') and runs.group is search('terminal_user') and terminal_user == 'claude'
+          - "('dir=' ~ terminal_runs_dir ~ ' ') in lookup('ansible.builtin.file', terminal_repo ~ '/scripts/play')"
+          - ('ReadWritePaths=/home/phat ' ~ terminal_runs_dir ~ '\n') in admin_unit
+          - "'ReadWritePaths=/home/claude\n' in unit"
+          - commands.loop | map(attribute='dest') | list == ['git-push-main', 'host-run-check', 'play']
+          - commands['ansible.builtin.copy'].mode == '0755' and 'owner' not in commands['ansible.builtin.copy']
+        quiet: true
+      vars:
+        runs: "{{ (phat_tasks | selectattr('name', 'eq', 'Folder for the logs of host runs') | first)['ansible.builtin.file'] }}"
+        commands: "{{ phat_tasks | selectattr('name', 'eq', 'Owner commands, root-owned') | first }}"
+
+    - name: The admin unit differs from the claude unit only in user, port, tab name, tmux config, log folder and its firewall dependency
       ansible.builtin.assert:
         that:
           - "'User=claude' in unit and '--port 7681' in unit and 'nftables.service' not in unit"
@@ -117,7 +132,7 @@
           - admin_unit is search('After=network-online.target nftables.service\n')
           - "'titleFixed=term (claude)' in unit and 'titleFixed=admin (phat)' in admin_unit"
           - admin_unit.split('[Service]')[1] | replace('phat', 'claude') | replace('7682', '7681') | replace('-f /etc/tmux.conf ', '')
-            | replace('titleFixed=admin', 'titleFixed=term') == unit.split('[Service]')[1]
+            | replace(' ' ~ terminal_runs_dir, '') | replace('titleFixed=admin', 'titleFixed=term') == unit.split('[Service]')[1]
           - admin_unit is not search('[{][{]|[{][%]')
         quiet: true
 
