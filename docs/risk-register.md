@@ -1065,4 +1065,4 @@ Signed: Phat (owner), 2026-12-22
 
 `claude-code` on CT 121 is the second third-party apt package that is not held at an exact version ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A9). I have reviewed the note of 2026-12-22 in R-053 and the trade-off in A9: a bad release reaches CT 121 within about a day, and a compromised one would run as root there. I accept this residual risk (L1 × I5 = 5) until the 2027-02-15 review. R-053's score for Tailscale stays L1 × I5 = 5.
 
-Signed: <signhere>, <date>
+Signed: Phat (owner), 2026-12-22
