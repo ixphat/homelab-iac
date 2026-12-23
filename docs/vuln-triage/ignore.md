@@ -30,10 +30,6 @@ Basis, one of:
 | CVE-2026-8376 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | perl; SLA → R-059 2026-12-11 |
 | CVE-2026-33845 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | gnutls; SLA → R-059 2026-12-11 |
 | CVE-2026-42010 | ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0 | R-059 | 2027-02-15 | gnutls; SLA → R-059 2026-12-11 |
-| CVE-2026-44172 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused (SQLite); Debian fix appeared after the triage ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-49261 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-85746 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | MariaDB server code, unused ([2026-11-21](2026-11-21.md)) |
-| CVE-2026-92262 | docker.io/vaultwarden/server:1.37.5 | N/A | 2027-02-15 | libmariadb, unused ([2026-11-21](2026-11-21.md)) |
 | CVE-2026-115557 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | python 3.14.9 ssl denylist; the CA lists Hermes uses no longer trust the affected roots |
 | CVE-2026-135736 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | ffmpeg in PyAV (voice transcription); needs filter commands Hermes does not use |
 | CVE-2026-135743 | docker.io/nousresearch/hermes-agent:v1.0.7 | R-074 | 2027-01-31 | ffmpeg in PyAV, as above |
