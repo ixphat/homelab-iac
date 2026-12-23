@@ -108,6 +108,7 @@ None.
 | B-119: B-108 tests not run on 2026-12-22 (E-220), to be done with the quarterly break-glass… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-121: Low priority, Hermes noise seen on 2026-12-22 (E-220): roles/hermes sets… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-123: Planned: a second paper copy of the ops master password, off-site; done only when the… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-124: Next round: Vaultwarden 1.37.5 → 1.38.0 (released 2026-12-20). Its release notes: two… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md](risk-register.md#r-031) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md](decisions/ADR-006-offsite-backup.md#adr-006-off-site-copy-of-the-vzdump-backups-on-the-fedora-pc) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |
