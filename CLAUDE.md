@@ -20,7 +20,7 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 ## Admin PCs (ADR-002, R-028)
 - ExpertBook: Fedora WSL, bash, Windows interop off; no fixed site.
 - Fedora PC (off-site): native Fedora, niri + DMS, fish: owner commands must work in fish or be wrapped in `bash -c '...'`.
-- CT 121 (ADR-027, daily workplace): user `claude` develops, user `phat` does host runs. Runs against CT 121 itself start only from a PC.
+- CT 121 (ADR-027, daily workplace): user `claude` develops, user `phat` does host runs. Only from a PC: runs against CT 121 itself, or with a new Caddy or Gatus binary (A13).
 - Each PC: its own SSH key (passphrase), PVE token, Tailscale node, rbw item names in `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM`. No tfvars or token files; secrets come from rbw per command (`scripts/rbw-*`, fail closed when locked), `read -s` as fallback, never in shell config. The owner unlocks rbw only while the agent is idle and locks it right after; only the rbw master is typed in normal work (ADR-005, R-038; [runbooks/rbw.md](docs/runbooks/rbw.md)).
 
 ## Blocked for the agent (`.claude/settings.json` deny/ask + `.claude/hooks/guard-bash.py`)

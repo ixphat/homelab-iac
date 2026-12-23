@@ -1,6 +1,6 @@
 # Run a playbook
 
-Every change to a host goes through one of four playbooks, run by the owner from an admin PC: a check run first, then the real run. There is no automatic deployment ([ADR-011](../decisions/ADR-011-no-cd-by-design.md)).
+Every change to a host goes through one of four playbooks, run by the owner from `admin.ixphat.xyz` (CT 121) or an admin PC: a check run first, then the real run. There is no automatic deployment ([ADR-011](../decisions/ADR-011-no-cd-by-design.md)).
 
 ## Before the run
 
@@ -27,6 +27,15 @@ The CM-01 guard, the first play of every playbook, stops the run, `--check` incl
 
 Details: [playbooks and roles](../inventories/playbooks-and-roles.md).
 
+## Pick the machine
+
+| Run | Start it on |
+|---|---|
+| Any host except the rows below, Caddy, Gatus and Hermes included | `admin.ixphat.xyz`, or an admin PC |
+| A limit that includes `terminal` (CT 121) | An admin PC only |
+| A new Caddy or Gatus binary (a changed `caddy_sha256` or `gatus_sha256`) | An admin PC with the new `build/caddy` or `build/gatus`; elsewhere the check run fails, and a real run stops before it installs the binary, but after its earlier tasks (in `update.yml` also the snapshot and the apt upgrade) |
+| A risky change to what carries `admin.ixphat.xyz` itself: Caddy, Authelia, CT 113 | Better an admin PC, with a session on pve open |
+
 ## Check run
 
 With the AI agent idle; the same line works in bash and fish. On CT 121 use `play`, the root-owned copy, instead of `scripts/play` ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A10): the copy in the clone comes with the commits you are about to check.
@@ -40,7 +49,7 @@ cd ~/homelab-iac && git pull --ff-only && scripts/play services gatus
 - It needs `jq`. Before it unlocks rbw, it stops on a missing limit, a dirty clone, a HEAD that is not GitHub's `main`, a new run at 01:45–03:30, 04:15–04:50 or 06:00–07:00 (CT 121's own upgrades), and, on CT 121, a limit that includes CT 121.
 - It lists every commit since the last SHA you accepted on this machine. Compare each with the ones approved in chat, then answer `y`; if the clone changes after that, it stops. The first run on a machine asks for that SHA.
 - It loads the SSH key and the password files, and locks rbw again at the end, also after a failure or Ctrl-C. On CT 121 a closed browser tab does not stop the run (tmux): rbw is locked when the run ends.
-- The limit can name several hosts, `adguard,authelia,monitoring`: one yes and one unlock. Start `gatus` and `caddy` from a PC that has `build/gatus` and `build/caddy`; the clone on CT 121 does not have them (E-222).
+- The limit can name several hosts, `adguard,authelia,monitoring`: one yes and one unlock.
 - Extra arguments: `--tags`, `--skip-tags`, `-e name=value`, `-v`. Nothing else, no JSON, and no override.
 - Never type a secret in `-e`: it lands in the log and in the shell history.
 
