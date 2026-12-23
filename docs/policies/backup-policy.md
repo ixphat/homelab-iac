@@ -106,6 +106,7 @@ The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab
 | Fedora PC login/sudo password | Main Vaultwarden account + paper C | `sudo -k true && echo OK` → `OK` |
 | Vaultwarden 2FA recovery code | Paper A (a copy inside Vaultwarden can't be reached when locked out) | None (using it turns 2FA off): check present |
 | Authelia storage encryption key (`vault_authelia_storage_key`) | Vaultwarden + paper B | Per copy: `(read -rs k && printf %s "$k" \| sha256sum)` and, in `ansible/`, `ansible localhost -m debug -a "msg={{ vault_authelia_storage_key \| hash('sha256') }}" -e @group_vars/all/vault.yml --ask-vault-pass` → same hash (value never shown). Without it a restored Authelia DB can't be read (2FA would need re-enrolling) |
+| Authelia password of `phat` (`vault_authelia_phat_password_hash` holds only its hash) | Main Vaultwarden account + paper | Typed from paper at auth.ixphat.xyz in a private window: the passkey prompt appears. Without it a new passkey can't be registered ([passkeys lost](../incident-response.md#passkeys-lost)) |
 | Grafana `admin` (break-glass after B-17b, E-061) | Vaultwarden + ansible-vault | `services.yml --limit monitoring -e monitoring_grafana_password_login=true`, log in to grafana.ixphat.xyz in a private window, rerun without the `-e` |
 | Ente Auth password + recovery key | Vaultwarden + paper A | Password: log in on the web in a private window. Recovery key: none, check present |
 | GitHub recovery codes | Vaultwarden + paper D | None (single use): check present, count matches |
