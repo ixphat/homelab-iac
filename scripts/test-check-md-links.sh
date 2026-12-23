@@ -24,5 +24,9 @@ run 1 missing-anchor '\n[a](sub/b.md#nope)\n' 'a.md:2: missing anchor'
 run 1 missing-self-anchor '[a](#nope)\n' 'missing anchor'
 run 1 wrong-slug '[a](sub/b.md#myvar)\n' 'missing anchor'
 run 1 line-past-end '[l](sub/b.md#L99)\n' 'past end'
+python3 -B -c 'import importlib, pathlib, sys
+sys.path.insert(0, sys.argv[1])
+a = importlib.import_module("check-md-links").anchors(pathlib.Path(sys.argv[2]))
+sys.exit((a["dup"], a["dup-1"]) != (8, 9))' "$(dirname "$chk")" "$t/sub/b.md" || { echo "::error::md-links: line numbers of two headings with one name"; fail=1; }
 echo "md-links fixtures: fail=$fail"
 exit "$fail"

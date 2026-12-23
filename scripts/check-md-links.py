@@ -34,15 +34,16 @@ def slug(h):
 
 
 def anchors(path, cache={}):
+    """Heading anchors of a .md file, each with its line number, in file order; scripts/roadmap.py uses it too."""
     if path not in cache:
-        seen, out = {}, set()
-        for line in strip_fences(path.read_text(errors="ignore")).splitlines():
+        seen, out = {}, {}
+        for i, line in enumerate(strip_fences(path.read_text(errors="ignore")).splitlines(), 1):
             m = re.match(r"#{1,6}\s+(.*?)\s*#*$", line)
             if m:
                 s = slug(m.group(1))
                 n = seen.get(s, 0)
                 seen[s] = n + 1
-                out.add(s if n == 0 else f"{s}-{n}")
+                out[s if n == 0 else f"{s}-{n}"] = i
         cache[path] = out
     return cache[path]
 
