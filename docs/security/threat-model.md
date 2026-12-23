@@ -159,3 +159,7 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 - **New SSH source**: every guest except VM 122 also accepts SSH from CT 121 (.21), so "SSH only from CT 113" above now means "from CT 113 and CT 121". On CT 121 only user `phat` may open those connections.
 - **Two users on one host**: `claude` (the agent) and `phat` share CT 121. The firewall keeps `claude` away from `phat`'s shell on every local address and from every internal range except DNS on AdGuard, and `claude` cannot stand in for that shell towards Caddy.
 - **New way out**: `claude` reaches every public website over HTTPS, so web pages can carry instructions to an agent that may push to `main` after the owner's OK (R-062, R-064).
+
+### Update 2026-12-24 (requests from other sites)
+
+- **All `*.ixphat.xyz` names count as one site for a browser**, so a hostile page on one of them could send requests with the owner's Authelia cookie to another. Caddy now refuses those on the sites behind Authelia (home, adguard, term, admin), except a plain link (`scripts/test-caddy-guard.sh`, R-060). Not covered: vault, both Immich sites, Grafana, ezBookkeeping, Seafile, status and auth, which rely on their own login and checks.

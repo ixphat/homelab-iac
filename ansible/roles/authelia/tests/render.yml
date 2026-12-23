@@ -54,6 +54,27 @@
         quiet: true
       loop: ['off', 'on']
 
+    # R-060: what the guard answers is tested with the pinned Caddy in scripts/test-caddy-guard.sh
+    - name: The guard covers every site behind Authelia, no other, and comes before the sites
+      ansible.builtin.assert:
+        that:
+          - caddyfile | regex_findall('(?m)^\\s+host (.*)$') == [guarded_hosts, guarded_hosts]
+          - caddyfile.index('handle @foreign_origin') < caddyfile.index('handle @foreign_fetch')
+          - caddyfile.index('handle @foreign_fetch') < caddyfile.index('handle @vault')
+          - caddyfile is search('\\n\\s+not header Origin https://[{]host[}]\\n')
+        quiet: true
+      vars:
+        authelia_forward_auth: "{{ item.forward_auth }}"
+        guarded_hosts: "{{ item.names | map('regex_replace', '$', '.ixphat.xyz') | join(' ') }}"
+        caddyfile: >-
+          {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../caddy/templates/Caddyfile.j2',
+             template_vars=dict(caddy_auth_sources=['192.168.1.13'], hostvars=dict())) }}
+      loop:
+        - { forward_auth: true, names: [home, adguard, term, admin] }
+        - { forward_auth: "false", names: [home, adguard] }
+      loop_control:
+        label: "forward_auth {{ item.forward_auth }}"
+
     # ADR-027 A11: scripts/play passes -e values as text, so the test uses the string "false" too
     - name: No shell in the Authelia break-glass, whatever the passkey switch says
       ansible.builtin.assert:

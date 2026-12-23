@@ -134,6 +134,7 @@
           - admin_unit.split('[Service]')[1] | replace('phat', 'claude') | replace('7682', '7681') | replace('-f /etc/tmux.conf ', '')
             | replace(' ' ~ terminal_runs_dir, '') | replace('titleFixed=admin', 'titleFixed=term') == unit.split('[Service]')[1]
           - admin_unit is not search('[{][{]|[{][%]')
+          - "'--url-arg' not in unit" # R-060: a link from another site could carry a command
         quiet: true
 
     - name: Same admin port in the role, the firewall and Caddy

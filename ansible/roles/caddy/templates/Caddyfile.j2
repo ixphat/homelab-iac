@@ -29,6 +29,32 @@
 			request>headers>Referer regexp "([?&][^=&]*)=[^&]*" "${1}=REDACTED"
 		}
 	}
+
+{% set guarded_hosts = caddy_proxies | selectattr('auth', 'defined') | selectattr('auth')
+   | map(attribute='name') | map('regex_replace', '$', '.' ~ proxy_domain) | join(' ') %}
+	# R-060: a page on any other name may only link to a site behind Authelia, also in the break-glass
+	@foreign_origin {
+		host {{ guarded_hosts }}
+		header Origin *
+		not header Origin https://{host}
+	}
+	handle @foreign_origin {
+		respond 403
+	}
+	@foreign_fetch {
+		host {{ guarded_hosts }}
+		header Sec-Fetch-Site same-site
+		header Sec-Fetch-Site cross-site
+		not {
+			method GET HEAD
+			header Sec-Fetch-Mode navigate
+			header Sec-Fetch-Dest document
+		}
+	}
+	handle @foreign_fetch {
+		respond 403
+	}
+
 {% for p in caddy_proxies %}
 	@{{ p.name }} host {{ p.name }}.{{ proxy_domain }}
 	handle @{{ p.name }} {
