@@ -12,7 +12,7 @@ rbw (unofficial Bitwarden CLI) reads 13 items from the dedicated Vaultwarden acc
 | `homelab-pve-sudo` | also `scripts/rbw-pve-sudo` (one command as root on pve, `sudo -S` on stdin) |
 | `homelab-b2-readonly` (username = B2 key ID, password = application key, custom field `repository` = the restic repo URL), `homelab-restic-b2`, `homelab-restic-usb` | `scripts/usb-offline-copy.sh` (ADR-013): read-only B2 key, B2 and USB restic repo passwords; used only on the ExpertBook, but rbw syncs the whole `ops` account, so both PCs hold them (R-028) |
 
-CT 121 is the third workplace ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)), for user `phat` only. It adds three items: `homelab-pve-token-terminal`, `homelab-ssh-terminal`, and `homelab-github-pat-terminal` for `git-push-main`. `roles/terminal` writes the rbw config and the two item names there, so *Setup* is only `rbw login; rbw sync; rbw lock`. Before each `rbw unlock` there, run `host-run-check <last approved SHA>` and stop if it stops. Like every item in `ops`, the three also reach both PCs.
+CT 121 is the third workplace ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)), for user `phat` only. It adds three items: `homelab-pve-token-terminal`, `homelab-ssh-terminal`, and `homelab-github-pat-terminal` for `git-push-main`. `roles/terminal` writes the rbw config and the two item names there, so *Setup* is only `rbw login; rbw sync; rbw lock`. Before each `rbw unlock` there, run `host-run-check <last approved SHA>` and stop if it stops; `play` does that itself. Like every item in `ops`, the three also reach both PCs.
 
 Item names can be overridden with `HOMELAB_RBW_VAULT_ITEM`, `HOMELAB_RBW_BECOME_ITEM`, `HOMELAB_RBW_STATE_ITEM`. The helpers never prompt or fall back: they exit 1 if rbw is locked or `HOMELAB_RBW_TOKEN_ITEM` / `HOMELAB_RBW_SSH_ITEM` is unset. `rbw-ssh-add` also exits 1 outside an ssh-agent and gives up after one wrong passphrase.
 
@@ -43,14 +43,14 @@ ExpertBook (bash): the same `rbw` lines, then `printf 'export %s\n' HOMELAB_RBW_
 ## Use
 
 ```
-cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook <pb>.yml --vault-password-file ../scripts/rbw-vault-pass [--become-password-file ../scripts/rbw-become-pass] --check --diff'; rbw lock
+cd ~/homelab-iac && scripts/play <pb> <limit>
 cd ~/homelab-iac && rbw unlock && scripts/rbw-tofu -chdir=terraform plan; rbw lock
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "id -u"'; rbw lock
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16'; rbw lock
 cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vault.yml --vault-password-file ../scripts/rbw-vault-pass; rbw lock
 ```
 
-The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
+`scripts/play` (on CT 121 `play`) unlocks and locks rbw itself: [run a playbook](run-a-playbook.md#check-run). The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
 
 `rbw-pve-sudo` has no TTY and gives the command an empty stdin. Anything interactive (`pct enter`, `qm terminal`, editors, apt prompts, `pveum passwd`) uses the fallback below with the password typed. It never uses `ssh -tt`: a pty would echo the password.
 
@@ -59,6 +59,17 @@ The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
 After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 13); on CT 121 the same as `phat`. Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+
+## New Proxmox API token
+
+When `host.yml` makes a token (a new name in `tofu_token_ids`, or a token deleted on pve), Proxmox shows its secret once. The run writes it to a root-only file on pve (0600) and prints only the path, because run logs are kept (ADR-027 A10):
+
+- `/root/pve-token-tofu-<pc>.json` for `tofu@pve!<pc>`: into the `ops` item `homelab-pve-token-<pc>`, as `tofu@pve!<pc>=<value>`
+- `/root/pve-token-exporter.json` for `prometheus@pve!exporter`: into `ansible/group_vars/all/vault.yml` as `vault_pve_exporter_token`
+
+1. In your own terminal, never in the agent's: `ssh -t phat@pve.tail35e118.ts.net 'sudo cat /root/pve-token-<name>.json'`, and copy the `value` field straight into its place.
+2. Test the stored copy. A tofu token, on the machine it belongs to: `cd ~/homelab-iac && rbw unlock && rbw sync && scripts/rbw-tofu -chdir=terraform plan; rbw lock`. The exporter token: a `services` run on monitoring, then the pve graphs in Grafana.
+3. Delete the file: `ssh -t phat@pve.tail35e118.ts.net 'sudo rm /root/pve-token-<name>.json'`. A file left behind stops the next run before it makes another token with that name.
 
 ## Fallback
 

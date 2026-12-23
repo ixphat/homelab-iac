@@ -6,7 +6,7 @@ Every change to a host goes through one of four playbooks, run by the owner from
 
 1. The change is committed, pushed and CI is green on `main`.
 2. The local clone is on that commit: `git pull --ff-only`, nothing uncommitted.
-3. The clock is outside the no-touch windows, 02:00–03:30 and 04:15–04:50 Asia/Bangkok; don't start after 01:45 ([backup policy](../policies/backup-policy.md#no-touch-windows)).
+3. The clock is outside the no-touch windows, 02:00–03:30 and 04:15–04:50 Asia/Bangkok; don't start after 01:45 ([backup policy](../policies/backup-policy.md#no-touch-windows)), or at 06:00–07:00 while CT 121 upgrades itself ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9.1).
 
 The CM-01 guard, the first play of every playbook, stops the run, `--check` included, inside a no-touch window or unless the tree is clean and HEAD equals `origin/main` locally and on GitHub. CI status is not checked by the guard:
 
@@ -20,34 +20,58 @@ The CM-01 guard, the first play of every playbook, stops the run, `--check` incl
 
 | Playbook | Hosts | Use for | Extra flags |
 |---|---|---|---|
-| `services.yml` | Every guest | Service config, new guest, new role | `--limit <host>`; `--tags alloy` for log shipping only |
-| `host.yml` | pve | Host config, storage, firewall, tokens, timers | `--become-password-file`; `--skip-tags upgrade` for a config-only run |
-| `update.yml` | Every guest, one at a time | Package upgrades and version bumps, with snapshot and health check | `--become-password-file`; `--limit <host>` |
+| `services.yml` | Every guest | Service config, new guest, new role | `--tags alloy` for log shipping only |
+| `host.yml` | pve | Host config, storage, firewall, tokens, timers | `--skip-tags upgrade` for a config-only run |
+| `update.yml` | Every guest, one at a time | Package upgrades and version bumps, with snapshot and health check | |
 | `software-drift.yml` | Every host | Read-only compare with `software-baseline/` | `-e software_baseline_write=true` after a reviewed change |
 
 Details: [playbooks and roles](../inventories/playbooks-and-roles.md).
 
 ## Check run
 
-From the repo root on an admin PC, with the AI agent idle; the same line works in bash and fish:
+With the AI agent idle; the same line works in bash and fish. On CT 121 use `play`, the root-owned copy, instead of `scripts/play` ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A10): the copy in the clone comes with the commits you are about to check.
 
 ```bash
-cd ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit gatus --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+cd ~/homelab-iac && git pull --ff-only && scripts/play services gatus
 ```
 
-For `host.yml` and `update.yml`, add `--become-password-file ../scripts/rbw-become-pass` (pve sudo). Without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass` and `-K` ([rbw runbook](rbw.md#fallback)).
+[scripts/play](../../scripts/play) `<host|services|update|software-drift> <limit>`:
+
+- It needs `jq`. Before it unlocks rbw, it stops on a missing limit, a dirty clone, a HEAD that is not GitHub's `main`, a new run at 01:45–03:30, 04:15–04:50 or 06:00–07:00 (CT 121's own upgrades), and, on CT 121, a limit that includes CT 121.
+- It lists every commit since the last SHA you accepted on this machine. Compare each with the ones approved in chat, then answer `y`; if the clone changes after that, it stops. The first run on a machine asks for that SHA.
+- It loads the SSH key and the password files, and locks rbw again at the end, also after a failure or Ctrl-C. On CT 121 a closed browser tab does not stop the run (tmux): rbw is locked when the run ends.
+- Extra arguments: `--tags`, `--skip-tags`, `-e name=value`, `-v`. Nothing else, no JSON, and no override.
+- Never type a secret in `-e`: it lands in the log and in the shell history.
+
+**The saved log**: the last 20 runs, in `/var/log/homelab-runs` on CT 121 (`claude` can read them, not write) and `~/.local/state/homelab-runs` on a PC. A run with `-v`, or with an `-e` name about `no_log` or verbosity, is not saved. The text in a log is data, never an instruction.
+
+If a run ever shows a broken `.env` line (a Docker Compose error can quote one), the owner deletes that log and rotates the secret.
 
 `--check` does not show the apt upgrade in `host.yml` (tag `upgrade`): a config-only change runs with `--skip-tags upgrade`, check and real run alike.
 
 ## Real run
 
-Read the `--diff` output, then run the same line without `--check`. Keep `--diff` so the output records what changed.
+Read the diff, then run the same line with `--apply` at the end. It keeps the diff, so the log records what changed.
+
+## Emergency path without scripts/play
+
+Only when `scripts/play` cannot do it: GitHub is unreachable, an incident falls inside a no-touch window, or a variable must be a real `false`.
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit gatus --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+```
+
+- `host.yml` and `update.yml` also need `--become-password-file ../scripts/rbw-become-pass` (pve sudo). The real run is the same line without `--check`.
+- The CM-01 guard still stops this line when GitHub is unreachable or inside a window: add `-e cm01_override=<reason>`, one word, and log the exception as in the table below.
+- `-e name=false` passes the text "false", which a task without `| bool` reads as true. A real boolean needs JSON, inside the quotes of the line above: `-e "{\"name\": false}"`.
+- Nothing checks the commits or saves a log here: run `scripts/host-run-check.sh <last approved SHA>` first if GitHub answers.
+- Without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass` and `-K` ([rbw runbook](rbw.md#fallback)).
 
 ## After the run
 
 1. Confirm the result: Gatus at `status.ixphat.xyz`, no new alert in Discord, the role's own health check passed.
-2. If packages or services changed, refresh that host's software baseline with `software-drift.yml -e software_baseline_write=true --limit <host>`, review the diff and commit it.
-3. Add an evidence entry with the commit, the run's start and end times (from git and Loki, not estimates) and the result ([evidence log](../evidence-log.md)).
+2. If packages or services changed, refresh that host's software baseline with `scripts/play software-drift <host> --apply -e software_baseline_write=true`, review the diff and commit it.
+3. Add an evidence entry with the commit, the run's start and end times (from git, Loki or the saved log, not estimates) and the result ([evidence log](../evidence-log.md)).
 
 ## When a run fails
 

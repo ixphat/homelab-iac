@@ -48,8 +48,10 @@ Authelia reads its secrets through `<ENV>_FILE` variables from `/etc/authelia/se
 rbw reads one item from the Vaultwarden account `ops` per command; the owner unlocks it only for the command and locks it right after. The helper scripts exit 1 when rbw is locked and never prompt:
 
 ```bash
-cd ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --vault-password-file ../scripts/rbw-vault-pass --check --diff'; rbw lock
+cd ~/homelab-iac && scripts/play services gatus
 ```
+
+The run's output is saved, so a task that uses a secret has `no_log: true`, or `diff: false` on a file task; the gate and CI check it (ADR-027 A10).
 
 Items, setup and fallback: [rbw runbook](../runbooks/rbw.md), [ADR-005](../decisions/ADR-005-ssh-and-pve-sudo-from-rbw.md).
 
