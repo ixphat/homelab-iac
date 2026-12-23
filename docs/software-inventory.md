@@ -46,7 +46,7 @@ Supported: `unknown` unless the repo proves it.
 | docker.io/library/redis | 8.12.2 @sha256:e490f9a6ba33 | digest | `ansible/roles/seafile/defaults/main.yml:4` | docker | unknown |
 | docker.io/seafileltd/seafile-mc | 13.0.32 @sha256:8d9c9a2c74ba | digest | `ansible/roles/seafile/defaults/main.yml:2` | docker | unknown |
 | docker.io/syncthing/syncthing | 2.2.0 @sha256:49a99e4b6c13 | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
-| docker.io/vaultwarden/server | 1.37.5 @sha256:4fe17f415f90 | digest | `ansible/roles/vaultwarden/defaults/main.yml:2` | docker | unknown |
+| docker.io/vaultwarden/server | 1.38.0 @sha256:56a42f2a8c00 | digest | `ansible/roles/vaultwarden/defaults/main.yml:2` | docker | unknown |
 
 ## apt packages
 
