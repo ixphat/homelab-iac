@@ -261,6 +261,44 @@
 - name: The owner's user and what it runs
   ansible.builtin.import_tasks: phat.yml
 
+- name: Folder for the /tmp limit
+  ansible.builtin.file:
+    path: /etc/systemd/system/tmp.mount.d
+    state: directory
+    mode: "0755"
+
+# INC-006: /tmp lives in memory and Debian's default is half of pve's RAM; ttyd's private /tmp is a folder in it
+- name: Limit /tmp
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/tmp.mount.d/size.conf
+    content: |
+      # Managed by Ansible (roles/terminal)
+      [Mount]
+      Options=mode=1777,strictatime,nosuid,nodev,size={{ terminal_tmp_bytes }},nr_inodes=1m
+    mode: "0644"
+
+- name: Read the size of /tmp
+  ansible.builtin.command: findmnt -bno SIZE /tmp
+  register: terminal_tmp_before
+  changed_when: false
+  check_mode: false
+
+- name: Resize /tmp without a restart
+  ansible.builtin.systemd_service:
+    name: tmp.mount
+    state: reloaded
+    daemon_reload: true
+  when: terminal_tmp_before.stdout_lines | last | trim != terminal_tmp_bytes | string
+  failed_when: false # INC-006: the next task decides, on the real size
+
+- name: Real size of /tmp is the limit (if not, restart CT 121 once and run again)
+  ansible.builtin.command: findmnt -bno SIZE /tmp
+  register: terminal_tmp_size
+  changed_when: false
+  check_mode: false
+  failed_when: terminal_tmp_size.stdout_lines | last | trim != terminal_tmp_bytes | string
+  ignore_errors: "{{ ansible_check_mode }}" # INC-006: a first --check still sees the old size
+
 - name: Service unit for ttyd
   ansible.builtin.template:
     src: ttyd.service.j2

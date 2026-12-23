@@ -39,6 +39,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 ## Hard rules
 - /mnt/data1tb (sdb1, UUID 7f4eeac8-b26a-46f5-9b6a-a0c350671b8e) holds photos and backups: NEVER format, partition or wipe it; never map all of it into a guest (R-008).
 - No-touch windows, every host: 02:00–03:30 and 04:15–04:50 Asia/Bangkok: no runs, restarts or reboots (source: [backup-policy.md](docs/policies/backup-policy.md#no-touch-windows)).
+- Image scans (grype) run in CI only (INC-006).
 - Secrets: never hardcode (ansible-vault); never paste a value into chat (INC-002), show key names or hashes only; never create one with echo/printf of a typed string (INC-001): generate it in Vaultwarden, copy it to paper, test the stored copy at once. Vault password only in Vaultwarden (`ops`) + paper.
 - No account emails or identifying data in the repo; redact evidence (serials, MACs, other people's devices).
 - CM-01 guard (`ansible/cm01-guard.yml`, first play of host/services/update/software-drift.yml) stops every run, `--check` too, unless the tree is clean and HEAD == local origin/main == GitHub's main (`git ls-remote`, A-43): `git pull --ff-only` first, CI green. Emergency only `-e cm01_override='<reason>'` + a CM-01-E<n> entry in docs/audit/itgc-change-management-2026-11.md.
