@@ -44,8 +44,8 @@ Killing the scan alone did not help: a killed scan leaves its files behind, and 
 
 | # | Action | Status |
 |---|---|---|
-| 1 | Limit `/tmp` on CT 121 to 1 GB, ttyd's private `/tmp` included, so that a big download fails by itself (`roles/terminal`, B-126) | Open until the host run proves the size |
-| 2 | Rule in `CLAUDE.md`: image scans run in CI only | Open, same commit as 1 |
+| 1 | Limit `/tmp` on CT 121 to 1 GB, ttyd's private `/tmp` included, so that a big download fails by itself (`roles/terminal`, B-126) | Open until the host run proves the size. Done 2026-12-23: 1073741824 bytes read at 20:01:46 (E-224 addendum) |
+| 2 | Rule in `CLAUDE.md`: image scans run in CI only | Open, same commit as 1. Done 2026-12-23 (`710345e`) |
 | 3 | Decide whether IO pressure on pve needs an alert (B-126) | Open |
 
 **What stays possible**: a program that itself needs too much memory can still slow CT 121.
