@@ -107,6 +107,8 @@ None.
 | B-118: Low priority: syncthing-check raises a false alarm when only deletions are pending: it… | Open | [cis-ig1-assessment.md:209](cis-ig1-assessment.md?plain=1#L209) |
 | B-119: B-108 tests not run on 2026-12-22 (E-220), to be done with the quarterly break-glass… | Open | [cis-ig1-assessment.md:210](cis-ig1-assessment.md?plain=1#L210) |
 | B-121: Low priority, Hermes noise seen on 2026-12-22 (E-220): roles/hermes sets… | Open | [cis-ig1-assessment.md:212](cis-ig1-assessment.md?plain=1#L212) |
+| B-122: Next small round, split from B-119 on 2026-12-23 (owner's decision), because TOTP is no… | Open | [cis-ig1-assessment.md:213](cis-ig1-assessment.md?plain=1#L213) |
+| B-123: Planned: a second paper copy of the ops master password, off-site; done only when the… | Open | [cis-ig1-assessment.md:214](cis-ig1-assessment.md?plain=1#L214) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md:55](risk-register.md?plain=1#L55) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md:3](decisions/ADR-006-offsite-backup.md?plain=1#L3) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md:3](decisions/ADR-007-ct-sudo-user.md?plain=1#L3) |

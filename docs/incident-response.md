@@ -111,7 +111,7 @@ Every site with `auth: true` in `caddy_proxies` answers only after an Authelia l
 3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
 4. Log it here as an incident if it wasn't a test.
 
-**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-119). Run from an admin PC, never from CT 121:
+**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-122). Run from an admin PC, never from CT 121:
 
 1. One passkey left: log in with it and register a new one.
 2. None left: run `services.yml --limit caddy` with `-e authelia_passkey_only=false` first, which takes `admin.ixphat.xyz` down, then `--limit authelia` with the same `-e`, which turns TOTP back on. Log in with the TOTP code from Ente Auth and register a passkey. Authelia writes the one-time code for that to `/var/lib/authelia/notification.txt` on CT 118; ask for it once, repeats hit its rate limit.

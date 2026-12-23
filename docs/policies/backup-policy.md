@@ -87,7 +87,7 @@ The paper copy is the **key sheet** (version 2026-11-18): A root keys, B homelab
 | Secret | Copies | Safe test (owner, Fedora WSL in `~/homelab-iac` unless noted) |
 |---|---|---|
 | Vaultwarden master password | Paper A only (can't live inside itself) | Log in to vault.ixphat.xyz in a private window |
-| Vaultwarden `ops` master password (rbw on both admin PCs) | Paper B only: the main Vaultwarden account must not hold it, or one stolen master password would open every `ops` item (R-060). If it is lost, the items are created again | Log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
+| Vaultwarden `ops` master password (rbw on both admin PCs) | Paper B only: the main Vaultwarden account must not hold it, or one stolen master password would open every `ops` item (R-060). If it is lost, the items are created again. **Planned, not done** (B-123, owner's decision 2026-12-23): a second paper copy, kept off-site | Log in as `ops` in a private window; also `rbw unlock && rbw lock` on each admin PC (agent idle) |
 | Vaultwarden `ops` 2FA recovery code | Paper D | None (using it turns 2FA off): check present |
 | Fedora PC LUKS passphrase (key slot 1, the only slot, E-070) | Main Vaultwarden account + paper C | Unlock at boot, or `sudo cryptsetup open --test-passphrase /dev/nvme0n1p3` (opens nothing). Without it the Fedora PC's disk is lost |
 | Ansible vault password | Vaultwarden (`ops`, `homelab-ansible-vault`) + paper B | Once per copy: `ansible-vault view ~/homelab-iac/ansible/group_vars/all/vault.yml --ask-vault-pass >/dev/null && echo OK` → `OK` |

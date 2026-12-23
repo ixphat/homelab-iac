@@ -27,14 +27,14 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 4.6 | Securely manage assets and software | ✅ | — | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/base`](../ansible/roles/base) | E-213, E-214 | R-073 | B-111 |
 | 4.7 | Manage default accounts | 🟡 | — | — | E-002, E-010, E-011, E-111, E-192, E-195, E-196, E-197, E-213, E-214 | R-026, R-034 | B-28, B-111 |
 | 5.1 | Inventory of accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-136, E-137, E-146 | — | — |
-| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192, E-215, E-218 | R-037, R-038, R-063, R-068 | B-22, B-111, B-119, B-120 |
+| 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192, E-215, E-218 | R-037, R-038, R-063, R-068 | B-22, B-111, B-119, B-120, B-123 |
 | 5.3 | Disable dormant accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134, E-136, E-137 | — | B-52 |
 | 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151, E-154, E-159, E-170, E-182, E-194, E-197, E-209, E-211, E-212, E-220 | R-024, R-069 | B-13, B-28, B-60, B-93, B-115 |
 | 6.1 | Access granting process | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134 | — | — |
 | 6.2 | Access revoking process | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-135, E-218 | R-050 | B-52, B-120 |
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068, E-176, E-201 | — | B-87 |
 | 6.4 | MFA for remote network access | ✅ | — | — | E-006, E-007, E-134, E-146 | — | B-11 |
-| 6.5 | MFA for administrative access | ✅ | — | [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-001, E-002, E-003, E-004, E-005, E-006, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134, E-145, E-192, E-194, E-196, E-197, E-208, E-209, E-210, E-219, E-220 | R-023, R-034, R-060, R-068 | B-22, B-59, B-119 |
+| 6.5 | MFA for administrative access | ✅ | — | [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-001, E-002, E-003, E-004, E-005, E-006, E-007, E-008, E-014, E-037, E-038, E-039, E-063, E-064, E-065, E-066, E-068, E-069, E-072, E-109, E-112, E-134, E-145, E-192, E-194, E-196, E-197, E-208, E-209, E-210, E-219, E-220 | R-023, R-034, R-060, R-068 | B-22, B-59, B-119, B-122 |
 | 7.1 | Vulnerability management process | ✅ | [vulnerability-management](policies/vulnerability-management.md) | [`ansible/roles/base`](../ansible/roles/base), [`ansible/update.yml`](../ansible/update.yml) | E-012, E-090, E-151, E-153, E-155, E-161, E-162, E-163, E-165, E-167, E-168, E-169, E-170, E-186, E-197, E-203 | — | B-64, B-76 |
 | 7.2 | Remediation process | ✅ | [vulnerability-management](policies/vulnerability-management.md), [2026-11-21](vuln-triage/2026-11-21.md) | — | E-090, E-091, E-139, E-150, E-153, E-155, E-186, E-203 | R-040, R-041, R-042, R-059 | — |
 | 7.3 | Automated OS patching | ✅ | — | [`ansible/roles/base/files/52homelab-security`](../ansible/roles/base/files/52homelab-security), [`ansible/host.yml`](../ansible/host.yml) | E-009, E-013, E-041, E-075, E-076, E-086, E-089, E-118, E-126, E-127, E-129, E-131, E-138, E-140, E-172, E-179, E-187, E-200, E-201, E-202, E-221 | R-051, R-053, R-071 | B-02 |
@@ -50,7 +50,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 11.1 | Data recovery process | ✅ | [backup-policy](policies/backup-policy.md) | — | E-078, E-081, E-082, E-156, E-157, E-214 | R-066 | B-68 |
 | 11.2 | Automated backups | ✅ | [backup-policy](policies/backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165, E-171, E-180, E-183, E-199, E-201, E-202, E-211, E-212 | — | B-46, B-48, B-49, B-102, B-115, B-118 |
 | 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164, E-202, E-205, E-206 | R-017, R-054 | B-104 |
-| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144, E-202, E-205, E-206 | R-009, R-054 | B-09, B-29, B-46, B-104 |
+| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144, E-202, E-205, E-206 | R-009, R-054 | B-09, B-29, B-46, B-104, B-123 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](inventories/router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060, E-194, E-196, E-197, E-213, E-214, E-215 | R-034, R-066, R-072, R-073 | B-111, B-112 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
