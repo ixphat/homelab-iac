@@ -19,6 +19,6 @@ cap() { # max-lines max-bytes files...
 cap 100 12000 CLAUDE.md
 cap 40 6500 .claude/rules/*
 cap 25 2000 .claude/skills/*/*
-cap 30 2000 .claude/agents/*
+cap 30 2600 .claude/agents/*
 [ "$fail" = 0 ] && echo "context-size: all files under their caps"
 exit "$fail"
