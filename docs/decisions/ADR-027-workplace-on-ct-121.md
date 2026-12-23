@@ -122,6 +122,13 @@ A failed download of the package stops that whole unattended run, Debian's secur
 
 Limits: the check follows vault values. It does not see secrets a command makes or reads on a host, values passed on through a chain of `register` variables, host vars set in the inventory, `roles/*/vars`, `roles:` parameters, include loops, or a template of another role (reviewer checklist). A Docker Compose error can quote a broken line of an app's `.env` file; the values there are format-checked or quoted, so this is accepted. The logs hold internal names and addresses that `claude` could send out, most of which are in this public repo anyway. Log text can carry instructions, as web pages can: it is data (CLAUDE.md).
 
+**A11, ways back in** (owner's decisions in chat 2026-12-23, round part 83; the drill is B-122):
+
+| # | Decision | Reason |
+|---|---|---|
+| A11.1 | Amends A7.3. The Authelia break-glass drops both web terminals, `term` and `admin` (`shell: true` in `caddy_sites`). The run then checks that both are refused and that Vaultwarden still answers, instead of the login check that can't pass without Authelia | `term` stayed up without a login and depended on a manual step. A bypass that opens a shell is a failure, not a trade-off, and a run that ends red when it worked hides a real problem |
+| A11.2 | Amends A7.3. When all passkeys are lost, TOTP stays off: the password plus a one-time code, read as root on CT 118, registers a new passkey | Authelia asks only for the password and the code before it registers a passkey ([elevated session](https://www.authelia.com/configuration/identity-validation/elevated-session/), read 2026-12-23). Turning TOTP on would weaken every site for nothing |
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).

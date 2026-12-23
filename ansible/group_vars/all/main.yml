@@ -80,7 +80,7 @@ pve_dir_mappings:
   immich-family: /mnt/data1tb/immich-family
   immich-camellia: /mnt/data1tb/immich-camellia
 
-# Break-glass: false removes every Authelia check from Caddy (docs/incident-response.md)
+# Break-glass: false removes every Authelia check and the shell sites from Caddy (docs/incident-response.md)
 authelia_forward_auth: true
 
 # ADR-027 A7: one switch, so admin.* is never up while TOTP still logs in. true = TOTP off for every site, admin.* on.
@@ -90,10 +90,12 @@ authelia_passkey_only: true
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 # stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)
-# passkey_only: true = left out until authelia_passkey_only is true, and in the Authelia break-glass: ttyd has no login (ADR-027 A7)
+# passkey_only: true = left out until authelia_passkey_only is true (ADR-027 A7)
+# shell: true = left out in the Authelia break-glass: ttyd has no login of its own (ADR-027 A11)
 proxy_domain: ixphat.xyz
 caddy_proxies: >-
-  {{ caddy_sites if authelia_passkey_only | bool and authelia_forward_auth | bool
+  {{ caddy_sites | rejectattr('shell', 'defined') | list if not authelia_forward_auth | bool
+     else caddy_sites if authelia_passkey_only | bool
      else caddy_sites | rejectattr('passkey_only', 'defined') | list }}
 caddy_sites:
   - name: vault # Vaultwarden on the Docker VM; websockets pass through
@@ -130,10 +132,12 @@ caddy_sites:
     backend: 192.168.1.21:7681
     probe: /token # ADR-026: tiny static JSON (no credential set); the shell is only on /ws
     auth: true
+    shell: true
     stream_timeout: 1h # ADR-026: Caddy closes each websocket 1 h after it opens; a reload then needs a valid Authelia session
   - name: admin # ADR-027 #2: phat's shell on CT 121, for host runs, LAN/tailnet only
     backend: 192.168.1.21:7682
     probe: /token # ADR-026
     auth: true
     passkey_only: true
+    shell: true
     stream_timeout: 15m # ADR-027 #12

@@ -164,9 +164,21 @@
 - name: Reload Caddy now if needed, before the auth checks
   ansible.builtin.meta: flush_handlers
 
+# ADR-027 A11: 000 = Caddy closed the connection without an answer; vault's 200 proves that Caddy itself is up
+- name: Break-glass closes the shells and leaves Vaultwarden open  # noqa: command-instead-of-module
+  ansible.builtin.command: >-
+    curl -sS -o /dev/null -m 10 -w '%{http_code}'
+    --resolve {{ item }}.{{ proxy_domain }}:443:{{ ansible_host }}
+    https://{{ item }}.{{ proxy_domain }}/
+  loop: "{{ caddy_sites | selectattr('shell', 'defined') | map(attribute='name') | list + ['vault'] }}"
+  register: caddy_break_glass
+  changed_when: false
+  failed_when: caddy_break_glass.rc == 28 or caddy_break_glass.stdout != ('200' if item == 'vault' else '000')
+  when: not authelia_forward_auth | bool and not ansible_check_mode
+
 # A-28 proof on every real run: VM 120's OIDC clients (Immich, ezBookkeeping) still reach auth.*, the rest gets 403
 - name: Auth access check
-  when: not ansible_check_mode
+  when: authelia_forward_auth | bool and not ansible_check_mode
   vars:
     caddy_auth_url: https://auth.{{ proxy_domain }}
   block:

@@ -32,11 +32,11 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 
 | Variable | Read by | Meaning |
 |---|---|---|
-| `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | The sites that are on: `caddy_sites` without the `passkey_only` ones while `authelia_passkey_only` is `false` |
-| `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only` |
+| `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | The sites that are on: `caddy_sites` without the `passkey_only` ones while `authelia_passkey_only` is `false`, and without the `shell` ones while `authelia_forward_auth` is `false` |
+| `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only`, `shell` |
 | `authelia_passkey_only` | authelia, and all readers of `caddy_proxies` | `true` turns TOTP off for every site and `admin` on ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
 | `proxy_domain` | Same | `ixphat.xyz` |
-| `authelia_forward_auth` | caddy | `false` removes every Authelia check (break-glass) |
+| `authelia_forward_auth` | caddy, and all readers of `caddy_proxies` | `false` removes every Authelia check and the web shells `term` and `admin` (break-glass, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A11) |
 | `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |
 | `homelab_timezone` | base, immich | `Asia/Bangkok` |
 | `dns_servers` | host.yml | pve's resolvers, independent of the DNS guests |

@@ -54,13 +54,25 @@
         quiet: true
       loop: ['off', 'on']
 
-    - name: No admin.* in the Authelia break-glass, whatever the switch says
+    # ADR-027 A11: scripts/play passes -e values as text, so the test uses the string "false" too
+    - name: No shell in the Authelia break-glass, whatever the passkey switch says
       ansible.builtin.assert:
-        that: "'admin' not in caddy_proxies | map(attribute='name')"
+        that:
+          - authelia_forward_auth is string
+          - "['term', 'admin'] | intersect(names) == []"
+          - "['vault', 'home', 'adguard'] | difference(names) == []"
+          - caddyfile is not search('import authelia|192[.]168[.]1[.]21|@term|@admin')
+          - caddyfile is search('handle @home [{]\\n\\s*reverse_proxy ')
+          - caddy_sites | selectattr('backend', 'search', '^192[.]168[.]1[.]21:') | rejectattr('shell', 'defined') | list == []
         quiet: true
       vars:
-        authelia_passkey_only: true
+        authelia_passkey_only: "{{ item }}"
         authelia_forward_auth: "false"
+        names: "{{ caddy_proxies | map(attribute='name') | list }}"
+        caddyfile: >-
+          {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../caddy/templates/Caddyfile.j2',
+             template_vars=dict(caddy_auth_sources=['192.168.1.13'])) }}
+      loop: [true, false]
 
     - name: Caddy knows admin.* only with the switch on, behind Authelia, with the 15 min cap
       ansible.builtin.assert:
