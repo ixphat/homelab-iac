@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# ADR-027 A10: the owner's one command for a host run; the default is --check --diff. On CT 121: play, root-owned copy
+# ADR-027 A10 usage, in the clone: scripts/play <host|services|update|software-drift> <limit> [--apply] [--tags T] [--skip-tags T] [-e name=value] [-v]
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR "${!ANSIBLE_@}"
+stop() { echo "play: STOP, nothing was run or unlocked: $*" >&2; exit 2; }
+
+pb=${1-} limit=${2-} mode=check save=yes extra=()
+case $pb in host | services | update | software-drift) ;; *) stop "first give the playbook: host, services, update or software-drift" ;; esac
+case $limit in '' | -* | @*) stop "the limit is missing: play $pb <host or group>" ;; esac
+shift 2
+while (($#)); do
+  case $1 in
+    --apply) mode=apply ;;
+    --tags | --skip-tags)
+      [ -n "${2-}" ] || stop "$1 needs a value"
+      extra+=("$1=$2"); shift ;;
+    -e)
+      [[ ${2-} =~ ^[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*$ ]] || stop "-e takes one name=value without spaces, no JSON and no @file"
+      case $2 in
+        cm01_override=*) stop "no override here: the emergency path is in docs/runbooks/run-a-playbook.md" ;;
+        vault_*) stop "a secret never goes on a command line" ;;
+        *no_log* | *verbos*) save=no ;;
+      esac
+      extra+=(-e "$2"); shift ;;
+    --verbose) extra+=("$1"); save=no ;;
+    *) if [[ $1 =~ ^-v+$ ]]; then extra+=("$1"); save=no; else stop "argument $1 is not allowed"; fi ;;
+  esac
+  shift
+done
+
+clock() {
+  local now=$((10#$(TZ=Asia/Bangkok date +%H%M)))
+  if ((now >= 145 && now < 330 || now >= 415 && now < 450 || now >= 600 && now < 700)); then
+    stop "no new run at this hour (01:45-03:30, 04:15-04:50, 06:00-07:00 Bangkok)"
+  fi
+}
+clock
+command -v jq > /dev/null || stop "jq is not installed"
+cd "$(git rev-parse --show-toplevel)/ansible" || stop "run it inside the homelab-iac clone"
+
+umask 077
+state=$HOME/.local/state/homelab-runs
+mkdir -p "$state"
+last=$(cat "$state/accepted-sha" 2>/dev/null) || read -rp "First run here. SHA of the last commit you approved in chat: " last
+sha=$(git rev-parse HEAD)
+"$(command -v host-run-check || echo ../scripts/host-run-check.sh)" "$last" || stop "see the line above"
+same() {
+  local now
+  if ! now=$(git status --porcelain --untracked-files=all) || [ -n "$now" ] || [ "$(git rev-parse HEAD)" != "$sha" ]; then
+    stop "the clone changed after the check: start again"
+  fi
+}
+echo "Run: $pb.yml, limit $limit, mode $mode ${extra[*]}"
+read -rp "Accept every commit above and unlock rbw? [y/N] " answer
+[ "$answer" = y ] || stop "not accepted"
+clock
+same
+echo "$sha" > "$state/accepted-sha"
+
+# ADR-027 A10: only now, because ansible-inventory runs what the clone's ansible.cfg and inventory name; no vars plugins, so no vault password
+hosts=$(ANSIBLE_VARS_ENABLED='' ansible-inventory --list --limit "$limit" | jq -r '[.[].hosts? // empty | .[]] | unique | .[]') || stop "the limit cannot be resolved"
+[ -n "$hosts" ] || stop "no host matches the limit $limit"
+if [ "$(uname -n)" = terminal ] && grep -qx terminal <<<"$hosts"; then
+  stop "the limit includes CT 121: start that run from a PC (ADR-027 A7.6)"
+fi
+echo "Hosts: ${hosts//$'\n'/ }"
+same
+
+log=''
+if [ $save = yes ]; then
+  dir=$state mask=077
+  if [ -O /var/log/homelab-runs ]; then dir=/var/log/homelab-runs mask=027; fi # ADR-027 A10: on CT 121 group claude reads it
+  log=$dir/$(TZ=Asia/Bangkok date +%Y%m%dT%H%M%S)-$pb-$mode.log
+  (umask $mask; set -C; echo "play: start $(TZ=Asia/Bangkok date -Iseconds) playbook=$pb limit=$limit mode=$mode sha=$sha extra=${extra[*]}" > "$log") \
+    || stop "cannot create $log"
+  logs=("$dir"/*.log)
+  if ((${#logs[@]} > 20)); then rm -f -- "${logs[@]:0:${#logs[@]}-20}"; fi
+else
+  echo "play: this run is NOT saved, its output may hold secrets"
+fi
+
+finish() {
+  local rc=$?
+  trap '' INT TERM HUP
+  rbw lock || echo "play: RBW MAY STILL BE UNLOCKED, run: rbw lock" >&2
+  if [ -n "$log" ]; then echo "play: end $(TZ=Asia/Bangkok date -Iseconds) exit=$rc" >> "$log"; fi
+  echo "play: exit $rc${log:+, log: $log}"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+trap '' TSTP # ADR-027 A10: Ctrl-Z would leave the run suspended with rbw unlocked
+
+run=(ansible-playbook "$pb.yml" "--limit=$limit" --vault-password-file ../scripts/rbw-vault-pass --diff "${extra[@]}")
+case $pb in host | update) run+=(--become-password-file ../scripts/rbw-become-pass) ;; esac
+if [ $mode = check ]; then run+=(--check); fi
+if [ -n "$log" ]; then export ANSIBLE_LOG_PATH=$log; fi
+rbw unlock
+# shellcheck disable=SC2016
+ssh-agent bash -c '../scripts/rbw-ssh-add && exec "$@"' play "${run[@]}"

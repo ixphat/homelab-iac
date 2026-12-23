@@ -32,4 +32,5 @@ other=$(git rev-parse HEAD); git reset -q --hard origin/main
 expect stop 'not an ancestor' "SHA outside main" "$other"
 commit "$t/origin" three; expect stop "not GitHub's main" "clone behind" "$approved"
 echo "host-run-check test: fail=$fail"
+"$(dirname "$check")/test-play.sh" || fail=1 # ADR-027 A10: the same check, as scripts/play calls it
 exit "$fail"
