@@ -9,4 +9,4 @@ collections:
     version: "5.4.2"
   # alternatives, timezone, xml
   - name: community.general
-    version: "14.0.1"
+    version: "14.1.0"
