@@ -182,5 +182,5 @@ Supported: `unknown` unless the repo proves it.
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |
 | vitepress (npm, docs site; deps in pnpm-lock.yaml) | 1.6.4 | checksum | `package.json:13` | admin PCs, CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
-| Ansible collection community.docker | 5.4.1 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
+| Ansible collection community.docker | 5.4.2 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
 | Ansible collection community.general | 14.0.1 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |
