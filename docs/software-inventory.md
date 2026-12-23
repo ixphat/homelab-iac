@@ -172,7 +172,7 @@ Supported: `unknown` unless the repo proves it.
 | action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:278` | CI | unknown |
 | action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:279` | CI | unknown |
 | node | 22.24.0 | version | `.github/workflows/security.yml:281` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:295` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:299` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |

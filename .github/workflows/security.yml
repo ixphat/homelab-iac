@@ -292,6 +292,10 @@ jobs:
           persist-credentials: false
       - run: scripts/build-caddy.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash # -o pipefail: a hash mismatch fails the step through tee
+      - name: Caddy refuses other sites' requests (R-060)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ansible" && "$RUNNER_TEMP/ansible/bin/pip" install -q --require-hashes -r ansible/roles/terminal/files/ansible.txt
+          PATH="$RUNNER_TEMP/ansible/bin:$PATH" scripts/test-caddy-guard.sh build/caddy
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch' # B-103: 0.5 GB Actions storage quota
         with:
