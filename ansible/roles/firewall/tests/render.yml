@@ -161,6 +161,9 @@
           - conf.index('ip daddr @internal4 drop') < conf.index('meta skuid 10000 accept')
           - conf.index('ip6 daddr @internal6 drop') < conf.index('meta skuid 10000 accept')
           - conf.count('log prefix "nft-lan-drop "') == 2
+          # B-121: multicast is dropped before the logged rules, everything else internal still logs
+          - conf.index('ip daddr 224.0.0.0/4 drop') < conf.index('ip daddr @internal4 limit')
+          - conf.index('ip6 daddr ff00::/8 drop') < conf.index('ip6 daddr @internal6 limit')
           - "'100.64.0.0/10' in conf and '169.254.0.0/16' in conf and 'fc00::/7' in conf and '192.168.0.0/16' in conf"
           - "'224.0.0.0/4' in conf and '240.0.0.0/4' in conf and 'ff00::/8' in conf" # ADR-028 #9: multicast and broadcast stay on the VM too
           - conf.count('log prefix "nft-lan-drop " flags skuid') == 2

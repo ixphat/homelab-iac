@@ -8,7 +8,7 @@
     mode: "{{ item.mode }}"
   loop:
     - { path: "", owner: 0, mode: "0755" }
-    - { path: data, owner: "{{ hermes_uid }}", mode: "0750" }
+    - { path: data, owner: "{{ hermes_uid }}", mode: "0700" } # B-121: the mode Hermes sets at start
     - { path: logs, owner: "{{ hermes_uid }}", mode: "0750" }
     - { path: managed, owner: 0, mode: "0755" }
 
