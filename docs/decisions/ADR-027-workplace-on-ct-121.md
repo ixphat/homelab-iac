@@ -111,6 +111,17 @@ Trade-off: a bad release reaches CT 121 within about a day. For a faulty but hon
 
 A failed download of the package stops that whole unattended run, Debian's security updates included, until the next day; the verdict line then says FAILED and `SecurityUpdateFailed` fires. A repository that cannot be reached at the index refresh raises nothing, as for every other apt source. Rollback and the check of the guard: [runbook](../runbooks/claude-code-ct121.md). Built 2026-12-23 (E-221).
 
+**A10, one command for host runs, with a log `claude` can read** (owner's decisions in chat 2026-12-23, round part 82; not deployed yet):
+
+| # | Decision | Reason |
+|---|---|---|
+| A10.1 | Amends #6 and A7.5. The owner starts every host run with `scripts/play <playbook> <limit>`: a check run, or the real one with `--apply`. It refuses before rbw is unlocked, calls `host-run-check` with the last SHA accepted on that machine, asks for a yes, and locks rbw at every exit. It has no override; the long pattern stays in the [runbook](../runbooks/run-a-playbook.md#emergency-path-without-scriptsplay) for emergencies | Long commands typed by hand, and output pasted back, were the slowest and least safe part of a round |
+| A10.2 | On CT 121 the owner runs `/usr/local/bin/play`, a root-owned copy. `claude` never runs either one: deny rules and the guard hook | The copy in the clone arrives with the commits that are about to be checked, so a bad commit could change the check itself (R-064). For the same reason nothing from the clone runs before the owner's yes, not even its inventory. A5's limits stay |
+| A10.3 | Ansible writes the log itself (`ANSIBLE_LOG_PATH`), the last 20 runs. On CT 121 in `/var/log/homelab-runs`: owner `phat`, group `claude`, 2750, files 0640; `claude` is that group's only member and `/var/log` belongs to root, so `claude` can plant no file or link there. The admin ttyd's sandbox gets write access to this one folder. On a PC: `~/.local/state/homelab-runs`, 0700, files 0600 | The agent reads the diff itself, with the time of each task, and gets nothing else of `phat`'s |
+| A10.4 | A task that uses a vault value has `no_log: true`, or `diff: false` on a file task; `scripts/secret-output-check.py` checks it in the gate and CI. A new Proxmox token goes to a root-only file on pve, never to the output. Verbose runs are not saved | A saved log can be read by an agent that reaches the web (A8.1), so a secret in it counts as leaked |
+
+Limits: the check follows vault values. It does not see secrets a command makes or reads on a host, values passed on through a chain of `register` variables, host vars set in the inventory, `roles/*/vars`, `roles:` parameters, include loops, or a template of another role (reviewer checklist). A Docker Compose error can quote a broken line of an app's `.env` file; the values there are format-checked or quoted, so this is accepted. The logs hold internal names and addresses that `claude` could send out, most of which are in this public repo anyway. Log text can carry instructions, as web pages can: it is data (CLAUDE.md).
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).
