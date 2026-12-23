@@ -42,7 +42,7 @@ Supported: `unknown` unless the repo proves it.
 | ghcr.io/immich-app/immich-machine-learning | v3.4.3 @sha256:a8a8c9723357 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
 | docker.io/valkey/valkey | 9.1.4 @sha256:27dd9c06d1b2 | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |
 | ghcr.io/immich-app/postgres | 14-vectorchord0.4.3-pgvectors0.2.0 @sha256:bcf63357191b | digest | `ansible/roles/immich/defaults/main.yml:5` | docker | unknown |
-| docker.io/library/mariadb | 10.11.20 @sha256:aed943ea1f59 | digest | `ansible/roles/seafile/defaults/main.yml:3` | docker | unknown |
+| docker.io/library/mariadb | 10.11.20 @sha256:c337adf7a932 | digest | `ansible/roles/seafile/defaults/main.yml:3` | docker | unknown |
 | docker.io/library/redis | 8.12.2 @sha256:e490f9a6ba33 | digest | `ansible/roles/seafile/defaults/main.yml:4` | docker | unknown |
 | docker.io/seafileltd/seafile-mc | 13.0.32 @sha256:8d9c9a2c74ba | digest | `ansible/roles/seafile/defaults/main.yml:2` | docker | unknown |
 | docker.io/syncthing/syncthing | 2.2.0 @sha256:49a99e4b6c13 | digest | `ansible/roles/syncthing/defaults/main.yml:2` | docker | unknown |
