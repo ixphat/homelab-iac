@@ -111,7 +111,7 @@ Trade-off: a bad release reaches CT 121 within about a day. For a faulty but hon
 
 A failed download of the package stops that whole unattended run, Debian's security updates included, until the next day; the verdict line then says FAILED and `SecurityUpdateFailed` fires. A repository that cannot be reached at the index refresh raises nothing, as for every other apt source. Rollback and the check of the guard: [runbook](../runbooks/claude-code-ct121.md). Built 2026-12-23 (E-221).
 
-**A10, one command for host runs, with a log `claude` can read** (owner's decisions in chat 2026-12-23, round part 82; not deployed yet):
+**A10, one command for host runs, with a log `claude` can read** (owner's decisions in chat 2026-12-23, round part 82; deployed 2026-12-23, E-222):
 
 | # | Decision | Reason |
 |---|---|---|
