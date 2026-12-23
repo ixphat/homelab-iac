@@ -1,6 +1,6 @@
-# Claude Code on CT 121: roll back a release, check the guard
+# Claude Code on CT 121: roll back a release, check the guard, undo a workflow change
 
-Claude Code on CT 121 updates itself daily from Anthropic's signed apt repository ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9). `/var/log/apt/history.log` there is the version record. Use this page only when a release causes a major problem.
+Claude Code on CT 121 updates itself daily from Anthropic's signed apt repository ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9). `/var/log/apt/history.log` there is the version record. Use this page when a release causes a major problem, or when a workflow changed without your OK.
 
 **Status: install of an older version, hold and unhold tested in a Debian 13 container 2026-12-22, not yet on CT 121. Steps 1 and 3 of the guard check passed on CT 121 2026-12-23 (E-221).**
 
@@ -27,3 +27,15 @@ cd ~/claude-memory && for m in default auto; do for c in "git push --dry-run" "g
 ```
 
 If one of these fails, use no Claude session on CT 121 until the older version is back and held.
+
+## A workflow changed without your OK
+
+`claude`'s token may change files under `.github/` ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A12, R-064). Not tested yet.
+
+If you can't explain the change, work only from a PC and start with ["CT 121 compromised"](../incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc), then come back here for steps 2 to 5.
+
+1. Stop the token: in [GitHub's token settings](https://github.com/settings/personal-access-tokens), open `terminal-claude` and revoke it. If it was only a mistake, set Workflows to "No access" instead, and check that the token still covers only `homelab-iac` and `claude-memory`.
+2. In the Actions tab of [homelab-iac](https://github.com/ixphat/homelab-iac/actions) and [claude-memory](https://github.com/ixphat/claude-memory/actions), cancel every run that is still going: a job's own token works until the job ends.
+3. Revert the workflow commit from a PC, or, after a plain mistake, as `phat` with `git-push-main`. Start no host run before that.
+4. Replace the secrets a workflow could read. There is one, `DISCORD_WEBHOOK_CI`: delete that webhook in Discord, make a new one in the same channel, paste its URL into the [Actions secret](https://github.com/ixphat/homelab-iac/settings/secrets/actions) of the same name.
+5. Read the Actions runs of both repos since the last commit you approved, and look for branches, releases, commits on `main` and green checks that you cannot explain.

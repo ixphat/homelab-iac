@@ -129,6 +129,16 @@ Limits: the check follows vault values. It does not see secrets a command makes 
 | A11.1 | Amends A7.3. The Authelia break-glass drops both web terminals, `term` and `admin` (`shell: true` in `caddy_sites`). The run then checks that both are refused and that Vaultwarden still answers, instead of the login check that can't pass without Authelia | `term` stayed up without a login and depended on a manual step. A bypass that opens a shell is a failure, not a trade-off, and a run that ends red when it worked hides a real problem |
 | A11.2 | Amends A7.3. When all passkeys are lost, TOTP stays off: the password plus a one-time code, read as root on CT 118, registers a new passkey | Authelia asks only for the password and the code before it registers a passkey ([elevated session](https://www.authelia.com/configuration/identity-validation/elevated-session/), read 2026-12-23). Turning TOTP on would weaken every site for nothing |
 
+**A12, `claude` may change workflow files** (owner's decision in chat 2026-12-23, round part 84):
+
+| # | Decision | Reason |
+|---|---|---|
+| A12.1 | Amends #5 and the reason in A7.4. `claude`'s token (`terminal-claude`) also gets Workflows read/write; its expiry stays 2027-03-22. The right counts for both repos on the token, `claude-memory` too, because GitHub sets permissions per token, not per repo | Without it, every version bump in a workflow needed the owner to edit or push it. The gain in safety was small: `claude` could already push to `main` and change the scripts that CI runs |
+| A12.2 | A change under `.github/` is its own commit, and the owner sees its full diff before the push. A version bump keeps its hashes and regenerated files in that same commit (ADR-024). The guard hook's push question names the changed files | The owner's OK is the control, so the question must say what is at stake |
+| A12.3 | No secret that reaches a host, Tailscale, a backup or a cloud account goes into this repo's Actions secrets. Today there is one, `DISCORD_WEBHOOK_CI` | A changed workflow can read every secret of the repo, from any branch, before anyone reviews it |
+
+What the right adds: a workflow can read the repo's Actions secrets, and can ask for a write `GITHUB_TOKEN` that works for this repo until the job ends, at most 6 hours ([GitHub docs](https://docs.github.com/en/actions/concepts/security/github_token), read 2026-12-23). With that token it could push to `main`, set false green checks and delete run logs. It can also switch the CI checks off. Not chosen: a GitHub App with a pull request for every change, which would separate author and approver but is too much for one person (B-113 stays closed). The way back is in the [runbook](../runbooks/claude-code-ct121.md#a-workflow-changed-without-your-ok).
+
 Since E-219 the repo is public and has a ruleset against force pushes and deletion, so the "no branch protection or rulesets" text in *Context* and #4 describes 2026-12-19, not today.
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).

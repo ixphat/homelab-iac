@@ -808,6 +808,7 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-22** (E-219): the ruleset `main` blocks force pushes and deletion for every token on this repo, so that part of *Weakness* is closed here. An ordinary push still reaches `main`, and the ruleset cannot tell the agent from the owner (B-113). `claude-memory` stays private and without a ruleset. Residual stays 10
 - **Proposed update 2026-12-22** (ADR-027 A7.9): B-113 is decided, no second GitHub identity, so no planned fix lowers this score and the owner signs it at 10 on the reasons above. The repo is public, so a pushed mistake is visible to everyone at once and cannot be taken back; GitHub's push protection and the local pre-push gate (gitleaks, vault check) lower the chance that it holds a secret. `phat`'s own PAT can also write workflows, is read from rbw for one push at a time and is out of `claude`'s reach (A7.4)
 - **Proposed update 2026-12-22, web access** (ADR-027 A8.1): web pages become a direct way to inject instructions into the agent that can push to `main`. The score already assumes a prompt-injected agent (L2), so 10 stays proposed, and it rests even more on the owner's commit check before every host run
+- **Update 2026-12-23, workflow files** (ADR-027 A12): `claude`'s token may now also change files under `.github/`, so "no Workflows permission" in *Controls* no longer holds. New with it: a pushed workflow, on any branch and before review, can read the repo's Actions secrets and get a write token for this repo until its job ends (at most 6 hours), which could push to `main`, set false green checks or delete run logs. Accepted because the token could already push to `main` and change the scripts CI runs. Limits: the only Actions secret posts to one Discord channel (names checked by the owner 2026-12-23), and none that reaches a host or a cloud account may be added; CI has no way into the lab; `claude-memory` gets the same right, but has no workflow and no Actions secret (checked 2026-12-23); the ruleset still blocks force pushes and deletion of `main`; the push question names changes under `.github/`, they are their own commit, and the owner sees the full diff; the owner's commit check before every host run stays. The score stays L2 × I5 = 10: the impact was already code run as root on every host. Way back: [runbook](runbooks/claude-code-ct121.md#a-workflow-changed-without-your-ok)
 
 ### R-065
 **CT 121 per-user egress drifts (CIS 4.4, 12.2; ADR-027)**
@@ -1086,5 +1087,11 @@ Signed: Phat (owner), 2026-12-22
 ### Addendum 2026-12-23 (Hermes image exception, R-074)
 
 R-074 (Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image, residual L1 × I4 = 4) was added from the Renovate round of 2026-12-23. I know that the CA keys behind CVE-2026-115557 are public, and that the protection is Hermes's two main CA lists, which no longer trust the roots behind them; the lists inside its AWS and Google libraries still do, so I add neither provider. I have reviewed the risk with its controls and gap, keep Hermes running, and accept its residual risk until the first Hermes release with Python 3.14.10 or newer, or 2027-01-31 if that comes first. I revoke its three tokens if it ever behaves strangely.
+
+Signed: Phat (owner), 2026-12-23
+
+### Addendum 2026-12-23 (workflow files, R-064)
+
+I gave `claude`'s GitHub token the right to change workflow files ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A12). I have reviewed the update of 2026-12-23 in R-064: a changed workflow can read this repo's Actions secrets and act on this repo before I review it. I accept this because the token could already push to `main` and change what CI runs, and because no secret there reaches a host or a cloud account. R-064 stays L2 × I5 = 10, with no planned fix, until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-23
