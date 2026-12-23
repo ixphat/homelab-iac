@@ -12,30 +12,29 @@
   register: gatus_installed
 
 # ADR-027 A13: a clone without build/gatus (CT 121) can run this role while the host has the pinned binary
-- name: Install the pinned Gatus
+- name: Hash of the locally built Gatus
+  ansible.builtin.stat:
+    path: "{{ gatus_build }}"
+    checksum_algorithm: sha256
+  delegate_to: localhost
+  become: false
+  register: gatus_local
+
+- name: Refuse any Gatus but the pinned build
+  ansible.builtin.assert:
+    that:
+      - gatus_local.stat.exists
+      - gatus_local.stat.checksum == gatus_sha256
+    fail_msg: >-
+      This run installs a new Gatus, and build/gatus is missing or is not the pinned build.
+      Start it from an admin PC, not CT 121: run scripts/build-gatus.sh, then check gatus_sha256
+    quiet: true
   when: gatus_installed.stat.checksum | default('') != gatus_sha256
-  block:
-    - name: Hash of the locally built Gatus
-      ansible.builtin.stat:
-        path: "{{ gatus_build }}"
-        checksum_algorithm: sha256
-      delegate_to: localhost
-      become: false
-      register: gatus_local
 
-    - name: Refuse any Gatus but the pinned build
-      ansible.builtin.assert:
-        that:
-          - gatus_local.stat.exists
-          - gatus_local.stat.checksum == gatus_sha256
-        fail_msg: >-
-          This run installs a new Gatus, and build/gatus is missing or is not the pinned build.
-          Start it from an admin PC, not CT 121: run scripts/build-gatus.sh, then check gatus_sha256
-        quiet: true
-
-    - name: Pinned Gatus binary
-      ansible.builtin.copy:
-        src: "{{ gatus_build }}"
-        dest: "{{ gatus_binary }}"
-        mode: "0755"
-      notify: Restart gatus
+- name: Pinned Gatus binary
+  ansible.builtin.copy:
+    src: "{{ gatus_build }}"
+    dest: "{{ gatus_binary }}"
+    mode: "0755"
+  when: gatus_installed.stat.checksum | default('') != gatus_sha256
+  notify: Restart gatus
