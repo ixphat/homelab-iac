@@ -634,7 +634,7 @@
       "id": 19,
       "type": "stat",
       "title": "HermesUnauthorizedUser now",
-      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no stranger wrote to the Hermes bot in the last 5 min; a Discord user ID = refused, an alert is going to Discord (ADR-028).",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = the Hermes bot refused no slash command in the last 5 min (a stranger's plain message is refused without a log line); a Discord user ID = refused, an alert is going to Discord (ADR-028, B-114).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -651,7 +651,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized user\" | regexp `Unauthorized user(?: \\(ignored\\))?: (?:.*?unrecognized \\S+ user (?:.*\\()?)?(?P<user>[0-9]{17,20})(?:\\)?\\. If| on )` | user != \"\" [5m])) > 0\n",
+          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized slash attempt\" | regexp `Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ` | user != \"\" [5m])) > 0\n",
           "legendFormat": "{{user}}",
           "queryType": "instant",
           "refId": "A"

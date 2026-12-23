@@ -91,15 +91,15 @@ groups:
           action: "journalctl -t sudo there; not you? incident-response.md"
           link: "https://grafana.ixphat.xyz"
 
-      - alert: HermesUnauthorizedUser # ADR-028 #17: someone other than the owner wrote to the bot
+      - alert: HermesUnauthorizedUser # ADR-028 #17, B-114: a refused slash command; also the owner's own in another channel
         expr: |
-          sum by (user) (count_over_time({host="hermes"} |= "Unauthorized user" | regexp `{{ re.hermes_unauth }}` | user != "" [5m])) > 0
+          sum by (user) (count_over_time({host="hermes"} |= "Unauthorized slash attempt" | regexp `{{ re.hermes_unauth }}` | user != "" [5m])) > 0
         labels:
           host: hermes
         annotations:
-          title: "Stranger wrote to the Hermes bot"
+          title: "Hermes bot refused a slash command"
           summary: "Discord user {% raw %}{{ $labels.user }}{% endraw %} was refused by the bot"
-          action: "not you? check the bot's private server, its members and invites; rollback in ADR-028"
+          action: "your own ID = wrong channel; not you? check the bot's private server, its members and invites; rollback in ADR-028"
           link: "https://grafana.ixphat.xyz"
 
       - alert: HermesLanDrop # ADR-028 #17: VM 122 tried to reach the LAN, tailnet or another internal range

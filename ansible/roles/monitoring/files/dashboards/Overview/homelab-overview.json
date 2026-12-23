@@ -232,7 +232,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized user\" | regexp `Unauthorized user(?: \\(ignored\\))?: (?:.*?unrecognized \\S+ user (?:.*\\()?)?(?P<user>[0-9]{17,20})(?:\\)?\\. If| on )` | user != \"\" [5m])) > 0\n",
+          "expr": "sum by (user) (count_over_time({host=\"hermes\"} |= \"Unauthorized slash attempt\" | regexp `Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ` | user != \"\" [5m])) > 0\n",
           "legendFormat": "HermesUnauthorizedUser",
           "queryType": "instant",
           "refId": "I"

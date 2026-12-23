@@ -30,6 +30,5 @@ monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   tailnet: '100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\..*|fd7a:115c:a1e0:.*' # 100.64.0.0/10 + Tailscale IPv6
   sudo_user: '^\s*(?P<sudo_user>\S+) : '
   sudo_fail: 'incorrect password|NOT in sudoers|authentication failure'
-  # ADR-028: Discord user ID, both v1.0.7 line forms
-  hermes_unauth: 'Unauthorized user(?: \(ignored\))?: (?:.*?unrecognized \S+ user (?:.*\()?)?(?P<user>[0-9]{17,20})(?:\)?\. If| on )'
+  hermes_unauth: 'Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ' # B-114: v1.0.7 logs a refused slash command, never a plain message
   nft_dst: ' DST=(?P<dst>\S+) '
