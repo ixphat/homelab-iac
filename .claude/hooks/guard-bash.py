@@ -9,6 +9,7 @@ base64, variable indirection, git aliases) is an accepted limit; the barrier is 
 import json
 import os
 import re
+import subprocess
 import sys
 
 BLOCKED = {"ssh", "scp", "sftp", "ssh-agent", "ssh-add", "sudo", "su", "doas", "run0", "pkexec",
@@ -204,10 +205,23 @@ def git_sub(words):
     return words[i] if i < len(words) else ""
 
 
-def check(cmd):
+def workflow_note(folder):
+    """R-064: names the .github/ files that differ from origin/main, committed or not (commit && push is one command)"""
+    def git(*args):
+        return subprocess.run(["git", *args, "--", ":/.github"], cwd=folder, capture_output=True, text=True, timeout=3, check=True).stdout
+    try:
+        out = git("log", "-m", "--format=", "--name-only", "HEAD", "--branches", "--not", "refs/remotes/origin/main") + git("status", "--porcelain")
+    except Exception:
+        return ". COULD NOT CHECK for changes under .github/"
+    files = sorted({line.split()[-1] for line in out.splitlines() if line.strip()})
+    return f". WARNING, CHANGES UNDER .github/: {', '.join(files)}" if files else ""
+
+
+def check(cmd, cwd=None):
     if SECRET_PATH.search(cmd):
         deny("reading ~/.ssh, gh config, rbw files or *.tfvars is not allowed")
-    segs, ask = [], set()
+    segs, ask, note = [], set(), ""
+    cwd = cwd or os.getcwd()
     parse(cmd, 0, segs)
     for words in segs:
         prog, words = program(words)
@@ -216,6 +230,8 @@ def check(cmd):
         if SHELL_TEXT.search(prog) or (words and SHELL_TEXT.search(words[0])):  # bash -c '...', eval "..."
             parse(words[0], 0, segs)
             continue
+        if prog in ("cd", "pushd"):
+            cwd = os.path.join(cwd, os.path.expanduser((words[1:] or ["~"])[0]))
         if prog == "find":
             segs += [words[i + 1:] for i, w in enumerate(words) if w in FIND_EXEC]
         # bare `ansible` touches no host (keeps `command -v ansible` working)
@@ -240,6 +256,13 @@ def check(cmd):
                 deny("git credential prints the gh token; owner-only")
             if sub == "push":
                 ask.add("git push")
+                folder = cwd
+                for a, b in zip(words, words[1:words.index("push") + 1]):
+                    if a == "-C":
+                        folder = os.path.join(folder, os.path.expanduser(b))
+                    elif a.startswith(("--git-dir", "--work-tree")):
+                        folder = "/nonexistent"
+                note += workflow_note(folder)
         # R-028, E-170: every form asks, not only the settings.json prefix
         if prog == "gh" and (words[1:2] in (["api"], ["release"]) or words[1:3] in (["pr", "merge"], ["repo", "edit"])):
             ask.add(" ".join(words[:3] if words[1] in ("pr", "repo") else words[:2]))
@@ -259,7 +282,7 @@ def check(cmd):
             deny("ansible-playbook only with --check --diff; the owner runs the real playbook")
     if ask:  # A-03, R-028: every git push and gh api/release/pr merge/repo edit form
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
-                                                 "permissionDecisionReason": f"guard-bash (R-028): {', '.join(sorted(ask))} needs the owner's OK"}}))
+                                                 "permissionDecisionReason": f"guard-bash (R-028): {', '.join(sorted(ask))} needs the owner's OK{note}"}}))
 
 
 if __name__ == "__main__":
@@ -269,4 +292,4 @@ if __name__ == "__main__":
         command = tool_input.get("command", "") if data.get("tool_name") == "Monitor" else tool_input["command"]  # A-05: ws needs none
     except Exception:
         deny("unreadable hook input (fail closed)")
-    check(command)
+    check(command, data.get("cwd"))
