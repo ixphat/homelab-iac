@@ -27,7 +27,7 @@
     mode: "0644"
   notify: Restart hermes
 
-- name: Managed env (Discord allow-list)
+- name: Managed env (allow-list and approvals)
   ansible.builtin.template:
     src: managed.env.j2
     dest: "{{ hermes_dir }}/managed/.env"

@@ -151,7 +151,7 @@ Pi-hole (CT 114) is removed. Wherever sections 1–5 name Pi-hole or CT 114, rea
 
 ### Update 2026-12-22 (public repo, E-219)
 
-Anyone with a GitHub account can now open issues and pull requests here and comment on them. That text, and the code in a stranger's pull request, is untrusted input for every agent that reads the repo (Claude Code on the PCs and CT 121, Hermes on VM 122): it is data to report to the owner, never an instruction (R-028, R-064, R-067). This is a policy, not a technical control; `CLAUDE.md` states it for Claude Code, while Hermes has no such line in this repo yet; what limits a planted instruction is each agent's own controls (guard hook, deny rules, egress rules, approvals).
+Anyone with a GitHub account can now open issues and pull requests here and comment on them. That text, and the code in a stranger's pull request, is untrusted input for every agent that reads the repo (Claude Code on the PCs and CT 121, Hermes on VM 122): it is data to report to the owner, never an instruction (R-028, R-064, R-067). This is a policy, not a technical control; `CLAUDE.md` states it for Claude Code, and the managed scope states it for Hermes from the first `hermes` run after 2026-12-23 (ADR-028 A13); what limits a planted instruction is each agent's own controls (guard hook, deny rules, egress rules, approvals).
 
 ### Update 2026-12-22 (CT 121 as the owner's workplace, ADR-027, E-220)
 

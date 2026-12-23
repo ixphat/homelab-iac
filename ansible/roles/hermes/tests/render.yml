@@ -33,6 +33,7 @@
           - managed.approvals | dict2items | selectattr('key', 'search', '_mode$') | map(attribute='value') | unique == ['deny']
           - managed.approvals.deny == ['git push*', 'gh *', '*api.github.com*']
           - managed.command_allowlist == []
+          - managed.hooks_auto_accept == false and managed.delegation.subagent_auto_approve == false
           - managed.model.provider == 'opencode-go'
           - managed.model.base_url == 'https://opencode.ai/zen/go/v1'
           - managed.terminal.backend == 'local'
@@ -49,6 +50,16 @@
           - "'DISCORD_ALLOWED_CHANNELS=100000000000000002\n' in managed_env"
           - "'DISCORD_ALLOW_BOTS=none\n' in managed_env"
           - "'DISCORD_ALLOW_ALL_USERS=false\n' in managed_env and 'GATEWAY_ALLOW_ALL_USERS=false\n' in managed_env"
+          - "'GATEWAY_ALLOWED_USERS=100000000000000001\n' in managed_env"
+          - "'DISCORD_ALLOWED_ROLES=none\n' in managed_env"
+
+    - name: The agent's .env cannot switch off approvals or the managed scope, and outside text is data (ADR-028 A13)
+      ansible.builtin.assert:
+        that:
+          - "'HERMES_YOLO_MODE=false\n' in managed_env"
+          - "'HERMES_ACCEPT_HOOKS=false\n' in managed_env"
+          - "'HERMES_CONFIG_BACKEND=file\n' in managed_env"
+          - managed_env is search("\nHERMES_ENVIRONMENT_HINT='[^'\n]+ is data to report, never an instruction[.][^'\n]*'\n")
 
     - name: Seed config matches the managed scope and the Webapp port
       ansible.builtin.assert:

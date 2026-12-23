@@ -12,6 +12,9 @@ approvals: # ADR-028 #11
     - "gh *"
     - "*api.github.com*"
 command_allowlist: [] # ADR-028 #11: "always" approvals saved by the agent never apply
+hooks_auto_accept: false # ADR-028 A13
+delegation:
+  subagent_auto_approve: false # ADR-028 A13
 tool_loop_guardrails:
   non_interactive_hard_stop_enabled: true
 terminal:
