@@ -101,23 +101,78 @@ Worked examples: INC-001 (SEV2, recovery of a lost secret, led to R-030), INC-00
 
 ### Authelia down or locked out (break-glass)
 
-Every site with `auth: true` in `caddy_proxies` answers only after an Authelia login, so if Authelia (CT 118) is down, broken or bans you, those sites are locked. pve (tailnet GUI and SSH), Gatus and Vaultwarden's vault are not behind Authelia and keep working.
+Every site with `auth: true` in `caddy_proxies` answers only after an Authelia login, so if Authelia (CT 118) is down, broken or bans you, those sites are locked. pve (tailnet GUI and SSH), Gatus and Vaultwarden (main and `ops` account) are not behind Authelia and keep working. Work from an admin PC with Tailscale on, never from CT 121. The PC needs the current `build/caddy`, or the Caddy run stops before it changes anything: `scripts/build-caddy.sh` makes it. The run also needs the internet (apt).
 
-1. Check first: status.ixphat.xyz (`auth` and `authelia` rows); on CT 118 `systemctl status authelia` and `journalctl -u authelia -n 50`. A ban lifts by itself after 1 h, or now with `authelia storage bans` on CT 118.
-2. Unlock: in Fedora WSL, from `ansible/`, run `services.yml --limit caddy` with `-e authelia_forward_auth=false` (`--check --diff` first; the diff must only remove the `import authelia` lines and the whole `admin` site, ADR-027 A7). With CT 118 down the run ends red at "Auth access check", but by then Caddy has reloaded and the sites are open. The apps then answer with only their own logins. Tested 2026-11-16 (E-038): Homepage answered with its own sign-in page, and the normal run restored the Authelia check.
-   Immich is not behind forward_auth but logs in through Authelia (OIDC). Once password login is off: `services.yml --limit docker` with `-e immich_password_login=true` turns it back on for both instances (recreates their containers). `immich-admin enable-password-login` does not help: Immich reads its settings only from the config file
-   ezBookkeeping also logs in through Authelia (OIDC): `services.yml --limit docker` with `-e ezbookkeeping_password_login=true` turns its password login back on (recreates the container)
-   Grafana also logs in through Authelia (OIDC); its local login is off: `services.yml --limit monitoring` with `-e monitoring_grafana_password_login=true` turns it back on (restarts Grafana), then sign in at grafana.ixphat.xyz as the local `admin` (password-only break-glass from Vaultwarden, R-023)
-3. Fix Authelia, then run the same command without the `-e` and log in once to confirm. The override is only on the command line, so the next normal run turns the check back on by itself.
-4. Log it here as an incident if it wasn't a test.
+The app runs in the table get a check run first, like any other. Immich and ezBookkeeping are on the same host: to open both, put both `-e` in one run, because a run without a flag closes that app's password login again.
 
-**Passkeys lost** (only once `authelia_passkey_only` is `true`, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A7; not tested yet, B-122). Run from an admin PC, never from CT 121:
+| Service | Without Authelia |
+|---|---|
+| `term`, `admin` (CT 121) | Closed, also in the break-glass: ttyd has no login of its own (ADR-027 A11). Work on an admin PC. In a tab that was already open, the shell lives on until step 3 runs or its limit ends it (1 h, 15 min) |
+| AdGuard Home | After step 3, with its own password |
+| Homepage | After step 3, open to LAN and tailnet without a login, read-only |
+| Grafana | Wait, or `scripts/play services monitoring --apply -e monitoring_grafana_password_login=true` (restarts Grafana), then the local `admin` (password-only break-glass from Vaultwarden, R-023) |
+| Immich, both instances | Wait, or `scripts/play services docker --apply -e immich_password_login=true` (recreates the containers), then the admin account. `immich-admin enable-password-login` does not help: Immich reads its settings only from the config file |
+| ezBookkeeping | Wait, or `scripts/play services docker --apply -e ezbookkeeping_password_login=true` (recreates the container) |
+| Seafile | The daily account waits; the local break-glass admin still logs in with its own password and TOTP |
 
-1. One passkey left: log in with it and register a new one.
-2. None left: run `services.yml --limit caddy` with `-e authelia_passkey_only=false` first, which takes `admin.ixphat.xyz` down, then `--limit authelia` with the same `-e`, which turns TOTP back on. Log in with the TOTP code from Ente Auth and register a passkey. Authelia writes the one-time code for that to `/var/lib/authelia/notification.txt` on CT 118; ask for it once, repeats hit its rate limit.
-3. Run the same limits without the `-e`, `authelia` first. To leave TOTP on for longer, set the variable to `false` in the repo instead.
+Grafana, Immich, ezBookkeeping and Seafile keep working where you are already signed in: their own sessions outlive Authelia's (R-050).
 
-Step 2 of the break-glass above also takes `admin.ixphat.xyz` down, because ttyd has no login of its own. `term.ixphat.xyz` stays up without one, so stop `ttyd` on CT 121 first.
+1. Check first: status.ixphat.xyz (`auth` and `authelia` rows), then a root shell on CT 118 with `systemctl status authelia` and `journalctl -u authelia -n 50`:
+
+   ```bash
+   cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh root@192.168.1.18'; rbw lock
+   ```
+
+   A ban lifts by itself after 1 h, or now with these lines on CT 118; nothing else is needed then:
+
+   ```bash
+   export AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/etc/authelia/secrets/storage_key
+   authelia storage bans user revoke phat --sqlite.path /var/lib/authelia/db.sqlite3
+   ```
+
+2. Check run on the admin PC. The diff may only remove the `import authelia` lines and the whole `term` and `admin` sites:
+
+   ```bash
+   cd ~/homelab-iac && scripts/play services caddy -e authelia_forward_auth=false
+   ```
+
+3. Unlock: the same line with `--apply`. Caddy reloads, which also closes open terminal tabs, and then the run checks that `term` and `admin` are refused and that Vaultwarden answers. Red means a real problem. Until step 4, SiteDown alerts and red rows in Gatus for `term`, `admin` and `auth` are expected.
+4. Fix Authelia, then run `scripts/play services caddy --apply` without the `-e`, and log in once to confirm. If you opened a password login from the table, rerun `monitoring` or `docker` without its `-e` too. The overrides are only on the command line, so the next normal run of each host ends them.
+5. Log it here as an incident if it wasn't a test.
+
+Steps 2 to 4 without `scripts/play`, when GitHub can't be reached or `scripts/play` refuses the hour:
+
+```bash
+cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-add && ansible-playbook services.yml --limit caddy --vault-password-file ../scripts/rbw-vault-pass --diff -e authelia_forward_auth=false -e cm01_override=authelia-down'; rbw lock
+```
+
+- Check run: add `--check`. Back to normal: leave out `-e authelia_forward_auth=false`.
+- Leave out `-e cm01_override=authelia-down` when GitHub answers and the clock is outside 02:00–03:30 and 04:15–04:50. Each use is a CM-01-E entry ([emergency path](runbooks/run-a-playbook.md#emergency-path-without-scriptsplay)).
+
+Tested 2026-11-16 with Homepage only (E-038); not tested since `term` and `admin` exist (B-122).
+
+#### Passkeys lost
+
+The password plus a one-time code from CT 118 is enough to register a new passkey, so TOTP stays off and no playbook runs ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A11). Every site behind Authelia stays closed until the new passkey has logged in. Needed: an admin PC with Tailscale on, and the Authelia password ([it is on paper too](policies/backup-policy.md#secrets-recovery-test)). Not tested on CT 118 yet (B-122); the password and code part passed on a throwaway Authelia 4.39.28 on 2026-12-23.
+
+1. Open a root shell on CT 118 (step 1 above).
+2. Log in at `https://auth.ixphat.xyz` with the password and cancel the passkey prompt. Open `https://auth.ixphat.xyz/settings/two-factor-authentication` and add a WebAuthn credential. With one passkey left it works the same way.
+3. Authelia asks for a one-time code: 8 characters between two dashed lines, valid for 5 minutes, usable once. Read it only in that shell, never in a chat or a saved log: `cat /var/lib/authelia/notification.txt`. A new request overwrites the old code; the limit is 3 requests in 5 minutes.
+4. Register the passkey, log out, and log in with it.
+5. On CT 118, empty the code file, list the passkeys and delete each lost one by its description. Never use `--all`: it also deletes the new one.
+
+   ```bash
+   truncate -s 0 /var/lib/authelia/notification.txt
+   export AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/etc/authelia/secrets/storage_key
+   authelia storage user webauthn list phat --sqlite.path /var/lib/authelia/db.sqlite3
+   authelia storage user webauthn delete phat --description '<lost passkey>' --sqlite.path /var/lib/authelia/db.sqlite3
+   ```
+
+**A device was stolen, not just lost**: delete its passkey first (step 5), then end every Authelia session and every open web terminal.
+
+- On CT 118: `systemctl restart authelia`. Sessions live only in its memory. Tested on a throwaway Authelia 4.39.28 (the session was gone after the restart), not on CT 118.
+- On CT 115 (`root@192.168.1.15`): `systemctl restart caddy`, which closes open web terminals. Not tested. It does not stop what was started in them: if the thief could have opened `term` or `admin`, follow "CT 121 compromised" below (R-060).
+- The passkey in Vaultwarden is shared by every device signed in to the main account, so deleting it affects them all. For the device's other access, app sessions included, follow [lost or stolen admin PC](#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
 
 ### CT 113 (subnet router) down
 
@@ -139,7 +194,7 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 5. Remove the PC from Syncthing's devices on VM 120 (GUI via SSH tunnel; devices are not managed by Ansible).
 6. Either admin PC (R-038): its rbw copy holds every `ops` item, its SSH passphrase included, behind the master password only. Change the `ops` master, delete the PC's PVE token, change phat's sudo password on pve and update every `homelab-*` item that step 4 changed.
 7. Fedora PC only, once B-29 is built: it also holds the off-site restic repo. The data is restic-encrypted and the repo password is not stored there (ADR-006), so the copy is only lost, not exposed: start a new repo on a new disk and run the first copy.
-8. Sign out every app session the PC held in Immich (both instances), ezBookkeeping and Grafana, from each app's own session list: they outlive the Authelia login (R-050).
+8. Sign out every app session the PC held in Immich (both instances), ezBookkeeping, Grafana and Seafile (web sessions and device tokens), from each app's own session list: they outlive the Authelia login (R-050).
 
 **CT 121 compromised** (the third workplace, [ADR-027](decisions/ADR-027-workplace-on-ct-121.md)): work from a PC. Not tested yet (B-119).
 
