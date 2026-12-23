@@ -13,7 +13,6 @@ None.
 | Date | Item | Status | Source |
 |---|---|---|---|
 | due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| next by 2026-12-27 | USB offline copy refresh (monthly, ADR-013) | Due | [policies/backup-policy.md](policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013) |
 
 ## Later
 
@@ -34,6 +33,7 @@ None.
 | first by 2027-02-15 | Off-site copy to Backblaze B2 (ADR-012) | Not yet run | [policies/backup-policy.md](policies/backup-policy.md#off-site-copy-to-backblaze-b2-adr-012) |
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md](incidents/INC-001-vault-password-loss.md#corrective-actions) |
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md](incident-response.md#yearly-tabletop-exercise) |
+| next by 2027-01-27 | USB offline copy refresh (monthly, ADR-013) | Due | [policies/backup-policy.md](policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013) |
 | review 2027-02-15 | R-048: journald rate limit can drop container log bursts on VM 120 | Accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-048) |
 | review 2027-02-15 | R-050: App sessions outlive the Authelia account (ezBookkeeping, Immich) | Accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-050) |
 | review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-051) |
