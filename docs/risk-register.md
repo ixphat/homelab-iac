@@ -194,6 +194,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Proposed rating 2026-11-27** (advisor; owner sign-off required): impact 5 → 3, residual **L1 × I3 = 3**. Everything that can't be rebuilt has an off-site copy with a proven restore (B2, E-142), plus an offline copy from ADR-013. Fire or theft at home would still lose every vzdump: guests are rebuilt from git (OpenTofu + Ansible), Authelia 2FA re-enrolled, monitoring history and Immich family's albums and faces lost (its photos have the offline hard copy). Days of rebuild work, no lost photos, passwords or finances. Summary table changes only after the owner signs
 
 - **Update 2026-11-27** (audit part 12, F-04, E-144): title shortened from "No off-site copy of the vzdumps (camellia and app backups: Fedora PC only)": camellia and the app backups are off-site in B2 (E-142) and offline on USB (E-143). No rating change
+- **Reminder 2026-12-23** (owner, open): open the offline hard copy of the Immich family photos, compare its file count with the server's, and keep it away from the server. No test of this copy is on record. No rating change
 ### R-010
 **Backup RPO depends on a PC being switched on**
 - **Asset**: camellia photos and app backups (one day RPO)
