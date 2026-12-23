@@ -103,12 +103,9 @@ None.
 | B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Installed 2026-12-20, checked at home | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-112: Fixed home router with VLANs (from B-25): a second device, behind the ISP CPE (ONT in… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-114: Fix HermesUnauthorizedUser: its regex wants a line with Unauthorized user ...… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-115: B-109 tests not run on 2026-12-21 (E-212): Webapp API tamper on 127.0.0.1:9120 and .env… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-117: Bring the tools on the Fedora PC to the versions CI pins: OpenTofu 1.11.5 → 1.13.10,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-118: Low priority: syncthing-check raises a false alarm when only deletions are pending: it… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-119: B-108 tests not run on 2026-12-22 (E-220), to be done with the quarterly break-glass… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-121: Low priority, Hermes noise seen on 2026-12-22 (E-220): roles/hermes sets… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-123: Planned: a second paper copy of the ops master password, off-site; done only when the… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-124: Next round: Vaultwarden 1.37.5 → 1.38.0 (released 2026-12-20). Its release notes: two… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-126: Follow-up of INC-006. (1) Done 2026-12-23 (E-224 addendum): /tmp on CT 121 is limited to… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
