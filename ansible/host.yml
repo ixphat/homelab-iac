@@ -688,6 +688,7 @@
         append: true
         password: "{{ vault_phat_password_hash }}"
         update_password: on_create # later changes via passwd on pve are kept
+      no_log: true
 
     # exclusive: keys not listed below get removed
     - name: Deploy phat's SSH keys
@@ -783,22 +784,16 @@
       failed_when: false
       check_mode: false
 
-    # One token per admin PC (tofu_token_ids); secret is only shown once by Proxmox; printed here, never saved
-    - name: Create tofu@pve tokens
-      ansible.builtin.command: pveum user token add tofu@pve {{ item }} --privsep 0 --output-format json
-      register: tofu_token
+    # ADR-027 A10: run logs are kept, so a new secret goes only to a root-only file; -C stops on a file left there, before a token is made
+    - name: Create tofu@pve tokens, secret in /root/pve-token-tofu-<pc>.json on pve (docs/runbooks/rbw.md)
+      ansible.builtin.shell: >-
+        umask 077 && set -C && : > {{ file }} && set +C &&
+        { pveum user token add tofu@pve {{ item }} --privsep 0 --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
+      vars:
+        file: /root/pve-token-tofu-{{ item }}.json
       loop: "{{ tofu_token_ids }}"
       when: "item not in tofu_tokens.stdout"
       changed_when: true
-
-    # lint: a handler is skipped if a later task fails, and this secret is shown only once
-    - name: Show token secret (SAVE IT NOW, shown only once)  # noqa: no-handler
-      ansible.builtin.debug:
-        msg: "PROXMOX_VE_API_TOKEN=tofu@pve!{{ item.item }}={{ (item.stdout | from_json).value }}"
-      loop: "{{ tofu_token.results }}"
-      loop_control:
-        label: "{{ item.item }}"
-      when: item is changed
 
     # Read-only API access for prometheus-pve-exporter (monitoring LXC)
     - name: Add prometheus@pve user (no password, token only)
@@ -813,9 +808,12 @@
       failed_when: false
       check_mode: false
 
-    - name: Create prometheus@pve!exporter token
-      ansible.builtin.command: pveum user token add prometheus@pve exporter --privsep 1 --output-format json
-      register: prom_token
+    - name: Create prometheus@pve!exporter token, secret in /root/pve-token-exporter.json on pve (docs/runbooks/rbw.md)
+      ansible.builtin.shell: >-
+        umask 077 && set -C && : > {{ file }} && set +C &&
+        { pveum user token add prometheus@pve exporter --privsep 1 --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
+      vars:
+        file: /root/pve-token-exporter.json
       when: "'exporter' not in prom_tokens.stdout"
       changed_when: true
 
@@ -824,12 +822,6 @@
       ansible.builtin.command: pveum acl modify / --{{ item }} --roles PVEAuditor
       loop: [users prometheus@pve, tokens prometheus@pve!exporter]
       changed_when: false
-
-    # lint: same as above, the secret must print right away
-    - name: Show exporter token secret (SAVE IT NOW in vault as vault_pve_exporter_token, shown only once)  # noqa: no-handler
-      ansible.builtin.debug:
-        msg: "{{ (prom_token.stdout | from_json).value }}"
-      when: prom_token is changed
 
     - name: Host metrics for Prometheus
       ansible.builtin.include_role:

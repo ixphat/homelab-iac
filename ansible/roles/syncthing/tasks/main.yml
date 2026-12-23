@@ -46,6 +46,7 @@
   loop: "{{ syncthing_options | dict2items }}"
   loop_control:
     loop_var: opt # item is taken: the docker role loops over docker_apps
+  diff: false # ADR-027 A10: the diff is made from all of config.xml (API key, device IDs)
   register: syncthing_opts_result
   ignore_errors: "{{ ansible_check_mode }}" # lxml/config.xml may not exist yet in --check
 
@@ -69,6 +70,7 @@
     xpath: /configuration/defaults/folder
     attribute: type
     value: sendonly
+  diff: false
   register: syncthing_folder
   ignore_errors: "{{ ansible_check_mode }}"
 
@@ -81,6 +83,7 @@
   loop: "{{ syncthing_folders | dict2items }}"
   loop_control:
     loop_var: opt
+  diff: false
   register: syncthing_exists
   ignore_errors: "{{ ansible_check_mode }}"
 
@@ -94,6 +97,7 @@
   loop_control:
     loop_var: res
     label: "{{ res.opt.key }}"
+  diff: false
   register: syncthing_folder_type
 
 # Read-only mounts: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
@@ -107,6 +111,7 @@
   loop_control:
     loop_var: res
     label: "{{ res.opt.key }}"
+  diff: false
   register: syncthing_folder_marker
 
 - name: Restart Syncthing to load config changes

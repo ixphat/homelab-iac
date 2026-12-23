@@ -77,6 +77,13 @@
   ansible.builtin.include_tasks: pinned.yml
   when: caddy_pinned_build | bool
 
+# ADR-027 A10: the DNS plugin's error prints a token that fails its own format check (cloudflare.go), so check it first
+- name: Cloudflare token has the plugin's format
+  ansible.builtin.assert:
+    that: vault_cloudflare_api_token is match('^([A-Za-z0-9_-]{35,50}|cf(ut|at)_[A-Za-z0-9_-]{32,256})$')
+    fail_msg: vault_cloudflare_api_token is not a Cloudflare API token
+  no_log: true
+
 # Read by systemd and by caddy validate
 - name: Cloudflare token env file
   ansible.builtin.copy:

@@ -52,7 +52,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/adguard/tasks/main.yml:9` | adguard | yes: Debian 13 security updates (unattended-upgrades) |
+| bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/adguard/tasks/main.yml:10` | adguard | yes: Debian 13 security updates (unattended-upgrades) |
 | alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, hermes, pve | unknown |
 | acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:53` | alloy:!pve, hermes, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | authelia (apt.authelia.com) | 4.39.28-1 | version | `ansible/roles/authelia/tasks/main.yml:41` | authelia | unknown |
@@ -105,7 +105,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| https://github.com/AdguardTeam/AdGuardHome/releases/download/v0.107.80/AdGuardHome_linux_amd64.tar.gz | - | checksum | `ansible/roles/adguard/tasks/main.yml:29` | adguard | unknown |
+| https://github.com/AdguardTeam/AdGuardHome/releases/download/v0.107.80/AdGuardHome_linux_amd64.tar.gz | - | checksum | `ansible/roles/adguard/tasks/main.yml:30` | adguard | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/alloy/tasks/main.yml:5` | alloy:!pve, hermes, pve | unknown |
 | https://www.authelia.com/keys/authelia-security.gpg | - | checksum | `ansible/roles/authelia/tasks/main.yml:13` | authelia | unknown |
 | https://dl.cloudsmith.io/public/caddy/stable/gpg.key | - | checksum | `ansible/roles/caddy/tasks/main.yml:4` | caddy | unknown |

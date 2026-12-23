@@ -3,7 +3,8 @@
   ansible.builtin.assert:
     that: vault_adguard_password_hash is match('^\$2[aby]\$1[0-9]\$[./A-Za-z0-9]{53}$')
     fail_msg: vault_adguard_password_hash must be a bcrypt hash (cost 10-19)
-    quiet: true # prints the expression, never the value
+    quiet: true
+  no_log: true
 
 - name: Install dig for the health check
   ansible.builtin.apt:

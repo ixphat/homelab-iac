@@ -4,3 +4,4 @@
   changed_when: false
   check_mode: false # read-only, so --check tests it too
   failed_when: (tailscale_health.stdout | from_json).BackendState != 'Running'
+  no_log: true
