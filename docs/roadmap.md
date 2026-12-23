@@ -24,7 +24,7 @@ None.
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | expire 2027-03-22 | B-120: Renew CT 121's two GitHub tokens before they expire on 2027-03-22: terminal-claude (this… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| expires 2027-02-15 | R-041: immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-041) |
+| expires 2027-02-15 | R-041: immich-server v3.4.3 (was v3.4.2): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-041) |
 | expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-059) |
 | expires 2027-02-21 | R-044: Immich PostgreSQL 14 past EOL (exception, B-35) | Accept (expires 2027-02-21 or B-35) | [risk-register.md](risk-register.md#r-044) |
 | expires 2027-11-16 | B-13: Renew the Grafana homepage service-account token before it expires on 2027-11-16… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |

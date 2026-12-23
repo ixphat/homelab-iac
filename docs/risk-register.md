@@ -62,7 +62,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-038](#r-038) | SSH key passphrase and pve sudo in rbw: one master password guards two factors (ADR-005) | 10 | 5 | Mitigate + accept |
 | [R-039](#r-039) | main takes any push without review; CI runs only after push (force push and deletion blocked since 2026-12-22) | 6 | 6 | Accept |
 | [R-040](#r-040) | ezbookkeeping 2.1.1: Go HTTP/2 server bug (GO-2026-6612), fixed in 2.2.0 (exception, B-32) | 6 | — | Closed 2026-12-04 (E-163) |
-| [R-041](#r-041) | immich-server v3.4.2 (was v3.4.1): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (extension signed 2026-12-11, expires 2027-02-15) |
+| [R-041](#r-041) | immich-server v3.4.3 (was v3.4.2): OpenEXR CVEs fixed in Debian, no rebuilt image (exception, B-32) | 8 | 4 | Accept (extension signed 2026-12-11, expires 2027-02-15) |
 | [R-042](#r-042) | syncthing 2.1.7: KEV brotli + curl CVEs in the base image, no rebuilt image (exception, B-32) | 4 | — | Closed 2026-12-11 (E-186) |
 | [R-043](#r-043) | Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | 8 | 8 | Accept (review 2027-11-21) |
 | [R-044](#r-044) | Immich PostgreSQL 14 past EOL (exception, B-35) | 8 | 4 | Accept (expires 2027-02-21 or B-35) |
@@ -552,16 +552,17 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-11-30** (E-162, PR #2): fixed in ezBookkeeping 2.2.0 (CI image scan of the pinned 2.2.0 digest: no GO-2026-6612); its ignore.md row is removed. Closes when 2.2.0 runs on VM 120; closure confirmed after the owner's services.yml `--limit docker` run
 
 ### R-041
-**immich-server v3.4.2 (was v3.4.1) ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
+**immich-server v3.4.3 (was v3.4.2) ships libopenexr 3.1.13-2 with CVE-2026-42216/42217 (critical), fixed in Debian but not in an Immich image**
 - **Asset**: both Immich instances (family and camellia photos) on VM 120
 - **Threat**: a crafted EXR file, when decoded for thumbnails, runs code in the immich-server container
-- **Weakness**: the fix (3.2.12-1~deb13u1) needs an upstream image rebuild; v3.4.2 still has 3.1.13-2; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))
+- **Weakness**: the fix (3.2.12-1~deb13u1) needs an upstream image rebuild; v3.4.3 still has 3.1.13-2; SLA due 2026-11-28 can't be met ([triage](vuln-triage/2026-11-21.md))
 - **Score**: inherent L2 × I4 = 8, residual L1 × I4 = 4
 - **Controls**: uploads need an Immich login (Authelia OIDC + 2FA, single user); only Caddy reaches 2283/2284; the container runs as uid 1101/1102 (not root), no docker.sock
 - **Treatment**: accept as a vulnerability exception (owner, 2026-11-21), **expires 2026-12-21**
 - **Exit**: bump to the first Immich release whose image has the fixed libopenexr; or re-triage at the December monthly check
 - **Update 2026-11-30** (E-162, PR #2, owner decision): exception extended to immich-server v3.4.2, same CVEs, same expiry 2026-12-21. Verified read-only: grype 0.122.1 (CI's pinned release) on the pinned v3.4.2 index digest (`fc880c1bf665…`) finds `libopenexr-3-1-30` 3.1.13-2, the same version as v3.4.1, with CVE-2026-42216/42217, fix 3.2.12-1~deb13u1
 - **Update 2026-12-11** (B-96, [triage](vuln-triage/2026-12-11.md)): December re-triage: v3.4.2 is still the newest Immich release and its tag still points at `fc880c1bf665…`, so the fix has not reached an image. Extended to **2027-02-15** (quarterly review), same controls and score; **signed** by the owner (addendum at the end)
+- **Update 2026-12-23** (PR #11, owner decision): exception moved to immich-server v3.4.3, same CVEs, same expiry. Grype 0.122.1 on the pinned v3.4.3 digest (`28d427a66d98…`) still finds `libopenexr-3-1-30` 3.1.13-2
 
 ### R-042
 **syncthing 2.1.7 image has brotli-libs CVE-2026-111497 (CISA KEV) and curl/libcurl criticals, fixed in Alpine but not in a Syncthing image**
@@ -747,7 +748,8 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3 (likelihood: the reachable apps sit behind Authelia login for a single user, the internal images publish no port; impact: one app's container, the VM-wide case stays in R-011)
 - **Controls**: only Caddy reaches the published ports (VM 120 DOCKER-USER); Immich and ezBookkeeping log in through Authelia OIDC with 2FA, Vaultwarden through its own login; immich-machine-learning, Postgres and Valkey publish no port, so only containers of the same compose project reach them (R-044); no Docker socket in a container; images pinned by digest; distro-only findings (apt, dpkg, gnupg) are in tools the containers never run
 - **Treatment**: accept as a vulnerability exception, proposed by the B-96 triage 2026-12-11 (part 51); **signed** by the owner (addendum at the end). **Expires 2027-02-15** (quarterly review); re-checked at the January monthly check
-- **Exit**: bump each image to the first upstream release whose scan clears its rows (Immich after v3.4.2, ezBookkeeping after 2.2.0, Vaultwarden after 1.37.5), then drop the rows; or re-decide at expiry
+- **Exit**: bump each image to the first upstream release whose scan clears its rows (Immich after v3.4.3, ezBookkeeping after 2.2.0, Vaultwarden after 1.37.5), then drop the rows; or re-decide at expiry
+- **Update 2026-12-23** (PR #11, owner decision): moved to Immich v3.4.3, same expiry. Grype 0.122.1 on the pinned v3.4.3 digests finds the same fixable Criticals in the same package versions as in v3.4.2, none new
 
 ### R-060
 **Stolen Authelia session gives a shell in the lab (CIS 6.5, 12.2, 13.4; CSF PR.AA-03; ISO 8.5; ADR-026)**
