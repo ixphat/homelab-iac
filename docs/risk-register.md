@@ -1101,4 +1101,4 @@ Signed: Phat (owner), 2026-12-23
 
 R-067 now says that Hermes's approvals can be switched off: by a `/yolo` I type, and through files the agent itself owns ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A13). The test of 2026-12-23 (E-227, A16) showed that a fresh process loads the pinned values, but that the running bot crashed on the agent's changes: the agent can take itself offline, and it may get past a pin for a moment (not tried). I have reviewed these changes. R-067 stays L2 × I2 = 4, because the firewall of VM 122 limits the damage, not the approvals. I accept it until the 2027-02-15 review.
 
-Signed: <signhere>
+Signed: Phat (owner), 2026-12-23
