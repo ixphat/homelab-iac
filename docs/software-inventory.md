@@ -117,8 +117,8 @@ Supported: `unknown` unless the repo proves it.
 | https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |
 | https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/r/rust-rbw/rbw_1.15.0-2+b3_amd64.deb | - | checksum | `ansible/roles/terminal/tasks/main.yml:43` | terminal | unknown |
 | https://github.com/opentofu/opentofu/releases/download/v1.13.10/tofu_1.13.10_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:43` | terminal | unknown |
-| https://nodejs.org/dist/v22.23.1/node-v22.23.1-linux-x64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:47` | terminal | unknown |
-| https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.28.0.tgz | - | checksum | `ansible/roles/terminal/defaults/main.yml:52` | terminal | unknown |
+| https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.gz | - | checksum | `ansible/roles/terminal/defaults/main.yml:47` | terminal | unknown |
+| https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.30.1.tgz | - | checksum | `ansible/roles/terminal/defaults/main.yml:52` | terminal | unknown |
 
 ## Built from source
 
@@ -171,15 +171,15 @@ Supported: `unknown` unless the repo proves it.
 | grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:264` | CI | unknown |
 | action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:278` | CI | unknown |
 | action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:279` | CI | unknown |
-| node | 22.23.1 | version | `.github/workflows/security.yml:281` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:281` | CI | unknown |
 | action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:295` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |
 | graphifyy (PyPI, deps in graphify.txt) | 0.9.109 | checksum | `ansible/roles/terminal/files/graphify.txt:3` | terminal | unknown |
-| pnpm (docs site) | 12.28.0 | checksum | `package.json:4` | admin PCs, CI | unknown |
-| @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.7 | checksum | `package.json:11` | admin PCs, CI | unknown |
-| typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.0.2 | checksum | `package.json:12` | admin PCs, CI | unknown |
+| pnpm (docs site) | 12.30.1 | checksum | `package.json:4` | admin PCs, CI | unknown |
+| @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.8 | checksum | `package.json:11` | admin PCs, CI | unknown |
+| typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.1.2 | checksum | `package.json:12` | admin PCs, CI | unknown |
 | vitepress (npm, docs site; deps in pnpm-lock.yaml) | 1.6.4 | checksum | `package.json:13` | admin PCs, CI | unknown |
 | Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
 | Ansible collection community.docker | 5.4.2 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |

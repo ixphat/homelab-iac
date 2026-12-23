@@ -18,8 +18,8 @@ terminal_node_version: "{{ terminal_ci | regex_search('node-version: (\\S+)', '\
 terminal_pnpm_version: "{{ lookup('ansible.builtin.file', terminal_repo ~ '/package.json') | regex_search('pnpm@([0-9.]+)', '\\1') | first }}"
 # ADR-027 #15: no hash in CI for these three; from the release's checksum file, by hand after a bump
 terminal_tofu_sha256: f606b6117ee03177374806d56d580bde7b512aff69f86d2b9f3148dced4ca375
-terminal_node_sha256: 7a8cb04b4a1df4eaf432125324b81b29a088e73570a23259a8de1c65d07fc129
-terminal_pnpm_sha256: 2ba135c7cf9c8d7f07760309b153ccc38be7c9048501bc907d8db1206ab813a5
+terminal_node_sha256: 041b90ba23e6cdf953295aa9eb437e4eba1e161eb492d52b63c1860ae428a463
+terminal_pnpm_sha256: a380c12cb70d0f40b1e632ca1d19d9c1be6b95bfa885df284e11b3e04c9eeeef
 terminal_tools:
   - name: uv
     url: "{{ terminal_ci | regex_search('https://github.com/astral-sh/\\S+') }}"
