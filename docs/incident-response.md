@@ -123,7 +123,7 @@ Grafana, Immich, ezBookkeeping and Seafile keep working where you are already si
    cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh root@192.168.1.18'; rbw lock
    ```
 
-   A ban lifts by itself after 1 h, or now with these lines on CT 118; nothing else is needed then:
+   This shell closes after 15 minutes without input, so press Enter now and then to keep it. A ban lifts by itself after 1 h, or now with these lines on CT 118; nothing else is needed then:
 
    ```bash
    export AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE=/etc/authelia/secrets/storage_key
@@ -149,16 +149,16 @@ cd ~/homelab-iac/ansible && rbw unlock && ssh-agent bash -c '../scripts/rbw-ssh-
 - Check run: add `--check`. Back to normal: leave out `-e authelia_forward_auth=false`.
 - Leave out `-e cm01_override=authelia-down` when GitHub answers and the clock is outside 02:00–03:30 and 04:15–04:50. Each use is a CM-01-E entry ([emergency path](runbooks/run-a-playbook.md#emergency-path-without-scriptsplay)).
 
-Tested 2026-11-16 with Homepage only (E-038); not tested since `term` and `admin` exist (B-122).
+Tested 2026-12-23 with `term` and `admin` live (E-223), and 2026-11-16 with Homepage only (E-038). Measured from `systemctl stop authelia`: every site behind Authelia refused (502) after 5 s, AdGuard and Homepage open after 2 min, passkey login on `term` and `admin` back after 13 min, of which Authelia was down 10. Each Caddy run took a little over a minute. Not tested: whether an open terminal tab closes at the reload, CT 118 switched off, the line without `scripts/play`, and the Grafana, Immich, ezBookkeeping and Seafile rows of the table.
 
 #### Passkeys lost
 
-The password plus a one-time code from CT 118 is enough to register a new passkey, so TOTP stays off and no playbook runs ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A11). Every site behind Authelia stays closed until the new passkey has logged in. Needed: an admin PC with Tailscale on, and the Authelia password ([it is on paper too](policies/backup-policy.md#secrets-recovery-test)). Not tested on CT 118 yet (B-122); the password and code part passed on a throwaway Authelia 4.39.28 on 2026-12-23.
+The password plus a one-time code from CT 118 is enough to register a new passkey, so TOTP stays off and no playbook runs ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A11). Every site behind Authelia stays closed until the new passkey has logged in. Needed: an admin PC with Tailscale on, and the Authelia password ([it is on paper too](policies/backup-policy.md#secrets-recovery-test)). Tested on CT 118 on 2026-12-23 (E-223): about 10 minutes from the start to the login with the new passkey. The new passkey was a virtual one in the browser, and the two real ones stayed registered, so registering a real device this way is not tested.
 
 1. Open a root shell on CT 118 (step 1 above).
 2. Log in at `https://auth.ixphat.xyz` with the password and cancel the passkey prompt. Open `https://auth.ixphat.xyz/settings/two-factor-authentication` and add a WebAuthn credential. With one passkey left it works the same way.
 3. Authelia asks for a one-time code: 8 characters between two dashed lines, valid for 5 minutes, usable once. Read it only in that shell, never in a chat or a saved log: `cat /var/lib/authelia/notification.txt`. A new request overwrites the old code; the limit is 3 requests in 5 minutes.
-4. Register the passkey, log out, and log in with it.
+4. Register the passkey, log out at `https://auth.ixphat.xyz/logout`, and log in with it. If a login with the Vaultwarden passkey ends with "An unknown error occurred" (seen once, cause not proven, E-223), unlock the password extension, reload and try again.
 5. On CT 118, empty the code file, list the passkeys and delete each lost one by its description. Never use `--all`: it also deletes the new one.
 
    ```bash

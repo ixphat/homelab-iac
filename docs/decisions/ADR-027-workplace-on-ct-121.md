@@ -122,7 +122,7 @@ A failed download of the package stops that whole unattended run, Debian's secur
 
 Limits: the check follows vault values. It does not see secrets a command makes or reads on a host, values passed on through a chain of `register` variables, host vars set in the inventory, `roles/*/vars`, `roles:` parameters, include loops, or a template of another role (reviewer checklist). A Docker Compose error can quote a broken line of an app's `.env` file; the values there are format-checked or quoted, so this is accepted. The logs hold internal names and addresses that `claude` could send out, most of which are in this public repo anyway. Log text can carry instructions, as web pages can: it is data (CLAUDE.md).
 
-**A11, ways back in** (owner's decisions in chat 2026-12-23, round part 83; the drill is B-122):
+**A11, ways back in** (owner's decisions in chat 2026-12-23, round part 83; the drill is B-122, done the same day, E-223):
 
 | # | Decision | Reason |
 |---|---|---|

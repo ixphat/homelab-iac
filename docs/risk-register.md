@@ -426,7 +426,7 @@ Signed: Phat (owner), 2026-11-15
   - CLAUDE.md rule: secrets generated in Vaultwarden, never with echo/printf in a shell; stored copy tested at once; vault password from rbw (`scripts/rbw-vault-pass`, E-069), `--ask-vault-pass` as fallback; no password file
 - **Gaps**: single-use codes (TOTP, 2FA, recovery codes) can only be checked for presence, not tested; paper and VM 120 can be lost in the same event [redacted for publication, risk and score unchanged]; the Vaultwarden app backups also sit on the off-site Fedora PC (E-120), but they open only with a master password kept on paper ([R-009](#r-009)); a secret rotated between tests is only as good as the "test at once" habit
 - **Update 2026-12-22** (ADR-027 A7): Authelia's TOTP is off, so it is no longer the fallback when Vaultwarden is down. In its place: the second passkey (Windows Hello on the ExpertBook), the offline copy of the vault in the Bitwarden clients, then the "Passkeys lost" steps in [incident-response.md](incident-response.md), which turn TOTP back on. The TOTP seed stays in Ente Auth for that
-- **Update 2026-12-23** (ADR-027 A11): the "Passkeys lost" steps no longer turn TOTP on. They need the Authelia password, which is on paper too (owner-reported), and root on CT 118 for a one-time code. Not tried on CT 118 yet (B-122). Score unchanged
+- **Update 2026-12-23** (ADR-027 A11): the "Passkeys lost" steps no longer turn TOTP on. They need the Authelia password, which is on paper too (owner-reported), and root on CT 118 for a one-time code. Tried on CT 118 the same day with the password typed from paper and a virtual passkey (E-223). Score unchanged
 
 ### R-031
 **Gatus binary is built from source on the admin PC (no upstream package or release binary)**
@@ -824,7 +824,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: daily work moves into one browser path that depends on several parts of the lab: pve, CT 113 (tailnet to Caddy), Caddy, Authelia, AdGuard, CT 121 and VM 120 (Vaultwarden, for rbw)
 - **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4 (impact: slower recovery, not data loss; both PCs keep working copies)
 - **Controls**: both admin PCs kept with their own keys (ADR-027 #18); quarterly break-glass test alternating between them; Authelia break-glass in [incident response](incident-response.md#authelia-down-or-locked-out-break-glass); pve console and tailnet GUI; paper key sheet tested quarterly; Vaultwarden's backup on both PCs and the USB, opened from that backup on the ExpertBook 2026-12-22, with the lab up but not used (`scripts/vault-offline.sh`, E-220)
-- **Treatment**: accept; built 2026-12-22 (E-220), signed in the addendum for ADR-027 at the end. Recovery steps not tried yet: B-119. **Review 2027-02-15**
+- **Treatment**: accept; built 2026-12-22 (E-220), signed in the addendum for ADR-027 at the end. The Authelia break-glass and the "Passkeys lost" steps were tried 2026-12-23 (E-223); recovery steps not tried yet: B-119. **Review 2027-02-15**
 
 ### R-067
 **Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (CIS 4.4, 13.4; CSF PR.IR-01; ADR-028)**
