@@ -53,6 +53,7 @@ terraform/               OpenTofu: LXC guests and VM 120 on Proxmox (state commi
 policy/                  Conftest (Rego) policies and their unit tests
 caddy/                   pinned Caddy build source (ADR-008)
 admin-pc/                Fedora admin PC setup files
+grc/                     CISO Assistant trial on the ExpertBook: Podman file and risk matrix (ADR-032)
 scripts/                 generators, checks and fixture tests run by hand, hooks and CI
 hooks/                   git pre-push gate
 docs/                    policies, risk register, evidence, decisions

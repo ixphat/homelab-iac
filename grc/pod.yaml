@@ -1,0 +1,100 @@
+# CISO Assistant trial on the ExpertBook, rootless Podman, localhost only (ADR-032, B-131)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ciso-assistant-db
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ciso-assistant
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: owner # ADR-032 #3: Podman gives a new volume to root, the backend runs as 1001
+      image: ghcr.io/intuitem/ciso-assistant-community/backend:v4.5.0@sha256:dea0c18bb367a61e414db1c09e31ad2eb4cd0cee0f1e7d0f0c951592df0c9df2
+      imagePullPolicy: IfNotPresent
+      command: [chown, "1001:1001", /code/db]
+      securityContext:
+        runAsUser: 0
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+          add: [CHOWN]
+      volumeMounts:
+        - name: db
+          mountPath: /code/db
+  containers:
+    - name: backend
+      image: ghcr.io/intuitem/ciso-assistant-community/backend:v4.5.0@sha256:dea0c18bb367a61e414db1c09e31ad2eb4cd0cee0f1e7d0f0c951592df0c9df2
+      imagePullPolicy: IfNotPresent
+      env: &backend_env
+        - {name: ALLOWED_HOSTS, value: "localhost,127.0.0.1"}
+        - {name: CISO_ASSISTANT_URL, value: "http://localhost:3000"}
+        - {name: DJANGO_DEBUG, value: "False"}
+        - {name: HOME, value: /tmp}
+        - {name: XDG_CACHE_HOME, value: /tmp/.cache}
+        - {name: XDG_CONFIG_HOME, value: /tmp/.config}
+        - {name: XDG_DATA_HOME, value: /tmp/.local/share}
+      ports:
+        - {containerPort: 8000, hostPort: 8000, hostIP: 127.0.0.1}
+      resources:
+        limits:
+          memory: 2Gi
+      securityContext: &backend_security
+        runAsUser: 1001
+        runAsGroup: 1001
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      volumeMounts:
+        - name: db
+          mountPath: /code/db
+    - name: worker
+      image: ghcr.io/intuitem/ciso-assistant-community/backend:v4.5.0@sha256:dea0c18bb367a61e414db1c09e31ad2eb4cd0cee0f1e7d0f0c951592df0c9df2
+      imagePullPolicy: IfNotPresent
+      command: [/bin/sh, -c]
+      args:
+        - >-
+          until python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=5)" 2>/dev/null;
+          do sleep 5; done;
+          exec python manage.py run_huey -w 2 --scheduler-interval 60
+      env: *backend_env
+      resources:
+        limits:
+          memory: 1Gi
+      securityContext: *backend_security
+      volumeMounts:
+        - name: db
+          mountPath: /code/db
+    - name: frontend
+      image: ghcr.io/intuitem/ciso-assistant-community/frontend:v4.5.0@sha256:3f5293d3f310bd1ed12986d8de7353af13a40aca5fcaa9c441cfbde71c2c212c
+      imagePullPolicy: IfNotPresent
+      env:
+        - {name: PUBLIC_BACKEND_API_URL, value: "http://127.0.0.1:8000/api"}
+        - {name: PUBLIC_BACKEND_API_EXPOSED_URL, value: "http://localhost:8000/api"}
+        - {name: ORIGIN, value: "http://localhost:3000"}
+        - {name: NODE_OPTIONS, value: "--max-old-space-size=768"} # ADR-032 #3: the image allows 10 GB, above the 1 GB limit
+      ports:
+        - {containerPort: 3000, hostPort: 3000, hostIP: 127.0.0.1}
+      resources:
+        limits:
+          memory: 1Gi
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+  volumes:
+    - name: db
+      persistentVolumeClaim:
+        claimName: ciso-assistant-db

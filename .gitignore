@@ -21,3 +21,14 @@ build/
 node_modules/
 .vitepress/cache/
 .vitepress/dist/
+
+# ADR-032 #8: exports and backups of CISO Assistant can hold licensed text
+grc/*
+!grc/pod.yaml
+!grc/risk-matrix.yaml
+*.bak
+*.csv
+*.docx
+*.pdf
+*.xlsx
+*.zip
