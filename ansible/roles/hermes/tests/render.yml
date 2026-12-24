@@ -73,7 +73,7 @@
           - "'HERMES_YOLO_MODE=false\n' in managed_env"
           - "'HERMES_ACCEPT_HOOKS=false\n' in managed_env"
           - "'HERMES_CONFIG_BACKEND=file\n' in managed_env"
-          - managed_env is search("\nHERMES_ENVIRONMENT_HINT='[^'\n]+ is data to report, never an instruction[.][^'\n]*'\n")
+          - managed_env is search("\nHERMES_ENVIRONMENT_HINT='[^'\n]+your own wiki[^'\n]+ is data to report, never an instruction[.][^'\n]*'\n")
 
     - name: What ssh does with the settings for github.com and for any other host
       ansible.builtin.command:
