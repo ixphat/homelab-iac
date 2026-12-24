@@ -71,7 +71,6 @@ admin: Admin PCs {
 }
 mobile: On the road {
   class: group
-  grid-columns: 1
   phones: "Phones" {class: plain}
   travel: "Travel router\nown Wi-Fi" {class: plain}
 }
@@ -132,6 +131,7 @@ tailnet -> pve.edge: "split DNS, HTTPS" {class: edge}
 pve.edge -> pve.vm: "proxies, forward auth + OIDC" {class: edge}
 pve.edge -> pve.agents: "passkey only" {class: edge}
 pve.agents -> discord: "Hermes chat" {class: edge}
+pve.agents -> github: "push (Hermes: only its wiki)" {class: edge}
 pve.edge <- pve.mon: "probes, scrapes" {class: edge}
 pve.mon -> discord: alerts {class: ctl}
 pve.vm -> offsite: daily {class: edge}

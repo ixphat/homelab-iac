@@ -6,7 +6,7 @@ Single-node Proxmox homelab as code (OpenTofu + Ansible) and an IT audit / GRC p
 
 ## Architecture
 
-<p align="center"><img src="docs/assets/diagrams/homelab.svg" alt="Architecture: over the tailnet, admin PCs reach the Proxmox host, phones the apps, and a travel router only DNS; caddy and authelia front the apps VM and the two AI agents (a Claude Code terminal, and Hermes, which has no lab access); monitoring probes and alerts; backups go off-site and to an offline USB copy" width="900"></p>
+<p align="center"><img src="docs/assets/diagrams/homelab.svg" alt="Architecture: over the tailnet, admin PCs reach the Proxmox host, phones the apps, and a travel router only DNS; caddy and authelia front the apps VM and the two AI agents (a Claude Code terminal, and Hermes, which has no lab access), which push to GitHub, Hermes only its own wiki; monitoring probes and alerts; backups go off-site and to an offline USB copy" width="900"></p>
 
 Solid lines are traffic and data, dashed lines are control and alert flows. Source: [homelab.d2](docs/assets/diagrams/homelab.d2).
 
