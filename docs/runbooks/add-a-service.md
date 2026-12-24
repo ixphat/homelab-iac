@@ -95,6 +95,7 @@ vzdump backs up every guest nightly (`--all 1`); nothing to add for the guest it
 
 - `scripts/software-inventory.py` regenerates the [software inventory](../software-inventory.md) from the new pins; commit the result.
 - After the first real run, write the host's software baseline with `software-drift.yml -e software_baseline_write=true --limit <host>` and commit `ansible/software-baseline/<host>.txt`.
+- A new container also adds its service line (`service pve-container@<VMID>.service`) to pve's list, so refresh `ansible/software-baseline/pve.txt` too, then run `host.yml` on pve, which copies the lists there (B-98).
 - Add the guest to the [asset inventory](../inventories/asset-inventory.md); record a technology choice as an ADR; add one evidence entry for the rollout.
 
 ## Compose app on VM 120
