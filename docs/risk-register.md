@@ -90,7 +90,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
-| [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 3 | Proposed with ADR-028 (owner to sign at build) |
+| [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 4 | Proposed with ADR-028 (owner to sign at build) |
 | [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
 | [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
