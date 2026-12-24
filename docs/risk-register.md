@@ -1130,4 +1130,4 @@ Signed: Phat (owner), 2026-12-24
 
 Hermes's web page is published at `hermes.ixphat.xyz` ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18). I have reviewed the new R-075: a hijacked Hermes page can show a fake login form, set cookies for the parent domain, and act as me inside Hermes. I accept its residual risk, L2 × I2 = 4, because Authelia wants my passkey and the lab stays out of Hermes's reach. I have also reviewed the update of 2026-12-24 in R-071: it stays L3 × I2 = 6, no longer because the page is hidden, but because only my passkey opens it. R-068 notes the page as a second way to command the agent and stays 4. I accept all three until the 2027-02-15 review.
 
-Signed: <signhere>
+Signed: Phat (owner), 2026-12-24
