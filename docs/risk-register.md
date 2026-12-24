@@ -87,16 +87,16 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-064](#r-064) | Unapproved commit on main or `claude-memory` from CT 121 (stolen `term` session or misused agent; main takes any push) | 15 | 10 | Accept (signed 2026-12-22, no planned fix: B-113 closed, review 2027-02-15) |
 | [R-065](#r-065) | CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | 6 | 4 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-066](#r-066) | term.ixphat.xyz becomes the single daily way in | 9 | 4 | Accept (signed 2026-12-22, review 2027-02-15) |
-| [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Proposed with ADR-028 (owner to sign at build) |
-| [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Proposed with ADR-028 (owner to sign at build) |
-| [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Proposed with ADR-028 (owner to sign at build) |
-| [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 4 | Proposed with ADR-028 (owner to sign at build) |
-| [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Proposed with ADR-028 (owner to sign at build) |
-| [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
-| [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
+| [R-067](#r-067) | Prompt injection from the open web makes the Hermes agent misuse its shell, keys or token (VM 122, ADR-028) | 16 | 4 | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) |
+| [R-068](#r-068) | Discord account takeover gives control of the Hermes bot | 12 | 4 | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) |
+| [R-069](#r-069) | Read-only GitHub token on VM 122 leaks this repo and `claude-memory` | 9 | 6 | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) |
+| [R-070](#r-070) | No spend cap in Hermes: a loop or misuse burns the model plan | 9 | 4 | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) |
+| [R-071](#r-071) | Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | 12 | 6 | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) |
+| [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Accept, with ADR-029 (signature in the addendum, review 2027-02-15) |
+| [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Accept, with ADR-029 (signature in the addendum, review 2027-02-15) |
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
-| [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Proposed with ADR-028 A18 (signature in the addendum) |
-| [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Proposed with ADR-028 A22 (signature in the addendum) |
+| [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Accept, with ADR-028 A18 (signature in the addendum, review 2027-02-15) |
+| [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) |
 | [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-030 (signature in the addendum, expires 2027-01-10) |
 | [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Accept, with ADR-031 (signature in the addendum) |
 

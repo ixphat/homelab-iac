@@ -54,6 +54,15 @@ None.
 | review 2027-02-15 | R-064: Unapproved commit on main or claude-memory from CT 121 (stolen term session or misused… | Accept (signed 2026-12-22, no planned fix: B-113 closed, review 2027-02-15) | [risk-register.md](risk-register.md#r-064) |
 | review 2027-02-15 | R-065: CT 121 per-user egress drifts (GitHub meta set, per-uid rules) | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md](risk-register.md#r-065) |
 | review 2027-02-15 | R-066: term.ixphat.xyz becomes the single daily way in | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md](risk-register.md#r-066) |
+| review 2027-02-15 | R-067: Prompt injection from the open web makes the Hermes agent misuse its shell, keys or… | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-067) |
+| review 2027-02-15 | R-068: Discord account takeover gives control of the Hermes bot | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-068) |
+| review 2027-02-15 | R-069: Read-only GitHub token on VM 122 leaks this repo and claude-memory | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-069) |
+| review 2027-02-15 | R-070: No spend cap in Hermes: a loop or misuse burns the model plan | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-070) |
+| review 2027-02-15 | R-071: Hermes releases daily with no backports: a fixed flaw stays open while the pin waits | Accept, with ADR-028 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-071) |
+| review 2027-02-15 | R-072: Travel router's uplink is a network other people run: they see and can tamper with… | Accept, with ADR-029 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-072) |
+| review 2027-02-15 | R-073: Travel router taken over (vendor flaw, cloud service, theft) and used against the… | Accept, with ADR-029 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-073) |
+| review 2027-02-15 | R-075: A hijacked Hermes serves its web page to the owner: fake login form, cookies for the… | Accept, with ADR-028 A18 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-075) |
+| review 2027-02-15 | R-076: Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through… | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-076) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, asset-inventory, crypto-inventory, risk-register | Scheduled | [cis-ig1-assessment.md](cis-ig1-assessment.md#cis-controls-v81-ig1-self-assessment), [compliance/iso27001-soa.md](compliance/iso27001-soa.md#isoiec-270012022-statement-of-applicability-annex-a), [compliance/nist-csf-2.0-profile.md](compliance/nist-csf-2.0-profile.md#nist-csf-20-profile-from-the-cis-ig1-self-assessment), [incident-response.md](incident-response.md#incident-response-homelab), [inventories/asset-inventory.md](inventories/asset-inventory.md#asset-and-account-inventory), [inventories/crypto-inventory.md](inventories/crypto-inventory.md#cryptography-inventory), [risk-register.md](risk-register.md#risk-register) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md](risk-register.md#r-043) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md](risk-register.md#r-045) |
@@ -121,7 +130,7 @@ None.
 | ADR-031: Trap ports on VM 120 and VM 122 | proposed (round part 94, 2026-12-24); accepted once the host runs… | [decisions/ADR-031-trap-ports.md](decisions/ADR-031-trap-ports.md#adr-031-trap-ports-on-vm-120-and-vm-122) |
 | ADR-032: CISO Assistant on the ExpertBook, a 14-day trial | proposed (round part 96, 2026-12-24); the trial ends 14 days after… | [decisions/ADR-032-ciso-assistant-trial.md](decisions/ADR-032-ciso-assistant-trial.md#adr-032-ciso-assistant-on-the-expertbook-a-14-day-trial) |
 
-42 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 
