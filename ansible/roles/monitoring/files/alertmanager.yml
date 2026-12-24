@@ -28,6 +28,9 @@ route:
       group_by: [alertname, user, factor, remote_ip]
       group_wait: 10s
       group_interval: 1m
+    # B-128: a quiet log does not mean the disk healed, so no "Back to normal"; repeats every 12h while smartd keeps logging it
+    - matchers: [alertname="DiskProblem"]
+      receiver: discord-events
 
 templates: [/etc/prometheus/alertmanager-discord.tmpl]
 

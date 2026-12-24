@@ -138,6 +138,21 @@ groups:
           action: "journalctl -u github-meta on CT 121; R-065"
           link: "https://grafana.ixphat.xyz"
 
+      # B-128: smartd checks every 30 min and repeats a lasting fault, so 2h keeps one alert firing; no numbers in the labels, or each count is a new message
+      - alert: DiskProblem
+        expr: |
+{% for p in monitoring_loki_smartd %}
+          {{ 'or ' if not loop.first }}sum by (disk, problem) (count_over_time({host="pve", unit="smartmontools.service"{{ '' if p.info | default(false) else ', level="crit"' }}} |~ `{{ p.re }}` | regexp `{{ re.smartd_disk }}` | label_format problem="{{ p.problem }}" [2h]))
+{% endfor %}
+          or sum by (disk, problem) (count_over_time({host="pve", unit="smartmontools.service", level="crit"} |= "Device: " !~ `{{ monitoring_loki_smartd | map(attribute='re') | join('|') }}` | regexp `{{ re.smartd_disk }}` | label_format problem="smartd reports another problem, see its log" [2h]))
+        labels:
+          host: pve
+        annotations:
+          title: "Disk problem on the server"
+          summary: "{% raw %}{{ with $labels.disk }}{{ . }}: {{ end }}{{ $labels.problem }}{% endraw %}"
+          action: "first check that last night's backup is good, then follow the runbook"
+          link: "https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/disk-alert.md"
+
       - alert: SecurityUpdateFailed # B-77: verdict line from roles/base upgrade-result
         expr: |
           sum by (host) (count_over_time({identifier="upgrade-result"} |= "run FAILED" [1h])) > 0

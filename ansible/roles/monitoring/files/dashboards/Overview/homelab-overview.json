@@ -266,6 +266,16 @@
           "legendFormat": "HermesRestarting",
           "queryType": "instant",
           "refId": "L"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `FAILED SMART self-check|Failed SMART usage Attribute` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"the disk itself reports that it is failing\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `(?:unreadable \\(pending\\)|offline uncorrectable) sectors` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"some sectors cannot be read\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `Attribute: (?:5|170) .* changed from` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"another part of the disk went bad and was replaced by a spare\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `reached critical limit` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"the disk is too hot\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `[Ss]elf-[Tt]est` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"a self-test failed or did not start\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `ATA error count increased` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"the disk logged new errors\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\"} |~ `open\\(\\) .*failed|failed to read SMART|not capable of SMART|Read .*SMART.* [Ff]ailed|Unable to register` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"the disk is gone or does not answer\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |~ `exit status [1-9]` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"smartd stopped, so NO disk is checked now, the healthy one too\" [2h]))\nor sum by (disk, problem) (count_over_time({host=\"pve\", unit=\"smartmontools.service\", level=\"crit\"} |= \"Device: \" !~ `FAILED SMART self-check|Failed SMART usage Attribute|(?:unreadable \\(pending\\)|offline uncorrectable) sectors|Attribute: (?:5|170) .* changed from|reached critical limit|[Ss]elf-[Tt]est|ATA error count increased|open\\(\\) .*failed|failed to read SMART|not capable of SMART|Read .*SMART.* [Ff]ailed|Unable to register|exit status [1-9]` | regexp `(?P<disk>/dev/[a-z0-9]+)` | label_format problem=\"smartd reports another problem, see its log\" [2h]))\n",
+          "legendFormat": "DiskProblem",
+          "queryType": "instant",
+          "refId": "M"
         }
       ],
       "fieldConfig": {

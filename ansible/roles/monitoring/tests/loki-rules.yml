@@ -70,6 +70,27 @@
     nft_drop: # ADR-028: kernel log line, destination the rule must extract
       - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=192.168.1.20 LEN=60 TOS=0x00 PROTO=TCP SPT=40000 DPT=443 UID=10000", "192.168.1.20"]
       - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=169.254.169.254 LEN=60 PROTO=TCP SPT=40000 DPT=80 UID=0", "169.254.169.254"]
+    smartd: # B-128: level, line as smartd 7.5 wrote it against fake disks, start of the problem text ('' = no alert)
+      - [crit, "Device: /dev/sdb [SAT], FAILED SMART self-check. BACK UP DATA NOW!", the disk itself]
+      - [crit, "Device: /dev/sdb [SAT], 8 Currently unreadable (pending) sectors", some sectors]
+      - [crit, "Device: /dev/sdb [SAT], 3 Total offline uncorrectable sectors", some sectors]
+      - [crit, "Device: /dev/sdb [SAT], SMART Prefailure Attribute: 5 Reallocated_Sector_Ct changed from 100 [Raw 0] to 100 [Raw 1]", another part]
+      - [crit, "Device: /dev/sda [SAT], SMART Prefailure Attribute: 170 Bad_Blk_Ct_Lat/Erl changed from 69 [Raw 1/250] to 69 [Raw 2/250]", another part]
+      - [info, "Device: /dev/sda [SAT], SMART Prefailure Attribute: 170 Bad_Blk_Ct_Lat/Erl changed from 69 [Raw 1/250] to 68 [Raw 1/250]", '']
+      - [crit, "Device: /dev/sdb [SAT], Temperature 58 Celsius reached critical limit of 58 Celsius (Min/Max 22/58!)", the disk is too hot]
+      - [info, "Device: /dev/sdb [SAT], SMART Usage Attribute: 194 Temperature_Celsius changed from 125 to 122", '']
+      - [crit, "Device: /dev/sdb [SAT], Self-Test Log error count increased from 0 to 1", a self-test failed]
+      - [crit, "Device: /dev/sdb [SAT], previous self-test completed with error (read test element)", a self-test failed]
+      - [info, "Device: /dev/sdb [SAT], previous self-test completed without error", '']
+      - [crit, "Device: /dev/sdb [SAT], ATA error count increased from 0 to 2", the disk logged]
+      - [info, "Device: /dev/sdb [SAT], open() of ATA device failed: No such device", the disk is gone]
+      - [crit, "Device: /dev/sdb [SAT], failed to read SMART Attribute Data", the disk is gone]
+      - [crit, "Unable to register device /dev/sdb (no Directive -d removable). Exiting.", the disk is gone]
+      - [crit, "smartd is exiting (exit status 16)", smartd stopped]
+      - [info, "smartd is exiting (exit status 0)", '']
+      - [info, "Device: /dev/sdb, no Attribute 170, ignoring -R 170!", '']
+      - [info, "Device: /dev/sda [SAT], can't monitor Offline_Uncorrectable count - no Attribute 198", '']
+      - [crit, "Device: /dev/sdb [SAT], WARNING: a new kind of message", smartd reports another]
   tasks:
     - name: Render
       ansible.builtin.set_fact:
@@ -82,7 +103,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Twelve alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Thirteen alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
@@ -91,7 +112,7 @@
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
             == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
-                'HermesRestarting', 'GithubSetRefreshFailed', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+                'HermesRestarting', 'GithubSetRefreshFailed', 'DiskProblem', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -250,6 +271,37 @@
       vars:
         expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'HermesRestarting') | first).expr }}"
         inventory: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+
+    # B-128: same logic as the rule: a crit line, or any level for an info entry; exactly one problem per line
+    - name: Smartd lines give the right problem and disk, normal lines none (B-128)
+      ansible.builtin.assert:
+        that:
+          - (hits | from_json | length) == (1 if item[2] else 0)
+          - not item[2] or (hits | from_json | first).startswith(item[2])
+          - not item[2] or (hits | from_json | first) in expr
+          - "'/dev/' not in item[1] or (item[1] | regex_search(re.smartd_disk, '\\g<disk>') | first) in ['/dev/sda', '/dev/sdb']"
+      vars:
+        expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'DiskProblem') | first).expr }}"
+        hits: >-
+          {% set h = [] %}
+          {% for p in monitoring_loki_smartd if item[1] is search(p.re) and (item[0] == 'crit' or p.info | default(false)) %}
+          {% set _ = h.append(p.problem) %}
+          {% endfor %}
+          {% if not h and item[0] == 'crit' and 'Device: ' in item[1] %}{% set _ = h.append('smartd reports another problem') %}{% endif %}
+          {{ h | to_json | string }}
+      loop: "{{ smartd }}"
+
+    - name: The rule reads smartd's own unit on pve only, and host.yml makes smartd log what it counts (B-128)
+      ansible.builtin.assert:
+        that:
+          - expr.count('{host="pve", unit="smartmontools.service"') == expr.count('count_over_time(')
+          - conf is search('DEFAULT -a -R 5! .*-R 170! -U 198[+] -W 0,0,58 ')
+          - conf is not search('by-id|removable|-n standby')
+          - host_yml is search('smartd_opts=""')
+      vars:
+        expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'DiskProblem') | first).expr }}"
+        host_yml: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../host.yml') }}"
+        conf: "{{ host_yml | regex_search('(?s)dest: /etc/smartd[.]conf.*?notify: Restart smartd') }}"
 
     - name: The drop prefix in the rule is the one the firewall logs (ADR-028)
       ansible.builtin.assert:

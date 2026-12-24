@@ -32,3 +32,15 @@ monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   sudo_fail: 'incorrect password|NOT in sudoers|authentication failure'
   hermes_unauth: 'Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ' # B-114: v1.0.7 logs a refused slash command, never a plain message
   nft_dst: ' DST=(?P<dst>\S+) '
+  smartd_disk: '(?P<disk>/dev/[a-z0-9]+)'
+monitoring_loki_smartd: # B-128: smartd 7.5's lines and their words in Discord; info: true = smartd logs it as info only
+  - {re: 'FAILED SMART self-check|Failed SMART usage Attribute', problem: 'the disk itself reports that it is failing'}
+  - {re: '(?:unreadable \(pending\)|offline uncorrectable) sectors', problem: 'some sectors cannot be read'}
+  - {re: 'Attribute: (?:5|170) .* changed from', problem: 'another part of the disk went bad and was replaced by a spare'}
+  - {re: 'reached critical limit', problem: 'the disk is too hot'}
+  - {re: '[Ss]elf-[Tt]est', problem: 'a self-test failed or did not start'}
+  - {re: 'ATA error count increased', problem: 'the disk logged new errors'}
+  - re: 'open\(\) .*failed|failed to read SMART|not capable of SMART|Read .*SMART.* [Ff]ailed|Unable to register'
+    problem: 'the disk is gone or does not answer'
+    info: true
+  - {re: 'exit status [1-9]', problem: 'smartd stopped, so NO disk is checked now, the healthy one too'}
