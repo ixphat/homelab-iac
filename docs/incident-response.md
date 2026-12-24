@@ -273,6 +273,25 @@ SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recov
    - **Discord**: webhook deleted or changed; new webhook URL into ansible-vault.
 3. Rotate any secret the account could see, run the playbooks that use them, write the INC file.
 
+### Trap port touched
+
+Alert `TrapTouched`: something tried a port on VM 120 or VM 122 that nothing here uses ([ADR-031](decisions/ADR-031-trap-ports.md), R-078). The port is closed, so nothing got in. The question is what that device is doing. Not tested yet.
+
+1. Was it you? A scan or a network app on your own device also counts. Then nothing is wrong.
+2. The address says where to look:
+   - **.13**: one of the two PCs through Tailscale, or CT 113 itself. The alert cannot tell which one. Not you: treat it as a [stolen or hijacked PC](#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
+   - **.42**: pve itself. Do not switch it off; follow [pve compromise](#pve-compromise-or-ransomware).
+   - **Another address from .10 to .49, or 172.x**: a server of this lab, or a container on VM 120. Stop it and follow [the next playbook](#compromised-or-corrupted-guest--restore).
+   - **Anything else**: a device in the house. Find the address in the router's device list and take it off the Wi-Fi. Reset it before it comes back.
+3. What else did it try? Grafana Explore, `{host=~"docker|hermes", identifier="kernel"} |= "nft-trap "`. The line also holds its MAC address.
+4. The same harmless device again and again: except that one address and port in `trap_rule`, with the reason in ADR-031. Do not switch the trap off.
+
+Test it from an admin PC, also at the quarterly review. One message must come, with four ports on each VM. It names .13, or the PC's own address when the PC is at home and does not use Tailscale's subnet routes:
+
+```bash
+bash -c 'for h in 20 22; do for p in 23 445 3389 5900; do timeout 2 bash -c "</dev/tcp/192.168.1.$h/$p"; done; done' 2>/dev/null
+```
+
 ### Compromised or corrupted guest → restore
 
 1. Contain: stop the guest; keep a snapshot or the disk as evidence if compromise is suspected.

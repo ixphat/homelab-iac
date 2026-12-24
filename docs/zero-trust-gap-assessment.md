@@ -85,7 +85,7 @@
 |---|---|---|---|---|---|
 | Central logs from all 8 servers to Loki (30 days); auth alerts (AutheliaLoginFailures, PveSshNotFromTailnet, SudoUnexpected, AuthFailures, AuthBanned); Caddy access log | ADR-004; E-094, E-096, E-113; `ansible/inventory.yml:50-59` | — | — | — | CIS 8.2; CSF DE.CM-03 |
 | Every tailnet client shows as 192.168.1.13 in guest and app logs | R-006 | Per-device attribution lost below CT 113 | Low | Accepted (R-006) | R-006 |
-| Firewalls drop silently: no log rule in the CT nftables template or pve's host.fw | `nftables.conf.j2:6-17`; `ansible/host.yml:798-833` | Blocked probes from a LAN device leave no trace | Low | Accept for now; reconsider with B-25 (own router, where flow logs belong) | CSF DE.CM-01 |
+| Firewalls drop silently, except five trap ports on VM 120 and VM 122, which log and alert (`TrapTouched`, [ADR-031](decisions/ADR-031-trap-ports.md)) | `trap_rule` in `ansible/group_vars/all/main.yml`; `ansible/host.yml:798-833` | Blocked probes of other ports, the CTs or pve leave no trace | Low | Accept (R-078); reconsider with B-25 (own router, where flow logs belong) | CIS 13.3; CSF DE.CM-01 |
 | No outbound filter anywhere (`policy_out: ACCEPT` on pve; CT nftables has only an input chain) | `ansible/host.yml:811`; `nftables.conf.j2:7-8` | A compromised guest can send data anywhere | Low | Accept for now; reconsider with B-25 | R-027 |
 | Logs live on the host they watch | R-035 | — | — | Accepted (R-035) | R-035 |
 

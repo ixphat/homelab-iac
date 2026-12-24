@@ -11,4 +11,5 @@ Prepare checklists and read-only data; the owner does every test step.
 2. Restore test: docs/runbooks/restore-test.md, incl. the off-site B2 restore and the USB copy restore test (docs/policies/backup-policy.md, B2 download cap).
 3. Secrets recovery test: docs/policies/backup-policy.md#secrets-recovery-test, Vaultwarden and paper copy of each secret; log on paper sheet E too.
 4. Independent repo audit (B-19) and the GitHub third-party access review (docs/inventories/asset-inventory.md).
-5. Evidence entries for each part (skill `evidence-entry`); new findings become B- rows.
+5. Trap ports (R-078): the owner knocks once, docs/incident-response.md#trap-port-touched; one Discord message comes.
+6. Evidence entries for each part (skill `evidence-entry`); new findings become B- rows.
