@@ -121,6 +121,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
       - run: ansible-playbook -i localhost, roles/monitoring/tests/grafana-login.yml # ADR-030: both login providers, break-glass on and off
       - run: ANSIBLE_ROLES_PATH=roles ansible-playbook -i localhost, roles/pocketid/tests/setup.yml # ADR-030: first admin, and no Caddy route while /setup is open
+      - run: ansible-playbook -i localhost, roles/immich/tests/render.yml # B-132: an instance that is off stays off, the night stop needs a good dump, nothing removes data
       - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
       - run: ../scripts/test-dashboards.sh # E-169: dashboards check fails on each kind of tampering
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
