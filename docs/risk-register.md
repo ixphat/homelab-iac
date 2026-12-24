@@ -95,6 +95,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-072](#r-072) | Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
+| [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Proposed with ADR-028 A18 (signature in the addendum) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -882,6 +883,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: several releases a day, no stated backport policy; the pin waits three days (B-96) and for a manual run; four advisories were published in 2026, three of them high (E-211)
 - **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (impact: the Webapp is not published, so a flaw must come in through Discord from the one allowed user, or through content the agent reads, and R-067's limits still hold)
 - **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp on loopback only (#8, addendum A4); allow-list on Discord (#7, addendum A1)
+- **Update 2026-12-24** (ADR-028 A18): the web page is published at `hermes.ixphat.xyz`, so "not published" and "loopback only" above no longer hold. Proposed score unchanged, residual L3 × I2 = 6, for another reason. Likelihood stays "possible": releases are still daily and the pin still waits. Impact stays low: a flaw in the page is reachable only through Caddy and after the Authelia passkey, except one exact health path for the two monitoring hosts, and whoever gets through reaches the agent, not the lab (R-067). A flaw in the page's own sign-in alone opens nothing. New work: the advisory check before each run now covers the page too; on 2026-12-24 none of the 4 published advisories affected 1.0.7
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-072
@@ -916,6 +918,16 @@ Signed: Phat (owner), 2026-11-15
 - **Gap**: two libraries in the image bring their own older CA lists that still contain an affected root: `botocore` (AWS) and `grpc` (Google). Neither service is set up here, so do not add an AWS or Google provider while this exception runs. The browser tool's own CA list was not checked; it does not use Python's `ssl` module, so this CVE does not cover it. All of this was read from the code and the image, or tried from CT 121, not tried inside the container
 - **Treatment**: accept for a short time (owner decision 2026-12-23), signed in the addendum at the end. If Hermes ever behaves strangely, the owner revokes the three tokens at once
 - **Exit**: the first Hermes release with Python 3.14.10 or newer (B-125), then scan that image and drop the rows in `vuln-triage/ignore.md`. **Expires 2027-01-31**
+
+### R-075
+**A hijacked Hermes serves its web page to the owner (CIS 6.5, 13.4; CSF PR.AA-05; ADR-028 A18)**
+- **Asset**: the owner's browser session, the Authelia password, the page's own password, and everything Hermes can do (R-067)
+- **Threat**: the agent, hijacked through something it read, changes what `hermes.ixphat.xyz` shows: a fake login form, cookies set for the whole of `ixphat.xyz`, or actions as the owner inside Hermes
+- **Weakness**: the agent and the page run as the same user in the same container, so the agent can read the page's password when it is typed, change or remove it, and serve its own page on the port; the page sits under the same parent domain as every other app
+- **Score**: inherent L3 × I4 = 12, residual L2 × I2 = 4 (likelihood: the agent must be hijacked first and the owner must have the page open; impact: a password typed into a fake form does not open Authelia, whose sites all want the passkey, and that is bound to `auth.ixphat.xyz`; inside Hermes the attacker gains nothing the hijacked agent did not have, and the lab stays out of reach)
+- **Controls**: Authelia with a passkey only, closed in the break-glass; port 9120 only from Caddy; Caddy strips the Authelia cookie before Hermes sees the request, and refuses requests from the Hermes page to the other sites behind Authelia (R-060); no OIDC client and no new way out of VM 122; the page's password is random and used nowhere else
+- **Gap**: Vaultwarden, Immich, Grafana, ezBookkeeping, Seafile, status and auth are not covered by that refusal and rely on their own login and checks. A cookie set for the parent domain reaches every site and can log the owner out or confuse a login. No alert sees a fake page: the signs are a second login form, or a form that asks for the Authelia password
+- **Treatment**: accept, signed in the addendum at the end. If the page looks wrong, stop the container and revoke the three tokens ([incident response](incident-response.md#hermes-page-or-agent-compromised)). **Review 2027-02-15**
 
 ### Addendum 2026-11-15
 
@@ -1112,3 +1124,9 @@ Signed: Phat (owner), 2026-12-23
 `admin.ixphat.xyz` can now start host runs on VM 122 ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A14, E-228). I have reviewed the update of 2026-12-24 in R-060: a stolen `admin` session also reaches SSH on VM 122, but still needs my rbw master password, and with that it already had pve. R-060 stays L1 × I5 = 5. I want no alert for SSH logins on VM 122. I accept this until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-24
+
+### Addendum 2026-12-24 (Hermes web page, R-075 and R-071)
+
+Hermes's web page is published at `hermes.ixphat.xyz` ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18). I have reviewed the new R-075: a hijacked Hermes page can show a fake login form, set cookies for the parent domain, and act as me inside Hermes. I accept its residual risk, L2 × I2 = 4, because Authelia wants my passkey and the lab stays out of Hermes's reach. I have also reviewed the update of 2026-12-24 in R-071: it stays L3 × I2 = 6, no longer because the page is hidden, but because only my passkey opens it. I accept both until the 2027-02-15 review.
+
+Signed: <signhere>
