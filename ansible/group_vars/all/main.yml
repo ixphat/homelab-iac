@@ -116,8 +116,8 @@ pve_dir_mappings:
 # B-132: false = off on purpose, started by hand (docs/runbooks/immich-on-demand.md). The only place that says so:
 # B-132: the role, the night stop, Homepage, Gatus, Prometheus, homelab-check and the software drift check read it
 immich_on:
-  family: true
-  camellia: true
+  family: false
+  camellia: false
 # B-132: software baseline lines of the instances that are off, as a regex; matches nothing when all are on
 immich_off_containers: "container immich-({{ immich_on | dict2items | rejectattr('value') | map(attribute='key') | join('|') }})-.+"
 
