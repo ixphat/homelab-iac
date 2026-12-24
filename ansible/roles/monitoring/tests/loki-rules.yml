@@ -245,7 +245,7 @@
       ansible.builtin.assert:
         that:
           - expr is search('[{]host="hermes", job="hermes"[}]')
-          - expr | regex_findall('[|]= "([^"]+)"') | first in 'INFO gateway.run Starting Hermes Gateway...'
+          - expr is search('[|]= "Starting Hermes Gateway" \\[10m\\]\\)\\) >= 5') # ADR-028 A19: logged by gateway/run_startup.py
           - inventory.alloy.hosts.hermes.alloy_files | map(attribute='job') | list == ['hermes']
       vars:
         expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'HermesRestarting') | first).expr }}"

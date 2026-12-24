@@ -854,6 +854,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I4 = 12, residual L1 × I4 = 4 (likelihood: Discord 2FA and a private server with only the owner and the bot; impact stays I4, higher than R-067's I2: the attacker can approve dangerous commands, so R-067's approval control is gone and only the isolation holds, and the attacker also reads everything the owner ever told the bot)
 - **Controls**: one allowed user ID, in one allowed server channel or by DM to the bot, other bots ignored, strangers' DMs ignored, a refused slash command logged and alerted (`HermesUnauthorizedUser`, B-114), the allow-list pinned in the managed scope the agent cannot edit (ADR-028 #7, #17, addendum A1, A2); Discord 2FA on the owner's account (B-109); bot token only in `.env` on VM 122; rollback resets the token (ADR-028 Rollback)
 - **Gap**: the bot and the lab alert channel share the owner's Discord account, so one takeover also reaches the alerts that would report misuse; Slack in a separate workspace was considered and dropped (ADR-028 addendum A1, accepted). Hermes v1.0.7 refuses a stranger's plain message or DM without a log line, so nobody sees that attempt; only an upstream change can fix it (B-114). The pairing list is a file the agent owns, so a hijacked agent could let a second person in; that person still needs a shared server or a DM to reach the bot
+- **Update 2026-12-24** (ADR-028 A18): the Discord user ID is no longer the only way to command the agent: the web page is a second one, behind the Authelia passkey and its own password (R-075). A Discord takeover does not open it, so this score stays L1 × I4 = 4
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-069
@@ -925,7 +926,7 @@ Signed: Phat (owner), 2026-11-15
 - **Threat**: the agent, hijacked through something it read, changes what `hermes.ixphat.xyz` shows: a fake login form, cookies set for the whole of `ixphat.xyz`, or actions as the owner inside Hermes
 - **Weakness**: the agent and the page run as the same user in the same container, so the agent can read the page's password when it is typed, change or remove it, and serve its own page on the port; the page sits under the same parent domain as every other app
 - **Score**: inherent L3 × I4 = 12, residual L2 × I2 = 4 (likelihood: the agent must be hijacked first and the owner must have the page open; impact: a password typed into a fake form does not open Authelia, whose sites all want the passkey, and that is bound to `auth.ixphat.xyz`; inside Hermes the attacker gains nothing the hijacked agent did not have, and the lab stays out of reach)
-- **Controls**: Authelia with a passkey only, closed in the break-glass; port 9120 only from Caddy; Caddy strips the Authelia cookie before Hermes sees the request, and refuses requests from the Hermes page to the other sites behind Authelia (R-060); no OIDC client and no new way out of VM 122; the page's password is random and used nowhere else
+- **Controls**: Authelia with a passkey only, closed in the break-glass; port 9120 only from Caddy; Caddy strips the Authelia cookie before Hermes sees the request, and refuses requests from the Hermes page to the other sites behind Authelia, except a plain link (R-060); no OIDC client and no new way out of VM 122; the page's password is random and used nowhere else
 - **Gap**: Vaultwarden, Immich, Grafana, ezBookkeeping, Seafile, status and auth are not covered by that refusal and rely on their own login and checks. A cookie set for the parent domain reaches every site and can log the owner out or confuse a login. No alert sees a fake page: the signs are a second login form, or a form that asks for the Authelia password
 - **Treatment**: accept, signed in the addendum at the end. If the page looks wrong, stop the container and revoke the three tokens ([incident response](incident-response.md#hermes-page-or-agent-compromised)). **Review 2027-02-15**
 
@@ -1125,8 +1126,8 @@ Signed: Phat (owner), 2026-12-23
 
 Signed: Phat (owner), 2026-12-24
 
-### Addendum 2026-12-24 (Hermes web page, R-075 and R-071)
+### Addendum 2026-12-24 (Hermes web page, R-075, R-071 and R-068)
 
-Hermes's web page is published at `hermes.ixphat.xyz` ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18). I have reviewed the new R-075: a hijacked Hermes page can show a fake login form, set cookies for the parent domain, and act as me inside Hermes. I accept its residual risk, L2 × I2 = 4, because Authelia wants my passkey and the lab stays out of Hermes's reach. I have also reviewed the update of 2026-12-24 in R-071: it stays L3 × I2 = 6, no longer because the page is hidden, but because only my passkey opens it. I accept both until the 2027-02-15 review.
+Hermes's web page is published at `hermes.ixphat.xyz` ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18). I have reviewed the new R-075: a hijacked Hermes page can show a fake login form, set cookies for the parent domain, and act as me inside Hermes. I accept its residual risk, L2 × I2 = 4, because Authelia wants my passkey and the lab stays out of Hermes's reach. I have also reviewed the update of 2026-12-24 in R-071: it stays L3 × I2 = 6, no longer because the page is hidden, but because only my passkey opens it. R-068 notes the page as a second way to command the agent and stays 4. I accept all three until the 2027-02-15 review.
 
 Signed: <signhere>

@@ -83,7 +83,7 @@ access_control:
 
 Sessions end after 5 minutes idle or 1 hour in total, with no "remember me". Five failed logins in 15 minutes ban the user for an hour. Forward-auth sites keep their probe path open for CT 116 and CT 117 only, so monitoring needs no credentials. OIDC clients: `authelia_oidc_clients` in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml).
 
-Break-glass: `authelia_forward_auth: false` removes every forward-auth check and the two web terminals from Caddy ([incident response](../incident-response.md#authelia-down-or-locked-out-break-glass)).
+Break-glass: `authelia_forward_auth: false` removes every forward-auth check and the sites `term`, `admin` and `hermes` from Caddy ([incident response](../incident-response.md#authelia-down-or-locked-out-break-glass)).
 
 ## 5. Backend
 

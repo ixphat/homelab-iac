@@ -221,9 +221,9 @@ The page at `hermes.ixphat.xyz` and the bot are one container on VM 122, so one 
 4. If the Authelia password was typed on the page, change it. The passkey cannot be typed away.
 5. Before a restart: new tokens in the vault, a new page password, and a look at `/opt/hermes/data` or a restore from before the first sign.
 
-To close only the page, set `webapp.enabled` to `false` in `roles/hermes/templates/managed-config.yaml.j2` and run `services` on `hermes`; the bot keeps running.
+To close only the page and keep the bot, take the `hermes` entry out of `caddy_sites` and the name out of the tests that list it, commit, push, wait for CI, and run `services` on `caddy,adguard,authelia,monitoring,gatus,docker`. In a hurry, step 1 is the way.
 
-**The page's own password**: random, kept in Vaultwarden and used nowhere else, because the agent can read what is typed there. Set or change it with the line below, then `sudo docker restart hermes`, which also ends sign-ins made with the old one. VM 122 rebuilt from zero has no password, and the page stays off until it is set again.
+**The page's own password**: random, kept in Vaultwarden and used nowhere else, because the agent can read what is typed there. Set or change it with the line below, then `sudo docker restart hermes`, which also ends sign-ins made with the old one. VM 122 rebuilt from zero has no password, and the page stays off, with a SiteDown alert, until it is set again.
 
 ```bash
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.22 sudo docker exec -it hermes hermes webapp password --username owner'; rbw lock

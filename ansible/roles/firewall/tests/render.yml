@@ -178,13 +178,24 @@
       loop: [hermes.conf]
 
     # ADR-028 A18
-    - name: Only Caddy reaches Hermes's web page, and VM 122 may open connections to AdGuard and Loki only, not to Caddy
+    - name: Only Caddy reaches Hermes's web page, and VM 122 opens internal connections to AdGuard and Loki only
       ansible.builtin.assert:
         that:
-          - conf | regex_findall('[^\n]*9120[^\n]*') == ['    tcp dport 9120 ip saddr 192.168.1.15 accept']
-          - conf | regex_findall('[^\n]*192[.]168[.]1[.]15[^0-9][^\n]*') == ['    tcp dport 9120 ip saddr 192.168.1.15 accept']
-          - out | regex_findall('192[.]168[.]1[.][0-9]+ accept') == ['192.168.1.19 accept', '192.168.1.16 accept']
+          - conf[conf.index('chain input'):conf.index('chain output')] | regex_findall('\n    ([^\n]*accept[^\n]*)') == inbound
+          - conf[conf.index('chain output'):conf.index('ip daddr @internal4 drop')] | regex_findall('\n    ([^\n]*accept[^\n]*)') == internal
         quiet: true
       vars:
-        out: "{{ conf[conf.index('chain output'):] }}"
+        inbound:
+          - iifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { icmp, ipv6-icmp } accept
+          - tcp dport 22 ip saddr 192.168.1.13 accept
+          - tcp dport 22 ip saddr 192.168.1.21 accept
+          - tcp dport 9100 ip saddr 192.168.1.16 accept
+          - tcp dport 9120 ip saddr 192.168.1.15 accept
+        internal:
+          - oifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { tcp, udp } th dport { 53, 853 } ip daddr 192.168.1.19 accept
+          - meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept
       loop: [hermes.conf]

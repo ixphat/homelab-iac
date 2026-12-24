@@ -73,7 +73,7 @@ mobile: On the road {
   class: group
   grid-columns: 1
   phones: "Phones" {class: plain}
-  travel: "Travel router\nown Wi-Fi, lab DNS only" {class: plain}
+  travel: "Travel router\nown Wi-Fi" {class: plain}
 }
 github: GitHub {
   class: group
@@ -126,7 +126,8 @@ usb: "Offline USB copy\n(monthly, by hand)" {class: card; icon: ../icons/usb-sti
 
 admin -> github: push {class: edge}
 admin -> tailnet: "tofu, ansible, SSH, apps" {class: edge}
-mobile -> tailnet: "apps, DNS" {class: edge}
+mobile.phones -> tailnet: "apps, DNS" {class: edge}
+mobile.travel -> tailnet: "DNS only" {class: edge}
 tailnet -> pve.edge: "split DNS, HTTPS" {class: edge}
 pve.edge -> pve.vm: "proxies, forward auth + OIDC" {class: edge}
 pve.edge -> pve.agents: "passkey only" {class: edge}

@@ -168,4 +168,4 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 ### Update 2026-12-24 (Hermes web page)
 
 - **New way in**: `hermes.ixphat.xyz` gives full control of the agent on VM 122, its shell included. It needs the Authelia password, a passkey and Hermes's own password; port 9120 answers only Caddy ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) A18).
-- **An agent that reads the open web now serves a page under `ixphat.xyz`.** Hijacked, it can show a false login form, set cookies for the whole domain and act as the owner inside Hermes (R-075). Caddy keeps the Authelia cookie away from it and refuses its requests to the other sites behind Authelia. No new way out of VM 122.
+- **An agent that reads the open web now serves a page under `ixphat.xyz`.** Hijacked, it can show a false login form, set cookies for the whole domain and act as the owner inside Hermes (R-075). Caddy keeps the Authelia cookie away from it and refuses its requests to the other sites behind Authelia, except a plain link. No new way out of VM 122.
