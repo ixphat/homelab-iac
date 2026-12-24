@@ -6,7 +6,7 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 
 | Playbook | Hosts | Connection | What it does |
 |---|---|---|---|
-| [host.yml](../../ansible/host.yml) | pve | `phat`, sudo (`--become-password-file`) | Repos and upgrade (tag `upgrade`), data disk mount and storage, virtiofs mappings, vzdump job and hook, CT 121 `/dev/net/tun` (ADR-027 #9), `homelab-check`, notification targets, users and API tokens, node_exporter, Tailscale, pve firewall, SSH hardening |
+| [host.yml](../../ansible/host.yml) | pve | `phat`, sudo (`--become-password-file`) | Repos and upgrade (tag `upgrade`), data disk mount and storage, virtiofs mappings, vzdump job and hook, CT 121 `/dev/net/tun` (ADR-027 #9), disk health checks (smartd), `homelab-check`, notification targets, users and API tokens, node_exporter, Tailscale, pve firewall, SSH hardening |
 | [services.yml](../../ansible/services.yml) | Every guest | CTs as `root`, VM 120 as `phat` with sudo | Guest baseline, then one play per service with its role and `firewall`, then Alloy |
 | [update.yml](../../ansible/update.yml) | Every guest, `serial: 1` | Same; snapshots via pve | Snapshot, `apt full-upgrade`, role `update.yml`, restarts, role `health.yml`; deletes the snapshot when healthy, keeps it otherwise |
 | [software-drift.yml](../../ansible/software-drift.yml) | Every host | Same | Read-only: manual apt packages, running services and containers compared with `software-baseline/<host>.txt` (CIS 2.3) |

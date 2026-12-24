@@ -65,6 +65,7 @@
 | Current state | Evidence | Gap | Severity | Proposed control | Maps to |
 |---|---|---|---|---|---|
 | Daily `homelab-check` on pve: disks, backups, monitoring health, alloy groups, token expiry, firewall drift (B-43) | `ansible/host.yml:298-461`; E-119 | — | — | — | CIS 8.2; CSF DE.CM-09 |
+| Disk health of pve: smartd every 30 min with weekly and monthly self-tests, alert `DiskProblem`; a stopped smartd is in `homelab-check` (B-128) | `ansible/host.yml`, `ansible/roles/monitoring/templates/loki-rules.yml.j2` | The system SSD reports no real temperature; a disk can die without a SMART sign | Low | Accept; backups cover it ([backup policy](policies/backup-policy.md)) | CIS 11.2 (backups; no IG1 safeguard covers disk health); CSF DE.CM-09 |
 | Software drift and versions as code; image scans in CI; unattended security updates | `ansible/software-drift.yml`; [vulnerability-management.md](policies/vulnerability-management.md); `scripts/scan-images.sh` | — | — | — | CIS 7.x; CSF ID.RA-01 |
 | No alert when pve users, tokens, ACLs or any `authorized_keys` file change | ITGC-AM-01 AM-10-E1 | An added credential stays unseen until the quarterly review | Medium | **B-52** (existing): daily access-drift check | B-52; CIS 5.3, 6.2 |
 | Admin PCs' posture is checked at points in time, not continuously | E-009, E-126, E-128 | A PC drifting out of baseline is seen at the next manual run | Low | Accept; rerun `scripts/pc-evidence.sh` / `.ps1` at each quarterly review | R-024, R-028 |
