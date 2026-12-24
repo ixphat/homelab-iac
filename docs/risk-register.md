@@ -1151,4 +1151,4 @@ Signed: Phat (owner), 2026-12-24
 
 Hermes pushes its own wiki to a private GitHub repo without asking me ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A22). I have reviewed the new R-076: a bad page can mislead Hermes later, and what Hermes knows can leave through that repo. I accept its residual risk, L3 × I2 = 6. I have also reviewed the update of 2026-12-24 in R-067: the agent can run a script without my approval (A23). R-067 stays L2 × I2 = 4, because the firewall and the narrow credentials limit the damage, not the approvals. I accept both until the 2027-02-15 review.
 
-Signature: pending
+Signed: Phat (owner), 2026-12-24, approved in chat
