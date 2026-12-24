@@ -1,0 +1,50 @@
+# The scale of docs/risk-register.md for CISO Assistant: every likelihood x impact product is its own level (ADR-032)
+urn: urn:homelab:risk:library:homelab-5x5
+locale: en
+ref_id: homelab-5x5
+name: Homelab 5x5
+description: Likelihood x impact, 1 to 25, as in the homelab risk register
+copyright: MIT, ixphat/homelab-iac
+version: 1
+publication_date: 2026-12-24
+provider: homelab-iac
+packager: homelab-iac
+objects:
+  risk_matrix:
+    - urn: urn:homelab:risk:matrix:homelab-5x5
+      ref_id: homelab-5x5
+      name: Homelab 5x5
+      description: Likelihood x impact, 1 to 25
+      probability:
+        - {id: 0, abbreviation: L1, name: 1 rare, description: not expected in 5 years}
+        - {id: 1, abbreviation: L2, name: 2 unlikely, description: unlikely}
+        - {id: 2, abbreviation: L3, name: 3 possible, description: once in 1-2 years}
+        - {id: 3, abbreviation: L4, name: 4 likely, description: likely}
+        - {id: 4, abbreviation: L5, name: 5 expected, description: several times a year}
+      impact:
+        - {id: 0, abbreviation: I1, name: 1 negligible, description: negligible}
+        - {id: 1, abbreviation: I2, name: 2 minor, description: "annoyance, quick fix"}
+        - {id: 2, abbreviation: I3, name: 3 moderate, description: "a service down for a day, or limited data exposure"}
+        - {id: 3, abbreviation: I4, name: 4 major, description: "loss or exposure of personal data, or LAN-wide outage"}
+        - {id: 4, abbreviation: I5, name: 5 severe, description: "passwords, finances or all photos lost or exposed; full infrastructure takeover"}
+      risk:
+        - {id: 0, abbreviation: "1", name: "1", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 1, abbreviation: "2", name: "2", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 2, abbreviation: "3", name: "3", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 3, abbreviation: "4", name: "4", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 4, abbreviation: "5", name: "5", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 5, abbreviation: "6", name: "6", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 6, abbreviation: "8", name: "8", description: may be accepted, hexcolor: "#22C55E"}
+        - {id: 7, abbreviation: "9", name: "9", description: accept only with a reason and a planned fix, hexcolor: "#FACC15"}
+        - {id: 8, abbreviation: "10", name: "10", description: accept only with a reason and a planned fix, hexcolor: "#FACC15"}
+        - {id: 9, abbreviation: "12", name: "12", description: accept only with a reason and a planned fix, hexcolor: "#FACC15"}
+        - {id: 10, abbreviation: "15", name: "15", description: treat before acceptance, hexcolor: "#EF4444"}
+        - {id: 11, abbreviation: "16", name: "16", description: treat before acceptance, hexcolor: "#EF4444"}
+        - {id: 12, abbreviation: "20", name: "20", description: treat before acceptance, hexcolor: "#EF4444"}
+        - {id: 13, abbreviation: "25", name: "25", description: treat before acceptance, hexcolor: "#EF4444"}
+      grid:
+        - [0, 1, 2, 3, 4]
+        - [1, 3, 5, 6, 8]
+        - [2, 5, 7, 9, 10]
+        - [3, 6, 9, 11, 12]
+        - [4, 8, 10, 12, 13]
