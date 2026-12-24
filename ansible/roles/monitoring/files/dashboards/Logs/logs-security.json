@@ -642,7 +642,7 @@
       "gridPos": {
         "x": 0,
         "y": 12,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -703,9 +703,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 8,
+        "x": 6,
         "y": 12,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -757,6 +757,69 @@
       }
     },
     {
+      "id": 22,
+      "type": "stat",
+      "title": "HermesRestarting now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = the Hermes bot started fewer than 5 times in the last 10 min; a number = its starts, an alert is going to Discord (ADR-028 A19).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host) (count_over_time({host=\"hermes\", job=\"hermes\"} |= \"Starting Hermes Gateway\" [10m])) >= 5\n",
+          "legendFormat": "{{host}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
       "id": 21,
       "type": "stat",
       "title": "GithubSetRefreshFailed now",
@@ -766,9 +829,9 @@
         "uid": "loki"
       },
       "gridPos": {
-        "x": 16,
+        "x": 18,
         "y": 12,
-        "w": 8,
+        "w": 6,
         "h": 4
       },
       "targets": [

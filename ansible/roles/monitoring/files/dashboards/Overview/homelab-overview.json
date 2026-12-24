@@ -256,6 +256,16 @@
           "legendFormat": "GithubSetRefreshFailed",
           "queryType": "instant",
           "refId": "K"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host) (count_over_time({host=\"hermes\", job=\"hermes\"} |= \"Starting Hermes Gateway\" [10m])) >= 5\n",
+          "legendFormat": "HermesRestarting",
+          "queryType": "instant",
+          "refId": "L"
         }
       ],
       "fieldConfig": {

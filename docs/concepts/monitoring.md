@@ -56,7 +56,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 
-Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `SecurityUpdateFailed`, `SecurityUpdateMissing`.
+Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `HermesUnauthorizedUser`, `HermesLanDrop`, `HermesRestarting`, `GithubSetRefreshFailed`, `SecurityUpdateFailed`, `SecurityUpdateMissing`.
 
 ## Routing
 

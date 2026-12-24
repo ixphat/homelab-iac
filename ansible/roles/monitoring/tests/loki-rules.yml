@@ -82,7 +82,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Eleven alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Twelve alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
@@ -91,7 +91,7 @@
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
             == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
-                'GithubSetRefreshFailed', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+                'HermesRestarting', 'GithubSetRefreshFailed', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -240,6 +240,16 @@
       ansible.builtin.assert:
         that: item[0] | regex_search(re.nft_dst, '\g<dst>') == [item[1]]
       loop: "{{ nft_drop }}"
+
+    - name: A Hermes crash loop is counted on v1.0.7's own start line in agent.log, not in the journal's copy (ADR-028 A19)
+      ansible.builtin.assert:
+        that:
+          - expr is search('[{]host="hermes", job="hermes"[}]')
+          - expr | regex_findall('[|]= "([^"]+)"') | first in 'INFO gateway.run Starting Hermes Gateway...'
+          - inventory.alloy.hosts.hermes.alloy_files | map(attribute='job') | list == ['hermes']
+      vars:
+        expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'HermesRestarting') | first).expr }}"
+        inventory: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
 
     - name: The drop prefix in the rule is the one the firewall logs (ADR-028)
       ansible.builtin.assert:

@@ -46,6 +46,6 @@ No AI system here makes decisions about people, holds personal accounts (mail, c
 
 ## Measure
 
-- Logs to Loki for every agent host in the lab (ADR-004): login trail, `SudoUnexpected`, `LogsMissing`; on VM 122 also unauthorized Discord users and LAN-bound drops (ADR-028 #17, alerts `HermesUnauthorizedUser`, `HermesLanDrop`).
+- Logs to Loki for every agent host in the lab (ADR-004): login trail, `SudoUnexpected`, `LogsMissing`; on VM 122 also unauthorized Discord users, LAN-bound drops and a crash loop of the bot (ADR-028 #17, A19, alerts `HermesUnauthorizedUser`, `HermesLanDrop`, `HermesRestarting`).
 - Acceptance tests before an agent host counts as built: CT 121 (21 tests, E-210); VM 122 (B-109).
 - Every round leaves an evidence entry (E-IDs) with what was checked and how.

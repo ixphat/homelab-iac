@@ -113,6 +113,17 @@ groups:
           action: "Grafana Explore, host hermes, nft-lan-drop: which UID and port; R-067"
           link: "https://grafana.ixphat.xyz"
 
+      - alert: HermesRestarting # ADR-028 A19: SiteDown sees a bot that stays down, this one a crash loop
+        expr: |
+          sum by (host) (count_over_time({host="hermes", job="hermes"} |= "Starting Hermes Gateway" [10m])) >= 5
+        labels:
+          host: hermes
+        annotations:
+          title: "Hermes bot keeps restarting"
+          summary: "the bot started {% raw %}{{ $value }}{% endraw %} times in 10 min"
+          action: "Grafana Explore, host hermes, agent.log: the last lines before each start; ADR-028 A16 and A19"
+          link: "https://grafana.ixphat.xyz"
+
       # R-065: JobFailed cannot see CT 121 (no node_exporter); a failed hourly run, or no good run for 3 h (timer dead).
       # R-060: unit init.scope = PID 1's own lines, so user claude cannot fake a good run with logger
       - alert: GithubSetRefreshFailed
