@@ -1,6 +1,6 @@
 # rbw: admin secrets from Vaultwarden without copy-paste
 
-rbw (unofficial Bitwarden CLI) reads 13 items from the dedicated Vaultwarden account `ops`, so playbook, tofu, SSH and pve sudo runs need no pasted or typed secret except the rbw master password (clipboard history, R-028 G2; ADR-005, R-038). The SSH key still lives in the agent for at most 30 min (`ssh-add -t 30m`).
+rbw (unofficial Bitwarden CLI) reads its items from the dedicated Vaultwarden account `ops`, so playbook, tofu, SSH and pve sudo runs need no pasted or typed secret except the rbw master password (clipboard history, R-028 G2; ADR-005, R-038). The SSH key still lives in the agent for at most 30 min (`ssh-add -t 30m`).
 
 | Item | Used by |
 |---|---|
@@ -58,7 +58,7 @@ cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vaul
 
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
-After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (count = 13); on CT 121 the same as `phat`. Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (compare the count with what the web vault shows for `ops`); on CT 121 the same as `phat`. Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
 
 ## New Proxmox API token
 
