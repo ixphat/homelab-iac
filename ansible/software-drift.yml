@@ -8,6 +8,7 @@
   gather_facts: false
   vars:
     baseline_file: "{{ playbook_dir }}/software-baseline/{{ inventory_hostname }}.txt"
+    baseline: "{{ lookup('ansible.builtin.file', baseline_file, errors='ignore') | default('', true) | split('\n') | select | list }}"
     write_baseline: "{{ software_baseline_write | default(false) | bool }}"
   tasks:
     - name: Read manually installed apt packages
@@ -27,12 +28,14 @@
       check_mode: false
       when: docker_apps is defined or inventory_hostname == 'hermes' # ADR-028: Docker without compose apps
 
+    # B-132: an Immich instance that is off keeps its baseline lines, running or not
     - name: Build the current list
       ansible.builtin.set_fact:
         drift_now: >-
           {{ ((drift_apt.stdout_lines | map('regex_replace', '^', 'apt ') | list)
           + (ansible_facts.services.values() | selectattr('state', 'eq', 'running') | map(attribute='name') | map('regex_replace', '^', 'service ') | list)
-          + (drift_ctr.stdout_lines | default([]) | map('regex_replace', '^', 'container ') | list)) | sort }}
+          + (drift_ctr.stdout_lines | default([]) | map('regex_replace', '^', 'container ') | reject('match', immich_off_containers) | list)
+          + (baseline | select('match', immich_off_containers) | list)) | sort }}
 
     - name: Write baseline
       ansible.builtin.copy:
@@ -43,8 +46,6 @@
       when: write_baseline
 
     - name: Compare with baseline
-      vars:
-        baseline: "{{ lookup('ansible.builtin.file', baseline_file, errors='ignore') | default('', true) | split('\n') | select | list }}"
       ansible.builtin.assert:
         that: drift_now == baseline
         fail_msg: "Not in baseline: {{ drift_now | difference(baseline) }}; missing: {{ baseline | difference(drift_now) }}"

@@ -343,7 +343,7 @@
         content: |
           #!/bin/bash
           # Alerts Discord when the data disk or the local-lvm thin pool is >85% full, a guest has no backup <2 days old,
-          # an Immich instance has no DB dump <2 days old, the monitoring CT (Prometheus/Alertmanager) is down,
+          # an Immich instance has no DB dump <2 days old (off on purpose: none at all, B-132), the monitoring CT (Prometheus/Alertmanager) is down,
           # user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
           # a self-signed cert (Authelia, Loki relay) expires within 90 days or pve's tailnet cert within 14 (B-79),
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
@@ -351,7 +351,7 @@
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
           # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
           # --test sends one message regardless. Silent when all is fine.
-          # B-76: every run writes one result per homelab_checks row for Prometheus: 1 passed, 0 failed, -1 could not run.
+          # B-76: every run writes one result per homelab_checks row for Prometheus: 1 passed, 0 failed, -1 could not run, 3 off on purpose.
           # A row starts as "could not run"; only `passed <check>` at its end makes it a 1 (B-76)
           set -euo pipefail
           results=/var/lib/prometheus/node-exporter/homelab-check.prom # B-76: the folder Debian's node_exporter reads
@@ -360,6 +360,7 @@
           failed() { msgs+=("$2"); result[$1]=0; }
           unsure() { msgs+=("$2"); result[$1]=${result[$1]:--1}; }
           passed() { result[$1]=${result[$1]:-1}; }
+          off_on_purpose() { result[$1]=${result[$1]:-3}; } # B-132: 2 is the dashboard's "too old"
           not_due() { result[$1]=keep; }
           write_results() { # B-76: a result that could not run keeps the time of its last real run
             local c value last now tmp values="" times="" ages=""
@@ -369,7 +370,7 @@
               value=${result[$c]:--1}
               last=$(awk -v k="$t{check=\"$c\"}" '$1 == k && $2 ~ /^[0-9]+$/ {print $2}' "$results" 2>/dev/null)
               [[ $value == keep ]] && value=$(awk -v k="$v{check=\"$c\"}" '$1 == k && $2 ~ /^(0|1|-1)$/ {print $2}' "$results" 2>/dev/null)
-              [[ ${result[$c]:-} == [01] ]] && last=$now
+              [[ ${result[$c]:-} == [013] ]] && last=$now
               [[ -n $last ]] || value=-1
               values+="$v{check=\"$c\"} ${value:--1}"$'\n'
               [[ -n $last ]] && times+="$t{check=\"$c\"} $last"$'\n'
@@ -417,10 +418,14 @@
           (( guests_seen > 0 )) && passed guest-backups
           # Immich DB dumps (Immich's own job, 02:00) land on the data disk, visible here
           {% for id, path in pve_dir_mappings.items() if id.startswith('immich-') %}
+          {% if immich_on[id | regex_replace('^immich-', '')] %}
           [[ -n $(find {{ path }}/backups -name 'immich-db-backup-*.sql.gz' -mtime -2 2>/dev/null | head -1 || true) ]] \
-            || failed immich-database-dumps "{{ id }}: no DB dump newer than 2 days in {{ path }}/backups"
-          {% if loop.last %}
-          passed immich-database-dumps
+            || failed {{ id }}-dumps "{{ id }}: no DB dump newer than 2 days in {{ path }}/backups"
+          passed {{ id }}-dumps
+          {% else %}
+          [[ -n $(find {{ path }}/backups -name 'immich-db-backup-*.sql.gz' -size +0 2>/dev/null | head -1 || true) ]] \
+            || failed {{ id }}-dumps "{{ id }}: off on purpose, but no DB dump left in {{ path }}/backups (B-132)"
+          off_on_purpose {{ id }}-dumps
           {% endif %}
           {% endfor %}
           # Who watches the watcher: monitoring CT must run and Prometheus + Alertmanager answer (localhost only, so via pct exec)
@@ -503,7 +508,8 @@
             local -x LC_ALL=C
             drift_hosts=$((drift_hosts + 1))
             # B-98: user@<uid> runs only during a login (the playbook's SSH), never under pct exec, guest agent or runuser
-            sessionless() { { grep -vxE 'service user@[0-9]+\.service' || true; } | sort -u; }
+            # B-132: an Immich instance that is off may run for an evening, so its containers never count
+            sessionless() { { grep -vxE 'service user@[0-9]+\.service' || true; } | { grep -vxE '{{ immich_off_containers }}' || true; } | sort -u; }
             if ! now=$("${@:3}" bash -c "set -euo pipefail; $(declare -f drift_list); drift_list $2" | sessionless) || [[ -z $now ]]; then
               unsure software-drift "$1: software drift check could not read the host (B-98)"
               return

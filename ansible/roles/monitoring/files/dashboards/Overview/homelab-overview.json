@@ -1179,7 +1179,7 @@
       "id": 16,
       "type": "table",
       "title": "Daily checks",
-      "description": "Did each check of homelab-check pass, and when did it last run? Findings are in Discord, not here. 'Too old' is an old pass that no longer counts. software-drift runs on Mondays only (B-76).",
+      "description": "Did each check of homelab-check pass, and when did it last run? Findings are in Discord, not here. 'Too old' is an old pass that no longer counts. 'Off on purpose' is an Immich instance that is switched off and still has a dump (B-132). software-drift runs on Mondays only (B-76).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1196,7 +1196,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (check) ((homelab_check_result == 1 and on (check) (time() - homelab_check_last_run_timestamp_seconds > homelab_check_max_age_seconds)) * 0 + 2 or homelab_check_result)",
+          "expr": "max by (check) ((homelab_check_result > 0 and on (check) (time() - homelab_check_last_run_timestamp_seconds > homelab_check_max_age_seconds)) * 0 + 2 or homelab_check_result)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -1273,6 +1273,11 @@
                         "text": "too old",
                         "color": "orange",
                         "index": 3
+                      },
+                      "3": {
+                        "text": "off on purpose",
+                        "color": "blue",
+                        "index": 4
                       }
                     }
                   }

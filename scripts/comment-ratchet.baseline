@@ -10,7 +10,7 @@
 1	ansible/ansible.cfg
 5	ansible/cm01-guard.yml
 27	ansible/group_vars/all/main.yml
-60	ansible/host.yml
+59	ansible/host.yml
 15	ansible/inventory.yml
 4	ansible/requirements.yml
 1	ansible/roles/adguard/defaults/main.yml

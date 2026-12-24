@@ -9,11 +9,21 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 export S=$t/s NOW=1798506000 DOW=1 # B-76: Tuesday 2026-12-29 08:00 +07; DOW is what the script sees as the weekday
 r=$t/root prom=$t/root/var/lib/prometheus/node-exporter/homelab-check.prom
 if [ "${1-}" = --discord ]; then src=$2; else
-  (cd "$ansible" && TMPDIR=$t ansible-playbook -i localhost, tests/render-scripts.yml >"$t/render.log" 2>&1) || { tail -30 "$t/render.log"; exit 1; }
-  src=$t/homelab-render-test/homelab-check
+  render() { # B-132: <folder> <family on> <camellia on>
+    mkdir -p "$t/$1"
+    (cd "$ansible" && TMPDIR=$t/$1 ansible-playbook -i localhost, tests/render-scripts.yml \
+      -e "{\"immich_on\": {\"family\": $2, \"camellia\": $3}}" >"$t/$1.log" 2>&1) || { tail -30 "$t/$1.log"; return 1; }
+  }
+  pids=()
+  render on true true & pids+=($!)
+  render off false true & pids+=($!)
+  render both-off false false & pids+=($!)
+  for p in "${pids[@]}"; do wait "$p" || exit 1; done
+  src=$t/on/homelab-render-test/homelab-check
 fi
 mkdir "$t/bin" "$t/py"
-sed -E "s#/(etc|mnt|var/lib/prometheus)/#$r/\1/#g" "$src" >"$t/check"
+sandbox() { sed -E "s#/(etc|mnt|var/lib/prometheus)/#$r/\1/#g" "$1" >"$t/check"; }
+sandbox "$src"
 
 stub() { printf '#!/bin/bash\non() { [ -e "$S/$1" ]; }\n%s\n' "$2" >"$t/bin/$1"; chmod +x "$t/bin/$1"; }
 # B-76: what any host answers; each file in $S switches one fault on
@@ -94,7 +104,7 @@ want() { # B-76: <value> <new|1000|none> <check>...
     [ "$got" = "$v|$when" ] || bad "$c is '$got', want '$v|$when' (result|time)"
   done
 }
-all=(data-disk-space guest-disk-pool guest-backups immich-database-dumps monitoring-running security-updates-timer disk-health-watch
+all=(data-disk-space guest-disk-pool guest-backups immich-family-dumps immich-camellia-dumps monitoring-running security-updates-timer disk-health-watch
   expiring-keys internal-certificates log-reader-rights offsite-backup firewall-takeover software-drift tailscale-policy)
 new=1; [ "${1-}" = --discord ] && new=0 # B-76: the script before B-76 writes no results
 check() { [ $new = 0 ] || "$@"; }
@@ -119,7 +129,8 @@ setup test-message; run --test; check want 1 new guest-backups
 
 setup failed disk-full pool-full units-stopped monitoring-down certs-expiring groups-wrong offsite-old nft-tables drift policy-differs
 rm "$r"/mnt/data1tb/pve-backup/dump/*115* "$r"/mnt/data1tb/immich-family/backups/*; echo 'nftables: 1' >>"$r/etc/pve/nodes/pve/host.fw"
-NOW=1826000000 run; NOW=1826000000 check want 0 new "${all[@]}"
+mapfile -t faulty < <(printf '%s\n' "${all[@]}" | grep -vx immich-camellia-dumps)
+NOW=1826000000 run; NOW=1826000000 check want 0 new "${faulty[@]}"; NOW=1826000000 check want 1 new immich-camellia-dumps
 setup policy-and-drift policy-differs drift; run; check want 0 new tailscale-policy software-drift; check want 1 new firewall-takeover
 
 setup could-not-run; run; check old_times
@@ -154,5 +165,28 @@ DOW=2 run; check want -1 none software-drift; check want 1 new guest-backups
 
 [ $new = 1 ] || { cat "$t/discord"; exit 0; }
 name="Discord text"; diff "$golden" "$t/discord" || bad "differs from $golden"
+
+# B-132: family off, camellia on
+sandbox "$t/off/homelab-render-test/homelab-check"
+family=$r/mnt/data1tb/immich-family/backups/immich-db-backup-1.sql.gz camellia=$r/mnt/data1tb/immich-camellia/backups/immich-db-backup-1.sql.gz
+one_each() { # B-132: every check has exactly one result
+  diff <(grep -oP '^homelab_check_result\{check="\K[a-z-]+' "$prom" | sort) <(printf '%s\n' "${all[@]}" | sort) || bad "not one result per check"
+}
+setup off-on-purpose; echo x >"$family"; touch -d '20 days ago' "$family"
+echo 'container immich-family-redis-1' >>"$r/etc/homelab-software-baseline/docker.txt"
+run; one_each; want 3 new immich-family-dumps; want 1 new immich-camellia-dumps software-drift
+[ ! -e "$S/sent" ] || bad "sent a message: $(cat "$S/sent")"
+setup off-without-dump; : >"$family"; touch -d '20 days ago' "$camellia"
+echo 'container immich-camellia-redis-1' >>"$r/etc/homelab-software-baseline/docker.txt"
+run; one_each; want 0 new immich-family-dumps immich-camellia-dumps software-drift
+grep -q 'immich-family: off on purpose, but no DB dump left' "$S/sent" || bad "failed, but Discord does not say why"
+grep -q 'missing: container immich-camellia-redis-1' "$S/sent" || bad "a stopped container of an instance that is on was not reported"
+sandbox "$t/both-off/homelab-render-test/homelab-check"
+setup both-off; echo x | tee "$family" >"$camellia"; touch -d '20 days ago' "$family" "$camellia"
+printf 'container immich-%s-redis-1\n' camellia family >>"$r/etc/homelab-software-baseline/docker.txt"
+run; one_each; want 3 new immich-family-dumps immich-camellia-dumps; want 1 new software-drift
+[ ! -e "$S/sent" ] || bad "sent a message: $(cat "$S/sent")"
+check old_times; touch "$S/df-fails"
+name=both-off-crashed; run; want -1 1000 "${all[@]}"
 echo "homelab-check test: fail=$fail"
 exit "$fail"

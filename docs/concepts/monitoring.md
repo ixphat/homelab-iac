@@ -15,7 +15,7 @@ CT 116 runs Prometheus, Alertmanager, Grafana and Loki (`roles/monitoring`). Eve
 |---|---|---|
 | `pve` | Proxmox API via pve-exporter (read-only `PVEAuditor` token) | CPU, memory, disk and up/down of pve and every guest |
 | `node` | node_exporter on pve and VM 120 | Host detail, failed systemd units |
-| `blackbox` | `https://<name>.ixphat.xyz` for every `caddy_proxies` entry | Site reachable through Caddy, certificate expiry |
+| `blackbox` | `https://<name>.ixphat.xyz` for every `caddy_proxies` entry that is not `paused` | Site reachable through Caddy, certificate expiry |
 | `blackbox-dns` | AdGuard Home, port 53 | Local records answer correctly |
 | `blackbox-loki` | Loki and Alloy's push relay | Log pipeline ready |
 | `authelia` | CT 118 port 9959 | Login metrics |
@@ -29,7 +29,7 @@ The site list is not maintained here: the `blackbox` job reads `caddy_proxies`, 
     params: { module: [https_2xx] }
     static_configs:
       - targets:
-{% for p in caddy_proxies %}
+{% for p in caddy_proxies if not p.paused | default(false) | bool %}
           - https://{{ p.name }}.{{ proxy_domain }}{{ p.probe | default("") }}
 {% endfor %}
 ```
@@ -40,11 +40,11 @@ The site list is not maintained here: the `blackbox` job reads `caddy_proxies`, 
 
 | Metric, one per `check` | Value |
 |---|---|
-| `homelab_check_result` | 1 passed, 0 failed, -1 could not run (crashed before it, skipped, switched off or unreadable) |
-| `homelab_check_last_run_timestamp_seconds` | When the check last passed or failed; missing if it never did |
+| `homelab_check_result` | 1 passed, 0 failed, -1 could not run (crashed before it, skipped, switched off or unreadable), 3 off on purpose: an [Immich instance](../runbooks/immich-on-demand.md) that is off and still has a dump. The dashboard shows an old 1 or 3 as 2, "too old" |
+| `homelab_check_last_run_timestamp_seconds` | When the check last passed, failed or found "off on purpose"; missing if it never did |
 | `homelab_check_max_age_seconds` | When that is too old: 26 h, `software-drift` 170 h (Mondays only) |
 
-- A pass counts only while it is fresh: `result == 1` and the age below the maximum.
+- A pass (1) counts only while its age is below the maximum. 3 is never a pass.
 - No finding, address or secret is in the metrics; what is wrong stays in Discord.
 - **Add a check**: a row in `homelab_checks` (group_vars) with its CIS numbers, then in the script `failed <name> "<Discord text>"` for a finding, `unsure <name> "<Discord text>"` when it could not look, and `passed <name>` as its last line. Until that last line runs, the result is "could not run". Add the name to the list in `scripts/test-homelab-check.sh` and run it.
 - **Switch a check off for good**: also remove its row, or `CheckResultsOld` fires after 26 h.

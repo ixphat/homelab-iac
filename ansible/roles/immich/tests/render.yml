@@ -35,7 +35,7 @@
       loop_control:
         loop_var: immich_on
 
-    - name: Folders for the fake docker
+    - name: Work folder, and folders for the fake docker
       ansible.builtin.file:
         path: "{{ work }}/{{ dir }}"
         state: directory
@@ -43,6 +43,31 @@
       loop: ["", fake, opt/immich-camellia]
       loop_control:
         loop_var: dir
+
+    - name: Software drift expression from the playbook
+      ansible.builtin.copy:
+        dest: "{{ work }}/drift.j2"
+        content: "{{ (lookup('ansible.builtin.file', role ~ '/../../software-drift.yml')
+          | regex_search('(?s)drift_now: >-\\n(.*?)\\n\\n', '\\1') | first) }}"
+        mode: "0600"
+
+    - name: Software drift skips only an instance that is off, running or not
+      ansible.builtin.assert:
+        that: (lookup('ansible.builtin.template', work ~ '/drift.j2') | from_yaml == baseline) == case.clean
+      vars:
+        immich_on: { family: false, camellia: "{{ case.camellia | default(true) }}" }
+        baseline: [container homepage, container immich-camellia-redis-1, container immich-family-redis-1]
+        drift_apt: { stdout_lines: [] }
+        drift_ctr: { stdout_lines: "{{ case.now }}" }
+        ansible_facts: { services: {} }
+      loop:
+        - { clean: true, now: [homepage, immich-camellia-redis-1] }
+        - { clean: true, now: [homepage, immich-camellia-redis-1, immich-family-redis-1] }
+        - { clean: false, now: [homepage] }
+        - { clean: true, camellia: false, now: [homepage] }
+        - { clean: false, now: [homepage, immich-camellia-redis-1, new] }
+      loop_control:
+        loop_var: case
 
     - name: Files for the fake docker, with /opt and /mnt inside the work folder
       ansible.builtin.copy:
@@ -100,6 +125,15 @@
       ansible.builtin.assert:
         that: lookup('ansible.builtin.file', item) is not search('docker_compose_v2|docker_container|command. docker')
       loop: "{{ sources | select('search', '/tasks/') | reject('search', '/run.yml$') }}"
+
+    - name: No unit name that JobFailed repeats every few hours
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.file', item) is not search('immich-[a-z-]*-(check|backup)[.](service|timer)')
+      loop: "{{ sources }}"
+
+    - name: A stop by hand says that newer changes have no dump
+      ansible.builtin.assert:
+        that: "lookup('ansible.builtin.file', role ~ '/../../../scripts/immich-switch.sh') is search('stop .*echo .*changes since the last dump')"
 
     - name: Nothing in the role removes a volume, a dump or a folder
       ansible.builtin.assert:
