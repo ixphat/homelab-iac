@@ -310,6 +310,32 @@
       loop: "{{ groups['all'] | sort }}"
       when: (playbook_dir ~ '/software-baseline/' ~ item ~ '.txt') is file # ADR-026: a new host has none until its first software-drift write
 
+    # B-128: sda and sdb can swap at boot, so both get the same line; -R 170! counts blocks that went bad in use, 231 (life left) stays quiet
+    - name: Disk health checks and self-tests (smartd)
+      ansible.builtin.copy:
+        dest: /etc/smartd.conf
+        mode: "0644"
+        backup: true
+        validate: /usr/sbin/smartd -q showtests -c %s
+        content: |
+          # Managed by Ansible
+          DEFAULT -a -R 5! -v 170,raw24/raw24:z54z10,Bad_Blk_Ct_Lat/Erl -R 170! -U 198+ -W 0,0,58 \
+            -s (S/../../3/10|L/../0[1-7]/6/10) -m root -M exec /usr/share/smartmontools/smartd-runner
+          /dev/sda
+          /dev/sdb
+      notify: Restart smartd
+
+    # B-128: "-q never" kept smartd running, with one info line, when a listed disk was missing
+    - name: Smartd stops with an error when a disk is missing
+      ansible.builtin.copy:
+        dest: /etc/default/smartmontools
+        mode: "0644"
+        backup: true
+        content: |
+          # Managed by Ansible
+          smartd_opts=""
+      notify: Restart smartd
+
     - name: Homelab-check script (disk + thin pool usage, backup + Immich dump age, monitoring alive, alloy groups, token expiry, nftables drift)
       ansible.builtin.copy:
         dest: /usr/local/sbin/homelab-check
@@ -321,7 +347,7 @@
           # user alloy on a log shipper is in any group besides systemd-journal, a known token expires within 30 days,
           # a self-signed cert (Authelia, Loki relay) expires within 90 days or pve's tailnet cert within 14 (B-79),
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
-          # VM 120 has no successful off-site backup in 48 h (ADR-012),
+          # VM 120 has no successful off-site backup in 48 h (ADR-012), smartd is not running (B-128),
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
           # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
           # --test sends one message regardless. Silent when all is fine.
@@ -356,6 +382,7 @@
               || msgs+=("Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)")
           done
           systemctl is-active --quiet apt-daily-upgrade.timer || msgs+=("apt-daily-upgrade.timer is not active (no security updates)")
+          systemctl is-active --quiet smartmontools.service || msgs+=("smartd is not running: no disk is checked (docs/runbooks/disk-alert.md, B-128)")
           # B-13: Grafana's homepage token expires 2027-11-16; after renewing it, put the new date here
           (( $(date +%s) >= $(date -d '2027-11-16 -30 days' +%s) )) && msgs+=("Grafana homepage token expires 2027-11-16: renew it (B-13)")
           # Grafana apt key (pinned in roles/monitoring + roles/alloy) expires 2027-08-22; after refreshing both pins, put the new date here
@@ -915,3 +942,8 @@
       ansible.builtin.service:
         name: ssh
         state: reloaded
+
+    - name: Restart smartd
+      ansible.builtin.service:
+        name: smartmontools
+        state: restarted

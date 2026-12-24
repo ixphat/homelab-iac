@@ -92,8 +92,8 @@ Supported: `unknown` unless the repo proves it.
 | pinentry-curses (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:67` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | shellcheck (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:67` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | claude-code (downloads.claude.ai) | newest in repo | auto-updated, signed apt | `ansible/roles/terminal/tasks/main.yml:250` | terminal | yes: every release, daily (unattended-upgrades) |
-| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:537` | pve | yes: Debian 13 security updates (unattended-upgrades) |
-| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:680` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| restic (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:564` | pve | yes: Debian 13 security updates (unattended-upgrades) |
+| sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/host.yml:707` | pve | yes: Debian 13 security updates (unattended-upgrades) |
 
 ## pip packages
 
