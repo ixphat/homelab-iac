@@ -35,14 +35,15 @@ guest_name(r) := r.name if r.name # VM
 
 else := r.initialization[0].hostname # CT
 
-# Hosts a play's `hosts:` pattern reaches: names and the containers/vms groups; `!x` is skipped
-play_hosts(p) := {h |
-	some pat in split(p.hosts, ":")
-	not startswith(pat, "!")
-	some h in expand(pat)
+# Hosts a play's `hosts:` pattern reaches: names and inventory groups, minus `!x`; a pattern with `&` reaches none
+play_hosts(p) := reached - excluded if {
+	not contains(p.hosts, "&")
+	pats := split(p.hosts, ":")
+	reached := {h | some pat in pats; not startswith(pat, "!"); some h in expand(pat)}
+	excluded := {h | some pat in pats; startswith(pat, "!"); some h in expand(trim_prefix(pat, "!"))}
 }
 
-expand(pat) := groups[pat] if pat in object.keys(groups)
+expand(pat) := object.keys(hosts) if hosts := inventory.all.children[pat].hosts
 
 else := {pat}
 

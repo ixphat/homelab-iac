@@ -6,6 +6,7 @@ import rego.v1
 inv := {"path": "ansible/inventory.yml", "contents": {"all": {"children": {
 	"containers": {"hosts": {"web": {"ansible_host": "192.168.1.15"}}},
 	"vms": {"hosts": {"app": {"ansible_host": "192.168.1.20"}}},
+	"alloy": {"hosts": {"web": null}},
 }}}}
 
 play(hosts, roles) := {"path": "ansible/services.yml", "contents": {"hosts": hosts, "roles": roles}}
@@ -37,6 +38,13 @@ test_group_pattern_passes if {
 test_hl03_missing_firewall_fails if {
 	docs := [inv, play("web", ["web"]), play("app", ["firewall"]), ct(115, "192.168.1.15", true), vm]
 	denials(docs) == {"HL-03 (CIS 4.4): guest web has no play in services.yml that applies roles/firewall"}
+}
+
+test_hl03_uncovered_pattern_fails if {
+	every pat in ["containers:!web", "containers:!alloy", "containers:&web"] {
+		docs := [inv, play(pat, ["firewall"]), play("app", ["firewall"]), ct(115, "192.168.1.15", true), vm]
+		denials(docs) == {"HL-03 (CIS 4.4): guest web has no play in services.yml that applies roles/firewall"}
+	}
 }
 
 test_hl04_wrong_vmid_fails if {
