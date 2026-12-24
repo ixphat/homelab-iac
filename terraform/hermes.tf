@@ -18,11 +18,14 @@ resource "proxmox_virtual_environment_vm" "hermes" {
     type  = "host" # ADR-028 #1: single node, no migration
   }
 
-  # ADR-028 #2: balloon between floating (minimum) and dedicated (maximum)
+  # ADR-028 #2, A26: balloon between floating (minimum) and dedicated (maximum)
   memory {
-    dedicated = 6144
-    floating  = 4096
+    dedicated = 4096
+    floating  = 2048
   }
+
+  # B-132: the token may not ping the guest agent, so tofu's own reboot would fail halfway; the owner runs qm reboot
+  reboot_after_update = false
 
   disk {
     datastore_id = "local-lvm"
