@@ -752,6 +752,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept as a vulnerability exception, proposed by the B-96 triage 2026-12-11 (part 51); **signed** by the owner (addendum at the end). **Expires 2027-02-15** (quarterly review); re-checked at the January monthly check
 - **Exit**: bump each image to the first upstream release whose scan clears its rows (Immich after v3.4.3, ezBookkeeping after 2.2.0, Vaultwarden after 1.37.5), then drop the rows; or re-decide at expiry
 - **Update 2026-12-23** (PR #11, owner decision): moved to Immich v3.4.3, same expiry. Grype 0.122.1 on the pinned v3.4.3 digests finds the same fixable Criticals in the same package versions as in v3.4.2, none new
+- **Update 2026-12-24** (E-226, B-124): Vaultwarden 1.38.0 runs and its CI scan has no fixable finding, so its four rows are gone (`15737d4`). The exception now covers the Immich images and ezBookkeeping only; score and expiry unchanged
 
 ### R-060
 **Stolen Authelia session gives a shell in the lab (CIS 6.5, 12.2, 13.4; CSF PR.AA-03; ISO 8.5; ADR-026)**
