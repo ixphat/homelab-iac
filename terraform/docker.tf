@@ -19,9 +19,13 @@ resource "proxmox_virtual_environment_vm" "docker" {
     type  = "host" # Immich ML needs x86-64-v2; single node, no migration
   }
 
+  # B-132: 5.15 GB peak with both Immich instances on (2026-12-24); no swap, no balloon
   memory {
-    dedicated = 12288
+    dedicated = 8192
   }
+
+  # B-132: the token may not ping the guest agent, so tofu's own reboot would fail halfway; the owner runs qm reboot
+  reboot_after_update = false
 
   disk {
     datastore_id = "local-lvm"

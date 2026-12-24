@@ -16,7 +16,7 @@ paths:
 
 Human doc: [backup-policy](../../docs/policies/backup-policy.md), [data-inventory](../../docs/inventories/data-inventory.md), [ADR-003](../../docs/decisions/ADR-003-keep-ezbookkeeping.md), [ADR-012](../../docs/decisions/ADR-012-offsite-backup-b2.md), [ADR-013](../../docs/decisions/ADR-013-usb-offline-copy.md), [restore-test](../../docs/runbooks/restore-test.md), [immich-postgres-upgrade](../../docs/runbooks/immich-postgres-upgrade.md)
 
-- VM 120: Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 12 GB, 64 GB disk.
+- VM 120: Debian 13 cloud image, cloud-init user phat (passwordless sudo), `protection` on, CPU type host, 6 cores, 8 GB, 64 GB disk.
 - Docker from Docker's apt repo, `journald` log driver (tag = container name, Alloy ships it, E-113). DOCKER-USER (unit `docker-user-firewall`) lets only Caddy reach published ports, except `docker_lan_ports` (whole LAN). phat is not in the docker group: use sudo. Each compose app is its own role, listed in `docker_apps` (inventory); the docker role runs their update/health in update.yml.
 - virtiofs: `pve_dir_mappings` (group_vars) is the single source; host.yml creates folders, mappings and tofu's PVEMappingUser ACL, OpenTofu attaches them. Disk-only `qm snapshot` and vzdump work with virtiofs; vzdump never includes the shared folders. Adding/removing needs a full VM stop/start.
 - virtiofsd runs as root, no uid mapping or read-only option: host uids show as-is, `ro` is only a guest mount option. Never map all of /mnt/data1tb (pve-backup lives there, R-008).
