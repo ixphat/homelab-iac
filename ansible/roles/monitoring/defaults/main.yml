@@ -7,6 +7,9 @@ monitoring_grafana_version: 13.3.1
 # Admin password in vault.yml (vault_grafana_admin_password); only used when Grafana first creates its DB
 # R-023: local password login is break-glass only: rerun with -e monitoring_grafana_password_login=true
 monitoring_grafana_password_login: false
+# ADR-030: authelia or pocketid; back in one run: -e monitoring_grafana_idp=authelia
+monitoring_grafana_idp: authelia
+monitoring_grafana_pocketid_client_id: ""
 
 # Loki from apt.grafana.com, pinned via /etc/apt/preferences.d/loki; bump deliberately (ADR-004)
 monitoring_loki_version: 3.7.10
