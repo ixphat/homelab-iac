@@ -216,7 +216,7 @@ The page at `hermes.ixphat.xyz` and the bot are one container on VM 122, so one 
    cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh phat@192.168.1.22 sudo docker stop hermes'; rbw lock
    ```
 
-2. Revoke its three tokens: reset the bot token in the Discord developer portal, revoke the OpenCode Go key at the provider and the Hermes PAT in GitHub.
+2. Revoke its four credentials: reset the bot token in the Discord developer portal, revoke the OpenCode Go key at the provider and the Hermes PAT in GitHub, and delete the [wiki's deploy key](#hermes-wiki).
 3. In every browser that had the page open, delete the cookies of `ixphat.xyz` and all its sites. Then restart Authelia on CT 118, which ends its sessions.
 4. If the Authelia password was typed on the page, change it. The passkey cannot be typed away.
 5. Before a restart: new tokens in the vault, a new page password, and a look at `/opt/hermes/data` or a restore from before the first sign.
@@ -229,7 +229,16 @@ To close only the page and keep the bot, take the `hermes` entry out of `caddy_s
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.22 sudo docker exec -it hermes hermes webapp password --username owner'; rbw lock
 ```
 
-**VM 122 rebuilt from zero**: Hermes cannot write its own `API_SERVER_KEY` into the read-only `.env`, and scheduled jobs need it (ADR-028 A20). After the first run, on VM 122: `sudo sh -c 'echo "API_SERVER_KEY=$(openssl rand -hex 32)" >> /opt/hermes/data/.env' && sudo docker restart hermes`.
+**VM 122 rebuilt from zero**: Hermes cannot write its own `API_SERVER_KEY` into the read-only `.env`, and scheduled jobs need it (ADR-028 A20). After the first run, on VM 122: `sudo sh -c 'echo "API_SERVER_KEY=$(openssl rand -hex 32)" >> /opt/hermes/data/.env' && sudo docker restart hermes`. The run also makes a new deploy key for the wiki and prints its public half once (later: `sudo cat /opt/hermes/managed/wiki_key.pub`): add that one on GitHub with write access and delete the old one.
+
+### Hermes wiki
+
+The wiki is `/opt/data/workspace/llm-wiki` in the container and the private repo `ixphat/hermes-llm-wiki`, branch `wiki` (ADR-028 A22, R-076). Not tested yet.
+
+- **Revoke the credential**: delete the key at <https://github.com/ixphat/hermes-llm-wiki/settings/keys>. Pushes stop at once, the bot keeps running. For a new key: delete `wiki_key` and `wiki_key.pub` in `/opt/hermes/managed` on VM 122, run `services` on `hermes`, and add the public key from the run's output on GitHub with write access.
+- **Undo a bad page**: find the commit on GitHub, tell Hermes to `git revert` it and push, and start a new chat, because the old one still holds the text. A revert leaves the text in the history.
+- **Rebuild the wiki from GitHub**: tell Hermes to move the old folder aside and run `git clone -b wiki git@github.com:ixphat/hermes-llm-wiki.git /opt/data/workspace/llm-wiki`.
+- **History rewritten on GitHub** (a force push asks in chat and is refused in a cron job, but a script can do it): delete the key first, then take the folder from a nightly backup of VM 122 from before that day.
 
 ### pve compromise or ransomware
 
