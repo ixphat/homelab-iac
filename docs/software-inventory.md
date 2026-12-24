@@ -166,14 +166,14 @@ Supported: `unknown` unless the repo proves it.
 | uv-x86_64-unknown-linux-gnu.tar.gz | 0.13.7 | checksum | `.github/workflows/security.yml:64` | CI, terminal | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:79` | CI, terminal | unknown |
 | d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:139` | CI, terminal | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:220` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:227` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:230` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:270` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:284` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:285` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:287` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:305` | CI | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:221` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:228` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:231` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:271` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:285` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:286` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:288` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:306` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |

@@ -151,6 +151,7 @@ jobs:
       - run: ../scripts/test-git-env.sh # B-73: fixture tests never write to the repo an inherited GIT_DIR names (INC-005)
       - run: ../scripts/test-host-run-check.sh # ADR-027 A5: the check before a host run stops on each kind of difference
       - run: ../scripts/test-reviewer-bash.sh # B-71: reviewer subagent's Bash hook allows only read-only commands
+      - run: python3 ../scripts/test-grc-import.py # ADR-032: import against a fake API; the pod stays pinned and on localhost
       - run: ../scripts/context-size-check.sh # B-72: CLAUDE.md and .claude rules/skills/agents under their size caps
       - name: Context-size check fails on an oversize file (B-72)
         run: |
