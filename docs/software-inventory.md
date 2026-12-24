@@ -168,11 +168,11 @@ Supported: `unknown` unless the repo proves it.
 | lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:217` | CI | unknown |
 | prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:224` | CI | unknown |
 | alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:227` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:265` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:279` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:280` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:282` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:300` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:267` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:281` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:282` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:284` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:302` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |

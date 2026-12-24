@@ -233,6 +233,7 @@ jobs:
       - run: ./promtool test rules roles/monitoring/tests/rules-test.yml # A-08, A-10
       - run: ./promtool test rules roles/monitoring/tests/logs-missing-test.yml # B-86, rule file from the loki-rules step
       - run: ./promtool test rules roles/monitoring/tests/security-update-test.yml # B-77, rule file from the loki-rules step
+      - run: ./promtool test rules roles/monitoring/tests/trap-test.yml # ADR-031, rule file from the loki-rules step
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord
@@ -240,6 +241,7 @@ jobs:
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLoginFailed severity=warning
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord alertname=AutheliaLoginFailures severity=critical
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=DiskProblem # B-128: no "Back to normal"
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=TrapTouched src=192.168.1.57 # ADR-031: no "Back to normal"
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items
