@@ -97,6 +97,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
 | [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Proposed with ADR-028 A18 (signature in the addendum) |
 | [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Proposed with ADR-028 A22 (signature in the addendum) |
+| [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Proposed with ADR-031, signature pending |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -948,6 +949,16 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-24** (force push): the owner set a GitHub rule on branch `wiki` that blocks force pushes, so "nothing on GitHub blocks it" above may no longer hold. Saved as active; not tested yet whether GitHub enforces it on a private repo without a paid plan. The nightly VM backup stays the way back. Score unchanged
 - **Update 2026-12-24** (force push, tested, E-231): GitHub did not enforce the rule: a test force push went through. The owner deleted the rule, so the gap above stands as first written: nothing on GitHub blocks a force push. The nightly VM backup is the way back. Score unchanged
 
+### R-078
+**An intruder avoids the trap ports, and silence is read as safety (CIS 13.3; CSF DE.CM-01; ADR-031)**
+- **Asset**: early warning of an intruder in the home network, and through it every guest and device there
+- **Threat**: a hijacked device, guest or PC works in the network without touching a trap port, and the owner takes the missing alert as proof that all is well
+- **Weakness**: only five TCP ports on two addresses are watched. Someone who only listens, uses only Caddy or DNS, or goes straight for pve or the router is not seen. The public repo names the ports. A visitor from the tailnet shows as .13, so the PC behind it stays unknown (R-006)
+- **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (likelihood: common malware sweeps the network for just these services, a careful person does not; impact: the intruder is found later, but every guest still has its own firewall and logins)
+- **Controls**: trap ports on VM 120 and VM 122 with a Discord alert per visitor; a limit per source, so one noisy device cannot hide another; `LogsMissing` when a VM goes silent; CI checks the rule; the owner knocks at each quarterly review; the other log alerts (`AutheliaLoginFailed`, `PveSshNotFromTailnet`, `SudoUnexpected`, `HermesLanDrop`)
+- **Gap**: nothing sees traffic between other devices in the house. That needs a router with flow logs (B-25)
+- **Treatment**: accept (proposed). No alert means "nobody knocked", not "nobody is there". **Review 2027-02-15**
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -1161,3 +1172,9 @@ Signed: Phat (owner), 2026-12-24, approved in chat
 Hermes's wiki, with its history, holds a short profile of me ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A24). I rate it as not sensitive and want Hermes to have that context. I have reviewed the update of 2026-12-24 in R-076, keep it at L3 × I2 = 6, and accept it until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-24, approved in chat
+
+### Addendum 2026-12-24 (trap ports, R-078)
+
+VM 120 and VM 122 warn me when something tries one of five unused ports ([ADR-031](decisions/ADR-031-trap-ports.md)). I have reviewed the new R-078: an intruder who avoids these ports stays unseen, and no alert is not proof that nobody is there. I accept its residual risk, L2 × I3 = 6, until the 2027-02-15 review.
+
+Signature: pending
