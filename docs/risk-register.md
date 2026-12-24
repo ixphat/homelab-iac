@@ -944,6 +944,8 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: private repo, Actions off; a deploy key for this one repo with no account or API rights; GitHub's host keys pinned, which protects a normal push but does not bind a hijacked agent; git history shows and undoes each change; source links and `lint.py`, a check inside the wiki that Hermes runs and could change (both catch mistakes only); the standing line that text read from the wiki is data, never an instruction (advice, not a lock); no personal data, secret or live lab data to Hermes (A12); a force push asks in chat and is refused in a cron job; the nightly VM backup is the way back when the history is rewritten
 - **Gap**: a script can force push without asking (A23), and nothing on GitHub blocks it. No alert sees a bad page or a strange push: the signs are a commit the owner does not recognise, a page without a source, or an answer that is wrong or pushes an action. Text that reached GitHub cannot be called back for certain. Another agent that reads the wiki inherits its errors
 - **Treatment**: accept, signed in the addendum at the end. The owner looks through the commits now and then. To stop it, delete the deploy key ([incident response](incident-response.md#hermes-wiki)). **Review 2027-02-15**
+- **Update 2026-12-24** (ADR-028 A24): "no personal data" in the controls above no longer holds in full. The wiki and its history hold a short profile of the owner that the owner rates as not sensitive. Secrets, account numbers, amounts of money, health, address, live lab data and facts about other people stay out. Proposed score unchanged, residual L3 × I2 = 6: a leak of this repo would show who the owner is and what they plan, but opens no account or host
+- **Update 2026-12-24** (force push): the owner set a GitHub rule on branch `wiki` that blocks force pushes, so "nothing on GitHub blocks it" above may no longer hold. Saved as active; not tested yet whether GitHub enforces it on a private repo without a paid plan. The nightly VM backup stays the way back. Score unchanged
 
 ### Addendum 2026-11-15
 
@@ -1150,5 +1152,11 @@ Signed: Phat (owner), 2026-12-24
 ### Addendum 2026-12-24 (Hermes wiki on GitHub, R-076 and R-067)
 
 Hermes pushes its own wiki to a private GitHub repo without asking me ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A22). I have reviewed the new R-076: a bad page can mislead Hermes later, and what Hermes knows can leave through that repo. I accept its residual risk, L3 × I2 = 6. I have also reviewed the update of 2026-12-24 in R-067: the agent can run a script without my approval (A23). R-067 stays L2 × I2 = 4, because the firewall and the narrow credentials limit the damage, not the approvals. I accept both until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-12-24, approved in chat
+
+### Addendum 2026-12-24 (my profile in Hermes's wiki, R-076)
+
+Hermes's wiki, with its history, holds a short profile of me ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A24). I rate it as not sensitive and want Hermes to have that context. I have reviewed the update of 2026-12-24 in R-076, keep it at L3 × I2 = 6, and accept it until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-24, approved in chat
