@@ -2,13 +2,12 @@
 model:
   provider: opencode-go # ADR-028 #13
   base_url: https://opencode.ai/zen/go/v1 # ADR-028 A11
-approvals: # ADR-028 #11
+approvals: # ADR-028 #11, A22: a plain push runs; the credentials decide where it lands
   mode: manual
   cron_mode: deny
   single_query_mode: deny
   unattended_mode: deny
   deny:
-    - "git push*"
     - "gh *"
     - "*api.github.com*"
 command_allowlist: [] # ADR-028 #11: "always" approvals saved by the agent never apply

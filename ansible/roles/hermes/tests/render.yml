@@ -35,7 +35,7 @@
         that:
           - managed.approvals.mode == 'manual'
           - managed.approvals | dict2items | selectattr('key', 'search', '_mode$') | map(attribute='value') | unique == ['deny']
-          - managed.approvals.deny == ['git push*', 'gh *', '*api.github.com*']
+          - managed.approvals.deny == ['gh *', '*api.github.com*']
           - managed.command_allowlist == []
           - managed.hooks_auto_accept == false and managed.delegation.subagent_auto_approve == false
           - managed.model.provider == 'opencode-go'
