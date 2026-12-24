@@ -169,3 +169,8 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 
 - **New way in**: `hermes.ixphat.xyz` gives full control of the agent on VM 122, its shell included. It needs the Authelia password, a passkey and Hermes's own password; port 9120 answers only Caddy ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) A18).
 - **An agent that reads the open web now serves a page under `ixphat.xyz`.** Hijacked, it can show a false login form, set cookies for the whole domain and act as the owner inside Hermes (R-075). Caddy keeps the Authelia cookie away from it and refuses its requests to the other sites behind Authelia, except a plain link. No new way out of VM 122.
+
+### Update 2026-12-24 (Hermes wiki on GitHub)
+
+- **Hermes writes to GitHub for the first time**: its own wiki, in one private repo, with a deploy key for that repo only and without asking the owner ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) A22). Text from the open web can stay there and steer Hermes later, and what Hermes knows can leave that way (R-076).
+- **Hermes's approvals do not see inside a script**, and the agent can schedule or start one without asking (ADR-028 A23). The boundary is the VM, its firewall and what each credential can do (R-067).

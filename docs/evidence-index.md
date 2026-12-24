@@ -15,7 +15,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 2.3 | Address unauthorized software | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`ansible/software-drift.yml`](../ansible/software-drift.yml), [`ansible/software-baseline/`](../ansible/software-baseline/) | E-101, E-175, E-193, E-216 | — | B-02, B-99 |
 | 3.1 | Data management process | ✅ | [data-management](policies/data-management.md), [backup-policy](policies/backup-policy.md) | — | E-107, E-121, E-217, E-219 | — | — |
 | 3.2 | Data inventory | ✅ | [data-inventory](inventories/data-inventory.md) | — | E-100, E-219 | — | — |
-| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144, E-147, E-154, E-155, E-158, E-195, E-199, E-201, E-217, E-219, E-222 | R-008, R-069 | B-59, B-102 |
+| 3.3 | Data access control lists | 🟡 | — | [`ansible/roles/immich`](../ansible/roles/immich), [`ansible/roles/ezbookkeeping`](../ansible/roles/ezbookkeeping), [`ansible/roles/syncthing`](../ansible/roles/syncthing) | E-144, E-147, E-154, E-155, E-158, E-195, E-199, E-201, E-217, E-219, E-222 | R-008, R-069, R-076 | B-59, B-102 |
 | 3.4 | Enforce data retention | ✅ | [data-inventory](inventories/data-inventory.md), [backup-policy](policies/backup-policy.md) | [`ansible/inventory.yml`](../ansible/inventory.yml), [`ansible/roles/adguard`](../ansible/roles/adguard) | E-029, E-030, E-106, E-113, E-196, E-197 | R-013, R-016 | — |
 | 3.5 | Securely dispose of data | ✅ | [data-disposal](policies/data-disposal.md) | — | E-029, E-030, E-196 | — | — |
 | 3.6 | Encrypt data on end-user devices | ✅ | — | — | E-050, E-054, E-070, E-071, E-126 | — | — |
@@ -29,7 +29,7 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 5.1 | Inventory of accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-136, E-137, E-146 | — | — |
 | 5.2 | Unique passwords | ✅ | — | — | E-061, E-069, E-070, E-071, E-074, E-083, E-085, E-087, E-099, E-110, E-152, E-153, E-192, E-215, E-218 | R-037, R-038, R-063, R-068 | B-22, B-111, B-119, B-120, B-123 |
 | 5.3 | Disable dormant accounts | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134, E-136, E-137 | — | B-52 |
-| 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151, E-154, E-159, E-170, E-182, E-194, E-197, E-209, E-211, E-212, E-220, E-222, E-227, E-228 | R-024, R-069 | B-13, B-28, B-60, B-93 |
+| 5.4 | Dedicated admin accounts | 🟡 | — | — | E-009, E-033, E-055, E-056, E-057, E-063, E-064, E-085, E-109, E-111, E-112, E-126, E-134, E-135, E-145, E-151, E-154, E-159, E-170, E-182, E-194, E-197, E-209, E-211, E-212, E-220, E-222, E-227, E-228 | R-024, R-069, R-076 | B-13, B-28, B-60, B-93 |
 | 6.1 | Access granting process | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-134 | — | — |
 | 6.2 | Access revoking process | ✅ | [asset-inventory](inventories/asset-inventory.md) | — | E-016, E-035, E-134, E-135, E-218 | R-050 | B-52, B-120 |
 | 6.3 | MFA for externally-exposed apps | ➖ | — | — | E-010, E-066, E-068, E-176, E-201 | — | B-87 |

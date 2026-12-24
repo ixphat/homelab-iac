@@ -114,7 +114,7 @@ None.
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |
 | ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md](decisions/ADR-029-travel-router-beryl-ax.md#adr-029-glinet-beryl-ax-as-a-travel-router-dns-only-on-the-tailnet) |
 
-40 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+41 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

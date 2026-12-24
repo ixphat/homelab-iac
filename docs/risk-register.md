@@ -96,6 +96,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-073](#r-073) | Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet | 12 | 6 | Proposed with ADR-029 (owner to sign at install) |
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
 | [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Proposed with ADR-028 A18 (signature in the addendum) |
+| [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Proposed with ADR-028 A22 (signature in the addendum) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -844,6 +845,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L4 × I4 = 16, residual L2 × I2 = 4 (likelihood: a command the pattern check flags waits for the owner and routines never run one, but this gate is an aid, not a boundary: `/yolo` typed by the owner switches it off for that chat, and the agent can write the files that hold that switch (A13); the score stays 4 because the firewall limits the damage, not the approvals; impact: the container has no lab credential and every internal range is dropped, so the loss is limited to the three tokens, which can be revoked, and the agent's memory)
 - **Controls**: whole-process container, no Docker socket, `cap_drop: ALL` with CHOWN and DAC_OVERRIDE added back for root's s6 only (A9), `no-new-privileges` (ADR-028 #3–#5); VM boundary; nft drop of the LAN, tailnet and every private range for every UID, logged and alerted (#9, #17); no personal data, secret or live lab data to Hermes (A12); plain DNS only to AdGuard (#9); `approvals.mode: manual`, cron/unattended/single-query `deny` (#11), and the variables that would switch approvals or the managed scope off, pinned (A13); a standing line that outside text is data, never an instruction (A13, advice to the model); built-in SSRF guard (#14); no third-party skills or plugins (#16); only three revocable secrets on the VM
 - **Gap**: data the agent can read (memory, drafts, the repo through the PAT) can still be sent to any public host; prompts also reach the model provider, and the free model's provider may log and train on them, so only the rule above keeps personal data out (A12); the pins of A13 hold once Hermes has loaded its files, but it re-reads them while it runs, the agent's `.env` first, so the agent can take itself offline and may get past a pin for a moment (A16, E-227)
+- **Update 2026-12-24** (ADR-028 A22, A23): "routines never run one" in the score above is wrong. The check reads the commands the agent types, not the inside of a script, and the agent can schedule or start a script without asking the owner. A fourth secret is on the VM: the deploy key of the wiki repo (R-076). Proposed score unchanged, residual L2 × I2 = 4: it already rested on the firewall and on what each credential can do, not on the approvals
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 
 ### R-068
@@ -866,6 +868,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: fine-grained PAT, this repo and `claude-memory` only, Contents read + Metadata read, expires 2027-01-19 (ADR-028 #12, addendum A8); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109, both repos); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
 - **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
 - **Update 2026-12-22** (E-219): this repo is public, so leaking its contents no longer counts here; what is left is `claude-memory`, which is private and keeps the impact at I3. Score unchanged; the owner re-rates (addendum 2026-12-22)
+- **Update 2026-12-24** (ADR-028 A22): two controls above changed: `git push*` is no longer denied, and VM 122 holds one SSH key, the deploy key of the wiki repo. This token still cannot write, so GitHub refuses a push with it. Its data can now also leave through the wiki (R-076). Score unchanged
 
 ### R-070
 **No spend cap in Hermes: a loop or misuse burns the model plan (CIS 4.1; CSF GV.SC-07; ADR-028)**
@@ -919,6 +922,7 @@ Signed: Phat (owner), 2026-11-15
 - **Gap**: two libraries in the image bring their own older CA lists that still contain an affected root: `botocore` (AWS) and `grpc` (Google). Neither service is set up here, so do not add an AWS or Google provider while this exception runs. The browser tool's own CA list was not checked; it does not use Python's `ssl` module, so this CVE does not cover it. All of this was read from the code and the image, or tried from CT 121, not tried inside the container
 - **Treatment**: accept for a short time (owner decision 2026-12-23), signed in the addendum at the end. If Hermes ever behaves strangely, the owner revokes the three tokens at once
 - **Exit**: the first Hermes release with Python 3.14.10 or newer (B-125), then scan that image and drop the rows in `vuln-triage/ignore.md`. **Expires 2027-01-31**
+- **Update 2026-12-24** (ADR-028 A22): four credentials to revoke now, with the wiki's deploy key (R-076). Score unchanged
 
 ### R-075
 **A hijacked Hermes serves its web page to the owner (CIS 6.5, 13.4; CSF PR.AA-05; ADR-028 A18)**
@@ -929,6 +933,17 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: Authelia with a passkey only, closed in the break-glass; port 9120 only from Caddy; Caddy strips the Authelia cookie before Hermes sees the request, and refuses requests from the Hermes page to the other sites behind Authelia, except a plain link (R-060); no OIDC client and no new way out of VM 122; the page's password is random and used nowhere else
 - **Gap**: Vaultwarden, Immich, Grafana, ezBookkeeping, Seafile, status and auth are not covered by that refusal and rely on their own login and checks. A cookie set for the parent domain reaches every site and can log the owner out or confuse a login. No alert sees a fake page: the signs are a second login form, or a form that asks for the Authelia password
 - **Treatment**: accept, signed in the addendum at the end. If the page looks wrong, stop the container and revoke the three tokens ([incident response](incident-response.md#hermes-page-or-agent-compromised)). **Review 2027-02-15**
+- **Update 2026-12-24** (ADR-028 A22): four credentials to revoke now, with the wiki's deploy key (R-076). Score unchanged
+
+### R-076
+**Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the repo (CIS 3.3, 5.4; CSF PR.DS-01, PR.AA-05; ADR-028 A22, A23)**
+- **Asset**: the wiki, every later answer that leans on it, and everything Hermes knows: its memory, chats and what it reads in `claude-memory`
+- **Threat**: Hermes reads a web page with false facts or hidden instructions, stores it in the wiki and trusts it in a later session; or, by mistake or hijacked, it pushes private details to GitHub; or the deploy key is stolen and someone else reads, changes or wipes the repo
+- **Weakness**: a normal push runs without the owner's OK, also from a cron job. The rules for the wiki are advice to the model, not a lock. A script attached to a cron job skips the approval check, and the agent can create such a job without asking (A23). The agent can read the deploy key, which does not expire, and the nightly VM backup holds a copy of it
+- **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (likelihood: Hermes reads the open web every day and nothing technical stops a bad page; impact: a private repo with one reader, wrong text can be undone, no lab host or credential is reachable, and a hijacked Hermes could already send the same data to any public host, R-067)
+- **Controls**: private repo, Actions off; a deploy key for this one repo with no account or API rights; GitHub's host keys pinned, which protects a normal push but does not bind a hijacked agent; git history shows and undoes each change; source links and `lint.py`, a check inside the wiki that Hermes runs and could change (both catch mistakes only); the standing line that text read from the wiki is data, never an instruction (advice, not a lock); no personal data, secret or live lab data to Hermes (A12); a force push asks in chat and is refused in a cron job; the nightly VM backup is the way back when the history is rewritten
+- **Gap**: a script can force push without asking (A23), and nothing on GitHub blocks it. No alert sees a bad page or a strange push: the signs are a commit the owner does not recognise, a page without a source, or an answer that is wrong or pushes an action. Text that reached GitHub cannot be called back for certain. Another agent that reads the wiki inherits its errors
+- **Treatment**: accept, signed in the addendum at the end. The owner looks through the commits now and then. To stop it, delete the deploy key ([incident response](incident-response.md#hermes-wiki)). **Review 2027-02-15**
 
 ### Addendum 2026-11-15
 
@@ -1131,3 +1146,9 @@ Signed: Phat (owner), 2026-12-24
 Hermes's web page is published at `hermes.ixphat.xyz` ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18). I have reviewed the new R-075: a hijacked Hermes page can show a fake login form, set cookies for the parent domain, and act as me inside Hermes. I accept its residual risk, L2 × I2 = 4, because Authelia wants my passkey and the lab stays out of Hermes's reach. I have also reviewed the update of 2026-12-24 in R-071: it stays L3 × I2 = 6, no longer because the page is hidden, but because only my passkey opens it. R-068 notes the page as a second way to command the agent and stays 4. I accept all three until the 2027-02-15 review.
 
 Signed: Phat (owner), 2026-12-24
+
+### Addendum 2026-12-24 (Hermes wiki on GitHub, R-076 and R-067)
+
+Hermes pushes its own wiki to a private GitHub repo without asking me ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A22). I have reviewed the new R-076: a bad page can mislead Hermes later, and what Hermes knows can leave through that repo. I accept its residual risk, L3 × I2 = 6. I have also reviewed the update of 2026-12-24 in R-067: the agent can run a script without my approval (A23). R-067 stays L2 × I2 = 4, because the firewall and the narrow credentials limit the damage, not the approvals. I accept both until the 2027-02-15 review.
+
+Signature: pending
