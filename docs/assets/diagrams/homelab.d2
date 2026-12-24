@@ -35,6 +35,17 @@ classes: {
       border-radius: 8
     }
   }
+  plain: {
+    width: 200
+    height: 90
+    style: {
+      fill: "#191f1a"
+      stroke: "#2a382c"
+      font-color: "#e9ebe9"
+      font-size: 14
+      border-radius: 6
+    }
+  }
   edge: {
     style: {
       stroke: "#65a16e"
@@ -57,6 +68,12 @@ admin: Admin PCs {
   grid-columns: 2
   expertbook: ExpertBook (WSL) {class: card; icon: ../icons/fedora.svg}
   fedora: Fedora PC (off-site) {class: card; icon: ../icons/fedora.svg}
+}
+mobile: On the road {
+  class: group
+  grid-columns: 1
+  phones: "Phones" {class: plain}
+  travel: "Travel router\nown Wi-Fi, lab DNS only" {class: plain}
 }
 github: GitHub {
   class: group
@@ -84,7 +101,14 @@ pve: Proxmox host pve {
     sync: Syncthing {class: card; icon: ../icons/syncthing.svg}
     home: Homepage {class: card; icon: ../icons/homepage.png}
     ezb: ezBookkeeping {class: card; icon: ../icons/ezbookkeeping.png}
+    seafile: Seafile {class: card; icon: ../icons/seafile.svg}
     bk: "App backup +\noff-site backup" {class: card; icon: ../icons/restic.png}
+  }
+  agents: "AI agents" {
+    class: group
+    grid-columns: 1
+    terminal: "CT terminal\nClaude Code, web terminal" {class: plain}
+    hermes: "VM hermes\nHermes Agent, web page\nno lab access" {class: plain}
   }
   mon: "Monitoring (CTs)" {
     class: group
@@ -102,8 +126,11 @@ usb: "Offline USB copy\n(monthly, by hand)" {class: card; icon: ../icons/usb-sti
 
 admin -> github: push {class: edge}
 admin -> tailnet: "tofu, ansible, SSH, apps" {class: edge}
+mobile -> tailnet: "apps, DNS" {class: edge}
 tailnet -> pve.edge: "split DNS, HTTPS" {class: edge}
 pve.edge -> pve.vm: "proxies, forward auth + OIDC" {class: edge}
+pve.edge -> pve.agents: "passkey only" {class: edge}
+pve.agents -> discord: "Hermes chat" {class: edge}
 pve.edge <- pve.mon: "probes, scrapes" {class: edge}
 pve.mon -> discord: alerts {class: ctl}
 pve.vm -> offsite: daily {class: edge}

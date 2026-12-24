@@ -35,6 +35,17 @@ classes: {
       border-radius: 8
     }
   }
+  plain: {
+    width: 190
+    height: 90
+    style: {
+      fill: "#191f1a"
+      stroke: "#2a382c"
+      font-color: "#e9ebe9"
+      font-size: 14
+      border-radius: 6
+    }
+  }
   edge: {
     style: {
       stroke: "#65a16e"
@@ -52,7 +63,7 @@ classes: {
   }
 }
 
-you: "Owner device\n(Tailscale)" {class: card; icon: ../icons/tailscale.svg}
+you: "Owner devices\nPCs and phones\n(Tailscale)" {class: card; icon: ../icons/tailscale.svg}
 pve: "Proxmox host pve" {
   class: group
   ts: "CT 113 tailscale\nsubnet router" {class: card; icon: ../icons/tailscale.svg}
@@ -67,6 +78,13 @@ pve: "Proxmox host pve" {
     sync: Syncthing {class: card; icon: ../icons/syncthing.svg}
     home: Homepage {class: card; icon: ../icons/homepage.png}
     ezb: ezBookkeeping {class: card; icon: ../icons/ezbookkeeping.png}
+    seafile: Seafile {class: card; icon: ../icons/seafile.svg}
+  }
+  agents: "AI agents" {
+    class: group
+    grid-columns: 1
+    terminal: "CT 121 terminal\nClaude Code" {class: plain}
+    hermes: "VM 122 hermes\nHermes Agent\nno lab access" {class: plain}
   }
   mon: "Monitoring" {
     class: group
@@ -78,6 +96,7 @@ pve: "Proxmox host pve" {
   ts -> caddy: "https://app.ixphat.xyz" {class: edge}
   caddy -> authelia: "forward auth\n(some sites)" {class: edge}
   caddy -> apps {class: edge}
+  caddy -> agents: "passkey only" {class: edge}
   caddy -> mon: "status, grafana" {class: edge}
   mon -> apps: "probes, metrics" {class: ctl}
 }

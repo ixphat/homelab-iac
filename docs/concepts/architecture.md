@@ -2,7 +2,7 @@
 
 One Proxmox VE host runs every service. Each service has its own guest; the guests share one LAN, the host's disks and its uptime.
 
-![Architecture: admin PCs reach the Proxmox host over the tailnet; caddy and authelia front the apps VM; monitoring probes and alerts; backups go off-site and to an offline USB copy](../assets/diagrams/homelab.svg)
+![Architecture: admin PCs, phones and a travel router reach the Proxmox host over the tailnet; caddy and authelia front the apps VM and the two AI agents (a Claude Code terminal, and Hermes, which has no lab access); monitoring probes and alerts; backups go off-site and to an offline USB copy](../assets/diagrams/homelab.svg)
 
 ## Compute
 

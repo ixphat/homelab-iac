@@ -2,7 +2,7 @@
 
 homelab-iac defines a single-node Proxmox homelab as code: OpenTofu creates the guests, Ansible configures them, and every change leaves evidence for audit. One owner operates it and is its only user.
 
-![Lab overview: a device on the tailnet reaches CT 113; CT 119 answers DNS; CT 115 Caddy routes to the apps on VM 120 and to monitoring, asking CT 118 Authelia first for some apps; monitoring alerts to Discord; VM 120 sends encrypted backups off-site, and a monthly offline USB copy is made from the off-site copy](../assets/diagrams/lab-overview.svg)
+![Lab overview: a device on the tailnet reaches CT 113; CT 119 answers DNS; CT 115 Caddy routes to the apps on VM 120, to the AI agents on CT 121 and VM 122 and to monitoring, asking CT 118 Authelia first for some apps; monitoring alerts to Discord; VM 120 sends encrypted backups off-site, and a monthly offline USB copy is made from the off-site copy](../assets/diagrams/lab-overview.svg)
 
 ## Components
 
