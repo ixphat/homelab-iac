@@ -126,6 +126,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/base/tests/phases.yml # B-28 login users per phase
       - run: ansible-playbook -i localhost, roles/base/tests/retention.yml # B-33: flag off changes no file
       - run: ansible-playbook -i localhost, tests/render-scripts.yml # homelab-check, app-backup, offsite-backup: bash -n, shellcheck (preinstalled)
+      - run: ../scripts/test-homelab-check.sh # B-76: a crashed or skipped check never reads as passed, Discord text unchanged
       - run: shellcheck ../scripts/*.sh ../hooks/pre-push # every script, same set as the pre-push gate
       - run: ../scripts/test-guard-bash.sh # R-028: agent Bash guard blocks and allows its fixture cases
       - run: ../scripts/test-comment-constraints.sh # promises comments point to by ID (R-008, ADR-008, A-01)
