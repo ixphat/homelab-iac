@@ -97,7 +97,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
 | [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Proposed with ADR-028 A18 (signature in the addendum) |
 | [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Proposed with ADR-028 A22 (signature in the addendum) |
-| [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | 6 | Proposed with ADR-030 (signature pending, expires 2027-01-10) |
+| [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-030 (signature in the addendum, expires 2027-01-10) |
 | [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Accept, with ADR-031 (signature in the addendum) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
@@ -958,8 +958,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L4 × I3 = 12, residual L2 × I3 = 6 (likelihood: the attacker must already be on the LAN or tailnet and have a flaw that works in the pinned release; impact: limited data exposure, no host or password)
 - **Controls**: only behind Caddy, port 1411 from nowhere else; no egress for Pocket ID; `/setup` closed before Caddy has the route; passkeys only, sign-ups, email codes and device login off; no match by email in Grafana; the client allows only the group `admins`; own unprivileged LXC; binary pinned by SHA-256; one run back to Authelia (`monitoring_grafana_idp`)
 - **Gap**: no login alert and no scan until the trial ends; the owner reads the project's advisories by hand. The signs are an entry in Pocket ID's audit log or a Grafana user the owner does not know
-- **Treatment**: proposed: accept until the trial ends, expires 2027-01-10 with B-129. Without a decision by then, Grafana goes back to Authelia and CT 123 is deleted ([runbook](runbooks/pocket-id.md#delete-everything)). If Pocket ID stays or a second app moves to it, login alerts come first
-- **Signature: pending**
+- **Treatment**: accept until the trial ends, signed in the addendum at the end, expires 2027-01-10 with B-129. Without a decision by then, Grafana goes back to Authelia and CT 123 is deleted ([runbook](runbooks/pocket-id.md#delete-everything)). If Pocket ID stays or a second app moves to it, login alerts come first
 
 ### R-078
 **An intruder avoids the trap ports, and silence is read as safety (CIS 13.3; CSF DE.CM-01; ADR-031)**
@@ -1188,5 +1187,11 @@ Signed: Phat (owner), 2026-12-24, approved in chat
 ### Addendum 2026-12-24 (trap ports, R-078)
 
 VM 120 and VM 122 warn me when something tries one of five unused ports ([ADR-031](decisions/ADR-031-trap-ports.md)). I have reviewed the new R-078: an intruder who avoids these ports stays unseen, and no alert is not proof that nobody is there. I accept its residual risk, L2 × I3 = 6, until the 2027-02-15 review.
+
+Signed: Phat (owner), 2026-12-24, approved in chat
+
+### Addendum 2026-12-24 (Pocket ID trial, R-077)
+
+Pocket ID will run for 14 days next to Authelia, as the login for Grafana only ([ADR-030](decisions/ADR-030-pocket-id-trial.md)). I have reviewed the new R-077: a hole in it could let someone on the LAN or in the tailnet read logs and metrics, and a login sends no Discord message during the trial. I accept its residual risk, L2 × I3 = 6, until the trial ends, at the latest 2027-01-10.
 
 Signed: Phat (owner), 2026-12-24, approved in chat
