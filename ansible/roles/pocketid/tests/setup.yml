@@ -1,0 +1,120 @@
+# ADR-030: the role's /setup tasks and Caddy's gate against fake_pocketid.py, no host or vault; runs in CI
+- name: First admin and the closed /setup
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: /tmp/pocketid-setup
+    ports: { fresh: 18411, open: 18412, other: 18413 }
+    tmpl_vars:
+      ansible_host: 192.168.1.23
+      hostvars: { caddy: { ansible_host: 192.168.1.15 } }
+  tasks:
+    - name: Empty output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: "{{ item }}"
+        mode: "0700"
+      loop: [absent, directory]
+
+    - name: Settings as on CT 123
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/pocketid.env.j2', template_vars=tmpl_vars) }}"
+        dest: "{{ out_dir }}/env"
+        mode: "0600"
+
+    - name: Cases
+      vars:
+        pocketid_local: http://127.0.0.1:{{ ports[case] }}
+      block:
+        - name: Start one fake per case
+          ansible.builtin.command: >-
+            {{ ansible_playbook_python }} {{ playbook_dir }}/fake_pocketid.py {{ item.value }} {{ item.key }} {{ out_dir }}/env {{ out_dir }}/{{ item.key }}.log
+          loop: "{{ ports | dict2items }}"
+          async: 120
+          poll: 0
+          register: pocketid_fakes
+          changed_when: false
+
+        - name: Wait for the fakes
+          ansible.builtin.wait_for:
+            host: 127.0.0.1
+            port: "{{ item }}"
+            timeout: 15
+          loop: "{{ ports.values() | list }}"
+
+        - name: Live Caddyfiles without and with the route
+          ansible.builtin.copy:
+            content: "\t@{{ item }} host {{ item }}.{{ proxy_domain }}\n"
+            dest: "{{ out_dir }}/caddy-{{ item }}"
+            mode: "0600"
+          loop: [grafana, id]
+
+        - name: An open /setup keeps the gate of roles/caddy shut
+          vars: { case: open, caddy_live_file: "{{ out_dir }}/caddy-grafana" }
+          block:
+            - name: Gate before the first admin
+              ansible.builtin.include_tasks: ../../caddy/tasks/pocketid_gate.yml
+            - name: Passed
+              ansible.builtin.set_fact: { pocketid_gate_open: passed }
+          rescue:
+            - name: Refused
+              ansible.builtin.set_fact: { pocketid_gate_open: "{{ pocketid_closed.status | default('no answer') }}" }
+
+        - name: First run, then a second one
+          ansible.builtin.include_tasks: ../tasks/setup.yml
+          vars: { case: fresh }
+          loop: [1, 2]
+
+        - name: The gate opens once /setup is closed
+          ansible.builtin.include_tasks: ../../caddy/tasks/pocketid_gate.yml
+          vars: { case: fresh, caddy_live_file: "{{ out_dir }}/caddy-grafana" }
+
+        - name: A live route is not asked again, also with CT 123 down
+          ansible.builtin.include_tasks: ../../caddy/tasks/pocketid_gate.yml
+          vars: { pocketid_local: "http://127.0.0.1:9", caddy_live_file: "{{ out_dir }}/caddy-id" }
+
+        - name: A /setup that stays open fails the run
+          vars: { case: open }
+          block:
+            - name: Setup against it
+              ansible.builtin.include_tasks: ../tasks/setup.yml
+            - name: Passed
+              ansible.builtin.set_fact: { pocketid_run_open: passed }
+          rescue:
+            - name: Refused
+              ansible.builtin.set_fact: { pocketid_run_open: "{{ pocketid_closed.status | default('no answer') }}" }
+
+        - name: A 404 from anything else is not a closed /setup
+          vars: { case: other }
+          block:
+            - name: Setup against it
+              ansible.builtin.include_tasks: ../tasks/setup.yml
+            - name: Passed
+              ansible.builtin.set_fact: { pocketid_run_other: passed }
+          rescue:
+            - name: Refused
+              ansible.builtin.set_fact: { pocketid_run_other: "{{ pocketid_closed.status | default('no answer') }}" }
+
+        - name: One admin, made once, and only the closed /setup passes
+          ansible.builtin.assert:
+            that:
+              - pocketid_gate_open == 204 and pocketid_run_open == 204 and pocketid_run_other == 404 # ADR-030: refused by the gate, not by another error
+              - calls | select('match', 'POST ') | list == ['POST /api/signup/setup 200']
+              - calls[-1] == 'GET /api/signup/setup 404'
+            quiet: true
+          vars:
+            calls: "{{ lookup('ansible.builtin.file', out_dir ~ '/fresh.log').splitlines() }}"
+      rescue:
+        - name: Test failed
+          ansible.builtin.fail:
+            msg: See the failed task above
+      always:
+        - name: Stop the fakes
+          ansible.builtin.command: pkill -f {{ out_dir }}/env
+          register: pocketid_stopped
+          changed_when: false
+          failed_when: pocketid_stopped.rc not in [0, 1]

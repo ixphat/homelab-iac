@@ -1,0 +1,85 @@
+# ADR-030: Pocket ID, release binary pinned by hash, settings from Ansible, /setup closed before Caddy gets the route
+- name: Encryption key is set
+  ansible.builtin.assert:
+    that: pocketid_encryption_key is match('^[A-Za-z0-9]{64}$')
+    fail_msg: vault_pocketid_encryption_key is missing or is not 64 letters and digits
+    quiet: true
+  no_log: true
+
+- name: System user pocketid
+  ansible.builtin.user:
+    name: pocketid
+    system: true
+    shell: /usr/sbin/nologin
+    home: /var/lib/pocketid
+    create_home: false
+
+- name: Pocket ID {{ pocketid_version }}
+  ansible.builtin.get_url:
+    url: https://github.com/pocket-id/pocket-id/releases/download/v{{ pocketid_version }}/pocket-id_linux_amd64
+    dest: /usr/local/bin/pocket-id
+    checksum: sha256:{{ pocketid_sha256 }}
+    owner: root
+    group: root
+    mode: "0755"
+  notify: Restart pocketid
+
+- name: Config folder
+  ansible.builtin.file:
+    path: /etc/pocketid
+    state: directory
+    owner: root
+    group: pocketid
+    mode: "0750"
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-030: first --check, no group yet
+
+- name: Encryption key file
+  ansible.builtin.copy:
+    dest: /etc/pocketid/encryption_key
+    content: "{{ pocketid_encryption_key }}"
+    owner: root
+    group: pocketid
+    mode: "0440"
+  no_log: true
+  notify: Restart pocketid
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Settings
+  ansible.builtin.template:
+    src: pocketid.env.j2
+    dest: /etc/pocketid/pocketid.env
+    owner: root
+    group: pocketid
+    mode: "0440"
+  notify: Restart pocketid
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Service unit
+  ansible.builtin.template:
+    src: pocketid.service.j2
+    dest: /etc/systemd/system/pocketid.service
+    mode: "0644"
+  notify: Restart pocketid
+
+- name: One-time login code command
+  ansible.builtin.template:
+    src: pocketid-login-code.j2
+    dest: /usr/local/sbin/pocketid-login-code
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Enable Pocket ID
+  ansible.builtin.systemd_service:
+    name: pocketid
+    state: started
+    enabled: true
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Restart Pocket ID now if needed, before the first admin
+  ansible.builtin.meta: flush_handlers
+
+- name: First admin, then /setup must be closed
+  ansible.builtin.include_tasks: setup.yml
+  when: not ansible_check_mode

@@ -1,0 +1,33 @@
+# ADR-030: whoever calls /api/signup/setup first becomes admin, so Ansible does it from inside CT 123
+- name: Pocket ID answers  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ pocketid_local }}/healthz"
+    status_code: 204
+  register: pocketid_ready
+  until: pocketid_ready.status == 204
+  retries: 12
+  delay: 5
+
+- name: Is /setup still open  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ pocketid_local }}/api/signup/setup"
+    status_code: [204, 404]
+  register: pocketid_setup
+
+# ADR-030: the answer carries a session cookie, which nobody keeps
+- name: Create the first admin  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ pocketid_local }}/api/signup/setup"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ pocketid_admin }}"
+      firstName: "{{ pocketid_admin | capitalize }}"
+      lastName: ""
+    status_code: 200
+  when: pocketid_setup.status == 204
+  changed_when: true
+  no_log: true
+
+- name: Check that /setup is closed
+  ansible.builtin.include_tasks: setup_closed.yml

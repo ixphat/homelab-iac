@@ -1,0 +1,3 @@
+# ADR-030: called by update.yml after its snapshot; Pocket ID's database has no way back to an older version
+- name: Deploy the pinned Pocket ID
+  ansible.builtin.import_tasks: main.yml

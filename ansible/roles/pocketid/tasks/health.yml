@@ -1,0 +1,25 @@
+- name: Pocket ID is running
+  ansible.builtin.systemd_service:
+    name: pocketid
+  register: pocketid_unit
+  failed_when: pocketid_unit.status.ActiveState != 'active'
+
+- name: Pocket ID answers  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ pocketid_local }}/.well-known/openid-configuration"
+  register: pocketid_oidc
+  until: pocketid_oidc.status == 200
+  retries: 6
+  delay: 5
+  failed_when: pocketid_oidc.json.issuer | default('') != pocketid_url
+  check_mode: false
+
+- name: Deployed binary is the pinned one
+  ansible.builtin.stat:
+    path: /usr/local/bin/pocket-id
+    checksum_algorithm: sha256
+  register: pocketid_deployed
+  failed_when: pocketid_deployed.stat.checksum | default('') != pocketid_sha256
+
+- name: Check that /setup is closed
+  ansible.builtin.include_tasks: setup_closed.yml

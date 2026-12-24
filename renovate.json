@@ -70,6 +70,15 @@
     },
     {
       "customType": "regex",
+      "description": "Pocket ID release binary on CT 123 (roles/pocketid, ADR-030); pocketid_sha256 is updated by hand from the release's checksums.txt",
+      "managerFilePatterns": ["/^ansible/roles/pocketid/defaults/main\\.yml$/"],
+      "matchStrings": ["pocketid_version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "pocket-id/pocket-id",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
       "description": "OpenTofu required_version; CI tofu_version comes from the github-actions manager; both in group opentofu (packageRules)",
       "managerFilePatterns": ["/^terraform/versions\\.tf$/"],
       "matchStrings": ["required_version = \"= (?<currentValue>\\d+\\.\\d+\\.\\d+)\""],

@@ -15,7 +15,7 @@ Supported: `unknown` unless the repo proves it.
 | Pin type | Count |
 |---|---|
 | auto-updated, signed apt | 1 |
-| checksum | 36 |
+| checksum | 37 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
@@ -112,6 +112,7 @@ Supported: `unknown` unless the repo proves it.
 | https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | docker, hermes | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:212` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
+| https://github.com/pocket-id/pocket-id/releases/download/v3.4.0/pocket-id_linux_amd64 | - | checksum | `ansible/roles/pocketid/tasks/main.yml:18` | not deployed | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale, terminal | unknown |
 | https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |
 | https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz | - | checksum | `ansible/roles/terminal/tasks/main.yml:22` | terminal | unknown |

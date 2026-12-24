@@ -1,0 +1,8 @@
+#!/bin/sh
+# Managed by Ansible (roles/pocketid)
+# ADR-030: prints a link that signs {{ pocketid_admin }} in once, within an hour; the way in without a passkey
+exec systemd-run --quiet --pipe --wait --collect \
+  -p User=pocketid -p Group=pocketid -p UMask=0077 \
+  -p WorkingDirectory=/var/lib/pocketid \
+  -p EnvironmentFile=/etc/pocketid/pocketid.env \
+  /usr/local/bin/pocket-id one-time-access-token {{ pocketid_admin }}

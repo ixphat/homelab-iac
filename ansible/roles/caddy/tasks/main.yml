@@ -153,6 +153,10 @@
     label: "{{ item.item.name }}"
   notify: Reload caddy
 
+- name: Gate for the Pocket ID site (ADR-030)
+  ansible.builtin.include_tasks: pocketid_gate.yml
+  when: "'id' in caddy_proxies | map(attribute='name')"
+
 - name: Caddyfile
   ansible.builtin.template:
     src: Caddyfile.j2
