@@ -6,6 +6,20 @@ pve_lan_ip: 192.168.1.42
 # pve firewall (B-10): true only after the auto-revert test passed
 pve_firewall_enabled: true
 
+# ADR-031: closed ports on VM 120 and VM 122 where a knock is logged and alerts (TrapTouched); port: words in Discord
+trap_ports:
+  "22": remote login (SSH)
+  "23": old remote login (Telnet)
+  "445": Windows file sharing
+  "3389": Windows remote desktop
+  "5900": screen sharing (VNC)
+# ADR-031: last in firewall_rules; only logs a new connection to the host's own address, the drop policy ends it
+trap_rule: >-
+  ip daddr {{ ansible_host }} tcp dport { {{ trap_ports | join(', ') }} } tcp flags & (fin | syn | rst | ack) == syn ct state new
+  ip saddr . tcp dport != @trap_seen add @trap_seen { ip saddr . tcp dport timeout 10m } log prefix "nft-trap "
+# ADR-031: one line per source and port in 10 min; 80 per VM, 3 fills in the rule's 25m, stays under the 500 series Loki allows
+trap_seen: { type: ipv4_addr . inet_service, flags: "dynamic, timeout", size: 80, elements: [] }
+
 # Host DNS must not depend on AdGuard Home (it runs on this host)
 dns_search: ixphat.xyz
 dns_servers: [1.1.1.1, 1.0.0.1]

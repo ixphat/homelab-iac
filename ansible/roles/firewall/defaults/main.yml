@@ -9,5 +9,5 @@ firewall_output_policy: accept
 firewall_output_rules: []
 # ADR-027 A7: output rules ahead of the loopback accept, rendered whatever the policy
 firewall_output_first: []
-# ADR-026: named sets for the rules above, name -> {type, flags (optional), elements}
+# ADR-026: named sets for the rules above, name -> {type, flags and size (optional), elements}
 firewall_sets: {}

@@ -77,11 +77,65 @@
   vars:
     conf: "{{ lookup('ansible.builtin.file', '/tmp/nftables-render/' ~ item) }}"
   tasks:
-    - name: Hosts without egress rules have no output chain or set
+    - name: Hosts without egress rules have no output chain, and only VM 120 a set, for its trap ports (ADR-031)
       ansible.builtin.assert:
-        that: "'chain output' not in conf and 'set ' not in conf"
+        that: "'chain output' not in conf and conf | regex_findall('\n  set (\\w+)') == (['trap_seen'] if item == 'docker.conf' else [])"
         quiet: true
       loop: "{{ groups['render'] | difference(['terminal', 'hermes']) | map('regex_replace', '$', '.conf') }}"
+
+    # ADR-031: compared as a whole line, so an accept, a jump or a wider match in it fails here
+    - name: The trap rule is the last input rule on both VMs, after the real SSH accepts, and the policy stays drop (ADR-031)
+      ansible.builtin.assert:
+        that:
+          - rules[0] == 'type filter hook input priority 0; policy drop;'
+          - rules[-1] == trap
+          - rules.index('tcp dport 22 ip saddr 192.168.1.13 accept') < rules.index(trap)
+          - rules.index('tcp dport 22 ip saddr 192.168.1.21 accept') < rules.index(trap)
+          - conf.count('policy ') == (2 if item.name == 'hermes' else 1)
+          - conf.count('@trap_seen') == 2
+          - "seen in conf"
+        quiet: true
+      vars:
+        conf: "{{ lookup('ansible.builtin.file', '/tmp/nftables-render/' ~ item.name ~ '.conf') }}"
+        chain: "{{ conf | regex_search('(?s)chain input [{]\n(.*?)\n  [}]', '\\1') | first }}"
+        rules: "{{ chain | split('\n') | map('trim') | reject('match', '#') | list }}"
+        trap: >-
+          ip daddr {{ item.ip }} tcp dport { 22, 23, 445, 3389, 5900 } tcp flags & (fin | syn | rst | ack) == syn ct state new
+          ip saddr . tcp dport != @trap_seen add @trap_seen { ip saddr . tcp dport timeout 10m } log prefix "nft-trap "
+        seen: "  set trap_seen {\n    type ipv4_addr . inet_service;\n    flags dynamic, timeout;\n    size 80;\n  }\n"
+      loop:
+        - { name: docker, ip: 192.168.1.20 }
+        - { name: hermes, ip: 192.168.1.22 }
+
+    - name: No other guest has a trap (ADR-031)
+      ansible.builtin.assert:
+        that: "'trap' not in conf"
+        quiet: true
+      loop: "{{ groups['render'] | difference(['docker', 'hermes']) | map('regex_replace', '$', '.conf') }}"
+
+    # ADR-031: Docker's DNAT takes a published port before the input chain; an unpublished one goes to the input chain
+    - name: No container on VM 120 publishes a trap port, and our DOCKER-USER rules add no other chain (ADR-031)
+      ansible.builtin.assert:
+        that:
+          - published | length > 0
+          - published | length == compose | regex_findall(any_port_line) | length
+          - compose is not search('network_mode|published|ports:\\s*\\[')
+          - names | difference(role_ports | map('first') | list + ['inst.port']) == []
+          - (literals + role_ports | map('last') | list + vm.immich_instances | map(attribute='port') | list + vm.docker_lan_ports)
+            | map('int') | intersect(trap_ports.keys() | map('int') | list) == []
+          - docker_user | regex_findall('(?m)^(?::|-A )(\S+)') | unique | list == ['DOCKER-USER']
+      vars:
+        roles_dir: "{{ playbook_dir }}/../.."
+        vm: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.vms.hosts.docker }}"
+        trap_ports: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml') | from_yaml).trap_ports }}"
+        compose: "{% for app in vm.docker_apps %}{{ lookup('ansible.builtin.file', roles_dir ~ '/' ~ app ~ '/templates/compose.yml.j2') }}\n{% endfor %}"
+        defaults: "{% for app in vm.docker_apps %}{{ lookup('ansible.builtin.file', roles_dir ~ '/' ~ app ~ '/defaults/main.yml') }}\n{% endfor %}"
+        any_port_line: '(?m)^ +- "?(?:[^"\n]*:)?[0-9]+(?:-[0-9]+)?(?:/(?:tcp|udp))?"?(?: +#.*)?$'
+        published: "{{ compose | regex_findall('(?m)^ +- \"(?:[0-9.]+|[{][{] ansible_host [}][}]):([^\":]+):[0-9]+(?:/(?:tcp|udp))?\"') }}"
+        literals: "{{ published | select('match', '[0-9]+$') | list }}"
+        names: "{{ published | reject('match', '[0-9]+$') | map('regex_replace', '[{} ]', '') | list }}"
+        role_ports: "{{ defaults | regex_findall('(?m)^(\\w+_port): ([0-9]+)') }}"
+        docker_user: "{{ lookup('ansible.builtin.file', roles_dir ~ '/docker/templates/docker-user.rules.j2') }}"
 
     - name: Guests take SSH from CT 113 and CT 121, CT 121 itself only from CT 113 (ADR-027 A14)
       ansible.builtin.assert:
