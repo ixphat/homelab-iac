@@ -39,6 +39,24 @@ backup_path: /mnt/data1tb/pve-backup
 # Needs vault_tailscale_oauth_client_id/_secret (read-only OAuth client, created 2026-11-28)
 homelab_check_tailscale_policy: true
 
+# B-76: the checks in homelab-check (host.yml) that write a result for Prometheus. New check: a row here, and its name in the script.
+# cis = control numbers, only here; CSF and ISO follow from them in docs/compliance/. hours = when a result is too old (default 26, B-76)
+homelab_checks:
+  data-disk-space: { cis: [] }
+  guest-disk-pool: { cis: [] }
+  guest-backups: { cis: ["11.2"] }
+  immich-database-dumps: { cis: ["11.2"] }
+  offsite-backup: { cis: ["11.4"] }
+  monitoring-running: { cis: [] }
+  security-updates-timer: { cis: ["7.3"] }
+  disk-health-watch: { cis: ["11.2"] }
+  expiring-keys: { cis: ["5.4"] }
+  internal-certificates: { cis: ["3.10"] }
+  log-reader-rights: { cis: [] }
+  firewall-takeover: { cis: [] } # B-43: does not prove that pve's firewall is on, so no 4.4
+  tailscale-policy: { cis: ["4.1", "4.4"] }
+  software-drift: { cis: ["2.1", "2.3"], hours: 170 } # B-98: Mondays only
+
 # ADR-026: CT 121 holds a claude.ai login token and nothing that is not rebuilt from code
 backup_exclude: [121]
 backup_job_opts: >-

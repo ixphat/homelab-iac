@@ -351,51 +351,111 @@
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
           # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
           # --test sends one message regardless. Silent when all is fine.
+          # B-76: every run writes one result per homelab_checks row for Prometheus: 1 passed, 0 failed, -1 could not run.
+          # A row starts as "could not run"; only `passed <check>` at its end makes it a 1 (B-76)
           set -euo pipefail
+          results=/var/lib/prometheus/node-exporter/homelab-check.prom # B-76: the folder Debian's node_exporter reads
+          declare -A max_hours=({% for name, c in homelab_checks.items() %}[{{ name }}]={{ c.hours | default(26) }} {% endfor %}) result=()
+          # B-76: failed/unsure <check> <Discord text>; the first finding stays, so a later "unsure" or "passed" cannot hide it
+          failed() { msgs+=("$2"); result[$1]=0; }
+          unsure() { msgs+=("$2"); result[$1]=${result[$1]:--1}; }
+          passed() { result[$1]=${result[$1]:-1}; }
+          not_due() { result[$1]=keep; }
+          write_results() { # B-76: a result that could not run keeps the time of its last real run
+            local c value last now tmp values="" times="" ages=""
+            local v=homelab_check_result t=homelab_check_last_run_timestamp_seconds a=homelab_check_max_age_seconds
+            now=$(date +%s)
+            for c in $(printf '%s\n' "${!max_hours[@]}" | sort); do
+              value=${result[$c]:--1}
+              last=$(awk -v k="$t{check=\"$c\"}" '$1 == k && $2 ~ /^[0-9]+$/ {print $2}' "$results" 2>/dev/null)
+              [[ $value == keep ]] && value=$(awk -v k="$v{check=\"$c\"}" '$1 == k && $2 ~ /^(0|1|-1)$/ {print $2}' "$results" 2>/dev/null)
+              [[ ${result[$c]:-} == [01] ]] && last=$now
+              [[ -n $last ]] || value=-1
+              values+="$v{check=\"$c\"} ${value:--1}"$'\n'
+              [[ -n $last ]] && times+="$t{check=\"$c\"} $last"$'\n'
+              ages+="$a{check=\"$c\"} $(( max_hours[$c] * 3600 ))"$'\n'
+            done
+            tmp=$(mktemp "$results.XXXXXX") || return
+            # B-76: rename in the same folder, so Prometheus never reads half a file
+            printf '%s' "# TYPE $v gauge"$'\n'"$values# TYPE $t gauge"$'\n'"$times# TYPE $a gauge"$'\n'"$ages" >"$tmp" \
+              && chmod 0644 "$tmp" && mv -f "$tmp" "$results" && return
+            rm -f "$tmp"
+            return 1
+          }
+          # B-76: runs last, also after a crash; in a subshell, so an error in it never changes the exit code (ping, JobFailed)
+          finish() {
+            local rc=$?
+            (write_results) || echo "homelab-check: could not write $results (B-76)" >&2
+            exit "$rc"
+          }
+          trap finish EXIT
           msgs=()
+          # B-76: decided first, so a crash on another day keeps Monday's drift result
+          drift_due=yes
+          [[ $(date +%u) == 1 || ${1:-} == --drift ]] || { drift_due=no; not_due software-drift; }
           [[ ${1:-} == --test ]] && msgs+=("Test message: if you can read this, alerts work")
           use=$(df --output=pcent {{ data_disk_path }} | tail -1 | tr -dc 0-9)
-          (( use > 85 )) && msgs+=("{{ data_disk_path }} is ${use}% full")
+          (( use > 85 )) && failed data-disk-space "{{ data_disk_path }} is ${use}% full"
+          mountpoint -q {{ data_disk_path }} && [[ -n $use ]] && passed data-disk-space # B-76: unmounted, df shows pve's root disk
           # local-lvm thin pool: full data or metadata = I/O errors in every guest
           if pool=$(lvs --noheadings -o data_percent,metadata_percent pve/data); then
             pool_msg=$(awk '$1 > 85 || $2 > 85 {print "local-lvm thin pool (pve/data): data " $1 "%, metadata " $2 "%"}' <<<"$pool")
-            [[ -n $pool_msg ]] && msgs+=("$pool_msg")
+            [[ -n $pool_msg ]] && failed guest-disk-pool "$pool_msg"
+            [[ $pool == *[0-9]* ]] && passed guest-disk-pool
           else
-            msgs+=("homelab-check could not read the thin pool pve/data")
+            unsure guest-disk-pool "homelab-check could not read the thin pool pve/data"
           fi
           # A failed list would skip those guests silently, so it alerts instead
-          guests=$(pct list) && guests+=$'\n'$(qm list) || msgs+=("homelab-check could not list guests (pct list / qm list failed)")
+          guests=$(pct list) && guests+=$'\n'$(qm list) || unsure guest-backups "homelab-check could not list guests (pct list / qm list failed)"
+          guests_seen=0
           for id in $(awk '$1 ~ /^[0-9]+$/ && $1 !~ /^({{ backup_exclude | join('|') }})$/ {print $1}' <<<"${guests:-}"); do
+            guests_seen=$((guests_seen + 1))
             # missing folder (disk unmounted) = alert, not silent exit
             recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true)
-            [[ -z $recent ]] && msgs+=("Guest ${id}: no backup newer than 2 days")
+            [[ -z $recent ]] && failed guest-backups "Guest ${id}: no backup newer than 2 days"
           done
+          (( guests_seen > 0 )) && passed guest-backups
           # Immich DB dumps (Immich's own job, 02:00) land on the data disk, visible here
           {% for id, path in pve_dir_mappings.items() if id.startswith('immich-') %}
           [[ -n $(find {{ path }}/backups -name 'immich-db-backup-*.sql.gz' -mtime -2 2>/dev/null | head -1 || true) ]] \
-            || msgs+=("{{ id }}: no DB dump newer than 2 days in {{ path }}/backups")
+            || failed immich-database-dumps "{{ id }}: no DB dump newer than 2 days in {{ path }}/backups"
+          {% if loop.last %}
+          passed immich-database-dumps
+          {% endif %}
           {% endfor %}
           # Who watches the watcher: monitoring CT must run and Prometheus + Alertmanager answer (localhost only, so via pct exec)
           mon={{ 100 + (hostvars['monitoring']['ansible_host'].split('.')[-1] | int) }}
           for port in 9090 9093; do
             pct exec $mon -- curl -sf -m 10 http://127.0.0.1:$port/-/healthy >/dev/null 2>&1 \
-              || msgs+=("Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)")
+              || failed monitoring-running "Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)"
           done
-          systemctl is-active --quiet apt-daily-upgrade.timer || msgs+=("apt-daily-upgrade.timer is not active (no security updates)")
-          systemctl is-active --quiet smartmontools.service || msgs+=("smartd is not running: no disk is checked (docs/runbooks/disk-alert.md, B-128)")
+          passed monitoring-running
+          systemctl is-active --quiet apt-daily-upgrade.timer || failed security-updates-timer "apt-daily-upgrade.timer is not active (no security updates)"
+          passed security-updates-timer
+          systemctl is-active --quiet smartmontools.service \
+            || failed disk-health-watch "smartd is not running: no disk is checked (docs/runbooks/disk-alert.md, B-128)"
+          passed disk-health-watch
           # B-13: Grafana's homepage token expires 2027-11-16; after renewing it, put the new date here
-          (( $(date +%s) >= $(date -d '2027-11-16 -30 days' +%s) )) && msgs+=("Grafana homepage token expires 2027-11-16: renew it (B-13)")
+          token_warn=$(date -d '2027-11-16 -30 days' +%s) || true
+          [[ -n $token_warn ]] && (( $(date +%s) >= token_warn )) && failed expiring-keys "Grafana homepage token expires 2027-11-16: renew it (B-13)"
           # Grafana apt key (pinned in roles/monitoring + roles/alloy) expires 2027-08-22; after refreshing both pins, put the new date here
-          (( $(date +%s) >= $(date -d '2027-08-22 -30 days' +%s) )) && msgs+=("Grafana apt key expires 2027-08-22: refresh both pins (B-36)")
+          key_warn=$(date -d '2027-08-22 -30 days' +%s) || true
+          [[ -n $key_warn ]] && (( $(date +%s) >= key_warn )) && failed expiring-keys "Grafana apt key expires 2027-08-22: refresh both pins (B-36)"
+          [[ -n $token_warn && -n $key_warn ]] && passed expiring-keys # B-76: a mistyped date must not read as passed
           # B-79: the 10-year self-signed certs, read from their CTs (9091 accepts only Caddy); rotation in docs/runbooks/self-signed-certs.md
           for c in "$mon:/etc/loki/tls.crt" "{{ 100 + (hostvars['authelia']['ansible_host'].split('.')[-1] | int) }}:/etc/authelia/tls.crt"; do
-            pct exec "${c%%:*}" -- openssl x509 -checkend $((90 * 86400)) -noout -in "${c#*:}" >/dev/null 2>&1 \
-              || msgs+=("CT ${c%%:*}: ${c#*:} expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79)")
+            pct exec "${c%%:*}" -- openssl x509 -checkend $((90 * 86400)) -noout -in "${c#*:}" >/dev/null 2>&1 && continue
+            pct exec "${c%%:*}" -- openssl x509 -noout -in "${c#*:}" >/dev/null 2>&1 && verdict=failed || verdict=unsure
+            "$verdict" internal-certificates \
+              "CT ${c%%:*}: ${c#*:} expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79)"
           done
           # B-79: tailscale serve renews this cert itself, so 14 days left means renewal is broken; it listens only on the tailnet IP
           ts_cert=$(openssl s_client -connect "$(tailscale ip -4):443" -servername {{ ansible_host }} </dev/null 2>/dev/null || true)
-          openssl x509 -checkend $((14 * 86400)) -noout <<<"$ts_cert" >/dev/null 2>&1 \
-            || msgs+=("{{ ansible_host }}: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79)")
+          if ! openssl x509 -checkend $((14 * 86400)) -noout <<<"$ts_cert" >/dev/null 2>&1; then
+            openssl x509 -noout <<<"$ts_cert" >/dev/null 2>&1 && verdict=failed || verdict=unsure
+            "$verdict" internal-certificates "{{ ansible_host }}: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79)"
+          fi
+          passed internal-certificates
           # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
           # VMs via the guest agent: qm guest exec prints JSON with out-data and exitcode
           vm_out='import json, sys; d = json.load(sys.stdin); print(d.get("out-data", ""), end=""); sys.exit(d.get("exitcode", 1))'
@@ -404,26 +464,33 @@
           {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
           if g=$({{ '' if h == 'pve' else ('pct exec ' ~ vmid ~ ' -- ') if h in groups['containers'] else ('vm_exec ' ~ vmid ~ ' ') }}id -nG alloy); then
             extra=$(tr ' ' '\n' <<<"$g" | grep -vxE 'alloy|systemd-journal' | xargs || true)
-            [[ -n $extra ]] && msgs+=("{{ h }}: user alloy is also in: ${extra} (expected only systemd-journal; rerun roles/alloy)")
+            [[ -n $extra ]] && failed log-reader-rights "{{ h }}: user alloy is also in: ${extra} (expected only systemd-journal; rerun roles/alloy)"
           else
-            msgs+=("{{ h }}: could not read user alloy's groups (Alloy not installed?)")
+            unsure log-reader-rights "{{ h }}: could not read user alloy's groups (Alloy not installed?)"
           fi
+          {% if loop.last %}
+          passed log-reader-rights
+          {% endif %}
           {% endfor %}
           # ADR-012: stamp written by offsite-backup.service on VM 120 after each good run
           offsite_vm={{ 100 + (hostvars['docker']['ansible_host'].split('.')[-1] | int) }}
-          [[ -n $(vm_exec "$offsite_vm" find /var/lib/offsite-backup/last-ok -mmin -2880 2>/dev/null || true) ]] \
-            || msgs+=("docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012)")
+          if [[ -z $(vm_exec "$offsite_vm" find /var/lib/offsite-backup/last-ok -mmin -2880 2>/dev/null || true) ]]; then
+            vm_exec "$offsite_vm" true >/dev/null 2>&1 && verdict=failed || verdict=unsure
+            "$verdict" offsite-backup "docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012)"
+          fi
+          passed offsite-backup
           # B-43: proxmox-firewall is active but idle; it applies rules only with "nftables: 1" in host.fw, and the B-10 rules are pve-firewall's (iptables)
           if ! fw=$(cat /etc/pve/nodes/pve/host.fw); then
-            msgs+=("homelab-check could not read /etc/pve/nodes/pve/host.fw (B-10 firewall rules)")
+            unsure firewall-takeover "homelab-check could not read /etc/pve/nodes/pve/host.fw (B-10 firewall rules)"
           elif grep -qE '^[[:space:]]*nftables[[:space:]]*:' <<<"$fw"; then
-            msgs+=("host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43)")
+            failed firewall-takeover "host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43)"
           fi
           if tables=$(nft list tables); then
-            [[ -n $tables ]] && msgs+=("nft tables on pve, expected none: $(xargs <<<"$tables") (B-43)")
+            [[ -n $tables ]] && failed firewall-takeover "nft tables on pve, expected none: $(xargs <<<"$tables") (B-43)"
           else
-            msgs+=("homelab-check could not run nft list tables")
+            unsure firewall-takeover "homelab-check could not run nft list tables"
           fi
+          passed firewall-takeover
           # B-98: software-drift.yml's list as service_facts builds it (systemd SUB running, sysv "[ + ]"); pve as its ansible_user
           drift_list() {
             apt-mark showmanual | sed 's/^/apt /'
@@ -438,17 +505,17 @@
             # B-98: user@<uid> runs only during a login (the playbook's SSH), never under pct exec, guest agent or runuser
             sessionless() { { grep -vxE 'service user@[0-9]+\.service' || true; } | sort -u; }
             if ! now=$("${@:3}" bash -c "set -euo pipefail; $(declare -f drift_list); drift_list $2" | sessionless) || [[ -z $now ]]; then
-              msgs+=("$1: software drift check could not read the host (B-98)")
+              unsure software-drift "$1: software drift check could not read the host (B-98)"
               return
             fi
-            [[ -r $base ]] || { msgs+=("$1: no software baseline at $base on pve: rerun host.yml (B-98)"); return; }
+            [[ -r $base ]] || { unsure software-drift "$1: no software baseline at $base on pve: rerun host.yml (B-98)"; return; }
             new=$(comm -13 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
             gone=$(comm -23 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
             [[ -z $new$gone ]] && return
             drift_bad=$((drift_bad + 1))
-            msgs+=("$1: software differs from ansible/software-baseline/$1.txt: new: ${new:-none}; missing: ${gone:-none} (B-98)")
+            failed software-drift "$1: software differs from ansible/software-baseline/$1.txt: new: ${new:-none}; missing: ${gone:-none} (B-98)"
           }
-          if [[ $(date +%u) == 1 || ${1:-} == --drift ]]; then
+          if [[ $drift_due == yes ]]; then
             drift_hosts=0 drift_bad=0
             {% for h in groups['all'] | sort %}
             {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
@@ -457,6 +524,7 @@
             drift {{ h }} {{ 'yes' if hostvars[h]['docker_apps'] is defined or h == 'hermes' else 'no' }} {{ run }}
             {% endfor %}
             echo "software drift (B-98): ${drift_hosts} hosts checked, ${drift_bad} differ from the baseline"
+            (( drift_hosts > 0 )) && passed software-drift
           fi
           {% if homelab_check_tailscale_policy | bool %}
           # ADR-014 C1: live tailnet policy (JSON, comments dropped) must equal the parsed repo file that host.yml put here
@@ -478,7 +546,11 @@
               print("Tailscale live policy differs from docs/tailscale-policy.hujson in: " + ", ".join(diff) + " (C1)")
           PY
           ) || ts_msg="Tailscale policy (C1): the check itself failed"
-          [[ -n $ts_msg ]] && msgs+=("$ts_msg")
+          case $ts_msg in
+            "") passed tailscale-policy ;;
+            "Tailscale live policy differs"*) failed tailscale-policy "$ts_msg" ;;
+            *) unsure tailscale-policy "$ts_msg" ;;
+          esac
           {% endif %}
           [[ -z ${msgs[*]:-} ]] && exit 0
           # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey

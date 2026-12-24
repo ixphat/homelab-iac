@@ -1,0 +1,174 @@
+== passed: exit 0
+== passed: exit 0
+== tuesday-first-run: exit 0
+== drift-by-hand: exit 0
+== test-message: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 9807270, "title": "🧪 Test message"}]}
+__**Details**__
+> **📋 Message:** ` Test message: if you can read this, alerts work `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` nothing, alerts work `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== failed: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 37 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` /mnt/data1tb is 91% full `
+> **📋 Problem:** ` local-lvm thin pool (pve/data): data 90.10%, metadata 12.00% `
+> **📋 Problem:** ` Guest 115: no backup newer than 2 days `
+> **📋 Problem:** ` immich-family: no DB dump newer than 2 days in /mnt/data1tb/immich-family/backups `
+> **📋 Problem:** ` Monitoring CT 116: nothing healthy on 127.0.0.1:9090 (9090 Prometheus, 9093 Alertmanager) `
+> **📋 Problem:** ` Monitoring CT 116: nothing healthy on 127.0.0.1:9093 (9090 Prometheus, 9093 Alertmanager) `
+> **📋 Problem:** ` apt-daily-upgrade.timer is not active (no security updates) `
+> **📋 Problem:** ` smartd is not running: no disk is checked (docs/runbooks/disk-alert.md, B-128) `
+> **📋 Problem:** ` Grafana homepage token expires 2027-11-16: renew it (B-13) `
+> **📋 Problem:** ` Grafana apt key expires 2027-08-22: refresh both pins (B-36) `
+> **📋 Problem:** ` CT 116: /etc/loki/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` CT 118: /etc/authelia/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` pve.tail35e118.ts.net: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79) `
+> **📋 Problem:** ` gatus: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` tailscale: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` caddy: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` monitoring: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` authelia: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` adguard: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` pve: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` docker: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` terminal: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` hermes: user alloy is also in: adm (expected only systemd-journal; rerun roles/alloy) `
+> **📋 Problem:** ` docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012) `
+> **📋 Problem:** ` host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43) `
+> **📋 Problem:** ` nft tables on pve, expected none: table inet proxmox-firewall (B-43) `
+> **📋 Problem:** ` adguard: software differs from ansible/software-baseline/adguard.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` authelia: software differs from ansible/software-baseline/authelia.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` caddy: software differs from ansible/software-baseline/caddy.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` docker: software differs from ansible/software-baseline/docker.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` gatus: software differs from ansible/software-baseline/gatus.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` hermes: software differs from ansible/software-baseline/hermes.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` monitoring: software differs from ansible/software-baseline/monitoring.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` pve: software differs from ansible/software-baseline/pve.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` tailscale: software differs from ansible/software-baseline/tailscale.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` terminal: software differs from ansible/software-baseline/terminal.txt: new: ap
+== policy-and-drift: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 11 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` adguard: software differs from ansible/software-baseline/adguard.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` authelia: software differs from ansible/software-baseline/authelia.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` caddy: software differs from ansible/software-baseline/caddy.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` docker: software differs from ansible/software-baseline/docker.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` gatus: software differs from ansible/software-baseline/gatus.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` hermes: software differs from ansible/software-baseline/hermes.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` monitoring: software differs from ansible/software-baseline/monitoring.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` pve: software differs from ansible/software-baseline/pve.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` tailscale: software differs from ansible/software-baseline/tailscale.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` terminal: software differs from ansible/software-baseline/terminal.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` Tailscale live policy differs from docs/tailscale-policy.hujson in: acls (C1) `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== could-not-run: exit 0
+== could-not-run-2: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 28 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` homelab-check could not read the thin pool pve/data `
+> **📋 Problem:** ` homelab-check could not list guests (pct list / qm list failed) `
+> **📋 Problem:** ` CT 116: /etc/loki/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` CT 118: /etc/authelia/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` pve.tail35e118.ts.net: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79) `
+> **📋 Problem:** ` gatus: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` tailscale: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` caddy: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` monitoring: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` authelia: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` adguard: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` pve: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` docker: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` terminal: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` hermes: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012) `
+> **📋 Problem:** ` homelab-check could not run nft list tables `
+> **📋 Problem:** ` adguard: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` authelia: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` caddy: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` docker: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` gatus: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` hermes: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` monitoring: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` pve: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` tailscale: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` terminal: software drift check could not read the host (B-98) `
+> **📋 Problem:** ` Tailscale policy (C1): could not read the live policy: OSError  `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== not-due-keeps-could-not-run: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 18 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` homelab-check could not read the thin pool pve/data `
+> **📋 Problem:** ` homelab-check could not list guests (pct list / qm list failed) `
+> **📋 Problem:** ` CT 116: /etc/loki/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` CT 118: /etc/authelia/tls.crt expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79) `
+> **📋 Problem:** ` pve.tail35e118.ts.net: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79) `
+> **📋 Problem:** ` gatus: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` tailscale: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` caddy: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` monitoring: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` authelia: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` adguard: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` pve: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` docker: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` terminal: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` hermes: could not read user alloy's groups (Alloy not installed?) `
+> **📋 Problem:** ` docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012) `
+> **📋 Problem:** ` homelab-check could not run nft list tables `
+> **📋 Problem:** ` Tailscale policy (C1): could not read the live policy: OSError  `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== no-guests: exit 0
+== failed-and-unreadable: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 3 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` homelab-check could not list guests (pct list / qm list failed) `
+> **📋 Problem:** ` host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43) `
+> **📋 Problem:** ` homelab-check could not run nft list tables `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== mistyped-date: exit 0
+== crashed: exit 0
+== crashed-2: exit 1
+== monday-drift: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 10 things need a look"}]}
+__**Details**__
+> **📋 Problem:** ` adguard: software differs from ansible/software-baseline/adguard.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` authelia: software differs from ansible/software-baseline/authelia.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` caddy: software differs from ansible/software-baseline/caddy.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` docker: software differs from ansible/software-baseline/docker.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` gatus: software differs from ansible/software-baseline/gatus.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` hermes: software differs from ansible/software-baseline/hermes.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` monitoring: software differs from ansible/software-baseline/monitoring.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` pve: software differs from ansible/software-baseline/pve.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` tailscale: software differs from ansible/software-baseline/tailscale.txt: new: apt nmap; missing: none (B-98) `
+> **📋 Problem:** ` terminal: software differs from ansible/software-baseline/terminal.txt: new: apt nmap; missing: none (B-98) `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== tuesday-crash: exit 1
+== killed: exit 0
+== killed-2: exit 143
+== discord-down: exit 1
+== results-not-writable: exit 0
+{"components": [{"components": [{"label": "Open Proxmox", "style": 5, "type": 2, "url": "https://pve.tail35e118.ts.net"}], "type": 1}], "embeds": [{"author": {"name": "Homelab Alerts - pve"}, "color": 15844367, "title": "🟡 /mnt/data1tb is 91% full"}]}
+__**Details**__
+> **📋 Problem:** ` /mnt/data1tb is 91% full `
+> **🔎 Found by:** ` homelab-check, daily 08:00 `
+__**What to do**__
+> **👉 Next:** ` fix each problem above `
+> **🔁 Recheck:** ` sudo homelab-check on pve `
+== damaged-old-file: exit 0
