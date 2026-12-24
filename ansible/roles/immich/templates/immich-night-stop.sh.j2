@@ -1,0 +1,47 @@
+#!/bin/bash
+# Managed by Ansible (roles/immich)
+# B-132: at 05:00, stops each instance that immich_on says is off. Busy, or no good dump: it stays on and this unit fails,
+# B-132: which syncthing-check tells the owner once, at 08:00
+set -uo pipefail
+off=({% for i in immich_instances if not immich_on[i.name] | bool %}{{ i.name }} {% endfor %})
+failed=0
+running() { docker ps --quiet --filter "label=com.docker.compose.project=immich-$1"; }
+stays_on() { echo "immich-$1 stays on until the next night: $2" >&2; failed=1; }
+# B-132: an SSH login is an Ansible run or the owner; the VM backup needs no wait, it saves the state of its start
+busy() {
+  local dumps login=0
+  pgrep -u {{ ansible_user }} -x 'sshd|sshd-session' >/dev/null || login=$?
+  if ! systemctl show -p ActiveState --value offsite-backup.service | grep -qxE 'inactive|failed'; then
+    echo "the off-site backup is running, or systemctl does not answer"
+  elif ((login != 1)); then
+    echo "someone is logged in over SSH, maybe an Ansible run, or pgrep fails"
+  elif ! dumps=$(find "/mnt/immich-$1/backups" -maxdepth 1 -name '*.tmp' -mmin -60) || [[ -n $dumps ]]; then
+    echo "a database dump is being written, or its folder cannot be read"
+  else
+    return 1
+  fi
+}
+
+for name in "${off[@]}"; do
+  ids=$(running "$name") || { stays_on "$name" "docker does not answer"; continue; }
+  [[ -n $ids ]] || continue
+  for ((wait = 30; wait > 0; wait--)); do
+    reason=$(busy "$name") || break
+    sleep 60
+  done
+  ((wait > 0)) || { stays_on "$name" "$reason"; continue; }
+  /usr/local/sbin/immich-dump-check "$name" || { stays_on "$name" "no good dump from this night"; continue; }
+  ! reason=$(busy "$name") || { stays_on "$name" "$reason"; continue; }
+  # B-132: containers made while the instance was on still have "always" and would come back after a reboot
+  # shellcheck disable=SC2086
+  docker update --restart=no $ids >/dev/null || { stays_on "$name" "docker update failed"; continue; }
+  if docker compose -f "/opt/immich-$name/compose.yml" stop --timeout 60 && ids=$(running "$name") && [[ -z $ids ]]; then
+    echo "immich-$name is off"
+  elif docker compose -f "/opt/immich-$name/compose.yml" start; then
+    stays_on "$name" "it did not stop cleanly"
+  else
+    echo "immich-$name is half stopped and does not start again: look at it by hand" >&2
+    failed=1
+  fi
+done
+exit "$failed"

@@ -18,7 +18,7 @@ ui:
 
 endpoints:
   # Every caddy_proxies site through Caddy (same list as the Caddyfile, AdGuard and Prometheus)
-{% for p in caddy_proxies %}
+{% for p in caddy_proxies if not p.paused | default(false) | bool %}
   - name: {{ p.name }}
     group: Sites
     url: https://{{ p.name }}.{{ proxy_domain }}{{ p.probe | default('/') }}

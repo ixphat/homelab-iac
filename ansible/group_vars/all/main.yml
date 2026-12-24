@@ -112,6 +112,12 @@ pve_dir_mappings:
   immich-family: /mnt/data1tb/immich-family
   immich-camellia: /mnt/data1tb/immich-camellia
 
+# B-132: false = off on purpose, started by hand (docs/runbooks/immich-on-demand.md). The only place that says so:
+# B-132: the role, the night stop, Homepage, Gatus and Prometheus read it. Both stay true until homelab-check reads it too
+immich_on:
+  family: true
+  camellia: true
+
 # Break-glass: false removes every Authelia check and the shell sites from Caddy (docs/incident-response.md)
 authelia_forward_auth: true
 
@@ -124,6 +130,7 @@ authelia_passkey_only: true
 # stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)
 # passkey_only: true = left out until authelia_passkey_only is true (ADR-027 A7)
 # shell: true = left out in the Authelia break-glass: the site gives a shell (ADR-027 A11, ADR-028 A18)
+# paused: true = off on purpose: Caddy still answers (502), Gatus and Prometheus do not look (B-132)
 proxy_domain: ixphat.xyz
 caddy_proxies: >-
   {{ caddy_sites | rejectattr('shell', 'defined') | list if not authelia_forward_auth | bool
@@ -135,8 +142,10 @@ caddy_sites:
   # Immich: Caddy has no upload size limit or proxy timeout by default; websockets pass through
   - name: immich # family instance
     backend: 192.168.1.20:2283
+    paused: "{{ not immich_on.family }}"
   - name: camellia
     backend: 192.168.1.20:2284
+    paused: "{{ not immich_on.camellia }}"
   - name: grafana # monitoring LXC; dashboards from roles/monitoring
     backend: 192.168.1.16:3000
     probe: /api/health # uptime check path; / redirects to the login page

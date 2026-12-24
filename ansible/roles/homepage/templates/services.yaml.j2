@@ -26,10 +26,14 @@
 {%     if c.icon is defined %}
         icon: {{ c.icon }}
 {%     endif %}
-{%     if c.description is defined %}
+{%     set paused = p.paused | default(false) | bool %}
+{%     if paused %}
+        description: Off on purpose. Start it with scripts/immich-switch.sh
+{%     elif c.description is defined %}
         description: {{ c.description }}
 {%     endif %}
-{%     if c.immich_key is defined %}
+{%     if paused %}
+{%     elif c.immich_key is defined %}
         widget:
           type: immich
           version: 2

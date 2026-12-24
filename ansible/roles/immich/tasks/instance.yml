@@ -61,10 +61,5 @@
   diff: false
   register: immich_config_file
 
-# Recreates containers when the image tags or files change
-- name: Start instance {{ inst.name }}
-  community.docker.docker_compose_v2:
-    project_src: /opt/immich-{{ inst.name }}
-    pull: missing
-    recreate: "{{ 'always' if immich_config_file is changed or docker_daemon_json | default({}) is changed else 'auto' }}" # config file is only read at start
-  ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
+- name: Containers of instance {{ inst.name }}
+  ansible.builtin.include_tasks: run.yml

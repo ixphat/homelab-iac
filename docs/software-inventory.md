@@ -38,8 +38,8 @@ Supported: `unknown` unless the repo proves it.
 | docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
 | docker.io/nousresearch/hermes-agent | v1.0.7 @sha256:23c880e74ba7 | digest | `ansible/roles/hermes/defaults/main.yml:3` | hermes | unknown |
 | ghcr.io/gethomepage/homepage | v2.9.1 @sha256:62d91aa40aaa | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
-| ghcr.io/immich-app/immich-server | v3.4.3 @sha256:28d427a66d98 | digest | `ansible/roles/immich/templates/compose.yml.j2:7` | docker | unknown |
-| ghcr.io/immich-app/immich-machine-learning | v3.4.3 @sha256:a8a8c9723357 | digest | `ansible/roles/immich/templates/compose.yml.j2:26` | docker | unknown |
+| ghcr.io/immich-app/immich-server | v3.4.3 @sha256:28d427a66d98 | digest | `ansible/roles/immich/templates/compose.yml.j2:9` | docker | unknown |
+| ghcr.io/immich-app/immich-machine-learning | v3.4.3 @sha256:a8a8c9723357 | digest | `ansible/roles/immich/templates/compose.yml.j2:28` | docker | unknown |
 | docker.io/valkey/valkey | 9.1.4 @sha256:27dd9c06d1b2 | digest | `ansible/roles/immich/defaults/main.yml:6` | docker | unknown |
 | ghcr.io/immich-app/postgres | 14-vectorchord0.4.3-pgvectors0.2.0 @sha256:bcf63357191b | digest | `ansible/roles/immich/defaults/main.yml:5` | docker | unknown |
 | docker.io/library/mariadb | 10.11.20 @sha256:c337adf7a932 | digest | `ansible/roles/seafile/defaults/main.yml:3` | docker | unknown |

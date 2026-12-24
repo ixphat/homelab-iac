@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# B-132 test: a docker CLI with one project; $FAKE/state is none, created or running, $FAKE/log holds every call
+set -euo pipefail
+echo "$*" >>"$FAKE/log"
+state=$(<"$FAKE/state")
+case " $* " in
+  *" compose version "*) echo '{"version":"v2.40.0"}' ;;
+  *" version "*) echo '{"Client":{},"Server":{"ApiVersion":"1.51"}}' ;;
+  *" up "*"--no-start"*) if [[ $state == none ]]; then echo created >"$FAKE/state"; fi ;;
+  *" up "* | *" start "*)
+    [[ ! -e $FAKE/no-start ]] || exit 1
+    echo running >"$FAKE/state" ;;
+  *" compose "*" stop "*)
+    if [[ $state == running ]]; then echo created >"$FAKE/state"; fi
+    [[ ! -e $FAKE/stuck ]] || exit 1 ;;
+  *" compose "*" ps "*) if [[ $state != none ]]; then echo "{\"Name\":\"immich\",\"State\":\"${state/created/exited}\"}"; fi ;;
+  *" ps --quiet "*) if [[ $state == running ]]; then echo id1; fi ;;
+  *" images "*) echo '[]' ;;
+  *" exec "*)
+    if [[ -e $FAKE/ssh-late ]]; then touch "$FAKE/ssh"; fi
+    cat "$FAKE/photos" ;;
+  *" update --restart=no id1 "*) ;;
+  *) echo "fake docker: unexpected call: $*" >&2; exit 64 ;;
+esac

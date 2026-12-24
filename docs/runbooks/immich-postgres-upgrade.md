@@ -20,6 +20,7 @@
 
 Agent first: bump `immich_postgres_image` in a branch to the upstream tag+digest, `services.yml --check --diff --limit docker`; the diff must touch only `immich-<i>`'s compose file. The real run comes only at step 5.
 
+0. The instance must be on: `immich_on` for it is `true` and deployed ([runbook](immich-on-demand.md#change-the-setting)), or step 5 does not start the database
 1. **Snapshot** VM 120, disk only (update.yml pattern; virtiofs data is outside it): `qm snapshot 120 pre-b35-<i>` on pve
 2. **Dump with checksum**, app stopped so nothing writes:
    `sudo docker compose stop immich-server` then

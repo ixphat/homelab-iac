@@ -1,6 +1,8 @@
 # Managed by Ansible. Based on Immich's release docker-compose.yml ({{ immich_version }})
 # No container_name: each instance is its own compose project
 name: immich-{{ inst.name }}
+{# B-132: "always" would start an instance that is off after a reboot or a dockerd restart #}
+{% set restart = 'always' if immich_on[inst.name] | bool else '"no"' %}
 
 services:
   immich-server:
@@ -18,7 +20,7 @@ services:
     depends_on:
       - redis
       - database
-    restart: always
+    restart: {{ restart }}
     healthcheck:
       disable: false
 
@@ -30,7 +32,7 @@ services:
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
     mem_limit: {{ immich_ml_mem_limit }}
-    restart: always
+    restart: {{ restart }}
     healthcheck:
       disable: false
 
@@ -38,7 +40,7 @@ services:
     image: {{ immich_valkey_image }}
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
-    restart: always
+    restart: {{ restart }}
 
   database:
     image: {{ immich_postgres_image }}
@@ -50,7 +52,7 @@ services:
     volumes:
       - ./postgres:/var/lib/postgresql/data # VM disk, never virtiofs
     shm_size: 128mb
-    restart: always
+    restart: {{ restart }}
     healthcheck:
       disable: false
 

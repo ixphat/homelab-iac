@@ -1,0 +1,26 @@
+# B-132: immich_on decides. Off = the containers exist and never start here; one that the owner runs by hand is left alone
+# B-132: recreates containers when the image tags or files change; Immich reads its config file only at start
+- name: Start instance {{ inst.name }}
+  community.docker.docker_compose_v2:
+    project_src: /opt/immich-{{ inst.name }}
+    pull: missing
+    recreate: "{{ 'always' if immich_config_file is changed or docker_daemon_json | default({}) is changed else 'auto' }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+  when: immich_on[inst.name] | bool
+
+- name: Look for running containers of the switched-off instance {{ inst.name }}
+  ansible.builtin.command: docker ps --quiet --filter label=com.docker.compose.project=immich-{{ inst.name }}
+  register: immich_running
+  changed_when: false
+  check_mode: false
+  when: not immich_on[inst.name] | bool
+
+- name: Create, but do not start, instance {{ inst.name }}
+  community.docker.docker_compose_v2:
+    project_src: /opt/immich-{{ inst.name }}
+    pull: missing
+    state: stopped
+  ignore_errors: "{{ ansible_check_mode }}"
+  when:
+    - not immich_on[inst.name] | bool
+    - immich_running.stdout | length == 0

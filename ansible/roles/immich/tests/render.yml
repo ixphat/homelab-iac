@@ -1,0 +1,107 @@
+# B-132 test, no host or vault needed. From ansible/: ansible-playbook -i localhost, roles/immich/tests/render.yml
+# B-132: an instance that is off stays stopped in a normal run, an update run and a reboot, and nothing removes data
+- name: Immich instances on and off
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../../homepage/defaults/main.yml
+    - ../defaults/main.yml
+  vars:
+    role: "{{ playbook_dir }}/.."
+    work: "{{ lookup('ansible.builtin.env', 'TMPDIR', default='/tmp') }}/immich-test"
+    inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml }}"
+    immich_instances: "{{ inv.all.children.vms.hosts.docker.immich_instances }}"
+    test_vars:
+      groups:
+        containers: "{{ inv.all.children.containers.hosts.keys() | list }}"
+        vms: "{{ inv.all.children.vms.hosts.keys() | list }}"
+      hostvars: "{{ inv.all.hosts | combine(inv.all.children.containers.hosts, inv.all.children.vms.hosts) }}"
+      ansible_host: 192.0.2.1
+      ansible_user: phat
+    sources: "{{ query('ansible.builtin.fileglob', role ~ '/tasks/*', role ~ '/templates/*', role ~ '/files/*') }}"
+    removes: 'state. absent|remove_volumes|remove_orphans|-delete\b|\b(rm|rmdir|unlink|prune|shred|truncate)\b|compose.* down\b'
+  environment:
+    PATH: "{{ playbook_dir }}/bin:{{ lookup('ansible.builtin.env', 'PATH') }}"
+    FAKE: "{{ work }}/fake"
+  tasks:
+    - name: Every mix of on and off, in Compose, Homepage, Gatus and Prometheus
+      ansible.builtin.include_tasks: render-case.yml
+      loop:
+        - { family: true, camellia: true }
+        - { family: false, camellia: true }
+        - { family: false, camellia: false }
+      loop_control:
+        loop_var: immich_on
+
+    - name: Folders for the fake docker
+      ansible.builtin.file:
+        path: "{{ work }}/{{ dir }}"
+        state: directory
+        mode: "0700"
+      loop: ["", fake, opt/immich-camellia]
+      loop_control:
+        loop_var: dir
+
+    - name: Files for the fake docker, with /opt and /mnt inside the work folder
+      ansible.builtin.copy:
+        dest: "{{ work }}/{{ file.name }}"
+        content: "{{ file.text | regex_replace('(?<![a-z])/(opt|mnt)/immich-', work ~ '/\\1/immich-') | replace('/usr/local/sbin/', work ~ '/') }}"
+        mode: "0700"
+      loop:
+        - { name: opt/immich-camellia/compose.yml, text: "" }
+        - { name: run.yml, text: "{{ lookup('ansible.builtin.file', role ~ '/tasks/run.yml') }}\n" }
+        - { name: immich-dump-check, text: "{{ lookup('ansible.builtin.file', role ~ '/files/immich-dump-check.sh') }}\n" }
+        - name: immich-night-stop
+          text: "{{ lookup('ansible.builtin.template', role ~ '/templates/immich-night-stop.sh.j2',
+            template_vars=test_vars | combine({'immich_on': {'family': true, 'camellia': false}})) }}"
+      loop_control:
+        loop_var: file
+        label: "{{ file.name }}"
+
+    - name: What a run leaves behind
+      ansible.builtin.include_tasks: run-case.yml
+      vars:
+        inst: { name: camellia }
+        immich_on: { camellia: "{{ case.setting }}" }
+        immich_config_file: { changed: true }
+      loop:
+        - { name: on and new, setting: true, before: none, after: running }
+        - { name: on and running, setting: true, before: running, after: running }
+        - { name: off and new, setting: false, before: none, after: created }
+        - { name: off and stopped, setting: false, before: created, after: created }
+        - { name: off but started by the owner, setting: false, before: running, after: running }
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"
+
+    - name: Night stop and dump check, every case
+      ansible.builtin.command: "{{ playbook_dir }}/night-stop.sh {{ work }}"
+      changed_when: false
+
+    - name: Shellcheck on the scripts
+      ansible.builtin.command:
+        argv:
+          - shellcheck
+          - "{{ work }}/immich-dump-check"
+          - "{{ work }}/immich-night-stop"
+          - "{{ playbook_dir }}/night-stop.sh"
+          - "{{ playbook_dir }}/bin/docker"
+      changed_when: false
+
+    - name: An update run uses the same tasks as a normal run
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.file', role ~ '/tasks/update.yml') is search('include_tasks. main.yml')
+          - lookup('ansible.builtin.file', role ~ '/tasks/instance.yml') is search('include_tasks. run.yml')
+
+    - name: Only run.yml touches containers
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.file', item) is not search('docker_compose_v2|docker_container|command. docker')
+      loop: "{{ sources | select('search', '/tasks/') | reject('search', '/run.yml$') }}"
+
+    - name: Nothing in the role removes a volume, a dump or a folder
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.file', item) is not search(removes)
+      loop: "{{ sources }}"

@@ -1,0 +1,28 @@
+# B-132 test: the role's real run.yml with the real Compose module and the fake docker, twice (a normal run and an update run)
+- name: "State before: {{ case.name }}"
+  ansible.builtin.copy:
+    dest: "{{ work }}/fake/{{ file.name }}"
+    content: "{{ file.text }}"
+    mode: "0600"
+  loop:
+    - { name: state, text: "{{ case.before }}\n" }
+    - { name: log, text: "" }
+  loop_control:
+    loop_var: file
+    label: "{{ file.name }}"
+
+- name: "Two runs: {{ case.name }}"
+  ansible.builtin.include_tasks: "{{ work }}/run.yml"
+  loop: [normal, update]
+  loop_control:
+    loop_var: run
+
+- name: "State after: {{ case.name }}"
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.file', work ~ '/fake/state') == case.after
+      - log is search(' up .*--no-start') or case.setting or case.before == 'running'
+      - log is not search('(?m)(^| )(down|rm|prune|kill|volume)( |$)|--volumes|--renew-anon-volumes|--remove-orphans')
+    fail_msg: "{{ case.name }}: {{ lookup('ansible.builtin.file', work ~ '/fake/state') }}, calls: {{ log }}"
+  vars:
+    log: "{{ lookup('ansible.builtin.file', work ~ '/fake/log') }}"

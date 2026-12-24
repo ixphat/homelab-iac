@@ -54,7 +54,7 @@ scrape_configs:
     params: { module: [https_2xx] }
     static_configs:
       - targets:
-{% for p in caddy_proxies %}
+{% for p in caddy_proxies if not p.paused | default(false) | bool %}
           - https://{{ p.name }}.{{ proxy_domain }}{{ p.probe | default("") }}
 {% endfor %}
     relabel_configs:

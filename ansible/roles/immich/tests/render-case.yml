@@ -1,0 +1,37 @@
+# B-132 test: one mix of immich_on; every reader of the setting must agree
+- name: "Compose restart policy, a reboot starts only what is on: {{ immich_on }}"
+  ansible.builtin.assert:
+    that:
+      - compose.services | length == 4
+      - compose.services.values() | map(attribute='restart') | unique | list == ['always' if immich_on[inst.name] else 'no']
+      - compose.services['immich-server'].volumes[0] == '/mnt/immich-' ~ inst.name ~ ':/data'
+      - compose.services.database.volumes == ['./postgres:/var/lib/postgresql/data']
+  loop: "{{ immich_instances }}"
+  loop_control:
+    loop_var: inst
+    label: "{{ inst.name }}"
+  vars:
+    compose: "{{ lookup('ansible.builtin.template', role ~ '/templates/compose.yml.j2', template_vars=test_vars) | from_yaml }}"
+
+- name: "Homepage, Gatus and Prometheus: {{ immich_on }}"
+  ansible.builtin.assert:
+    that:
+      - (site.name in gatus) == immich_on[site.instance]
+      - ('https://' ~ site.name ~ '.' ~ proxy_domain in prometheus) == immich_on[site.instance]
+      - (card.widget is defined) == immich_on[site.instance]
+      - (card.description is search('^Off on purpose')) != immich_on[site.instance]
+      - "'vault' in gatus and 'https://vault.' ~ proxy_domain in prometheus"
+  loop:
+    - { name: immich, instance: family, title: Immich (family) }
+    - { name: camellia, instance: camellia, title: Immich (camellia) }
+  loop_control:
+    loop_var: site
+    label: "{{ site.name }}"
+  vars:
+    gatus: "{{ (lookup('ansible.builtin.template', role ~ '/../gatus/templates/config.yaml.j2', template_vars=test_vars) | from_yaml).endpoints
+      | map(attribute='name') | list }}"
+    prometheus: "{{ (lookup('ansible.builtin.template', role ~ '/../monitoring/templates/prometheus.yml.j2', template_vars=test_vars)
+      | from_yaml).scrape_configs | selectattr('job_name', 'eq', 'blackbox')
+      | map(attribute='static_configs') | flatten | map(attribute='targets') | flatten }}"
+    homepage: "{{ lookup('ansible.builtin.template', role ~ '/../homepage/templates/services.yaml.j2', template_vars=test_vars) | from_yaml }}"
+    card: "{{ (homepage | map(attribute='Apps', default=[]) | flatten | selectattr(site.title, 'defined') | first)[site.title] }}"

@@ -29,3 +29,50 @@
   loop_control:
     loop_var: inst
     label: "{{ inst.name }}"
+
+- name: Dump check and night stop (B-132)
+  ansible.builtin.copy:
+    content: "{{ script.text }}"
+    dest: /usr/local/sbin/{{ script.name }}
+    mode: "0700"
+    validate: /bin/bash -n %s
+  loop:
+    - { name: immich-dump-check, text: "{{ lookup('ansible.builtin.file', 'immich-dump-check.sh') }}\n" }
+    - { name: immich-night-stop, text: "{{ lookup('ansible.builtin.template', 'immich-night-stop.sh.j2') }}" }
+  loop_control:
+    loop_var: script
+    label: "{{ script.name }}"
+
+# B-132: after Immich's dump (02:00), vzdump (03:00) and the off-site backup (04:30). No Persistent: a missed night waits for the next
+- name: Night stop units
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/immich-night-stop.{{ unit.ext }}
+    content: "{{ unit.content }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      content: |
+        [Unit]
+        Description=Stop the Immich instances that are off on purpose
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/sbin/immich-night-stop
+    - ext: timer
+      content: |
+        [Unit]
+        Description=Stop the Immich instances that are off on purpose
+        [Timer]
+        OnCalendar=*-*-* 05:00
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    loop_var: unit
+    label: "{{ unit.ext }}"
+
+- name: Enable the night stop timer
+  ansible.builtin.systemd_service:
+    name: immich-night-stop.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"

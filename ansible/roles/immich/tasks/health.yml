@@ -10,4 +10,5 @@
   loop_control:
     loop_var: inst
     label: "{{ inst.name }}"
+  when: immich_on[inst.name] | bool
   check_mode: false # read-only

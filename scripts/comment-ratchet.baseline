@@ -87,7 +87,7 @@
 4	ansible/roles/immich/defaults/main.yml
 3	ansible/roles/immich/tasks/digests.yml
 3	ansible/roles/immich/tasks/health.yml
-8	ansible/roles/immich/tasks/instance.yml
+5	ansible/roles/immich/tasks/instance.yml
 1	ansible/roles/immich/tasks/main.yml
 1	ansible/roles/immich/tasks/update.yml
 4	ansible/roles/immich/templates/compose.yml.j2

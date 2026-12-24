@@ -34,7 +34,8 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | Variable | Read by | Meaning |
 |---|---|---|
 | `caddy_proxies` | caddy, adguard, authelia, monitoring, gatus, homepage | The sites that are on: `caddy_sites` without the `passkey_only` ones while `authelia_passkey_only` is `false`, and without the `shell` ones while `authelia_forward_auth` is `false` |
-| `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only`, `shell` |
+| `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only`, `shell`, `paused` |
+| `immich_on` | immich, homepage, and through `caddy_sites`' `paused` gatus and monitoring | `false` per instance: off on purpose, started by hand ([runbook](../runbooks/immich-on-demand.md), B-132) |
 | `authelia_passkey_only` | authelia, and all readers of `caddy_proxies` | `true` turns TOTP off for every site and `admin` and `hermes` on ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
 | `proxy_domain` | Same | `ixphat.xyz` |
 | `authelia_forward_auth` | caddy, and all readers of `caddy_proxies` | `false` removes every Authelia check and the sites that give a shell, `term`, `admin` and `hermes` (break-glass, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A11) |
