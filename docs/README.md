@@ -43,6 +43,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 
 - [Add a service](runbooks/add-a-service.md), [run a playbook](runbooks/run-a-playbook.md), [restore a backup](runbooks/restore-a-backup.md)
 - [rbw secrets](runbooks/rbw.md), [restore test](runbooks/restore-test.md), [self-signed certs](runbooks/self-signed-certs.md), [disk alert](runbooks/disk-alert.md), [Pocket ID](runbooks/pocket-id.md), [Immich PostgreSQL upgrade](runbooks/immich-postgres-upgrade.md), [pve upgrade](runbooks/pve-upgrade-b42.md), [Claude Code on CT 121](runbooks/claude-code-ct121.md)
+- [CISO Assistant](runbooks/ciso-assistant.md) (trial) and [my monthly GRC hour](runbooks/monthly-grc-hour.md)
 - [On-site card](runbooks/on-site-card.md) ([Thai](runbooks/on-site-card-th.md))
 - [Publish the repo](runbooks/publish-the-repo.md): the steps and GitHub settings, main's ruleset included (done 2026-12-22, E-219)
 
