@@ -1,0 +1,11 @@
+# Managed by Ansible (roles/hermes, ADR-028 A22)
+Host github.com
+    User git
+    IdentityFile /etc/hermes/wiki_key
+    IdentitiesOnly yes
+    IdentityAgent none
+    BatchMode yes
+    StrictHostKeyChecking yes
+    UserKnownHostsFile /etc/hermes/github_known_hosts
+    GlobalKnownHostsFile /dev/null
+    UpdateHostKeys no

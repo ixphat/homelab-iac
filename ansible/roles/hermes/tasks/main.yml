@@ -53,6 +53,41 @@
   diff: false
   notify: Restart hermes
 
+# ADR-028 A22: made on VM 122; "creates" keeps an existing key and lets --check pass before there is one
+- name: Deploy key for the wiki repo
+  ansible.builtin.command:
+    argv: [ssh-keygen, -q, -t, ed25519, -N, "", -C, hermes-llm-wiki, -f, "{{ hermes_dir }}/managed/wiki_key"]
+    creates: "{{ hermes_dir }}/managed/wiki_key"
+  register: hermes_wiki_key
+  notify: Restart hermes
+
+- name: The agent can read the deploy key, not change it
+  ansible.builtin.file:
+    path: "{{ hermes_dir }}/managed/wiki_key"
+    owner: root
+    group: "{{ hermes_uid }}"
+    mode: "0440"
+  when: not (ansible_check_mode and hermes_wiki_key is changed)
+
+- name: SSH settings for GitHub and its published host keys
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ hermes_dir }}/managed/{{ item }}"
+    mode: "0644"
+  loop: [ssh_config, github_known_hosts]
+  notify: Restart hermes
+
+- name: Read the public half of a new deploy key
+  ansible.builtin.slurp:
+    src: "{{ hermes_dir }}/managed/wiki_key.pub"
+  register: hermes_wiki_pub
+  when: hermes_wiki_key is changed and not ansible_check_mode
+
+- name: Public key to add on GitHub
+  ansible.builtin.debug:
+    msg: "{{ hermes_wiki_pub.content | b64decode | trim }}"
+  when: hermes_wiki_key is changed and not ansible_check_mode
+
 # ADR-028 A2: seed only, Hermes rewrites its own config.yaml (migrations, /model)
 - name: First config.yaml
   ansible.builtin.template:

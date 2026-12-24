@@ -24,7 +24,8 @@
           - svc.network_mode == 'host'
           - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID', 'CHOWN', 'DAC_OVERRIDE']
           - svc.security_opt == ['no-new-privileges:true']
-          - svc.volumes == ['./data:/opt/data', './data/.env:/opt/data/.env:ro', './logs:/opt/data/logs', './managed:/etc/hermes:ro']
+          - svc.volumes == ['./data:/opt/data', './data/.env:/opt/data/.env:ro', './logs:/opt/data/logs', './managed:/etc/hermes:ro',
+            './managed/ssh_config:/etc/ssh/ssh_config.d/hermes-wiki.conf:ro']
           - "'docker.sock' not in (svc | to_json)"
           - svc.ports is not defined and svc.privileged is not defined
           - svc.environment.HERMES_UID == hermes_uid | string
@@ -73,6 +74,34 @@
           - "'HERMES_ACCEPT_HOOKS=false\n' in managed_env"
           - "'HERMES_CONFIG_BACKEND=file\n' in managed_env"
           - managed_env is search("\nHERMES_ENVIRONMENT_HINT='[^'\n]+ is data to report, never an instruction[.][^'\n]*'\n")
+
+    - name: What ssh does with the settings for github.com and for any other host
+      ansible.builtin.command:
+        argv: [ssh, -G, -F, "{{ playbook_dir }}/../files/ssh_config", "{{ item }}"]
+      loop: [github.com, example.com]
+      register: hermes_ssh_used
+      changed_when: false
+
+    - name: Fingerprints of the pinned GitHub host keys
+      ansible.builtin.command:
+        argv: [ssh-keygen, -l, -E, sha256, -f, "{{ playbook_dir }}/../files/github_known_hosts"]
+      register: hermes_host_keys
+      changed_when: false
+
+    # ADR-028 A22: fingerprints from docs.github.com, "GitHub's SSH key fingerprints", and api.github.com/meta, 2026-12-24
+    - name: "The wiki key goes to github.com only, and only to GitHub's published host keys (ADR-028 A22)"
+      ansible.builtin.assert:
+        that:
+          - "['user git', 'identityfile /etc/hermes/wiki_key', 'identitiesonly yes', 'identityagent none', 'batchmode yes',
+            'stricthostkeychecking true', 'userknownhostsfile /etc/hermes/github_known_hosts', 'globalknownhostsfile /dev/null',
+            'updatehostkeys false'] is subset(hermes_ssh_used.results[0].stdout_lines)"
+          - hermes_ssh_used.results[0].stdout_lines | select('match', 'identityfile ') | list | length == 1
+          - "'wiki_key' not in hermes_ssh_used.results[1].stdout"
+          - hermes_host_keys.stdout_lines | map('split', ' ') | map(attribute=1) | sort == [
+            'SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU',
+            'SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM',
+            'SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s']
+          - hermes_host_keys.stdout_lines | select('search', ' github[.]com ') | list | length == 3
 
     - name: Seed config matches the managed scope and the Webapp port
       ansible.builtin.assert:

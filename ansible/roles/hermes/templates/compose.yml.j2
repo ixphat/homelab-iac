@@ -16,4 +16,5 @@ services:
       - ./data/.env:/opt/data/.env:ro # ADR-028 A20
       - ./logs:/opt/data/logs # ADR-028 A10
       - ./managed:/etc/hermes:ro
+      - ./managed/ssh_config:/etc/ssh/ssh_config.d/hermes-wiki.conf:ro # ADR-028 A22
     command: [gateway, run]
