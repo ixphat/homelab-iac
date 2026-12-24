@@ -7,7 +7,7 @@ CT 116 runs Prometheus, Alertmanager, Grafana and Loki (`roles/monitoring`). Eve
 | Metrics | Exporters and probes, scraped by Prometheus | Prometheus on CT 116 | 90 days or 8 GB |
 | Logs | journald on every host, shipped by Alloy | Loki on CT 116 | 30 days |
 | Site status | Gatus, CT 117 | Gatus SQLite | Status history only |
-| Daily checks | `homelab-check` on pve, `syncthing-check` on VM 120 | None: they post to Discord | — |
+| Daily checks | `homelab-check` on pve, `syncthing-check` on VM 120 | Both post to Discord; `homelab-check` also writes one result per check to Prometheus | As metrics |
 
 ## Metrics
 
@@ -34,6 +34,21 @@ The site list is not maintained here: the `blackbox` job reads `caddy_proxies`, 
 {% endfor %}
 ```
 
+### Results per check
+
+`homelab-check` ends each run by writing `/var/lib/prometheus/node-exporter/homelab-check.prom` on pve; node_exporter there serves it (B-76). The Overview dashboard shows it in the table *Daily checks*.
+
+| Metric, one per `check` | Value |
+|---|---|
+| `homelab_check_result` | 1 passed, 0 failed, -1 could not run (crashed before it, skipped, switched off or unreadable) |
+| `homelab_check_last_run_timestamp_seconds` | When the check last passed or failed; missing if it never did |
+| `homelab_check_max_age_seconds` | When that is too old: 26 h, `software-drift` 170 h (Mondays only) |
+
+- A pass counts only while it is fresh: `result == 1` and the age below the maximum.
+- No finding, address or secret is in the metrics; what is wrong stays in Discord.
+- **Add a check**: a row in `homelab_checks` (group_vars) with its CIS numbers, then in the script `failed <name> "<Discord text>"` for a finding, `unsure <name> "<Discord text>"` when it could not look, and `passed <name>` as its last line. Until that last line runs, the result is "could not run". Add the name to the list in `scripts/test-homelab-check.sh` and run it.
+- **Switch a check off for good**: also remove its row, or `CheckResultsOld` fires after 26 h.
+
 ## Logs
 
 Alloy (`roles/alloy`, inventory group `alloy`) reads each host's journal and pushes it over HTTPS to a push-only relay on CT 116; Loki itself listens on loopback, so senders cannot query or delete logs. Query values, bearer tokens and API tokens are redacted on the host before shipping. Details: [log management](../log-management.md), [ADR-004](../decisions/ADR-004-central-logs-loki-alloy.md).
@@ -52,6 +67,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or VM 120 is failed (backup and check jobs included) |
 | `RootDiskFull` | A CT root or pve `/` is above 85 % for 15 min |
+| `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
 | `AuthFailures`, `AuthBanned` | Authelia login failures or a regulation ban |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |

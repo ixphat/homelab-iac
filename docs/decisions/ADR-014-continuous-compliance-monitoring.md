@@ -144,3 +144,12 @@ Appended; the sections above are unchanged. Where the build differs from the des
 - **C4**: no second render. The Monday step already renders the roadmap as of the run day; each *Next 14 days* row becomes a `::warning::` annotation. Rows dated *after* are start dates, not deadlines, so they are left out. Tested with `--as-of 2026-12-10` (R-040–R-042 warned, exit 0) and `--as-of 2026-12-22` (overdue fails as before).
 - **C1**: prepared, off (`homelab_check_tailscale_policy: false`) until the OAuth client exists. Tailscale's [trust credentials reference](https://tailscale.com/kb/1623/trust-credentials) (fetched 2026-11-28, now served at `tailscale.com/docs/reference/trust-credentials`) confirms: `policy_file:read` needs `devices:posture_attributes:read` and `devices:core:read`; access tokens last 1 h ([OAuth clients](https://tailscale.com/kb/1215/oauth-clients)). The alert names every differing top-level key, not only the first. The live API's JSON shape is unverified until the first run: a key that Tailscale adds by itself would show as a difference, to be handled then.
 - **C1 live 2026-11-28** (E-150): flag on; the first `homelab-check --test` read the live policy and found it equal to the repo file, so the API's JSON adds no keys of its own.
+
+## Build notes 2026-12-24 (B-76, B-63, round part 95)
+
+Appended; the sections above are unchanged.
+
+- **Results that can be read**: until now `homelab-check` was silent when all was well, so "no message" could mean passed, crashed or never started. It now also writes one result per check for Prometheus (kept 90 days): passed, failed or could not run, with the time of the last real run. How it works and how to add a check (next: C2, B-52): [monitoring](../concepts/monitoring.md#results-per-check).
+- **Unchanged**: the Discord messages and the exit code; a test compares both with the script from before this change. The healthchecks.io ping depends only on the exit code, and its unit was not touched.
+- **Control numbers**: only the CIS numbers, in `homelab_checks` (group_vars). CSF and ISO follow from them through the mappings in `docs/compliance/`. An empty list means that no record in this repo maps the check, or that the check alone does not prove a safeguard (`firewall-takeover`: it does not test that pve's firewall is on).
+- **Why**: a later report (B-63) can only read results that exist. It must count anything but a fresh "passed" as not passed.
