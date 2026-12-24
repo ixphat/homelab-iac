@@ -177,3 +177,47 @@ tests:
     alert_rule_test:
       - eval_time: 30m
         alertname: CheckResultsOld
+
+  - interval: 1m # B-132: VM 120 low, VM 122 just enough, pve left out (it has swap)
+    input_series:
+      - series: node_memory_MemAvailable_bytes{instance="docker",job="node"}
+        values: 9x30
+      - series: node_memory_MemTotal_bytes{instance="docker",job="node"}
+        values: 100x30
+      - series: node_memory_MemAvailable_bytes{instance="hermes",job="node"}
+        values: 11x30
+      - series: node_memory_MemTotal_bytes{instance="hermes",job="node"}
+        values: 100x30
+      - series: node_memory_MemAvailable_bytes{instance="pve",job="node"}
+        values: 5x30
+      - series: node_memory_MemTotal_bytes{instance="pve",job="node"}
+        values: 100x30
+      - series: node_vmstat_oom_kill{instance="docker",job="node"}
+        values: 0x30
+      - series: node_vmstat_oom_kill{instance="hermes",job="node"}
+        values: 0x10 1x20
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: MemoryLow
+      - eval_time: 11m
+        alertname: MemoryLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: docker, job: node }
+            exp_annotations:
+              title: "Memory almost full"
+              summary: "only 9% of the memory is free"
+              action: "is Immich on and busy? stop it; if it comes back, give the VM more memory in terraform/"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 10m
+        alertname: MemoryKill
+      - eval_time: 12m
+        alertname: MemoryKill
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: hermes, job: node }
+            exp_annotations:
+              title: "Program killed, memory full"
+              summary: "Linux killed a program because memory ran out"
+              action: "journalctl -k -g 'Killed process' there names it; Immich's AI container may just need a restart"
+              link: "https://grafana.ixphat.xyz"
+      - eval_time: 28m
+        alertname: MemoryKill

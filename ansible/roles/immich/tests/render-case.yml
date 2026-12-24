@@ -6,6 +6,8 @@
       - compose.services.values() | map(attribute='restart') | unique | list == ['always' if immich_on[inst.name] else 'no']
       - compose.services['immich-server'].volumes[0] == '/mnt/immich-' ~ inst.name ~ ':/data'
       - compose.services.database.volumes == ['./postgres:/var/lib/postgresql/data']
+      - compose.services | dict2items | selectattr('value.oom_score_adj', 'defined') | map(attribute='key') | list
+        == ['immich-server', 'immich-machine-learning']
   loop: "{{ immich_instances }}"
   loop_control:
     loop_var: inst

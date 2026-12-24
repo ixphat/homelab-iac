@@ -68,6 +68,8 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `JobFailed` | A systemd unit on pve or VM 120 is failed (backup and check jobs included) |
 | `RootDiskFull` | A CT root or pve `/` is above 85 % for 15 min |
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
+| `MemoryLow` | VM 120 or VM 122 has under 10 % of its memory free for 10 min |
+| `MemoryKill` | Linux killed a program on VM 120 or VM 122 because memory, or a container's own limit, ran out |
 | `AuthFailures`, `AuthBanned` | Authelia login failures or a regulation ban |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |

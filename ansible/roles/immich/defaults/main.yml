@@ -5,8 +5,10 @@ immich_ml_digest: sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce91
 immich_postgres_image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
 immich_valkey_image: docker.io/valkey/valkey:9.1.4@sha256:27dd9c06d1b21ee6043699c635a9a2ce8f0d17d32c826190f9fdfcab83bf8508
 immich_tz: "{{ homelab_timezone }}"
-# Per ML container, two on a 12 GB VM: one runaway model load can't OOM the vault and the DBs (A-31)
-immich_ml_mem_limit: 4g
+# Per ML container, two on an 8 GB VM: one runaway model load can't OOM the vault and the DBs (A-31, B-132)
+immich_ml_mem_limit: 2g
+# B-132: out of memory, Linux prefers to kill Immich's server or ML before Vaultwarden or a database (0 = no preference, 1000 = first)
+immich_oom_score_adj: 500
 # Login: Authelia OIDC (B-17b); password login is break-glass: rerun with -e immich_password_login=true
 immich_password_login: false # daily account linked on both instances (2026-11-18)
 # OIDC client secrets live in vault.yml: vault_immich_oidc_client_secrets: { family: ..., camellia: ... }

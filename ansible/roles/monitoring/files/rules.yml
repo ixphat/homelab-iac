@@ -87,6 +87,27 @@ groups:
           action: "du -xh / | sort -h | tail there; grow the disk in terraform/ if it is real growth"
           link: "https://grafana.ixphat.xyz"
 
+      - alert: MemoryLow # B-132: the VMs have no swap
+        expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes"} / node_memory_MemTotal_bytes < 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          title: "Memory almost full"
+          summary: "only {{ $value | humanizePercentage }} of the memory is free"
+          action: "is Immich on and busy? stop it; if it comes back, give the VM more memory in terraform/"
+          link: "https://grafana.ixphat.xyz"
+
+      - alert: MemoryKill # B-132: also when a container reaches its own limit
+        expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes"}[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          title: "Program killed, memory full"
+          summary: "Linux killed a program because memory ran out"
+          action: "journalctl -k -g 'Killed process' there names it; Immich's AI container may just need a restart"
+          link: "https://grafana.ixphat.xyz"
+
       - alert: JobFailed # oneshot units stay failed until the next good run
         expr: node_systemd_unit_state{state="failed"} == 1
         annotations:

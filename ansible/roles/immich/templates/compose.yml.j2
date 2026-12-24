@@ -20,6 +20,7 @@ services:
     depends_on:
       - redis
       - database
+    oom_score_adj: {{ immich_oom_score_adj }}
     restart: {{ restart }}
     healthcheck:
       disable: false
@@ -32,6 +33,7 @@ services:
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
     mem_limit: {{ immich_ml_mem_limit }}
+    oom_score_adj: {{ immich_oom_score_adj }}
     restart: {{ restart }}
     healthcheck:
       disable: false
