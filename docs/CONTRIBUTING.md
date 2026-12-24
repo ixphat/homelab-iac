@@ -16,6 +16,12 @@
 - Dates as `YYYY-MM-DD` (or `YYYY-MM` for a period).
 - A translation adds the language code: `on-site-card-th.md`.
 
+## Signing a risk
+
+- The agent drafts the text with the risk IDs and scores, ends it with `Signature: pending` and shows it in chat.
+- The owner signs with a chat message that says "I sign R-nnn at N". "ok", "OK push" or a note from anyone else is never a signature. If the ID or the score differs from the draft, the agent asks. Without that sentence the line stays pending.
+- The agent then writes `Signed: Phat (owner), <date>, approved in chat` and shows that line before the push. Older signatures stay as they are.
+
 ## Moving a file
 
 `git mv`, then update every link and path to it in the same commit, the evidence log included (link targets only: link text and plain-text paths there stay as written). No stub at the old path. Record the move in a new evidence entry.

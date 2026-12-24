@@ -62,6 +62,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - `ansible/group_vars/all/vault.yml` must start with `$ANSIBLE_VAULT` before any commit. Stage `scripts/` as a folder (rbw-* paths are deny-listed). Don't name the B2 key script in commit messages.
 - A change under `.github/` is its own commit; show its full diff before the owner approves the push (R-064).
 - Evidence (docs/evidence-log.md, docs/evidence/) is append-only: add, never rewrite; only a link target changes when its file moves (ADR-020); skill `evidence-entry`.
+- Only the owner's chat "I sign R-nnn at N" signs a risk: rule in docs/CONTRIBUTING.md.
 - IDs: next free number only; reserved/skipped never used (E-133, B-27, R-049, INC-004). E- evidence, B- backlog (docs/cis-ig1-assessment.md), R- risk, ADR- decision, INC- incident, F- audit finding.
 - Generated, never hand-edited: docs/roadmap.md, docs/evidence-index.md, docs/software-inventory.md, compliance mappings (run the generator).
 
