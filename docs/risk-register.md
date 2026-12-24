@@ -946,6 +946,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept, signed in the addendum at the end. The owner looks through the commits now and then. To stop it, delete the deploy key ([incident response](incident-response.md#hermes-wiki)). **Review 2027-02-15**
 - **Update 2026-12-24** (ADR-028 A24): "no personal data" in the controls above no longer holds in full. The wiki and its history hold a short profile of the owner that the owner rates as not sensitive. Secrets, account numbers, amounts of money, health, address, live lab data and facts about other people stay out. Proposed score unchanged, residual L3 × I2 = 6: a leak of this repo would show who the owner is and what they plan, but opens no account or host
 - **Update 2026-12-24** (force push): the owner set a GitHub rule on branch `wiki` that blocks force pushes, so "nothing on GitHub blocks it" above may no longer hold. Saved as active; not tested yet whether GitHub enforces it on a private repo without a paid plan. The nightly VM backup stays the way back. Score unchanged
+- **Update 2026-12-24** (force push, tested, E-231): GitHub did not enforce the rule: a test force push went through. The owner deleted the rule, so the gap above stands as first written: nothing on GitHub blocks a force push. The nightly VM backup is the way back. Score unchanged
 
 ### Addendum 2026-11-15
 
