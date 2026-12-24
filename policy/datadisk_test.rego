@@ -26,3 +26,7 @@ test_backup_folder_fails if denials([vars({"bk": "/mnt/data1tb/pve-backup"})]) =
 test_backup_subfolder_fails if count(denials([vars({"bk": "/mnt/data1tb/pve-backup2/dump"})])) == 1
 
 test_mount_point_fails if count(denials([ct({"mount_point": [{"volume": "/mnt/data1tb", "path": "/data"}]})])) == 1
+
+test_dynamic_mount_point_fails if count(denials([ct({"dynamic": {"mount_point": [{"for_each": [1], "content": [{"volume": "/mnt/data1tb", "path": "/data"}]}]}})])) == 1
+
+test_other_dynamic_block_passes if count(denials([ct({"dynamic": {"network_interface": [{"for_each": [1], "content": [{"name": "eth0"}]}]}})])) == 0

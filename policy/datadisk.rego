@@ -24,6 +24,10 @@ deny contains msg if {
 	endswith(d.path, ".tf")
 	some name, blocks in d.contents.resource.proxmox_virtual_environment_container
 	some r in blocks
-	r.mount_point
+	has_mount_point(r)
 	msg := sprintf("HL-06 (CIS 3.3): container %s has a mount_point; host folders reach guests only through pve_dir_mappings (R-008)", [name])
 }
+
+has_mount_point(r) if r.mount_point
+
+has_mount_point(r) if r.dynamic.mount_point
