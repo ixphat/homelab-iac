@@ -2,11 +2,9 @@
 [Unit]
 Description=Web terminal (ttyd, tmux, {{ 'admin' if terminal_admin | default(false) else 'Claude Code' }})
 Wants=network-online.target
-After=network-online.target{{ ' nftables.service' if terminal_admin | default(false) else '' }}
-{% if terminal_admin | default(false) %}
-# ADR-027 A7: no firewall, no admin shell
+After=network-online.target nftables.service
+# ADR-027 A7: no firewall, no shell
 Requires=nftables.service
-{% endif %}
 
 [Service]
 User={{ terminal_user }}

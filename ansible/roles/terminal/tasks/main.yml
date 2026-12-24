@@ -305,11 +305,3 @@
     dest: /etc/systemd/system/ttyd.service
     mode: "0644"
   notify: Restart ttyd
-
-- name: Enable ttyd
-  ansible.builtin.systemd_service:
-    name: ttyd
-    state: started
-    enabled: true
-    daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"

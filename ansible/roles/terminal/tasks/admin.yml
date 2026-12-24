@@ -10,13 +10,14 @@
     msg: "Tools on CT 121 differ from the repo's pins: rerun services.yml --limit terminal with -e terminal_egress_open=true, then without it"
   when: (terminal_pins_installed.content | default('e30=') | b64decode | from_json) != terminal_pins
 
-# ADR-027 A7: runs after roles/firewall, so the admin ttyd never listens before the loopback drop is loaded
-- name: Enable the admin ttyd
+# ADR-027 A7: runs after roles/firewall, so neither ttyd listens before the rules are loaded
+- name: Enable both ttyd units
   ansible.builtin.systemd_service:
-    name: ttyd-admin
+    name: "{{ item }}"
     state: started
     enabled: true
     daemon_reload: true
+  loop: [ttyd, ttyd-admin]
   ignore_errors: "{{ ansible_check_mode }}"
 
 - name: The admin ttyd answers root  # checkov:skip=CKV2_ANSIBLE_1

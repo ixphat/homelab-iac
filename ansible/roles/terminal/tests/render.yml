@@ -124,12 +124,13 @@
         runs: "{{ (phat_tasks | selectattr('name', 'eq', 'Folder for the logs of host runs') | first)['ansible.builtin.file'] }}"
         commands: "{{ phat_tasks | selectattr('name', 'eq', 'Owner commands, root-owned') | first }}"
 
-    - name: The admin unit differs from the claude unit only in user, port, tab name, tmux config, log folder and its firewall dependency
+    - name: The admin unit differs from the claude unit only in user, port, tab name, tmux config and log folder; both need the firewall
       ansible.builtin.assert:
         that:
-          - "'User=claude' in unit and '--port 7681' in unit and 'nftables.service' not in unit"
-          - "'User=phat' in admin_unit and '--port 7682' in admin_unit and 'Requires=nftables.service' in admin_unit"
-          - admin_unit is search('After=network-online.target nftables.service\n')
+          - "'User=claude' in unit and '--port 7681' in unit"
+          - "'User=phat' in admin_unit and '--port 7682' in admin_unit"
+          - "'\nRequires=nftables.service\n' in unit and '\nAfter=network-online.target nftables.service\n' in unit"
+          - admin_unit.split('[Service]')[0] | replace('tmux, admin', 'tmux, Claude Code') == unit.split('[Service]')[0]
           - "'titleFixed=term (claude)' in unit and 'titleFixed=admin (phat)' in admin_unit"
           - admin_unit.split('[Service]')[1] | replace('phat', 'claude') | replace('7682', '7681') | replace('-f /etc/tmux.conf ', '')
             | replace(' ' ~ terminal_runs_dir, '') | replace('titleFixed=admin', 'titleFixed=term') == unit.split('[Service]')[1]
@@ -145,7 +146,7 @@
           - (caddy_sites | selectattr('name', 'eq', 'admin') | first).backend is search(':' ~ terminal_admin_port ~ '$')
         quiet: true
 
-    - name: Downloads and the admin ttyd come after the firewall role, not in the role's own tasks
+    - name: Downloads and both ttyd units come after the firewall role, not in the role's own tasks or handlers
       ansible.builtin.assert:
         that:
           - play.roles == ['terminal', 'firewall']
@@ -153,8 +154,23 @@
           - play.post_tasks[0].when == 'terminal_egress_open | default(false) | bool'
           - not play.post_tasks[1].vars.tailscale_join
           - (phat_tasks | to_json) is not search('systemd_service|systemctl')
+          - main_units == ['github-meta.timer', 'tmp.mount']
+          - (main_tasks | to_json) is not search('systemctl')
+          - start.loop == ['ttyd', 'ttyd-admin'] and start['ansible.builtin.systemd_service'].state == 'started'
+          - role_handlers == [reload ~ 'ttyd', reload ~ 'ttyd-admin']
         quiet: true
       vars:
+        main_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | from_yaml }}"
+        main_units: >-
+          {{ main_tasks | map('dict2items') | flatten | selectattr('key', 'eq', 'ansible.builtin.systemd_service')
+             | map(attribute='value.name') | list }}
+        start: >-
+          {{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/admin.yml') | from_yaml
+             | selectattr('name', 'eq', 'Enable both ttyd units') | first }}
+        role_handlers: >-
+          {{ lookup('ansible.builtin.file', playbook_dir ~ '/../handlers/main.yml') | from_yaml | map('dict2items') | flatten
+             | selectattr('key', 'eq', 'ansible.builtin.shell') | map(attribute='value') | list }}
+        reload: "systemctl daemon-reload && systemctl try-restart "
         post: "{{ play.post_tasks | map('dict2items') | flatten | selectattr('key', 'eq', 'ansible.builtin.include_role') | map(attribute='value') | list }}"
 
     - name: Phat can replace no start file, ssh or rbw config, and the PATH has no folder phat can write

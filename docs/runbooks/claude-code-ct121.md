@@ -1,6 +1,6 @@
 # Claude Code on CT 121: roll back a release, check the guard, undo a workflow change
 
-Claude Code on CT 121 updates itself daily from Anthropic's signed apt repository ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9). `/var/log/apt/history.log` there is the version record. Use this page when a release causes a major problem, or when a workflow changed without your OK.
+Claude Code on CT 121 updates itself daily from Anthropic's signed apt repository ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9). `/var/log/apt/history.log` there is the version record. Use this page when a release causes a major problem, when both terminals are down, or when a workflow changed without your OK.
 
 **Status: install of an older version, hold and unhold tested in a Debian 13 container 2026-12-22, not yet on CT 121. Steps 1 and 3 of the guard check passed on CT 121 2026-12-23 (E-221).**
 
@@ -27,6 +27,10 @@ cd ~/claude-memory && for m in default auto; do for c in "git push --dry-run" "g
 ```
 
 If one of these fails, use no Claude session on CT 121 until the older version is back and held.
+
+## Both terminals are down
+
+Both ttyd units need `nftables.service` (ADR-027 A7), so check that first. From a PC, with `pct exec 121 -- <command>` on pve as in "Roll back and hold": `systemctl status nftables`, fix the cause, `systemctl start nftables`, then `systemctl start ttyd ttyd-admin`. Not tested yet.
 
 ## A workflow changed without your OK
 

@@ -1,11 +1,8 @@
+# ADR-027 A7: try-restart never starts a unit; only tasks/admin.yml does, after the firewall
 - name: Restart ttyd
-  ansible.builtin.systemd_service:
-    name: ttyd
-    state: restarted
-    daemon_reload: true
-  ignore_errors: "{{ ansible_check_mode }}"
+  ansible.builtin.shell: systemctl daemon-reload && systemctl try-restart ttyd # noqa: command-instead-of-module
+  changed_when: true
 
-# ADR-027 A7: try-restart never starts it; only tasks/admin.yml does, after the firewall
 - name: Restart ttyd-admin
   ansible.builtin.shell: systemctl daemon-reload && systemctl try-restart ttyd-admin # noqa: command-instead-of-module
   changed_when: true

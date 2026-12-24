@@ -64,7 +64,7 @@
         tailscale_routes: ""
         tailscale_join: false
 
-    - name: Admin ttyd, only behind the loaded firewall (ADR-027 A7)
+    - name: Both ttyd units, only behind the loaded firewall (ADR-027 A7)
       ansible.builtin.include_role:
         name: terminal
         tasks_from: admin
