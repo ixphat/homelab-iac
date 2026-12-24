@@ -1174,6 +1174,144 @@
         "mode": "markdown",
         "content": "Probe availability for 2026-11-27 to 2026-12-04 00:27 +07 is understated: CT 116 had DNS lookup timeouts to its upstream resolver (B-74, fixed in Part 38) and the probes failed while the sites were up (Gatus showed about 100%). Remove this note once the 90-day windows no longer include that period (after 2027-03-04, B-76)."
       }
+    },
+    {
+      "id": 16,
+      "type": "table",
+      "title": "Daily checks",
+      "description": "Did each check of homelab-check pass, and when did it last run? Findings are in Discord, not here. 'Too old' is an old pass that no longer counts. software-drift runs on Mondays only (B-76).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 13
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (check) ((homelab_check_result == 1 and on (check) (time() - homelab_check_last_run_timestamp_seconds > homelab_check_max_age_seconds)) * 0 + 2 or homelab_check_result)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (check) (time() - homelab_check_last_run_timestamp_seconds)",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "check",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "check": "Check",
+              "Value #A": "Result",
+              "Value #B": "Last run, ago"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "1": {
+                        "text": "passed",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "0": {
+                        "text": "failed",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "-1": {
+                        "text": "could not run",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "2": {
+                        "text": "too old",
+                        "color": "orange",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Last run, ago"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "noValue",
+                "value": "never"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
     }
   ]
 }

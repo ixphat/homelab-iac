@@ -95,6 +95,21 @@ groups:
           action: "journalctl -u <unit> there; after the fix: systemctl reset-failed <unit>"
           link: "https://grafana.ixphat.xyz"
 
+      - alert: CheckResultsOld # B-76: homelab-check stopped, crashed or could not write; each check brings its own limit (26 h, drift 170 h)
+        expr: >-
+          count(time() - homelab_check_last_run_timestamp_seconds > homelab_check_max_age_seconds
+          or homelab_check_max_age_seconds unless homelab_check_last_run_timestamp_seconds)
+          or absent(homelab_check_last_run_timestamp_seconds) and on() up{job="node", instance="pve"} == 1
+        for: 15m
+        labels:
+          severity: warning
+          host: pve
+        annotations:
+          title: "Daily check results are old"
+          summary: "{{ $value }} homelab-check result(s) too old or missing"
+          action: "on pve: systemctl status homelab-check.timer, then sudo homelab-check --drift"
+          link: "https://grafana.ixphat.xyz"
+
       # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined
       - alert: AuthFailures
         expr: >-

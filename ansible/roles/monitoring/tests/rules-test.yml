@@ -79,3 +79,101 @@ tests:
               link: "https://grafana.ixphat.xyz"
           - exp_labels: { severity: warning, device: /dev/mapper/pve-root, fstype: ext4, instance: pve, job: node, mountpoint: / }
             exp_annotations: *full
+
+  - interval: 1m # B-76: the daily result is too old after 26 h, the weekly one is not
+    input_series:
+      - series: homelab_check_last_run_timestamp_seconds{check="guest-backups",instance="pve",job="node"}
+        values: 0x1650
+      - series: homelab_check_max_age_seconds{check="guest-backups",instance="pve",job="node"}
+        values: 93600x1650
+      - series: homelab_check_result{check="guest-backups",instance="pve",job="node"}
+        values: 1x1650
+      - series: homelab_check_last_run_timestamp_seconds{check="software-drift",instance="pve",job="node"}
+        values: 0x1650
+      - series: homelab_check_max_age_seconds{check="software-drift",instance="pve",job="node"}
+        values: 612000x1650
+      - series: homelab_check_result{check="software-drift",instance="pve",job="node"}
+        values: 1x1650
+      - series: homelab_check_last_run_timestamp_seconds{check="firewall-takeover",instance="pve",job="node"}
+        values: 0x1650
+      - series: homelab_check_max_age_seconds{check="firewall-takeover",instance="pve",job="node"}
+        values: 93600x1650
+      - series: homelab_check_result{check="firewall-takeover",instance="pve",job="node"}
+        values: -1x1650
+      - series: up{instance="pve",job="node"}
+        values: 1x1650
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: CheckResultsOld
+      - eval_time: 26h20m
+        alertname: CheckResultsOld
+        exp_alerts:
+          - exp_labels: { severity: warning, host: pve }
+            exp_annotations:
+              title: "Daily check results are old"
+              summary: "2 homelab-check result(s) too old or missing"
+              action: "on pve: systemctl status homelab-check.timer, then sudo homelab-check --drift"
+              link: "https://grafana.ixphat.xyz"
+    promql_expr_test: # B-76: the Overview table's query (tests/dashboards.yml: same text); an old "passed" shows as 2, "too old"
+      - expr: &table >-
+          max by (check) ((homelab_check_result == 1 and on (check)
+          (time() - homelab_check_last_run_timestamp_seconds > homelab_check_max_age_seconds)) * 0 + 2 or homelab_check_result)
+        eval_time: 25h
+        exp_samples:
+          - { labels: '{check="guest-backups"}', value: 1 }
+          - { labels: '{check="software-drift"}', value: 1 }
+          - { labels: '{check="firewall-takeover"}', value: -1 }
+      - expr: *table
+        eval_time: 27h
+        exp_samples:
+          - { labels: '{check="guest-backups"}', value: 2 }
+          - { labels: '{check="software-drift"}', value: 1 }
+          - { labels: '{check="firewall-takeover"}', value: -1 }
+
+  - interval: 1m # B-76: one check never ran, the other is fresh
+    input_series:
+      - series: homelab_check_last_run_timestamp_seconds{check="guest-backups",instance="pve",job="node"}
+        values: 0x40
+      - series: homelab_check_max_age_seconds{check="guest-backups",instance="pve",job="node"}
+        values: 93600x40
+      - series: homelab_check_max_age_seconds{check="new-check",instance="pve",job="node"}
+        values: 93600x40
+      - series: up{instance="pve",job="node"}
+        values: 1x40
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CheckResultsOld
+      - eval_time: 20m
+        alertname: CheckResultsOld
+        exp_alerts:
+          - exp_labels: { severity: warning, host: pve }
+            exp_annotations:
+              title: "Daily check results are old"
+              summary: "1 homelab-check result(s) too old or missing"
+              action: "on pve: systemctl status homelab-check.timer, then sudo homelab-check --drift"
+              link: "https://grafana.ixphat.xyz"
+
+  - interval: 1m # B-76: no results file at all
+    input_series:
+      - series: up{instance="pve",job="node"}
+        values: 1x40
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CheckResultsOld
+      - eval_time: 20m
+        alertname: CheckResultsOld
+        exp_alerts:
+          - exp_labels: { severity: warning, host: pve }
+            exp_annotations:
+              title: "Daily check results are old"
+              summary: "1 homelab-check result(s) too old or missing"
+              action: "on pve: systemctl status homelab-check.timer, then sudo homelab-check --drift"
+              link: "https://grafana.ixphat.xyz"
+
+  - interval: 1m # B-76: pve not scraped is TargetDown's message, not a second one
+    input_series:
+      - series: up{instance="pve",job="node"}
+        values: 0x40
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: CheckResultsOld

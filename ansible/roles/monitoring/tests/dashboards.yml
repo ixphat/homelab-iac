@@ -32,6 +32,14 @@
       vars:
         tile: "{{ overview.panels | selectattr('title', 'eq', 'Log alerts') | first }}"
 
+    - name: The daily checks table runs the query promtool tests (B-76)
+      ansible.builtin.assert:
+        that: (overview.panels | selectattr('title', 'eq', 'Daily checks') | first).targets[0].expr == tested.expr
+        fail_msg: "Daily checks: panel query differs from promql_expr_test in rules-test.yml; copy it"
+      vars:
+        tested: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/rules-test.yml') | from_yaml).tests
+          | selectattr('promql_expr_test', 'defined') | map(attribute='promql_expr_test') | first | first }}"
+
     - name: No raw URIs from the Caddy access log, counts only
       ansible.builtin.assert:
         that: lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Logs/logs-security.json') is not search('request[.]uri')
