@@ -123,6 +123,8 @@ None.
 | B-127: Low priority: the Discord CI alert cannot fire when GitHub never starts a job, as on… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-130: Trap ports (ADR-031): five unused ports on VM 120 and VM 122 log a knock, and the Loki… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-131: CISO Assistant trial on the ExpertBook (ADR-032, runbook), 14 days from the first… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-132: Immich only when the owner needs it, and less memory for VM 120 and VM 122 (runbook):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-133: The Immich family photos have no off-site copy: B2, Syncthing and the USB drive hold… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md](risk-register.md#r-031) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md](decisions/ADR-006-offsite-backup.md#adr-006-off-site-copy-of-the-vzdump-backups-on-the-fedora-pc) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |

@@ -48,9 +48,9 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 10.2 | Automatic signature updates | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 10.3 | Autorun/autoplay off | ✅ | — | — | E-009, E-126, E-129 | — | B-02 |
 | 11.1 | Data recovery process | ✅ | [backup-policy](policies/backup-policy.md) | — | E-078, E-081, E-082, E-156, E-157, E-214 | R-066 | B-68 |
-| 11.2 | Automated backups | ✅ | [backup-policy](policies/backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165, E-171, E-180, E-183, E-199, E-201, E-202, E-211, E-212, E-224, E-226, E-227, E-232 | — | B-46, B-48, B-49, B-102, B-118, B-119, B-126 |
-| 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164, E-202, E-205, E-206, E-225 | R-017, R-054 | B-104 |
-| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144, E-202, E-205, E-206, E-225 | R-009, R-054 | B-09, B-29, B-46, B-104, B-123 |
+| 11.2 | Automated backups | ✅ | [backup-policy](policies/backup-policy.md) | — | E-100, E-120, E-123, E-124, E-132, E-142, E-158, E-163, E-164, E-165, E-171, E-180, E-183, E-199, E-201, E-202, E-211, E-212, E-224, E-226, E-227, E-232 | — | B-46, B-48, B-49, B-102, B-118, B-119, B-126, B-132 |
+| 11.3 | Protect recovery data | ✅ | [asset-inventory](inventories/asset-inventory.md) | [`terraform/versions.tf`](../terraform/versions.tf) | E-050, E-070, E-071, E-080, E-142, E-143, E-144, E-147, E-149, E-164, E-202, E-205, E-206, E-225 | R-017, R-054 | B-104, B-133 |
+| 11.4 | Isolated recovery data | ✅ | — | — | E-100, E-120, E-123, E-124, E-142, E-143, E-144, E-202, E-205, E-206, E-225 | R-009, R-054 | B-09, B-29, B-46, B-104, B-123, B-133 |
 | 12.1 | Network infrastructure up to date | 🟡 | [router-baseline](inventories/router-baseline.md) | [`ansible/update.yml`](../ansible/update.yml) | E-010, E-042, E-043, E-046, E-059, E-060, E-194, E-196, E-197, E-213, E-214, E-215 | R-034, R-066, R-072, R-073 | B-111, B-112 |
 | 14.1 | Awareness program | ➖ | — | — | — | — | — |
 | 14.2 | Social engineering | ➖ | — | — | — | — | — |
