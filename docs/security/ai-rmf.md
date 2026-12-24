@@ -38,7 +38,7 @@ No AI system here makes decisions about people, holds personal accounts (mail, c
 | No secrets given to agents; secrets come from rbw per command, typed only by the owner | all | ADR-005, INC-001, INC-002 |
 | Unprivileged user, no sudo, no SSH key, no vault | CT 121, VM 122 | ADR-026, ADR-028 |
 | Egress control: every private range blocked for the agent, public internet open (dropped and logged on VM 122; HTTPS only on CT 121) | CT 121, VM 122 | `roles/firewall`, ADR-027 A8.1, ADR-028 #9 |
-| Who can command it: Authelia 2FA (CT 121); one Discord user ID (one server channel or DMs), pinned in a managed scope the agent cannot edit (VM 122) | CT 121, VM 122 | ADR-026 #8, ADR-028 #7, addendum A2 |
+| Who can command it: Authelia 2FA (CT 121); one Discord user ID (one server channel or DMs), pinned in a managed scope the agent cannot edit, and the web page behind an Authelia passkey plus its own password (VM 122) | CT 121, VM 122 | ADR-026 #8, ADR-028 #7, addendum A2, A18 |
 | Human approval of dangerous actions: commit OK, `git push` asks, Hermes `approvals.mode: manual` with routines denied | all | CLAUDE.md, `.claude/settings.json`, ADR-028 #11 |
 | Read-only scope for the repo role (fine-grained PAT, Contents read) | VM 122 | ADR-028 #12 |
 | Whole-process container, no Docker socket, dropped capabilities | VM 122 | ADR-028 #3–#5 |

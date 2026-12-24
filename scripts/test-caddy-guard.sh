@@ -3,7 +3,7 @@
 # R-060 usage: scripts/test-caddy-guard.sh <caddy binary> (stub backends)   or   scripts/test-caddy-guard.sh --live <log file> (real sites, no login)
 set -uo pipefail
 domain=ixphat.xyz
-guarded=(home adguard term admin)
+guarded=(home adguard term admin hermes)
 open=(vault immich camellia grafana ezb cloud status auth)
 fails=0 port='' net=() work=''
 

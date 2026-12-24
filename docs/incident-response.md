@@ -110,6 +110,7 @@ The app runs in the table get a check run first, like any other. Immich and ezBo
 | Service | Without Authelia |
 |---|---|
 | `term`, `admin` (CT 121) | Closed, also in the break-glass: ttyd has no login of its own (ADR-027 A11). Work on an admin PC. In a tab that was already open, the shell lives on until step 3 runs or its limit ends it (1 h, 15 min) |
+| `hermes` (VM 122) | Closed, also in the break-glass (ADR-028 A18). The bot keeps answering on Discord |
 | AdGuard Home | After step 3, with its own password |
 | Homepage | After step 3, open to LAN and tailnet without a login, read-only |
 | Grafana | Wait, or `scripts/play services monitoring --apply -e monitoring_grafana_password_login=true` (restarts Grafana), then the local `admin` (password-only break-glass from Vaultwarden, R-023) |
@@ -132,13 +133,13 @@ Grafana, Immich, ezBookkeeping and Seafile keep working where you are already si
    authelia storage bans user revoke phat --sqlite.path /var/lib/authelia/db.sqlite3
    ```
 
-2. Check run on the admin PC. The diff may only remove the `import authelia` lines and the whole `term` and `admin` sites:
+2. Check run on the admin PC. The diff may only remove the `import authelia` lines and the whole `term`, `admin` and `hermes` sites:
 
    ```bash
    cd ~/homelab-iac && scripts/play services caddy -e authelia_forward_auth=false
    ```
 
-3. Unlock: the same line with `--apply`. Caddy reloads, which also closes open terminal tabs, and then the run checks that `term` and `admin` are refused and that Vaultwarden answers. Red means a real problem. Until step 4, SiteDown alerts and red rows in Gatus for `term`, `admin` and `auth` are expected.
+3. Unlock: the same line with `--apply`. Caddy reloads, which also closes open terminal tabs, and then the run checks that `term`, `admin` and `hermes` are refused and that Vaultwarden answers. Red means a real problem. Until step 4, SiteDown alerts and red rows in Gatus for `term`, `admin`, `hermes` and `auth` are expected.
 4. Fix Authelia, then run `scripts/play services caddy --apply` without the `-e`, and log in once to confirm. If you opened a password login from the table, rerun `monitoring` or `docker` without its `-e` too. The overrides are only on the command line, so the next normal run of each host ends them.
 5. Log it here as an incident if it wasn't a test.
 
@@ -204,6 +205,29 @@ SEV1. Both PCs hold the same kinds of credentials, each its own copy (ADR-002, [
 2. Before any host run: `scripts/host-run-check.sh <last approved SHA>`, and read every commit since then on `main` and the recent ones in `claude-memory`. The intruder may have pushed (R-064).
 3. Steps 1–4 and 6 above with CT 121's own credentials: tailnet device `terminal`, key list `terminal_ssh_keys`, PVE token `tofu@pve!terminal`, item `homelab-ssh-terminal`.
 4. If the way in was the Authelia login (R-060): end its sessions, change the password and the second factor, then do step 8 above.
+
+### Hermes page or agent compromised
+
+The page at `hermes.ixphat.xyz` and the bot are one container on VM 122, so one command stops both ([ADR-028](decisions/ADR-028-hermes-agent-vm-122.md) A18, R-067, R-075). Signs: a second login form, a page that asks for the Authelia password, answers or approvals the owner did not give. Not tested yet.
+
+1. Close it, from an admin PC or `admin.ixphat.xyz`. It stays stopped after a reboot, but the next `services` or `update` run on `hermes` starts it again:
+
+   ```bash
+   cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh phat@192.168.1.22 sudo docker stop hermes'; rbw lock
+   ```
+
+2. Revoke its three tokens: reset the bot token in the Discord developer portal, revoke the OpenCode Go key at the provider and the Hermes PAT in GitHub.
+3. In every browser that had the page open, delete the cookies of `ixphat.xyz` and all its sites. Then restart Authelia on CT 118, which ends its sessions.
+4. If the Authelia password was typed on the page, change it. The passkey cannot be typed away.
+5. Before a restart: new tokens in the vault, a new page password, and a look at `/opt/hermes/data` or a restore from before the first sign.
+
+To close only the page, set `webapp.enabled` to `false` in `roles/hermes/templates/managed-config.yaml.j2` and run `services` on `hermes`; the bot keeps running.
+
+**The page's own password**: random, kept in Vaultwarden and used nowhere else, because the agent can read what is typed there. Set or change it with the line below, then `sudo docker restart hermes`, which also ends sign-ins made with the old one. VM 122 rebuilt from zero has no password, and the page stays off until it is set again.
+
+```bash
+cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.22 sudo docker exec -it hermes hermes webapp password --username owner'; rbw lock
+```
 
 ### pve compromise or ransomware
 

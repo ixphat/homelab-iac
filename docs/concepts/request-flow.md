@@ -69,7 +69,7 @@ Two ways in, both ending at the same policy: group `admins`, `two_factor`.
 
 | Method | Sites | How |
 |---|---|---|
-| Forward auth | Homepage, AdGuard, `term`, `admin` (`auth: true`) | Caddy calls `/api/authz/forward-auth` before proxying; without a valid session the browser is sent to `auth.ixphat.xyz` |
+| Forward auth | Homepage, AdGuard, `term`, `admin`, `hermes` (`auth: true`) | Caddy calls `/api/authz/forward-auth` before proxying; without a valid session the browser is sent to `auth.ixphat.xyz` |
 | OIDC | Grafana, Immich (both), ezBookkeeping | The app redirects to Authelia; authorization code flow with PKCE (S256), client secrets stored as PBKDF2 digests |
 
 ```yaml

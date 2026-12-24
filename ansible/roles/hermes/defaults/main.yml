@@ -7,5 +7,5 @@ hermes_uid: 10000 # ADR-028 #5: the image's user; nft matches it (inventory fire
 hermes_cap_add: [SETUID, SETGID, CHOWN, DAC_OVERRIDE]
 # ADR-028 #13: first model only (seeded config.yaml); the owner switches with /model. Provider is pinned in managed/config.yaml
 hermes_model: kimi-k2.6
-hermes_webapp_port: 9120 # loopback only (ADR-028 #8), owner tunnels to it
+hermes_webapp_port: 9120 # ADR-028 A18: nft lets only Caddy in (inventory firewall_rules)
 # ADR-028: secrets and the owner's Discord user and channel IDs come from vault.yml (vault_hermes_*, asserted in tasks/main.yml)

@@ -9,7 +9,10 @@
     vault_hermes_discord_channel_id: '100000000000000002'
     tpl: "{{ playbook_dir }}/../templates/"
     compose: "{{ lookup('ansible.builtin.template', tpl ~ 'compose.yml.j2') | from_yaml }}"
-    managed: "{{ lookup('ansible.builtin.template', tpl ~ 'managed-config.yaml.j2') | from_yaml }}"
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+    shared: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml') | from_yaml }}"
+    managed: "{{ lookup('ansible.builtin.template', tpl ~ 'managed-config.yaml.j2', template_vars=dict(
+      ansible_host=inv.vms.hosts.hermes.ansible_host, hostvars=inv.containers.hosts, proxy_domain=shared.proxy_domain)) | from_yaml }}"
     managed_env: "{{ lookup('ansible.builtin.template', tpl ~ 'managed.env.j2') }}"
     seed: "{{ lookup('ansible.builtin.template', tpl ~ 'config.yaml.j2') | from_yaml }}"
     svc: "{{ compose.services.hermes }}"
@@ -26,7 +29,7 @@
           - svc.ports is not defined and svc.privileged is not defined
           - svc.environment.HERMES_UID == hermes_uid | string
 
-    - name: "Managed scope pins approvals, provider, loopback Webapp and telemetry (ADR-028 #7-#15 and addendum)"
+    - name: "Managed scope pins approvals, provider and telemetry (ADR-028 #7-#15 and addendum)"
       ansible.builtin.assert:
         that:
           - managed.approvals.mode == 'manual'
@@ -39,9 +42,19 @@
           - managed.terminal.backend == 'local'
           - managed.terminal.env_passthrough == ['HOMELAB_REPO_PAT']
           - managed.unauthorized_dm_behavior == 'ignore'
-          - managed.webapp.host == '127.0.0.1' and managed.webapp.public_url == ''
           - managed.updates.check == false
           - not managed.telemetry.shared_metrics.enabled and not managed.telemetry.shared_metrics.send
+
+    # ADR-028 A18: Hermes leaves the page open without a sign-in only on a loopback address with no public_url
+    - name: The web page listens where Caddy looks for it, never on loopback or every address, and trusts only Caddy
+      ansible.builtin.assert:
+        that:
+          - managed.webapp == dict(enabled=true, host='192.168.1.22', port=9120, public_url='https://hermes.ixphat.xyz')
+          - managed.dashboard == dict(trusted_proxies=['192.168.1.15'])
+          - site.backend == managed.webapp.host ~ ':' ~ managed.webapp.port
+          - site.auth and site.passkey_only and site.shell
+      vars:
+        site: "{{ shared.caddy_sites | selectattr('name', 'eq', 'hermes') | first }}"
 
     - name: Discord allow-list is the one user ID and one channel, no bots, no allow-all
       ansible.builtin.assert:
@@ -72,5 +85,3 @@
         that:
           - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/logs/agent.log']
           - inv.vms.hosts.hermes.firewall_output_rules | select('search', 'meta skuid ' ~ hermes_uid ~ ' accept') | list | length == 1
-      vars:
-        inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"

@@ -164,3 +164,8 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 
 - **All `*.ixphat.xyz` names count as one site for a browser**, so a hostile page on one of them could send requests with the owner's Authelia cookie to another. Caddy now refuses those on the sites behind Authelia (home, adguard, term, admin), except a plain link (`scripts/test-caddy-guard.sh`, R-060). Not covered: vault, both Immich sites, Grafana, ezBookkeeping, Seafile, status and auth, which rely on their own login and checks.
 - **VM 122 accepts SSH from CT 121 too**, only from user `phat` (ADR-027 A14). The exception for VM 122 above no longer holds.
+
+### Update 2026-12-24 (Hermes web page)
+
+- **New way in**: `hermes.ixphat.xyz` gives full control of the agent on VM 122, its shell included. It needs the Authelia password, a passkey and Hermes's own password; port 9120 answers only Caddy ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) A18).
+- **An agent that reads the open web now serves a page under `ixphat.xyz`.** Hijacked, it can show a false login form, set cookies for the whole domain and act as the owner inside Hermes (R-075). Caddy keeps the Authelia cookie away from it and refuses its requests to the other sites behind Authelia. No new way out of VM 122.

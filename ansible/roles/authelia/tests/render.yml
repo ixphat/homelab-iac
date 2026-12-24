@@ -70,7 +70,7 @@
           {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../caddy/templates/Caddyfile.j2',
              template_vars=dict(caddy_auth_sources=['192.168.1.13'], hostvars=dict())) }}
       loop:
-        - { forward_auth: true, names: [home, adguard, term, admin] }
+        - { forward_auth: true, names: [home, adguard, term, admin, hermes] }
         - { forward_auth: "false", names: [home, adguard] }
       loop_control:
         label: "forward_auth {{ item.forward_auth }}"
@@ -80,11 +80,11 @@
       ansible.builtin.assert:
         that:
           - authelia_forward_auth is string
-          - "['term', 'admin'] | intersect(names) == []"
+          - "['term', 'admin', 'hermes'] | intersect(names) == []"
           - "['vault', 'home', 'adguard'] | difference(names) == []"
-          - caddyfile is not search('import authelia|192[.]168[.]1[.]21|@term|@admin')
+          - caddyfile is not search('import authelia|192[.]168[.]1[.]2[12]|@term|@admin|@hermes')
           - caddyfile is search('handle @home [{]\\n\\s*reverse_proxy ')
-          - caddy_sites | selectattr('backend', 'search', '^192[.]168[.]1[.]21:') | rejectattr('shell', 'defined') | list == []
+          - caddy_sites | selectattr('backend', 'search', '^192[.]168[.]1[.]2[12]:') | rejectattr('shell', 'defined') | list == []
         quiet: true
       vars:
         authelia_passkey_only: "{{ item }}"
@@ -107,3 +107,25 @@
         without: "{{ lookup('ansible.builtin.file', out_dir ~ '/caddy-off') }}"
         with_admin: "{{ lookup('ansible.builtin.file', out_dir ~ '/caddy-on') }}"
         site: "{{ with_admin.split('handle @admin {\n')[1].split('\n\t}\n')[0] }}"
+
+    # ADR-028 A18
+    - name: Hermes's page needs a passkey, gets no Authelia cookie, and only the two probes read its exact health path
+      ansible.builtin.assert:
+        that:
+          - "'hermes' not in lookup('ansible.builtin.file', out_dir ~ '/caddy-off')"
+          - "'hermes' not in lookup('ansible.builtin.file', out_dir ~ '/authelia-off')"
+          - site is search('^\\s*import authelia\\n\\s*reverse_proxy 192[.]168[.]1[.]22:9120 [{]')
+          - site is search('header_up Cookie "authelia_session=')
+          - conf.totp.disable
+          - conf.access_control.rules | selectattr('domain', 'eq', 'hermes.ixphat.xyz') | list == [probe]
+          - conf.identity_providers.oidc.clients | selectattr('client_id', 'search', 'hermes') | list == []
+        quiet: true
+      vars:
+        site: "{{ lookup('ansible.builtin.file', out_dir ~ '/caddy-on').split('handle @hermes {\n')[1].split('\n\t}\n')[0] }}"
+        conf: "{{ lookup('ansible.builtin.file', out_dir ~ '/authelia-on') | regex_replace('[{][{] secret [^}]+[}][}]', 'x') | from_yaml }}"
+        probe:
+          domain: hermes.ixphat.xyz
+          resources: ['^/api/health$']
+          methods: [GET, HEAD]
+          networks: [192.168.1.16/32, 192.168.1.17/32]
+          policy: bypass

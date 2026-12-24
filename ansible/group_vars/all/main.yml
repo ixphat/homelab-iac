@@ -91,7 +91,7 @@ authelia_passkey_only: true
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 # stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)
 # passkey_only: true = left out until authelia_passkey_only is true (ADR-027 A7)
-# shell: true = left out in the Authelia break-glass: ttyd has no login of its own (ADR-027 A11)
+# shell: true = left out in the Authelia break-glass: the site gives a shell (ADR-027 A11, ADR-028 A18)
 proxy_domain: ixphat.xyz
 caddy_proxies: >-
   {{ caddy_sites | rejectattr('shell', 'defined') | list if not authelia_forward_auth | bool
@@ -141,3 +141,10 @@ caddy_sites:
     passkey_only: true
     shell: true
     stream_timeout: 15m # ADR-027 #12
+  - name: hermes # ADR-028 A18: Hermes's web page on VM 122, LAN/tailnet only; its own sign-in stays on behind Authelia
+    backend: 192.168.1.22:9120
+    probe: /api/health # ADR-028 A18: ok, version, commit and whether sign-in is on
+    auth: true
+    passkey_only: true
+    shell: true
+    stream_timeout: 1h # ADR-028 A18: as term

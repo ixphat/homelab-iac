@@ -21,9 +21,13 @@ terminal:
   backend: local # ADR-028 #4
   env_passthrough: [HOMELAB_REPO_PAT] # ADR-028 #12: read-only PAT, on purpose
 unauthorized_dm_behavior: ignore # ADR-028 #7: no pairing code for strangers
-webapp:
-  host: 127.0.0.1 # ADR-028 #8
-  public_url: ""
+webapp: # ADR-028 A18: any address but loopback makes Hermes demand its own sign-in; public_url is the one extra allowed host
+  enabled: true
+  host: {{ ansible_host }}
+  port: {{ hermes_webapp_port }}
+  public_url: https://hermes.{{ proxy_domain }}
+dashboard:
+  trusted_proxies: ["{{ hostvars['caddy']['ansible_host'] }}"] # ADR-028 A18: HTTPS seen through Caddy, so host-only cookies
 updates:
   check: false # ADR-028 #15
 telemetry:
