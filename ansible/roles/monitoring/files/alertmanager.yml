@@ -31,6 +31,11 @@ route:
     # B-128: a quiet log does not mean the disk healed, so no "Back to normal"; repeats every 12h while smartd keeps logging it
     - matchers: [alertname="DiskProblem"]
       receiver: discord-events
+    # ADR-031: one message per visitor; the wait is longer than one 1m rule check, so a scan is not split in two
+    - matchers: [alertname="TrapTouched"]
+      receiver: discord-events
+      group_by: [alertname, src]
+      group_wait: 90s
 
 templates: [/etc/prometheus/alertmanager-discord.tmpl]
 

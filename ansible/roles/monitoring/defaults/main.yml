@@ -32,6 +32,8 @@ monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   sudo_fail: 'incorrect password|NOT in sudoers|authentication failure'
   hermes_unauth: 'Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ' # B-114: v1.0.7 logs a refused slash command, never a plain message
   nft_dst: ' DST=(?P<dst>\S+) '
+  nft_src: ' SRC=(?P<src>\S+) '
+  nft_port: ' DPT=(?P<port>[0-9]+) '
   smartd_disk: '(?P<disk>/dev/[a-z0-9]+)'
 monitoring_loki_smartd: # B-128: smartd 7.5's lines and their words in Discord; info: true = smartd logs it as info only
   - {re: 'FAILED SMART self-check|Failed SMART usage Attribute', problem: 'the disk itself reports that it is failing'}

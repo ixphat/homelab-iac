@@ -276,6 +276,16 @@
           "legendFormat": "DiskProblem",
           "queryType": "instant",
           "refId": "M"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host, src, port) (count_over_time({host=~\"docker|hermes\", identifier=\"kernel\"} |= \"nft-trap \"\n  | regexp ` SRC=(?P<src>\\S+) ` | regexp ` DPT=(?P<port>[0-9]+) ` [25m])) > 0\n",
+          "legendFormat": "TrapTouched",
+          "queryType": "instant",
+          "refId": "N"
         }
       ],
       "fieldConfig": {

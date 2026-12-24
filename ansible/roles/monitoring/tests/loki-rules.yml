@@ -6,7 +6,7 @@
   hosts: localhost
   connection: local
   gather_facts: false
-  vars_files: ../defaults/main.yml # thresholds and regexes as deployed
+  vars_files: [../defaults/main.yml, ../../../group_vars/all/main.yml] # as deployed; group_vars for trap_ports (ADR-031)
   vars:
     re: "{{ monitoring_loki_re }}"
     alloy: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.keys() | list }}"
@@ -91,6 +91,21 @@
       - [info, "Device: /dev/sdb, no Attribute 170, ignoring -R 170!", '']
       - [info, "Device: /dev/sda [SAT], can't monitor Offline_Uncorrectable count - no Attribute 198", '']
       - [crit, "Device: /dev/sdb [SAT], WARNING: a new kind of message", smartd reports another]
+    trap: # ADR-031: host, identifier, line, [source, port] or [] = must not fire
+      - - docker
+        - kernel
+        - nft-trap IN=eth0 OUT= MAC=00:00:5e:00:53:01 SRC=192.168.1.57 DST=192.168.1.20 LEN=60 PROTO=TCP SPT=40000 DPT=445 WINDOW=64240 RES=0x00 SYN URGP=0
+        - [192.168.1.57, '445']
+      - - hermes
+        - kernel
+        - nft-trap IN=eth0 OUT= MAC=00:00:5e:00:53:01 SRC=192.168.1.13 DST=192.168.1.22 LEN=60 PROTO=TCP SPT=445 DPT=23 WINDOW=64240 SYN URGP=0
+        - [192.168.1.13, '23']
+      - [hermes, kernel, "nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=192.168.1.20 LEN=60 PROTO=TCP SPT=40000 DPT=445 UID=0", []]
+      - - monitoring # ADR-031: Loki logs its own queries, this rule's text included
+        - loki
+        - 'level=info component=ruler query="{host=~\"docker|hermes\"} |= \"nft-trap \"" SRC=192.168.1.57 DPT=445 '
+        - []
+      - [docker, vaultwarden, "nft-trap SRC=192.168.1.57 DST=192.168.1.20 DPT=445 ", []]
   tasks:
     - name: Render
       ansible.builtin.set_fact:
@@ -103,7 +118,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Thirteen alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Fourteen alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
@@ -112,7 +127,7 @@
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
             == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
-                'HermesRestarting', 'GithubSetRefreshFailed', 'DiskProblem', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+                'HermesRestarting', 'GithubSetRefreshFailed', 'DiskProblem', 'TrapTouched', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -302,6 +317,44 @@
         expr: "{{ ((monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'DiskProblem') | first).expr }}"
         host_yml: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../host.yml') }}"
         conf: "{{ host_yml | regex_search('(?s)dest: /etc/smartd[.]conf.*?notify: Restart smartd') }}"
+
+    - name: A knock on a trap port gives its source and port, other lines nothing (ADR-031)
+      ansible.builtin.assert:
+        that: found == item[3]
+      vars:
+        selected: "{{ item[0] is match('(?:' ~ hosts_re ~ ')$') and item[1] == 'kernel' and 'nft-trap ' in item[2] }}"
+        hosts_re: "{{ trap_expr | regex_search('host=~\"([^\"]+)\", identifier=\"kernel\"[}] [|]= \"nft-trap \"', '\\1') | first }}"
+        found: "{{ (item[2] | regex_search(re.nft_src, '\\g<src>') + item[2] | regex_search(re.nft_port, '\\g<port>')) if selected else [] }}"
+        trap_expr: "{{ (rules | selectattr('alert', 'eq', 'TrapTouched') | first).expr }}"
+        rules: "{{ (monitoring_test_rules | from_yaml).groups[1].rules }}"
+      loop: "{{ trap }}"
+
+    - name: The trap alert reads exactly the hosts that have the trap rule, and the firewall logs its prefix (ADR-031)
+      ansible.builtin.assert:
+        that:
+          - ('{host=~"' ~ trapped | join('|') ~ '", identifier="kernel"} |= "nft-trap "') in monitoring_test_rules
+          - "'log prefix \"nft-trap \"' in lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml')"
+          - trapped | difference(alloy) == []
+      vars:
+        children: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+        guests: "{{ children.containers.hosts | combine(children.vms.hosts) }}"
+        trapped: "{{ guests | dict2items | selectattr('value.firewall_rules', 'contains', '{{ trap_rule }}') | map(attribute='key') | list }}"
+
+    # ADR-031: as PromQL (one sample = one log line), so promtool proves the words of the message
+    - name: Write the trap alert for promtool
+      ansible.builtin.copy:
+        content: "{{ {'groups': [{'name': 'trap', 'rules': [rule | combine({'expr': trap_promql})]}]} | to_nice_yaml }}"
+        dest: "{{ trap_out | default('/tmp/trap-rules.yml') }}"
+        mode: "0644"
+      vars: &trap_vars
+        rule: "{{ (monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'TrapTouched') | first }}"
+        trap_promql: "{{ rule.expr | regex_replace('(?s)[{]host=~.*` (?=\\[)', 'trap_lines') }}"
+
+    - name: Only the log selector was replaced, so promtool tests the deployed window and grouping (ADR-031)
+      ansible.builtin.assert:
+        that:
+          - trap_promql is match('sum by [(]host, src, port[)] [(]count_over_time[(]trap_lines\\[[0-9]+m\\][)][)] > 0\\s*$')
+      vars: *trap_vars
 
     - name: The drop prefix in the rule is the one the firewall logs (ADR-028)
       ansible.builtin.assert:

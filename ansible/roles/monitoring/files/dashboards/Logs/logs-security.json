@@ -642,7 +642,7 @@
       "gridPos": {
         "x": 12,
         "y": 8,
-        "w": 12,
+        "w": 6,
         "h": 4
       },
       "targets": [
@@ -668,6 +668,69 @@
               },
               {
                 "color": "yellow",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "TrapTouched now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = nobody tried a trap port on VM 120 or VM 122 in the last 25 min; an address and a port = who tried what, an alert is going to Discord. What to do: docs/incident-response.md, Trap port touched (ADR-031).",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 8,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (host, src, port) (count_over_time({host=~\"docker|hermes\", identifier=\"kernel\"} |= \"nft-trap \"\n  | regexp ` SRC=(?P<src>\\S+) ` | regexp ` DPT=(?P<port>[0-9]+) ` [25m])) > 0\n",
+          "legendFormat": "{{src}} port {{port}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
                 "value": 1
               }
             ]

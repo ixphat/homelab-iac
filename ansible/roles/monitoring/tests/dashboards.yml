@@ -5,7 +5,7 @@
   hosts: localhost
   connection: local
   gather_facts: false
-  vars_files: ../defaults/main.yml # rule thresholds and regexes as deployed
+  vars_files: [../defaults/main.yml, ../../../group_vars/all/main.yml] # as deployed; group_vars for trap_ports (ADR-031)
   vars:
     logs: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Logs/logs-security.json') | from_json }}"
     overview: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../files/dashboards/Overview/homelab-overview.json') | from_json }}"

@@ -153,6 +153,17 @@ groups:
           action: "first check that last night's backup is good, then follow the runbook"
           link: "https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/disk-alert.md"
 
+      # ADR-031: nft logs a source and port once in 10 min, and a retry can fall just inside that; 25m keeps such a visitor one alert
+      - alert: TrapTouched
+        expr: |
+          sum by (host, src, port) (count_over_time({host=~"docker|hermes", identifier="kernel"} |= "nft-trap "
+            | regexp `{{ re.nft_src }}` | regexp `{{ re.nft_port }}` [25m])) > 0
+        annotations:
+          title: "Someone touched a trap port"
+          summary: '{% raw %}{{ $labels.src }} tried {% endraw %}{% for port, service in trap_ports.items() %}{{ '{{' }} if eq $labels.port "{{ port }}" {{ '}}' }}{{ service }}{{ '{{ end }}' }}{% endfor %}{% raw %}, port {{ $labels.port }}{% endraw %}'
+          action: '{% raw %}{{ if eq $labels.src "192.168.1.13" }}this is one of your two PCs through Tailscale, or CT 113 itself. Not you? Remove that PC in the Tailscale console{{ else if eq $labels.src "192.168.1.42" }}this is pve, the main server: do NOT switch it off, follow the link{{ else if match "^(192[.]168[.]1[.][1-4][0-9]|172[.].*)$" $labels.src }}this is one of your own servers or containers: stop it, then follow the link{{ else }}find this address in the device list of the router and take it off the Wi-Fi{{ end }}{% endraw %}'
+          link: "https://github.com/ixphat/homelab-iac/blob/main/docs/incident-response.md#trap-port-touched"
+
       - alert: SecurityUpdateFailed # B-77: verdict line from roles/base upgrade-result
         expr: |
           sum by (host) (count_over_time({identifier="upgrade-result"} |= "run FAILED" [1h])) > 0
