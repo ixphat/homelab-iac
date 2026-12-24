@@ -20,10 +20,13 @@ None.
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| by 2027-01-10 | ADR-030: Pocket ID next to Authelia, a 14-day trial with Grafana only | proposed (round part 93, 2026-12-24); the trial ends by 2027-01-10 | [decisions/ADR-030-pocket-id-trial.md](decisions/ADR-030-pocket-id-trial.md#adr-030-pocket-id-next-to-authelia-a-14-day-trial-with-grafana-only) |
+| by 2027-01-10 | B-129: Pocket ID trial on CT 123 with Grafana only, 14 days: decide keep or delete by… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | by 2027-01-31 | B-125: By 2027-01-31: check each new Hermes release (Renovate opens a PR) for Python 3.14.10 or… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | expire 2027-03-22 | B-120: Renew CT 121's two GitHub tokens before they expire on 2027-03-22: terminal-claude (this… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| expires 2027-01-10 | R-077: Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | Proposed with ADR-030 (signature pending, expires 2027-01-10) | [risk-register.md](risk-register.md#r-077) |
 | expires 2027-01-31 | R-074: Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM… | Accept (signature in the addendum, expires 2027-01-31) | [risk-register.md](risk-register.md#r-074) |
 | expires 2027-02-15 | R-041: immich-server v3.4.3 (was v3.4.2): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-041) |
 | expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-059) |
