@@ -13,6 +13,7 @@ services:
       HERMES_GID: "{{ hermes_uid }}"
     volumes:
       - ./data:/opt/data
+      - ./data/.env:/opt/data/.env:ro # ADR-028 A20
       - ./logs:/opt/data/logs # ADR-028 A10
       - ./managed:/etc/hermes:ro
     command: [gateway, run]

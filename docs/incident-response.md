@@ -229,6 +229,8 @@ To close only the page, set `webapp.enabled` to `false` in `roles/hermes/templat
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.22 sudo docker exec -it hermes hermes webapp password --username owner'; rbw lock
 ```
 
+**VM 122 rebuilt from zero**: Hermes cannot write its own `API_SERVER_KEY` into the read-only `.env`, and scheduled jobs need it (ADR-028 A20). After the first run, on VM 122: `sudo sh -c 'echo "API_SERVER_KEY=$(openssl rand -hex 32)" >> /opt/hermes/data/.env' && sudo docker restart hermes`.
+
 ### pve compromise or ransomware
 
 SEV1. Assume everything pve can write is untrusted: every guest, `backup-hdd` on `/mnt/data1tb`, the Syncthing copies newer than the first sign of compromise.
