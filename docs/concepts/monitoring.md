@@ -46,7 +46,7 @@ The site list is not maintained here: the `blackbox` job reads `caddy_proxies`, 
 
 - A pass (1) counts only while its age is below the maximum. 3 is never a pass.
 - No finding, address or secret is in the metrics; what is wrong stays in Discord.
-- **Add a check**: a row in `homelab_checks` (group_vars) with its CIS numbers, then in the script `failed <name> "<Discord text>"` for a finding, `unsure <name> "<Discord text>"` when it could not look, and `passed <name>` as its last line. Until that last line runs, the result is "could not run". Add the name to the list in `scripts/test-homelab-check.sh` and run it.
+- **Add a check**: a row in `homelab_checks` (group_vars) with its CIS numbers, `title`, `do`, `link` and, for the channel Read later, `later: true`. Then in the script `failed <name> "<where>" "<problem>"` for a finding, `unsure <name> "<where>" "<problem>"` when it could not look, and `passed <name>` as its last line. Until that last line runs, the result is "could not run". Add the name to the list in `scripts/test-homelab-check.sh` and run it.
 - **Switch a check off for good**: also remove its row, or `CheckResultsOld` fires after 26 h.
 
 ## Logs
@@ -60,10 +60,11 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | Alert | Fires when |
 |---|---|
 | `SiteDown` | A `caddy_proxies` site fails its probe for 5 min |
+| `MostSitesDown` | More than 80 % of the sites fail for 4 min, which means Caddy; one message instead of one per site |
 | `DnsDown` | AdGuard Home answers local records wrongly for 5 min |
-| `GuestDown` | A guest is not running for 5 min |
+| `GuestDown` | A guest is not running for 3 min; holds back the alerts of its own sites |
 | `TargetDown` | A scrape target is down for 5 min |
-| `CertExpiringSoon` | A certificate expires in under 14 days (Caddy renews at 30) |
+| `CertExpiringSoon` | A site's certificate expires in under 14 days (Caddy renews at 30); `homelab-check` watches the self-signed ones |
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or VM 120 is failed (backup and check jobs included) |
 | `RootDiskFull` | A CT root or pve `/` is above 85 % for 15 min |
@@ -78,31 +79,22 @@ Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-ru
 
 ## Routing
 
-```yaml
-route:
-  receiver: discord
-  group_by: [alertname]
-  repeat_interval: 12h
-  routes:
-    - matchers: [alertname="Watchdog"]
-      receiver: healthchecks
-    - matchers: [alertname="DiscordNotifyFailing"]
-      receiver: healthchecks-fail
-    - matchers: [severity="info", alertname="AutheliaLogin"]
-      receiver: discord-events
-      group_by: [alertname, user]
-    - matchers: [severity="warning", alertname="AutheliaLoginFailed"]
-      receiver: discord-events
-      group_by: [alertname, user, factor, remote_ip]
-    - matchers: [alertname="DiskProblem"]
-      receiver: discord-events
-    - matchers: [alertname="TrapTouched"]
-      receiver: discord-events
-      group_by: [alertname, src]
-```
+Routes, receivers and inhibition: [alertmanager.yml](../../ansible/roles/monitoring/files/alertmanager.yml). The look and the two channels: [alert format](../incident-response.md#alert-format) (B-134).
 
-- **Discord**: every alert except `Watchdog`, `DiscordNotifyFailing` and the two login events below, one message per alert name, repeated every 12 hours while it fires. `DiskProblem` does the same without "Back to normal": a quiet log does not mean the disk healed (B-128). `TrapTouched` sends one message per source address, also without "Back to normal" (ADR-031).
-- **Discord, login events** (receiver `discord-events`, same webhook, no "Back to normal"): `AutheliaLogin` once per user (rules checked every 15 s, 20 s group wait: 1FA and 2FA a few seconds apart share a message); `AutheliaLoginFailed` once per user, factor and IP. More failures with the same labels while it still fires (about 2–3 minutes) fold into that message; `AutheliaLoginFailures` catches a burst.
+| Receiver | Channel | "Is back" message | Repeats |
+|---|---|---|---|
+| `discord` (default) | Urgent | Yes | 12 h |
+| `discord-events` | Urgent | No | 12 h |
+| `discord-later` | Read later | Yes | 24 h |
+| `discord-later-events` | Read later | No | 24 h |
+| `healthchecks`, `healthchecks-fail` | None (healthchecks.io) | No | 5 min, 1 h |
+
+- **Channel**: `severity` `warning` or `info` goes to Read later. Everything else, also an alert without a severity or with an unknown one, goes to Urgent.
+- **Slack format**: the four Discord receivers are `slack_configs` that post to Discord's own `<webhook>/slack` address. Nothing goes to Slack. Alertmanager's Discord sender cannot show a logo or more than two colours.
+- **Events** have no "is back" message: a quiet log does not mean the disk healed (B-128) or the visitor left (ADR-031).
+- **Held back**: `GuestDown` holds back the alerts of that guest's own sites and services; Caddy down holds back all sites, and so does `MostSitesDown`. Consequence: a second site that breaks in the same minutes shows only on the status page until the first problem is over. A site that starts slower than its guest can still send its own message.
+- **Too many at once**: Discord refuses messages when many come in the same seconds. Alertmanager tries again at the next `group_interval`: 5 minutes, 2 for short events. So a message can be late, and healthchecks.io then also mails about `DiscordNotifyFailing`.
+- **Login events**: `AutheliaLogin` once per user (rules checked every 15 s, 20 s group wait: 1FA and 2FA a few seconds apart share a message); `AutheliaLoginFailed` once per user, factor and IP. More failures with the same labels while it still fires (about 2–3 minutes) fold into that message; `AutheliaLoginFailures` catches a burst.
 - **healthchecks.io**: `Watchdog` pings every 5 minutes. If pve, CT 116 or Alertmanager dies, the pings stop and healthchecks.io alerts on its own ([R-015](../risk-register.md#r-015)). `DiscordNotifyFailing` marks the same check as failed, because Discord is the broken path.
 
 ## Status page and dashboards
@@ -115,7 +107,8 @@ route:
 | Test | Proves |
 |---|---|
 | promtool unit tests (`roles/monitoring/tests/*-test.yml`) | Rules fire and resolve at the expected times |
-| amtool `check-config` and route tests | Config is valid; `Watchdog` and `DiscordNotifyFailing` reach healthchecks.io, never Discord; `AutheliaLogin`, `AutheliaLoginFailed`, `DiskProblem` and `TrapTouched` reach `discord-events`, `AutheliaLoginFailures` the default `discord` |
+| amtool `check-config` and route tests | Config is valid; `Watchdog` and `DiscordNotifyFailing` reach healthchecks.io, never Discord; `AutheliaLogin` reaches `discord-later-events`; the failed logins, `DiskProblem` and `TrapTouched` reach `discord-events` |
+| `scripts/test-alert-look.py` | All five Discord senders give the same look, the right channel, the fallback to Urgent and the "is back" message only after a real problem; the Alertmanager part runs the real program against a fake Discord |
 | lokitool `rules lint` | Loki rules parse as Loki parses them |
 | `tests/loki-rules.yml` | Each log rule's regex matches the lines it must and none it must not |
 | `tests/dashboards.yml`, `scripts/dashboards.py --check` | Alert panels match the rules; pinned community dashboards are unchanged |

@@ -16,7 +16,7 @@
 - **One rule, last in the input chain** (`trap_rule`, `ansible/group_vars/all/main.yml`). It only logs. Real SSH from CT 113 and CT 121 is accepted before it, so port 22 is a trap for everyone else.
 - **What counts**: a new TCP connection to the VM's own address. Broadcast, multicast and late packets of old connections do not. IPv4 only: both VMs have IPv6 switched off on the LAN (B-16, ADR-028 #1).
 - **Limit per visitor**: one line per source address and port in 10 minutes, so one noisy device cannot hide another. Each VM remembers 80 such pairs; Loki refuses a rule with more than 500 results. A device that fakes many addresses can fill that memory, but it has raised many alerts by then.
-- **One message per visitor**: Alertmanager groups by source address, over both VMs. A slow scan can send another message every 5 minutes. The alert ends 25 minutes after the last log line; the same knock after that is a new message. No "Back to normal". The knock shows in Discord after 2 to 3 minutes.
+- **One message per visitor**: Alertmanager groups by source address, over both VMs. A slow scan can send another message every 5 minutes. The alert ends 25 minutes after the last log line; the same knock after that is a new message. No "is back" message. The knock shows in Discord after 2 to 3 minutes.
 - **No passwords**: the connection never opens, so nothing a visitor types is received or stored.
 - **Not trapped**: 80, 443 and app ports. A mistyped address, or Caddy during a container restart, would raise false alarms.
 - **Docker** takes a published port before the input chain sees it, so a container must never publish a trap port; the firewall render test checks this.

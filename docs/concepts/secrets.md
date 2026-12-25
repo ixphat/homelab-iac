@@ -41,7 +41,7 @@ Secrets land as root-owned files, never as arguments, and the tasks that write t
   no_log: true
 ```
 
-Authelia reads its secrets through `<ENV>_FILE` variables from `/etc/authelia/secrets` (root:authelia, 0440); Alertmanager reads its webhook URLs from files (`webhook_url_file`, `url_file`).
+Authelia reads its secrets through `<ENV>_FILE` variables from `/etc/authelia/secrets` (root:authelia, 0440); Alertmanager reads its webhook URLs from files (`api_url_file`, `url_file`).
 
 ## rbw on the admin PCs
 

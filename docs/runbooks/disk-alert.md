@@ -1,8 +1,8 @@
 # Disk alert
 
-What to do when Discord says "Disk problem on the server" (alert `DiskProblem`) or `homelab-check` says "smartd is not running" (B-128).
+What to do when Discord says "A disk in your server is in trouble" (alert `DiskProblem`) or "Nobody is watching your disks" (`homelab-check`, smartd is not running) (B-128).
 
-smartd on pve reads both disks every 30 minutes, runs a short self-test on Wednesday and a long one on the first Saturday of the month, both between 10:00 and 10:30. The tests only read. A lasting problem repeats in Discord every 12 hours; a one-time event is told once. Discord never says "Back to normal" for a disk: Grafana's panel "DiskProblem now" shows when it cleared, 2 hours after smartd's last line. Cleared does not mean healed.
+smartd on pve reads both disks every 30 minutes, runs a short self-test on Wednesday and a long one on the first Saturday of the month, both between 10:00 and 10:30. The tests only read. A lasting problem repeats in Discord every 12 hours; a one-time event is told once. Discord never says that a disk problem is over: Grafana's panel "DiskProblem now" shows when it cleared, 2 hours after smartd's last line. Cleared does not mean healed.
 
 ## First steps
 

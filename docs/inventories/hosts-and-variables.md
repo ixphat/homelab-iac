@@ -19,7 +19,8 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
 | `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept (terminal only); the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
-| `homelab_checks` | group_vars | The checks in `homelab-check` that report to Prometheus, with their CIS numbers and maximum age ([monitoring](../concepts/monitoring.md#results-per-check)) |
+| `homelab_checks` | group_vars | The checks in `homelab-check` that report to Prometheus, with their CIS numbers, maximum age and Discord words ([monitoring](../concepts/monitoring.md#results-per-check)) |
+| `discord_webhook_url_later` | group_vars | Webhook of the channel Read later; the Urgent one until the vault has `vault_discord_webhook_url_later` (B-134) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
 | `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |

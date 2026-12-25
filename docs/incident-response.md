@@ -30,7 +30,7 @@ No personal data here; account details are in Vaultwarden.
 
 | Who | When | How |
 |---|---|---|
-| Alerts to me | Any alert | Discord (PVE, Alertmanager, daily checks), email + ntfy (healthchecks.io dead man's switch; also Discord delivery failure: DiscordNotifyFailing fails the Watchdog check, which flips back up within 5 min, repeating hourly) |
+| Alerts to me | Any alert | Discord, channels Urgent and Read later ([format](#alert-format)), email + ntfy (healthchecks.io dead man's switch; also Discord delivery failure: DiscordNotifyFailing fails the Watchdog check, which flips back up within 5 min, repeating hourly) |
 | Household members | Their data (family photos) exposed, or DNS/internet affected | In person or by phone; the household never depends on pve for internet (router DHCP DNS) |
 | Cloudflare | DNS or API token misuse | dash.cloudflare.com → support; revoke the token there |
 | Tailscale | Unknown device or login on the tailnet | login.tailscale.com admin console; support form |
@@ -40,13 +40,41 @@ No personal data here; account details are in Vaultwarden.
 
 ### Alert format
 
-All four Discord senders (Alertmanager `alertmanager-discord.tmpl`, `homelab-check` in host.yml, `syncthing-check`, the PVE webhook target) send one embed of the same shape (owner-approved preview v3, 2026-11-23); never secrets or personal content:
+Every message has one look and goes to one of two channels (B-134). Never secrets or personal content.
 
-- **Author** `Homelab Alerts - <host>`; **title** `<emoji> <what happened>`: 🔴 problem (red `0x992D22`), 🟡 check today (yellow `0xF1C40F`), 🔵 for information, e.g. a successful login (Alertmanager only, red like every firing Alertmanager alert), ✅ back to normal (green `0x2ECC71`), 🧪 test (grey `0x95A5A6`); **timestamp**
-- **Description**: `__**Details**__` then `__**What to do**__`, each line `> **<emoji> <Label>:** `` <value> ``` (Problem/Was, Host, Found by; Next, Recheck, Open)
-- **Link button** (`Open Proxmox`, `Open status page`), sent with `?with_components=true`; the scripts resend without it if Discord answers 400, so an alert is never lost
-- Limits: Alertmanager's Discord integration has only title, message and its own colour (no author, button or timestamp, so its link is a `🔗 Open` line). PVE can't resend without the button (it showed fine in the v3 preview) and has no timestamp (PVE gives Unix seconds)
-- Prometheus and Loki rules carry `title`, `summary` (what, no host), `action` and `link`; the host comes from label `host`, else `id`, else `instance` without scheme and port
+```text
+🔴 Vaultwarden is down
+> New passwords won't save until it's back. [See what's wrong](https://status.ixphat.xyz)
+
+✅ Vaultwarden is back
+> It was gone for about 12 minutes.
+```
+
+- **Title**: an emoji and what happened, the way a person says it. 🔴 urgent, 🟡 later, 🔵 information, ✅ over, 🧪 test
+- **Text**: after `> `, one short sentence and a link inside the words. No labels, no list of facts. The logo of the app stands beside it
+- **Long details** stay out: the message gives a number and a link to the list. Commands are in [alert help](runbooks/alert-help.md)
+- **Is back**: every alert that can end has its own sentence for that, once, in the same channel, only after a real alert. Events never get it: logins, trap ports, disk warnings, unexpected sudo or SSH, dropped or refused Hermes traffic, a failed security update, a killed program, and everything Proxmox sends
+- One problem per message; a check that finds several guests lists them in one message. A dead guest holds back the alerts of its own sites
+
+| Channel | What | Repeats |
+|---|---|---|
+| Urgent | Site or guest down, failed backup, disk problem, security. Also every alert that fits no rule | Every 12 h; the daily checks once a day |
+| Read later | Everything else, and your own logins | Once a day |
+
+| Sender | Code | Channels |
+|---|---|---|
+| Alertmanager | `alertmanager-discord.tmpl`, `alertmanager.yml` | Both; `severity` `warning` or `info` = Read later |
+| `homelab-check` (pve) | `homelab_checks` in group_vars, `ansible/files/homelab_discord.py` | Both; `later: true` = Read later |
+| `syncthing-check` (VM 120) | The script, same sender file | Both |
+| Proxmox | Webhook target in host.yml | Urgent |
+| GitHub Actions | `renovate-alert.yml`, secret `DISCORD_WEBHOOK_CI` | Read later |
+
+- **No webhook for Read later**: Ansible writes the Urgent one in its place. The two check scripts also fall back to Urgent when Discord refuses Read later. Alertmanager cannot; `DiscordNotifyFailing` then reports it through healthchecks.io
+- **Slack format**: Alertmanager posts to Discord's own `<webhook>/slack` address, because its Discord sender has no logo and only two colours. Nothing goes to Slack
+- **Colours**: red `0xE74C3C`, yellow `0xF1C40F`, blue `0x3498DB`, green `0x2ECC71`, grey `0x95A5A6`
+- **Logos** come from jsDelivr (`homarr-labs/dashboard-icons`); Discord loads them. If that site is gone, the message only misses its picture
+- **Rules** carry `title`, `summary`, `action`, `fixed`, `icon` and sometimes `logs`, a log search that becomes a Grafana link. Site and guest names are in `monitoring_sites` and `monitoring_hosts`. Values such as a login name are escaped, so they cannot become a link
+- **Test**: `scripts/test-alert-look.py` checks all five senders in CI
 
 ## 17.3 Process
 
@@ -278,7 +306,7 @@ SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recov
 Alert `TrapTouched`: something tried a port on VM 120 or VM 122 that nothing here uses ([ADR-031](decisions/ADR-031-trap-ports.md), R-078). The port is closed, so nothing got in. The question is what that device is doing. Not tested yet.
 
 1. Was it you? A scan or a network app on your own device also counts. Then nothing is wrong.
-2. The address says where to look:
+2. The message names the source, or gives the address of an unknown device:
    - **.13**: one of the two PCs through Tailscale, or CT 113 itself. The alert cannot tell which one. Not you: treat it as a [stolen or hijacked PC](#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
    - **.42**: pve itself. Do not switch it off; follow [pve compromise](#pve-compromise-or-ransomware).
    - **Another address from .10 to .49, or 172.x**: a server of this lab, or a container on VM 120. Stop it and follow [the next playbook](#compromised-or-corrupted-guest--restore).
