@@ -231,7 +231,7 @@ jobs:
           tar xzf prom.tgz --strip-components=1 prometheus-2.53.3.linux-amd64/promtool
           curl -sSLo am.tgz https://github.com/prometheus/alertmanager/releases/download/v0.28.1/alertmanager-0.28.1.linux-amd64.tar.gz
           echo "5ac7ab5e4b8ee5ce4d8fb0988f9cb275efcc3f181b4b408179fafee121693311  am.tgz" | sha256sum -c -
-          tar xzf am.tgz --strip-components=1 alertmanager-0.28.1.linux-amd64/amtool
+          tar xzf am.tgz --strip-components=1 alertmanager-0.28.1.linux-amd64/amtool alertmanager-0.28.1.linux-amd64/alertmanager
       - run: ansible-playbook -i localhost, roles/monitoring/tests/prometheus-config.yml # renders /tmp/prometheus.yml
       - run: ./promtool check config /tmp/prometheus.yml
       - run: ./promtool check rules roles/monitoring/files/rules.yml
@@ -242,11 +242,12 @@ jobs:
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord
-      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLogin severity=info
-      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLoginFailed severity=warning
-      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord alertname=AutheliaLoginFailures severity=critical
-      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=DiskProblem # B-128: no "Back to normal"
-      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=TrapTouched src=192.168.1.57 # ADR-031: no "Back to normal"
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-later-events alertname=AutheliaLogin severity=info
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLoginFailed severity=critical
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=AutheliaLoginFailures severity=critical
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=DiskProblem # B-128: no "is back"
+      - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=discord-events alertname=TrapTouched src=192.168.1.57 # ADR-031: no "is back"
+      - run: python3 ../scripts/test-alert-look.py ./alertmanager # B-134: look, channel, fallback and "is back" of every Discord sender
       # B-53: Monday only. Renders the roadmap as of today (not committed); fails when an item is overdue.
       # ADR-014 C4: each row due within 14 days becomes a warning annotation (no failure)
       - name: Overdue roadmap items
