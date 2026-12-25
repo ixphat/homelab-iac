@@ -70,7 +70,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
 | `MemoryLow` | VM 120 or VM 122 has under 10 % of its memory free for 10 min |
 | `MemoryKill` | Linux killed a program on VM 120 or VM 122 because memory, or a container's own limit, ran out |
-| `AuthFailures`, `AuthBanned` | Authelia login failures or a regulation ban |
+| `AuthBanned` | A user whom Authelia banned for an hour tries again; failed logins are the Loki rules below (B-106) |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 

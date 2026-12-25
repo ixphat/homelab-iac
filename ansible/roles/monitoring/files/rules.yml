@@ -1,4 +1,4 @@
-# Availability (sites, DNS, guests, Loki), failed *-check/*-backup units, Authelia login failures, CT and pve root disks, Discord delivery;
+# Availability (sites, DNS, guests, Loki), failed *-check/*-backup units, Authelia bans, CT and pve root disks, Discord delivery;
 # data disk, thin pool, VM 120 root, backups and sync are alerted by homelab-check / syncthing-check
 groups:
   - name: homelab
@@ -132,18 +132,6 @@ groups:
           link: "https://grafana.ixphat.xyz"
 
       # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined
-      - alert: AuthFailures
-        expr: >-
-          (sum(increase(authelia_authn{success="false"}[15m])) or vector(0))
-          + (sum(increase(authelia_authn_second_factor{success="false"}[15m])) or vector(0)) >= 3
-        labels:
-          host: authelia
-        annotations:
-          title: "Failed logins"
-          summary: "{{ $value }} failed logins in 15 min"
-          action: "not you? journalctl -u authelia on CT 118, then incident-response.md"
-          link: "https://grafana.ixphat.xyz"
-
       - alert: AuthBanned # regulation ban hit (5 failures in 15 min bans the user for 1h)
         expr: >-
           (sum(increase(authelia_authn{banned="true"}[15m])) or vector(0))

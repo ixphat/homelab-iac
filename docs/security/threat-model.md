@@ -67,7 +67,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TB3 | D | LAN flood / rogue DHCP | DHCP pool outside the static range; static guest IPs | Household and servers share one broadcast domain (B-20, B-25) |
 | TB4 | S | Bypass Authelia by calling a backend directly | CT nftables and DOCKER-USER allow backend ports only from Caddy (.15) | Same-LAN spoofing of .15 not prevented (B-20) |
 | TB4 | T/I | Read or alter traffic between Caddy and a backend | TLS only to Authelia (pinned `backend_cert`) | Every other leg plain HTTP (B-21); Caddy sees all plaintext and its plugin build is unsigned (R-004) |
-| TB4 | R | Who logged in to what | Authelia logs, regulation, AuthFailures/AuthBanned alerts | Loki not yet fed by Authelia/Caddy (B-23) |
+| TB4 | R | Who logged in to what | Authelia logs, regulation, AutheliaLoginFailures/AuthBanned alerts | Loki not yet fed by Authelia/Caddy (B-23) |
 | TB5 | E | Guest escape to pve | Unprivileged LXC, only `nesting`; Docker only in the VM | virtiofsd runs as root, no uid mapping (R-008); four apps share VM 120 (R-011) |
 | TB5 | T | Guest writes into pve-backup | virtiofs maps only the two Immich folders, never `/mnt/data1tb` itself (R-008) | — |
 | TB6 | S/E | Compromised admin PC or AI agent acts as the owner | rbw locked except while the agent is idle, per-command ssh-agent, settings deny ssh/tofu apply/rbw (R-028, ADR-005); LUKS2 on both PCs | Agent runs as the owner's user; ExpertBook daily account is local admin (R-024); one master guards key passphrase + sudo (R-038) |

@@ -44,6 +44,8 @@ Each rule's regex is checked in Grafana Explore against a real line first (a rea
 
 The existing metric alerts AuthFailures and AuthBanned (`roles/monitoring/files/rules.yml`) stay; the Loki rule adds the user name. Drop the metric rule later only if it proves redundant.
 
+**Update 2026-12-25** (owner, B-106): AuthFailures is dropped, AuthBanned stays. A test with the real Loki 3.7.10 and Alertmanager 0.28.1 showed that the Loki rules cover the same case in the channel Urgent: 6 failures send AutheliaLoginFailed and AutheliaLoginFailures, 3 failures send AutheliaLoginFailed. Accepted: while Loki or Alloy on CT 118 is down, failed logins are silent until Authelia bans the user; LokiNotReady and LogsMissing report that state.
+
 ## CIS mapping
 
 | Safeguard | Now ([cis-ig1-assessment.md](../cis-ig1-assessment.md)) | Expected after B-23 |

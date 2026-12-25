@@ -111,7 +111,6 @@ None.
 | B-102: Seafile CE on VM 120, parallel run beside Syncthing (ADR-023, accepted by the owner… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-104: Delete-proof off-site copy (ADR-025, proposed 2026-12-14; start only after the owner… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-105: The pre-push gate (scripts/pre-push-check.sh) runs none of CI's localhost render tests… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-106: Prometheus AuthFailures (files/rules.yml, Authelia's authelia_authn metrics, ≥ 3 in 15… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-110: scripts/roadmap.py counts every open risk without a date as "accepted with no date of… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-111: Travel router GL-MT3000 installed and verified (ADR-029, proposed 2026-12-20): owner… | Installed 2026-12-20, checked at home | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-112: Fixed home router with VLANs (from B-25): a second device, behind the ISP CPE (ONT in… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |

@@ -1409,7 +1409,7 @@
       "id": 14,
       "type": "stat",
       "title": "Authelia logins (selected period)",
-      "description": "First-factor logins from Authelia's metrics; success=false are failed attempts (AuthFailures alerts on them).",
+      "description": "First-factor logins from Authelia's metrics; success=false are failed attempts (the log alerts AutheliaLoginFailed and AutheliaLoginFailures report them).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
