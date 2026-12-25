@@ -7,14 +7,6 @@ tests:
     input_series: # ADR-031: one sample = one log line, at the minute of the count before it
       - series: trap_lines{host="docker", src="192.168.1.57", port="445"} # ADR-031: retries every 9 min, so nft logs it at 4 and 22 min
         values: _x4 1 _x17 1
-      - series: trap_lines{host="hermes", src="192.168.1.13", port="23"}
-        values: _x59 1
-      - series: trap_lines{host="hermes", src="192.168.1.17", port="22"}
-        values: _x99 1
-      - series: trap_lines{host="docker", src="172.18.0.5", port="5900"}
-        values: _x99 1
-      - series: trap_lines{host="docker", src="192.168.1.42", port="3389"}
-        values: _x139 1
     alert_rule_test:
       - eval_time: 3m
         alertname: TrapTouched
@@ -23,45 +15,75 @@ tests:
         exp_alerts: &lan
           - exp_labels: { host: docker, src: 192.168.1.57, port: "445" }
             exp_annotations:
-              title: "Someone touched a trap port"
-              summary: "192.168.1.57 tried Windows file sharing, port 445"
-              action: "find this address in the device list of the router and take it off the Wi-Fi"
-              link: &link "https://github.com/ixphat/homelab-iac/blob/main/docs/incident-response.md#trap-port-touched"
+              title: "Something is snooping in your home network"
+              summary: "It came from an unknown device, 192.168.1.57, and tried file sharing."
+              action: "[Do this now](https://github.com/ixphat/homelab-iac/blob/main/docs/incident-response.md#trap-port-touched)"
+              icon: linux
       - eval_time: 21m # ADR-031: still the same alert just before the second log line, so no second message
         alertname: TrapTouched
         exp_alerts: *lan
       - eval_time: 50m
         alertname: TrapTouched
-      - eval_time: 61m
+
+  - interval: 1m # B-134: every kind of source in plain words, an address only for one we do not know
+    input_series:
+      - series: trap_lines{host="docker", src="192.168.1.13", port="23"}
+        values: "1"
+      - series: trap_lines{host="docker", src="192.168.1.42", port="3389"}
+        values: "1"
+      - series: trap_lines{host="docker", src="192.168.1.15", port="22"}
+        values: "1"
+      - series: trap_lines{host="hermes", src="192.168.1.20", port="22"}
+        values: "1"
+      - series: trap_lines{host="docker", src="172.18.0.5", port="5900"}
+        values: "1"
+      - series: trap_lines{host="hermes", src="172.18.0.5", port="5900"}
+        values: "1"
+      - series: trap_lines{host="docker", src="192.168.1.44", port="22"}
+        values: "1"
+    alert_rule_test:
+      - eval_time: 1m
         alertname: TrapTouched
         exp_alerts:
-          - exp_labels: { host: hermes, src: 192.168.1.13, port: "23" }
+          - exp_labels: { host: docker, src: 192.168.1.13, port: "23" }
             exp_annotations:
-              title: "Someone touched a trap port"
-              summary: "192.168.1.13 tried old remote login (Telnet), port 23"
-              action: "this is one of your two PCs through Tailscale, or CT 113 itself. Not you? Remove that PC in the Tailscale console"
-              link: *link
-      - eval_time: 101m
-        alertname: TrapTouched
-        exp_alerts:
-          - exp_labels: { host: hermes, src: 192.168.1.17, port: "22" }
-            exp_annotations:
-              title: "Someone touched a trap port"
-              summary: "192.168.1.17 tried remote login (SSH), port 22"
-              action: "this is one of your own servers or containers: stop it, then follow the link"
-              link: *link
-          - exp_labels: { host: docker, src: 172.18.0.5, port: "5900" }
-            exp_annotations:
-              title: "Someone touched a trap port"
-              summary: "172.18.0.5 tried screen sharing (VNC), port 5900"
-              action: "this is one of your own servers or containers: stop it, then follow the link"
-              link: *link
-      - eval_time: 141m
-        alertname: TrapTouched
-        exp_alerts:
+              title: &title "Something is snooping in your home network"
+              summary: "It came from one of your own PCs, through Tailscale, and tried an old remote login."
+              action: &action "[Do this now](https://github.com/ixphat/homelab-iac/blob/main/docs/incident-response.md#trap-port-touched)"
+              icon: linux
           - exp_labels: { host: docker, src: 192.168.1.42, port: "3389" }
             exp_annotations:
-              title: "Someone touched a trap port"
-              summary: "192.168.1.42 tried Windows remote desktop, port 3389"
-              action: "this is pve, the main server: do NOT switch it off, follow the link"
-              link: *link
+              title: *title
+              summary: "It came from Proxmox itself and tried remote desktop. Don't switch it off."
+              action: *action
+              icon: linux
+          - exp_labels: { host: docker, src: 192.168.1.15, port: "22" }
+            exp_annotations:
+              title: *title
+              summary: "It came from your own machine (Caddy) and tried a remote login."
+              action: *action
+              icon: linux
+          - exp_labels: { host: hermes, src: 192.168.1.20, port: "22" }
+            exp_annotations:
+              title: *title
+              summary: "It came from your own machine (the app server) and tried a remote login."
+              action: *action
+              icon: linux
+          - exp_labels: { host: docker, src: 172.18.0.5, port: "5900" }
+            exp_annotations:
+              title: *title
+              summary: "It came from a container on the app server and tried screen sharing."
+              action: *action
+              icon: linux
+          - exp_labels: { host: hermes, src: 172.18.0.5, port: "5900" }
+            exp_annotations:
+              title: *title
+              summary: "It came from a container on the Hermes machine and tried screen sharing."
+              action: *action
+              icon: linux
+          - exp_labels: { host: docker, src: 192.168.1.44, port: "22" }
+            exp_annotations:
+              title: *title
+              summary: "It came from an unknown server, 192.168.1.44, and tried a remote login."
+              action: *action
+              icon: linux

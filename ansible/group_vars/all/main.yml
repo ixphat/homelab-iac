@@ -8,11 +8,11 @@ pve_firewall_enabled: true
 
 # ADR-031: closed ports on VM 120 and VM 122 where a knock is logged and alerts (TrapTouched); port: words in Discord
 trap_ports:
-  "22": remote login (SSH)
-  "23": old remote login (Telnet)
-  "445": Windows file sharing
-  "3389": Windows remote desktop
-  "5900": screen sharing (VNC)
+  "22": a remote login
+  "23": an old remote login
+  "445": file sharing
+  "3389": remote desktop
+  "5900": screen sharing
 # ADR-031: last in firewall_rules; only logs a new connection to the host's own address, the drop policy ends it
 trap_rule: >-
   ip daddr {{ ansible_host }} tcp dport { {{ trap_ports | join(', ') }} } tcp flags & (fin | syn | rst | ack) == syn ct state new
@@ -41,22 +41,124 @@ homelab_check_tailscale_policy: true
 
 # B-76: the checks in homelab-check (host.yml) that write a result for Prometheus. New check: a row here, and its name in the script.
 # cis = control numbers, only here; CSF and ISO follow from them in docs/compliance/. hours = when a result is too old (default 26, B-76)
+# B-134: title, text, fixed (title when it is good again) = the Discord message; <where> = the machines, (logs) = Grafana link to that check's lines
+# B-134: what = its name in "Couldn't check ..."; later: true = channel Read later, everything else is Urgent
 homelab_checks:
-  data-disk-space: { cis: [] }
-  guest-disk-pool: { cis: [] }
-  guest-backups: { cis: ["11.2"] }
-  immich-family-dumps: { cis: ["11.2"] }
-  immich-camellia-dumps: { cis: ["11.2"] }
-  offsite-backup: { cis: ["11.4"] }
-  monitoring-running: { cis: [] }
-  security-updates-timer: { cis: ["7.3"] }
-  disk-health-watch: { cis: ["11.2"] }
-  expiring-keys: { cis: ["5.4"] }
-  internal-certificates: { cis: ["3.10"] }
-  log-reader-rights: { cis: [] }
-  firewall-takeover: { cis: [] } # B-43: does not prove that pve's firewall is on, so no 4.4
-  tailscale-policy: { cis: ["4.1", "4.4"] }
-  software-drift: { cis: ["2.1", "2.3"], hours: 170 } # B-98: Mondays only
+  data-disk-space:
+    cis: []
+    what: the photo disk
+    title: The photo disk is almost full
+    text: "New photos and backups will fail. [How to free space]({{ repo_docs }}/runbooks/alert-help.md#a-disk-is-almost-full)"
+    fixed: The photo disk has enough space again
+    icon: proxmox
+  guest-disk-pool:
+    cis: []
+    what: the disk space of Proxmox
+    title: Proxmox is running out of disk space
+    text: "Every machine stops when it's full. [How to free space]({{ repo_docs }}/runbooks/alert-help.md#a-disk-is-almost-full)"
+    fixed: Proxmox has enough disk space again
+    icon: proxmox
+  guest-backups:
+    cis: ["11.2"]
+    what: the backups
+    title: No fresh backup of <where>
+    text: "It's been more than 2 days. [Start one in Proxmox](https://pve.tail35e118.ts.net)"
+    fixed: Fresh backup again of <where>
+    icon: proxmox
+  immich-family-dumps:
+    cis: ["11.2"]
+    what: the backup of Immich (family)
+    title: Immich (family) has no good backup
+    text: "You could lose albums and names. [Make one now]({{ repo_docs }}/runbooks/immich-on-demand.md)"
+    fixed: Immich (family) has a good backup again
+    icon: immich
+  immich-camellia-dumps:
+    cis: ["11.2"]
+    what: the backup of Immich (camellia)
+    title: Immich (camellia) has no good backup
+    text: "You could lose albums and names. [Make one now]({{ repo_docs }}/runbooks/immich-on-demand.md)"
+    fixed: Immich (camellia) has a good backup again
+    icon: immich
+  offsite-backup:
+    cis: ["11.4"]
+    what: the backup outside your home
+    title: No fresh backup outside your home
+    text: "It's been more than 2 days. [How to fix it]({{ repo_docs }}/runbooks/alert-help.md#no-fresh-backup-outside-your-home)"
+    fixed: The backup outside your home works again
+    icon: backblaze
+  monitoring-running:
+    cis: []
+    what: the monitoring
+    title: Monitoring is down
+    text: "Almost no alerts come until it's back. [Restart it in Proxmox](https://pve.tail35e118.ts.net)"
+    fixed: Monitoring is back
+    icon: prometheus
+  security-updates-timer:
+    cis: ["7.3"]
+    later: true
+    what: the security updates
+    title: Proxmox gets no security updates
+    text: "The daily update is switched off. [How to turn it on]({{ repo_docs }}/runbooks/alert-help.md#proxmox-gets-no-security-updates)"
+    fixed: Proxmox gets security updates again
+    icon: debian-linux
+  disk-health-watch:
+    cis: ["11.2"]
+    what: the disk watch
+    title: Nobody is watching your disks
+    text: "A dying disk would go unseen. [How to fix it]({{ repo_docs }}/runbooks/disk-alert.md)"
+    fixed: Your disks are watched again
+    icon: proxmox
+  expiring-keys:
+    cis: ["5.4"]
+    later: true
+    what: the Grafana keys
+    title: A Grafana key must be renewed
+    text: "It runs out within 30 days, or already has. [How to do it]({{ repo_docs }}/runbooks/alert-help.md#a-grafana-key-runs-out)"
+    fixed: The Grafana keys are renewed
+    icon: grafana
+  internal-certificates:
+    cis: ["3.10"]
+    later: true
+    what: the internal certificates
+    title: An internal certificate runs out soon
+    text: "[See which one](logs), then [renew it]({{ repo_docs }}/runbooks/self-signed-certs.md)."
+    fixed: The internal certificates are fine again
+    icon: lets-encrypt
+  log-reader-rights:
+    cis: []
+    later: true
+    what: the rights of the log reader
+    title: The log reader can see too much on <where>
+    text: "It has extra rights, often after an update. [How to fix it]({{ repo_docs }}/runbooks/alert-help.md#the-log-reader-can-see-too-much)"
+    fixed: The log reader has normal rights again
+    icon: loki
+  firewall-takeover:
+    cis: [] # B-43: does not prove that pve's firewall is on, so no 4.4
+    what: the firewall of Proxmox
+    title: Another firewall may replace yours
+    text: "Your rules on Proxmox may stop working. [How to fix it]({{ repo_docs }}/runbooks/alert-help.md#another-firewall-may-replace-yours)"
+    fixed: Your own firewall is in charge again
+    icon: proxmox
+  tailscale-policy:
+    cis: ["4.1", "4.4"]
+    what: the Tailscale rules
+    title: Your Tailscale rules don't match your code
+    text: "Did you change them? If not, [compare them now]({{ repo_docs }}/runbooks/alert-help.md#the-tailscale-rules-do-not-match)."
+    fixed: Your Tailscale rules are right again
+    icon: tailscale
+  software-drift:
+    cis: ["2.1", "2.3"]
+    hours: 170 # B-98: Mondays only
+    later: true
+    what: the installed software
+    title: Software on <where> doesn't match your list
+    text: "[See the difference](logs). If that was you, [approve it]({{ repo_docs }}/runbooks/alert-help.md#software-changed)."
+    fixed: The software list is right again
+    icon: debian-linux
+repo_docs: https://github.com/ixphat/homelab-iac/blob/main/docs
+
+# B-134: until vault.yml has the second webhook, Read later goes to Urgent
+discord_webhook_url_later: "{{ vault_discord_webhook_url_later | default(vault_discord_webhook_url, true) }}"
 
 # ADR-026: CT 121 holds a claude.ai login token and nothing that is not rebuilt from code
 backup_exclude: [121]

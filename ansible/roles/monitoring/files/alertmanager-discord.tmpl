@@ -1,13 +1,35 @@
-{{/* Managed by Ansible (roles/monitoring). Discord look shared by all four senders (docs/incident-response.md#alert-format).
-     Alertmanager's Discord integration has only title, message and its own colour: no author, button or timestamp */}}
-{{ define "homelab.title" }}{{ if eq .Status "resolved" }}✅ Back to normal: {{ else if eq .CommonLabels.severity "warning" }}🟡 {{ else if eq .CommonLabels.severity "info" }}🔵 {{ else }}🔴 {{ end }}{{ or .CommonAnnotations.title .CommonLabels.alertname }}{{ end }}
+{{/* Managed by Ansible (roles/monitoring). B-134: the look of every Discord sender, docs/incident-response.md#alert-format */}}
 
-{{/* host label, else guest id, else instance without scheme/port/path */}}
-{{ define "homelab.host" }}{{ with .Labels.host }}{{ . }}{{ else }}{{ with .Labels.id }}{{ . }}{{ else }}{{ with .Labels.instance }}{{ reReplaceAll "^(?:https?://)?([^/:]+).*$" "$1" . }}{{ else }}homelab{{ end }}{{ end }}{{ end }}{{ end }}
+{{/* B-134: "Site ..." and "Guest ..." get the real name from the labels Prometheus adds before sending (prometheus.yml); a guest outside the inventory has pve as host */}}
+{{ define "homelab.name" }}{{ $t := or .Annotations.title .Labels.alertname }}{{ if eq .Status "resolved" }}{{ $t = or .Annotations.fixed (printf "%s is over" .Labels.alertname) }}{{ end }}
+{{- if match "^Site" $t }}{{ or .Labels.site "A site" }}{{ reReplaceAll "^Site" "" $t }}
+{{- else if match "^Guest" $t }}{{ if or (not .Labels.host) (and .Labels.id (eq .Labels.host "pve")) }}A machine{{ else }}{{ template "homelab.host.name" .Labels.host }}{{ end }}{{ reReplaceAll "^Guest" "" $t }}
+{{- else }}{{ $t }}{{ end }}{{ end }}
 
-{{ define "homelab.message" }}__**Details**__
-{{ range (or .Alerts.Firing .Alerts) }}> **🖥️ Host:** ` {{ template "homelab.host" . }} `
-> **📋 {{ if eq $.Status "resolved" }}Was{{ else }}Problem{{ end }}:** ` {{ .Annotations.summary }} `
-{{ end }}__**What to do**__
-> **👉 Next:** ` {{ if eq .Status "resolved" }}nothing, it recovered{{ else }}{{ or .CommonAnnotations.action "look in Grafana" }}{{ end }} `
-> **🔗 Open:** {{ or .CommonAnnotations.link "https://grafana.ixphat.xyz" }}{{ end }}
+{{ define "homelab.title" }}{{ $all := .Alerts.Firing }}{{ if eq .Status "resolved" }}{{ $all = .Alerts.Resolved }}✅ {{ else if match "^test" .CommonLabels.severity }}🧪 {{ else if eq .CommonLabels.severity "warning" }}🟡 {{ else if eq .CommonLabels.severity "info" }}🔵 {{ else }}🔴 {{ end }}
+{{- $first := index $all 0 }}{{ template "homelab.name" $first }}{{ $more := "" }}{{ range $all }}{{ if or (ne .Annotations.title $first.Annotations.title) (and (ne .Labels.host $first.Labels.host) (or .Labels.name (match "^Guest" (or .Annotations.title "")))) }}{{ $more = printf "%s1" $more }}{{ end }}{{ end }}{{ if $more }} and {{ len $more }} more{{ end }}{{ end }}
+
+{{ define "homelab.color" }}{{ if eq .Status "resolved" }}#2ECC71{{ else if match "^test" .CommonLabels.severity }}#95A5A6{{ else if eq .CommonLabels.severity "warning" }}#F1C40F{{ else if eq .CommonLabels.severity "info" }}#3498DB{{ else }}#E74C3C{{ end }}{{ end }}
+
+{{ define "homelab.icon" }}{{ $a := index .Alerts 0 }}{{ $t := or $a.Annotations.title "" }}https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/
+{{- if and $a.Labels.site (match "^Site" $t) }}{{ template "homelab.site.icon" $a.Labels.site }}
+{{- else if and $a.Labels.host (match "^Guest" $t) }}{{ template "homelab.host.icon" $a.Labels.host }}
+{{- else }}{{ or $a.Annotations.icon "proxmox" }}{{ end }}.png{{ end }}
+
+{{/* B-134: one line, and no Markdown or link from a value, such as a login name */}}
+{{ define "homelab.safe" }}{{ reReplaceAll "://" ":\\/\\/" (reReplaceAll "([\\\\*_~|<>\\[\\]`])" "\\$1" (reReplaceAll "^(.{200}).+" "$1..." (reReplaceAll "\\s+" " " .))) }}{{ end }}
+
+{{/* B-134: "about", because these rules wait 3 to 5 minutes before they fire; 5 are added back. Other rules wait longer, so no time there */}}
+{{ define "homelab.lasted" }}{{ $a := index .Alerts 0 }}{{ $d := $a.EndsAt.Sub ($a.StartsAt.Add -300000000000) }}
+{{- if not (match "^(Site|Guest) is down" (or $a.Annotations.title "")) }}Nothing left to do.
+{{- else if lt $d.Minutes 100.0 }}It was gone for about {{ printf "%.0f" $d.Minutes }} minutes.
+{{- else }}It was gone for about {{ printf "%.0f" $d.Hours }} hours.{{ end }}{{ end }}
+
+{{/* B-134: (logs) in an action becomes a Grafana link to the lines of the annotation logs */}}
+{{ define "homelab.text" }}> {{ if eq .Status "resolved" }}{{ template "homelab.lasted" . }}{{ else }}{{ $a := index .Alerts.Firing 0 }}{{ $t := or $a.Annotations.title "" }}
+{{- if and $a.Labels.site (match "^Site is" $t) }}{{ template "homelab.site.text" $a.Labels.site }}
+{{- else if and $a.Labels.host (match "^Guest is down" $t) (ne $a.Labels.host "pve") }}{{ template "homelab.host.text" $a.Labels.host }}
+{{- else if and $a.Labels.src $a.Labels.port (gt (len .Alerts.Firing) 1) }}{{ reReplaceAll "tried [^.]*[.]" "tried several things." $a.Annotations.summary }}
+{{- else }}{{ template "homelab.safe" (or $a.Annotations.summary "This alert has no text yet.") }}{{ end }}
+{{- if not (match "^test" .CommonLabels.severity) }}{{ $panes := printf "{\"a\":{\"datasource\":\"loki\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"loki\",\"uid\":\"loki\"},\"expr\":%q}],\"range\":{\"from\":\"now-24h\",\"to\":\"now\"}}}" (or $a.Annotations.logs "") }}
+{{- printf " %s" (reReplaceAll "\\(logs\\)" (printf "(https://grafana.ixphat.xyz/explore?schemaVersion=1&orgId=1&panes=%s)" (urlquery $panes)) (or $a.Annotations.action "[Look in Grafana](https://grafana.ixphat.xyz)")) }}{{ end }}{{ end }}{{ end }}

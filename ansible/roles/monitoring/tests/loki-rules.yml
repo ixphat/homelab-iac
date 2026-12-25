@@ -49,16 +49,19 @@
       - ["Accepted publickey for phat from 100.101.12.34 port 40000 ssh2", false]
       - ["Accepted publickey for phat from 100.127.255.254 port 40000 ssh2", false]
       - ["Accepted publickey for phat from fd7a:115c:a1e0::1234 port 40000 ssh2", false]
-    sudo: # host, line, fires
-      - [gatus, "alerttest : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/true", true] # ADR-004 safe trigger
-      - [gatus, "phat : PWD=/home/phat ; USER=root ; COMMAND=/bin/true", false] # B-28 1a (ADR-007)
-      - [pve, "    phat : TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/sh -c echo BECOME-SUCCESS-x", false]
-      - [docker, "phat : PWD=/home/phat ; USER=root ; COMMAND=/usr/bin/docker ps", false]
-      - [pve, "alerttest : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", true]
-      - [docker, "root : PWD=/root ; USER=phat ; COMMAND=/bin/true", true]
-      - [pve, "phat : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/true", true]
-      - [docker, "pam_unix(sudo:auth): authentication failure; logname=phat uid=1000 euid=0 tty=/dev/pts/0 ruser=phat rhost=  user=phat", true]
-      - [pve, "pam_unix(sudo:session): session opened for user root(uid=0) by phat(uid=1000)", false]
+    sudo: # B-134: host, line, message (used, refused or '' = none)
+      - [gatus, "alerttest : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/true", used] # ADR-004 safe trigger
+      - [gatus, "phat : PWD=/home/phat ; USER=root ; COMMAND=/bin/true", ''] # B-28 1a (ADR-007)
+      - [pve, "    phat : TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/sh -c echo BECOME-SUCCESS-x", '']
+      - [docker, "phat : PWD=/home/phat ; USER=root ; COMMAND=/usr/bin/docker ps", '']
+      - [pve, "alerttest : TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", used]
+      - [docker, "root : PWD=/root ; USER=phat ; COMMAND=/bin/true", used]
+      - [pve, "phat : 3 incorrect password attempts ; TTY=pts/0 ; PWD=/home/phat ; USER=root ; COMMAND=/bin/true", refused]
+      - [gatus, "alerttest : user NOT in sudoers ; TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", refused] # B-134: refused, so nobody is inside
+      - [gatus, "alerttest : command not allowed ; TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", refused]
+      - [gatus, "alerttest : a password is required ; TTY=pts/0 ; PWD=/tmp ; USER=root ; COMMAND=/bin/true", refused]
+      - [docker, "pam_unix(sudo:auth): authentication failure; logname=phat uid=1000 euid=0 tty=/dev/pts/0 ruser=phat rhost=  user=phat", refused]
+      - [pve, "pam_unix(sudo:session): session opened for user root(uid=0) by phat(uid=1000)", '']
     hermes_unauth: # B-114: the v1.0.7 line (adapter.py _reject_slash, seen in E-212) with made-up IDs, Discord user ID or '' = no count
       - - >-
           2026-12-21 10:00:00,123 WARNING plugins.platforms.discord.adapter: [Discord] Unauthorized slash attempt:
@@ -110,7 +113,10 @@
     - name: Render
       ansible.builtin.set_fact:
         monitoring_test_rules: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/loki-rules.yml.j2',
-          template_vars={'groups': {'alloy': alloy}}) }}"
+          template_vars={'groups': {'alloy': alloy, 'containers': lab.containers.hosts, 'vms': lab.vms.hosts},
+                         'hostvars': lab.containers.hosts | combine(lab.vms.hosts)}) }}"
+      vars:
+        lab: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
 
     - name: Write the rendered file for lokitool (CI lints its LogQL)
       ansible.builtin.copy:
@@ -256,12 +262,15 @@
         src: "{{ item[0] | regex_search(re.ssh_src, '\\g<src>') | first }}"
       loop: "{{ ssh }}"
 
-    # Same logic as the rule: a COMMAND= line by a pair outside the allow-list, or a failure line
-    - name: Sudo outside the allow-list or failed fires
+    # B-134: same logic as the rule: a COMMAND= line by a pair outside the allow-list = used, a failure line = refused
+    - name: Sudo outside the allow-list or refused gives the right one of the two messages
       ansible.builtin.assert:
-        that: (unexpected or item[1] is search(re.sudo_fail)) == item[2]
+        that:
+          - ('refused' if refused else 'used' if unexpected else '') == item[2]
+          - "'|= \"COMMAND=\" !~ `' ~ re.sudo_fail ~ '`' in monitoring_test_rules"
       vars:
         user: "{{ item[1] | regex_search(re.sudo_user, '\\g<sudo_user>') | default([''], true) | first }}"
+        refused: "{{ item[1] is search(re.sudo_fail) }}"
         unexpected: "{{ 'COMMAND=' in item[1] and user not in monitoring_loki_sudo_allowed.get(item[0], []) }}"
       loop: "{{ sudo }}"
 

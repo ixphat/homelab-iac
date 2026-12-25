@@ -271,6 +271,26 @@
         mode: "0600"
       no_log: true
 
+    - name: Read later webhook URL looks right (B-134)
+      ansible.builtin.assert:
+        that: discord_webhook_url_later is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
+        quiet: true
+      no_log: true
+
+    - name: Read later webhook URL for homelab-check (root only, B-134)
+      ansible.builtin.copy:
+        dest: /etc/homelab-discord-webhook-later
+        content: "{{ discord_webhook_url_later }}\n"
+        mode: "0600"
+      no_log: true
+
+    - name: Discord sender for homelab-check (B-134)
+      ansible.builtin.copy:
+        src: homelab_discord.py
+        dest: /usr/local/lib/homelab_discord.py
+        mode: "0644"
+        validate: /usr/bin/python3 -m py_compile %s
+
     # Ping base URL (root only: anyone with it could fake a ping)
     - name: Healthchecks.io ping URL
       ansible.builtin.copy:
@@ -350,15 +370,16 @@
           # VM 120 has no successful off-site backup in 48 h (ADR-012), smartd is not running (B-128),
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
           # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
-          # --test sends one message regardless. Silent when all is fine.
+          # --test only sends one test message to each channel, no checks (B-134). Silent when all is fine.
           # B-76: every run writes one result per homelab_checks row for Prometheus: 1 passed, 0 failed, -1 could not run, 3 off on purpose.
           # A row starts as "could not run"; only `passed <check>` at its end makes it a 1 (B-76)
           set -euo pipefail
+          [[ ${1:-} == --test ]] && exec python3 /usr/local/lib/homelab_discord.py --test {{ inventory_hostname }}
           results=/var/lib/prometheus/node-exporter/homelab-check.prom # B-76: the folder Debian's node_exporter reads
           declare -A max_hours=({% for name, c in homelab_checks.items() %}[{{ name }}]={{ c.hours | default(26) }} {% endfor %}) result=()
-          # B-76: failed/unsure <check> <Discord text>; the first finding stays, so a later "unsure" or "passed" cannot hide it
-          failed() { msgs+=("$2"); result[$1]=0; }
-          unsure() { msgs+=("$2"); result[$1]=${result[$1]:--1}; }
+          # B-76, B-134: failed/unsure <check> <where> <problem>; the first finding stays, so a later "unsure" or "passed" cannot hide it
+          failed() { findings+=("$1" failed "$2" "$3"); result[$1]=0; }
+          unsure() { findings+=("$1" unsure "$2" "$3"); result[$1]=${result[$1]:--1}; }
           passed() { result[$1]=${result[$1]:-1}; }
           off_on_purpose() { result[$1]=${result[$1]:-3}; } # B-132: 2 is the dashboard's "too old"
           not_due() { result[$1]=keep; }
@@ -390,41 +411,48 @@
             exit "$rc"
           }
           trap finish EXIT
-          msgs=()
+          findings=()
+          declare -A guest_names=(
+          {% for h in groups['containers'] + groups['vms'] %}
+          {% set vmid = 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
+            [{{ vmid }}]="{{ h }}"
+          {% endfor %}
+          )
+          guest() { echo "${guest_names[$1]:-guest $1}"; }
+          docker_vm={{ 100 + (hostvars['docker']['ansible_host'].split('.')[-1] | int) }}
           # B-76: decided first, so a crash on another day keeps Monday's drift result
           drift_due=yes
           [[ $(date +%u) == 1 || ${1:-} == --drift ]] || { drift_due=no; not_due software-drift; }
-          [[ ${1:-} == --test ]] && msgs+=("Test message: if you can read this, alerts work")
           use=$(df --output=pcent {{ data_disk_path }} | tail -1 | tr -dc 0-9)
-          (( use > 85 )) && failed data-disk-space "{{ data_disk_path }} is ${use}% full"
+          (( use > 85 )) && failed data-disk-space pve "{{ data_disk_path }} is ${use}% full"
           mountpoint -q {{ data_disk_path }} && [[ -n $use ]] && passed data-disk-space # B-76: unmounted, df shows pve's root disk
           # local-lvm thin pool: full data or metadata = I/O errors in every guest
           if pool=$(lvs --noheadings -o data_percent,metadata_percent pve/data); then
-            pool_msg=$(awk '$1 > 85 || $2 > 85 {print "local-lvm thin pool (pve/data): data " $1 "%, metadata " $2 "%"}' <<<"$pool")
-            [[ -n $pool_msg ]] && failed guest-disk-pool "$pool_msg"
+            pool_msg=$(awk '$1 > 85 || $2 > 85 {print "the storage local-lvm is " $1 "% full, its metadata " $2 "%"}' <<<"$pool")
+            [[ -n $pool_msg ]] && failed guest-disk-pool pve "$pool_msg"
             [[ $pool == *[0-9]* ]] && passed guest-disk-pool
           else
-            unsure guest-disk-pool "homelab-check could not read the thin pool pve/data"
+            unsure guest-disk-pool pve "could not read the storage local-lvm"
           fi
           # A failed list would skip those guests silently, so it alerts instead
-          guests=$(pct list) && guests+=$'\n'$(qm list) || unsure guest-backups "homelab-check could not list guests (pct list / qm list failed)"
+          guests=$(pct list) && guests+=$'\n'$(qm list) || unsure guest-backups pve "could not list the guests"
           guests_seen=0
           for id in $(awk '$1 ~ /^[0-9]+$/ && $1 !~ /^({{ backup_exclude | join('|') }})$/ {print $1}' <<<"${guests:-}"); do
             guests_seen=$((guests_seen + 1))
             # missing folder (disk unmounted) = alert, not silent exit
             recent=$(find {{ backup_path }}/dump -name "vzdump-*-${id}-*.zst" -mtime -2 2>/dev/null | head -1 || true)
-            [[ -z $recent ]] && failed guest-backups "Guest ${id}: no backup newer than 2 days"
+            [[ -z $recent ]] && failed guest-backups "$(guest "$id")" "no backup newer than 2 days"
           done
           (( guests_seen > 0 )) && passed guest-backups
           # Immich DB dumps (Immich's own job, 02:00) land on the data disk, visible here
           {% for id, path in pve_dir_mappings.items() if id.startswith('immich-') %}
           {% if immich_on[id | regex_replace('^immich-', '')] %}
           [[ -n $(find {{ path }}/backups -name 'immich-db-backup-*.sql.gz' -mtime -2 2>/dev/null | head -1 || true) ]] \
-            || failed {{ id }}-dumps "{{ id }}: no DB dump newer than 2 days in {{ path }}/backups"
+            || failed {{ id }}-dumps "$(guest "$docker_vm")" "{{ id }} has no database backup newer than 2 days in {{ path }}/backups"
           passed {{ id }}-dumps
           {% else %}
           [[ -n $(find {{ path }}/backups -name 'immich-db-backup-*.sql.gz' -size +0 2>/dev/null | head -1 || true) ]] \
-            || failed {{ id }}-dumps "{{ id }}: off on purpose, but no DB dump left in {{ path }}/backups (B-132)"
+            || failed {{ id }}-dumps "$(guest "$docker_vm")" "{{ id }} is off on purpose, but no database backup is left in {{ path }}/backups"
           off_on_purpose {{ id }}-dumps
           {% endif %}
           {% endfor %}
@@ -432,33 +460,33 @@
           mon={{ 100 + (hostvars['monitoring']['ansible_host'].split('.')[-1] | int) }}
           for port in 9090 9093; do
             pct exec $mon -- curl -sf -m 10 http://127.0.0.1:$port/-/healthy >/dev/null 2>&1 \
-              || failed monitoring-running "Monitoring CT ${mon}: nothing healthy on 127.0.0.1:${port} (9090 Prometheus, 9093 Alertmanager)"
+              || failed monitoring-running "$(guest "$mon")" "$([[ $port == 9090 ]] && echo Prometheus || echo Alertmanager) does not answer"
           done
           passed monitoring-running
-          systemctl is-active --quiet apt-daily-upgrade.timer || failed security-updates-timer "apt-daily-upgrade.timer is not active (no security updates)"
+          systemctl is-active --quiet apt-daily-upgrade.timer || failed security-updates-timer pve "the timer apt-daily-upgrade is not active"
           passed security-updates-timer
           systemctl is-active --quiet smartmontools.service \
-            || failed disk-health-watch "smartd is not running: no disk is checked (docs/runbooks/disk-alert.md, B-128)"
+            || failed disk-health-watch pve "smartd is not running, so no disk is checked"
           passed disk-health-watch
           # B-13: Grafana's homepage token expires 2027-11-16; after renewing it, put the new date here
           token_warn=$(date -d '2027-11-16 -30 days' +%s) || true
-          [[ -n $token_warn ]] && (( $(date +%s) >= token_warn )) && failed expiring-keys "Grafana homepage token expires 2027-11-16: renew it (B-13)"
+          [[ -n $token_warn ]] && (( $(date +%s) >= token_warn )) \
+            && failed expiring-keys "$(guest "$mon")" "the Grafana token of the home page expires on 2027-11-16 (B-13)"
           # Grafana apt key (pinned in roles/monitoring + roles/alloy) expires 2027-08-22; after refreshing both pins, put the new date here
           key_warn=$(date -d '2027-08-22 -30 days' +%s) || true
-          [[ -n $key_warn ]] && (( $(date +%s) >= key_warn )) && failed expiring-keys "Grafana apt key expires 2027-08-22: refresh both pins (B-36)"
+          [[ -n $key_warn ]] && (( $(date +%s) >= key_warn )) && failed expiring-keys "$(guest "$mon")" "the Grafana apt key expires on 2027-08-22 (B-36)"
           [[ -n $token_warn && -n $key_warn ]] && passed expiring-keys # B-76: a mistyped date must not read as passed
           # B-79: the 10-year self-signed certs, read from their CTs (9091 accepts only Caddy); rotation in docs/runbooks/self-signed-certs.md
           for c in "$mon:/etc/loki/tls.crt" "{{ 100 + (hostvars['authelia']['ansible_host'].split('.')[-1] | int) }}:/etc/authelia/tls.crt"; do
             pct exec "${c%%:*}" -- openssl x509 -checkend $((90 * 86400)) -noout -in "${c#*:}" >/dev/null 2>&1 && continue
             pct exec "${c%%:*}" -- openssl x509 -noout -in "${c#*:}" >/dev/null 2>&1 && verdict=failed || verdict=unsure
-            "$verdict" internal-certificates \
-              "CT ${c%%:*}: ${c#*:} expires within 90 days or cannot be read: rotate it (docs/runbooks/self-signed-certs.md, B-79)"
+            "$verdict" internal-certificates "$(guest "${c%%:*}")" "${c#*:} expires within 90 days or cannot be read"
           done
           # B-79: tailscale serve renews this cert itself, so 14 days left means renewal is broken; it listens only on the tailnet IP
           ts_cert=$(openssl s_client -connect "$(tailscale ip -4):443" -servername {{ ansible_host }} </dev/null 2>/dev/null || true)
           if ! openssl x509 -checkend $((14 * 86400)) -noout <<<"$ts_cert" >/dev/null 2>&1; then
             openssl x509 -noout <<<"$ts_cert" >/dev/null 2>&1 && verdict=failed || verdict=unsure
-            "$verdict" internal-certificates "{{ ansible_host }}: tailnet certificate expires within 14 days or cannot be read: check tailscale serve (B-79)"
+            "$verdict" internal-certificates pve "the tailnet certificate expires within 14 days or cannot be read, check tailscale serve"
           fi
           passed internal-certificates
           # Log shippers: user alloy may read only the journal (its package re-adds adm on upgrade, roles/alloy removes it)
@@ -469,9 +497,9 @@
           {% set vmid = '' if h == 'pve' else 100 + (hostvars[h]['ansible_host'].split('.')[-1] | int) %}
           if g=$({{ '' if h == 'pve' else ('pct exec ' ~ vmid ~ ' -- ') if h in groups['containers'] else ('vm_exec ' ~ vmid ~ ' ') }}id -nG alloy); then
             extra=$(tr ' ' '\n' <<<"$g" | grep -vxE 'alloy|systemd-journal' | xargs || true)
-            [[ -n $extra ]] && failed log-reader-rights "{{ h }}: user alloy is also in: ${extra} (expected only systemd-journal; rerun roles/alloy)"
+            [[ -n $extra ]] && failed log-reader-rights "{{ h if h == 'pve' else '$(guest ' ~ vmid ~ ')' }}" "user alloy is also in: ${extra}"
           else
-            unsure log-reader-rights "{{ h }}: could not read user alloy's groups (Alloy not installed?)"
+            unsure log-reader-rights "{{ h if h == 'pve' else '$(guest ' ~ vmid ~ ')' }}" "could not read the groups of user alloy"
           fi
           {% if loop.last %}
           passed log-reader-rights
@@ -481,19 +509,19 @@
           offsite_vm={{ 100 + (hostvars['docker']['ansible_host'].split('.')[-1] | int) }}
           if [[ -z $(vm_exec "$offsite_vm" find /var/lib/offsite-backup/last-ok -mmin -2880 2>/dev/null || true) ]]; then
             vm_exec "$offsite_vm" true >/dev/null 2>&1 && verdict=failed || verdict=unsure
-            "$verdict" offsite-backup "docker: no successful off-site backup in the last 48 h (offsite-backup.service, ADR-012)"
+            "$verdict" offsite-backup "$(guest "$offsite_vm")" "no good off-site backup seen in the last 48 hours"
           fi
           passed offsite-backup
           # B-43: proxmox-firewall is active but idle; it applies rules only with "nftables: 1" in host.fw, and the B-10 rules are pve-firewall's (iptables)
           if ! fw=$(cat /etc/pve/nodes/pve/host.fw); then
-            unsure firewall-takeover "homelab-check could not read /etc/pve/nodes/pve/host.fw (B-10 firewall rules)"
+            unsure firewall-takeover pve "could not read the firewall rules in host.fw"
           elif grep -qE '^[[:space:]]*nftables[[:space:]]*:' <<<"$fw"; then
-            failed firewall-takeover "host.fw has an nftables line: proxmox-firewall replaces the B-10 rules (B-43)"
+            failed firewall-takeover pve "host.fw has an nftables line, so another firewall replaces our rules"
           fi
           if tables=$(nft list tables); then
-            [[ -n $tables ]] && failed firewall-takeover "nft tables on pve, expected none: $(xargs <<<"$tables") (B-43)"
+            [[ -n $tables ]] && failed firewall-takeover pve "nft tables on pve, expected none: $(xargs <<<"$tables")"
           else
-            unsure firewall-takeover "homelab-check could not run nft list tables"
+            unsure firewall-takeover pve "could not list the nft tables"
           fi
           passed firewall-takeover
           # B-98: software-drift.yml's list as service_facts builds it (systemd SUB running, sysv "[ + ]"); pve as its ansible_user
@@ -511,15 +539,15 @@
             # B-132: an Immich instance that is off may run for an evening, so its containers never count
             sessionless() { { grep -vxE 'service user@[0-9]+\.service' || true; } | { grep -vxE '{{ immich_off_containers }}' || true; } | sort -u; }
             if ! now=$("${@:3}" bash -c "set -euo pipefail; $(declare -f drift_list); drift_list $2" | sessionless) || [[ -z $now ]]; then
-              unsure software-drift "$1: software drift check could not read the host (B-98)"
+              unsure software-drift "$1" "could not read the software list"
               return
             fi
-            [[ -r $base ]] || { unsure software-drift "$1: no software baseline at $base on pve: rerun host.yml (B-98)"; return; }
+            [[ -r $base ]] || { unsure software-drift "$1" "pve has no software baseline for it, rerun host.yml"; return; }
             new=$(comm -13 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
             gone=$(comm -23 <(sessionless <"$base") <(printf '%s\n' "$now") | paste -sd ' ')
             [[ -z $new$gone ]] && return
             drift_bad=$((drift_bad + 1))
-            failed software-drift "$1: software differs from ansible/software-baseline/$1.txt: new: ${new:-none}; missing: ${gone:-none} (B-98)"
+            failed software-drift "$1" "$1: new: ${new:-none}, missing: ${gone:-none}"
           }
           if [[ $drift_due == yes ]]; then
             drift_hosts=0 drift_bad=0
@@ -544,49 +572,52 @@
               req = urllib.request.Request(api + "/tailnet/-/acl", headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
               live = json.load(urllib.request.urlopen(req, timeout=30))
           except Exception as e:  # type and HTTP code only: never print the secret or token
-              print(f"Tailscale policy (C1): could not read the live policy: {type(e).__name__} {getattr(e, 'code', '')}")
+              print(f"could not read the live Tailscale policy: {type(e).__name__} {getattr(e, 'code', '')}")
               raise SystemExit
           repo = json.load(open("/etc/homelab-tailscale-policy.json"))
           diff = sorted(k for k in live.keys() | repo.keys() if live.get(k) != repo.get(k))
           if diff:
-              print("Tailscale live policy differs from docs/tailscale-policy.hujson in: " + ", ".join(diff) + " (C1)")
+              print("the live policy differs from the repo file in: " + ", ".join(diff))
           PY
-          ) || ts_msg="Tailscale policy (C1): the check itself failed"
+          ) || ts_msg="the check of the Tailscale policy itself failed"
           case $ts_msg in
             "") passed tailscale-policy ;;
-            "Tailscale live policy differs"*) failed tailscale-policy "$ts_msg" ;;
-            *) unsure tailscale-policy "$ts_msg" ;;
+            "the live policy differs"*) failed tailscale-policy Tailscale "$ts_msg" ;;
+            *) unsure tailscale-policy Tailscale "$ts_msg" ;;
           esac
           {% endif %}
-          [[ -z ${msgs[*]:-} ]] && exit 0
-          # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
-          kind="check"
-          [[ ${1:-} == --test && -z ${msgs[1]:-} ]] && kind="test" # test line only
-          python3 - "$kind" "${msgs[@]}" <<'PY'
-          import json, sys, urllib.error, urllib.request
-          from datetime import datetime, timezone
-          kind, *msgs = sys.argv[1:]
-          one = len(msgs) == 1
-          title = "🧪 Test message" if kind == "test" else "🟡 " + (msgs[0] if one else f"{len(msgs)} things need a look")
-          rows = [("📋 Message" if kind == "test" else "📋 Problem", m) for m in msgs] + [("🔎 Found by", "homelab-check, daily 08:00")]
-          todo = [("👉 Next", "nothing, alerts work" if kind == "test" else "fix each problem above"),
-                  ("🔁 Recheck", "sudo homelab-check on {{ inventory_hostname }}")]
-          sec = lambda h, r: f"__**{h}**__\n" + "".join(f"> **{k}:** ` {str(v).replace('`', chr(39))} `\n" for k, v in r)
-          embed = {"author": {"name": "Homelab Alerts - {{ inventory_hostname }}"}, "title": title[:256],
-                   "color": 0x95A5A6 if kind == "test" else 0xF1C40F,
-                   "description": (sec("Details", rows) + sec("What to do", todo))[:4000],
-                   "timestamp": datetime.now(timezone.utc).isoformat()}
-          button = {"type": 1, "components": [{"type": 2, "style": 5, "label": "Open Proxmox", "url": "https://{{ ansible_host }}"}]}
-          url = open("/etc/homelab-discord-webhook").read().strip()
-          # Link button needs with_components; if Discord refuses it, send without, never lose the alert
-          for u, body in ((url + "?with_components=true", {"embeds": [embed], "components": [button]}), (url, {"embeds": [embed]})):
-              req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "homelab-check"})
-              try:
-                  urllib.request.urlopen(req, timeout=30)
-                  break
-              except urllib.error.HTTPError as e:
-                  if e.code != 400 or "with_components" not in u:
-                      raise
+          # B-134: one message per check, "is back" when a reported check passes again
+          results_now=()
+          for c in "${!max_hours[@]}"; do results_now+=("$c" "${result[$c]:--1}"); done
+          python3 - "${findings[@]}" -- "${results_now[@]}" <<'PY'
+          import json, sys
+          sys.path.insert(0, "/usr/local/lib")
+          from homelab_discord import logs, send
+          checks = json.loads(r'''{{ homelab_checks | to_json }}''')
+          split = sys.argv.index("--")
+          findings, results = sys.argv[1:split], sys.argv[split + 1:]
+          result = dict(zip(results[::2], results[1::2]))
+          found = {}
+          for check, kind, where, text in zip(*[iter(findings)] * 4):
+              print(f"{check} {kind}: {where}: {text}")  # B-134: every detail, for the Grafana link in the message
+              key = check if kind == "failed" else check + "?"
+              wheres = found.setdefault(key, [])
+              wheres += [where] if where not in wheres else []
+          problems = {}
+          for key, wheres in found.items():
+              name = key.rstrip("?")
+              c = checks[name]
+              lines = logs('{host="pve", unit="homelab-check.service"} |= "' + name + ' "')
+              if key.endswith("?"):
+                  c = {**c, "title": f"Couldn't check {c['what']}", "fixed": f"The check of {c['what']} works again",
+                       "text": "It tries again by itself. [See why](logs)"}
+              where = " and ".join(wheres) if len(wheres) < 3 else f"{len(wheres)} machines"
+              problems[key] = {"urgent": not c.get("later", False), "icon": c["icon"], "text": c["text"].replace("(logs)", f"({lines})"),
+                               **{k: c[k].replace("<where>", where) for k in ("title", "fixed")}}
+          def is_fixed(key):
+              now = result.get(key.rstrip("?"), "-1")
+              return now in ("0", "1", "3") if key.endswith("?") else now in ("1", "3")
+          send("homelab-check", problems, is_fixed)
           PY
 
     - name: Homelab-check service and daily timer
@@ -725,18 +756,15 @@
     # lint: !unsafe vars hold Proxmox Handlebars, never rendered as Jinja
     - name: PVE webhook target "discord"
       vars:
-        # Proxmox Handlebars, not Jinja; with_components lets a plain webhook send the link button (preview v3, 2026-11-23)
-        pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}?with_components=true"
-        # v3 look (docs/incident-response.md#alert-format)
+        pve_discord_url: !unsafe "https://discord.com/api/webhooks/{{ secrets.token }}"
+        # B-134: same look as the other senders; info reaches this target only from Proxmox's own Test button
         pve_discord_body: !unsafe >-
-          {"embeds": [{"author": {"name": "Homelab Alerts - pve"},
-          "title": "{{#if (eq severity "error")}}🔴{{else}}🟡{{/if}} {{ escape title }}",
-          "description": "__**Details**__\n> **📋 Problem:** ` {{ escape title }} `\n> **⚠️ Severity:** ` {{ severity }} `\n> **🔎 Found by:**
-          ` Proxmox notification `\n__**What to do**__\n> **👉 Next:**
-          ` read the task log in pve → Tasks `\n> **🔗 Open:**
-          https://pve.tail35e118.ts.net",
-          "color": {{#if (eq severity "error")}}10038562{{else}}15844367{{/if}}}],
-          "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Open Proxmox", "url": "https://pve.tail35e118.ts.net"}]}]}
+          {"embeds": [{"title": "{{#if (eq severity "info")}}🧪{{else}}🔴{{/if}}
+          {{#if (eq fields.type "vzdump")}}A backup failed{{else}}{{ escape title }}{{/if}}",
+          "description": "> {{#if (eq fields.type "vzdump")}}Don't count on a new copy of every machine. {{/if}}{{#if
+          (eq severity "info")}}Alerts from Proxmox arrive here.{{else}}[See why](https://pve.tail35e118.ts.net){{/if}}",
+          "color": {{#if (eq severity "info")}}9807270{{else}}15158332{{/if}},
+          "thumbnail": {"url": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/proxmox.png"}}]}
         pve_endpoints: "{{ pve_notif.results[0].stdout | from_json }}"
       block:
         # B-78: secret is create-only; to change it, delete the endpoint in the GUI and rerun
@@ -777,8 +805,16 @@
     - name: PVE matcher "discord-alerts" (warnings and errors)
       ansible.builtin.command: >
         pvesh create /cluster/notifications/matchers --name discord-alerts
-        --match-severity warning --match-severity error --target discord
+        --match-severity warning,error --target discord
       when: "'discord-alerts' not in (pve_notif.results[1].stdout | from_json | map(attribute='name'))"
+      changed_when: true
+
+    # B-134: two separate severities must both match (mode all), so nothing ever did
+    - name: Keep its severities in one rule
+      ansible.builtin.command: pvesh set /cluster/notifications/matchers/discord-alerts --match-severity warning,error
+      vars:
+        pve_matcher: "{{ pve_notif.results[1].stdout | from_json | selectattr('name', 'equalto', 'discord-alerts') | first | default({}) }}"
+      when: pve_matcher | length > 0 and pve_matcher['match-severity'] | default([]) != ['warning,error']
       changed_when: true
 
     - name: Install sudo

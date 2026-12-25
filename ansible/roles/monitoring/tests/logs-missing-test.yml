@@ -17,27 +17,30 @@ tests:
       - eval_time: 16m
         alertname: LogsMissing
         exp_alerts: &never
-          - exp_labels: { host: never }
+          - exp_labels: { severity: warning, host: never }
             exp_annotations:
-              title: "No logs from a host"
-              summary: "no log lines from never in Loki for 1 h"
-              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
-              link: "https://grafana.ixphat.xyz"
+              title: "No logs from never"
+              summary: "A break-in there would go unseen."
+              action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#no-logs-from-a-machine)"
+              fixed: "Logs come again from never"
+              icon: loki
       - eval_time: 89m
         alertname: LogsMissing
         exp_alerts: *never
       - eval_time: 92m # old silent just over 1 h: firing, as before B-86
         alertname: LogsMissing
         exp_alerts:
-          - exp_labels: { host: never }
+          - exp_labels: { severity: warning, host: never }
             exp_annotations:
-              title: "No logs from a host"
-              summary: "no log lines from never in Loki for 1 h"
-              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
-              link: "https://grafana.ixphat.xyz"
-          - exp_labels: { host: old }
+              title: "No logs from never"
+              summary: "A break-in there would go unseen."
+              action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#no-logs-from-a-machine)"
+              fixed: "Logs come again from never"
+              icon: loki
+          - exp_labels: { severity: warning, host: old }
             exp_annotations:
-              title: "No logs from a host"
-              summary: "no log lines from old in Loki for 1 h"
-              action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
-              link: "https://grafana.ixphat.xyz"
+              title: "No logs from old"
+              summary: "A break-in there would go unseen."
+              action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#no-logs-from-a-machine)"
+              fixed: "Logs come again from old"
+              icon: loki

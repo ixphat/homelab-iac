@@ -7,15 +7,20 @@
   gather_facts: false
   vars_files: # not vault.yml: the template reads no secret
     - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
   vars:
     inv: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml }}"
+    out: "{{ monitoring_test_out | default('/tmp') }}"
     test_vars:
       hostvars: "{{ inv.all.children.containers.hosts | combine(inv.all.children.vms.hosts) }}"
       ansible_host: "{{ inv.all.children.containers.hosts.monitoring.ansible_host }}"
+      groups:
+        containers: "{{ inv.all.children.containers.hosts.keys() | list }}"
+        vms: "{{ inv.all.children.vms.hosts.keys() | list }}"
   tasks:
     - name: Render
       ansible.builtin.copy:
-        dest: /tmp/prometheus.yml
+        dest: "{{ out }}/prometheus.yml"
         content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/prometheus.yml.j2', template_vars=test_vars) }}"
         mode: "0600"
 
@@ -27,4 +32,4 @@
           - "'http://127.0.0.1:3100/ready' in conf" # R-035: Loki itself, loopback
           - "'192.168.1.42:9100' in conf"
       vars:
-        conf: "{{ lookup('ansible.builtin.file', '/tmp/prometheus.yml') }}"
+        conf: "{{ lookup('ansible.builtin.file', out ~ '/prometheus.yml') }}"

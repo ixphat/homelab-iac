@@ -14,6 +14,34 @@ monitoring_grafana_pocketid_client_id: ""
 # Loki from apt.grafana.com, pinned via /etc/apt/preferences.d/loki; bump deliberately (ADR-004)
 monitoring_loki_version: 3.7.10
 
+# B-134: name, logo (homarr-labs/dashboard-icons) and what it means for the owner when it is down; one row per caddy_sites name
+monitoring_sites:
+  vault: {name: Vaultwarden, icon: vaultwarden, text: "New passwords won't save until it's back."}
+  immich: {name: Immich (family), icon: immich, text: "New family photos won't upload until it's back."}
+  camellia: {name: Immich (camellia), icon: immich, text: "New photos won't upload until it's back."}
+  grafana: {name: Grafana, icon: grafana, text: "You can't see graphs or logs, but alerts still come."}
+  ezb: {name: ezBookkeeping, icon: ezbookkeeping, text: "You can't add expenses until it's back."}
+  cloud: {name: Seafile, icon: seafile, text: "Your files won't sync until it's back."}
+  status: {name: The status page, icon: gatus, text: "Alerts still come without it."}
+  home: {name: Your home page, icon: homepage, text: "Open your sites by their address until it's back."}
+  auth: {name: The login page, icon: authelia, text: "You can't log in to most sites until it's back."}
+  adguard: {name: The AdGuard page, icon: adguard-home, text: "You can't change its settings until it's back."}
+  term: {name: The web terminal, icon: terminal, text: "No Claude Code in the browser until it's back."}
+  admin: {name: The admin terminal, icon: terminal, text: "Run your playbooks from a PC until it's back."}
+  hermes: {name: The Hermes page, icon: hermes, text: "Try Hermes in Discord instead."}
+# B-134: the same for each guest; pve only gives its name and logo
+monitoring_hosts:
+  pve: {name: Proxmox, icon: proxmox, text: "Everything is off until it's back."}
+  tailscale: {name: Tailscale at home, icon: tailscale, text: "Your sites won't open on your devices until it's back."}
+  caddy: {name: Caddy, icon: caddy, text: "None of your sites open until it's back."}
+  monitoring: {name: Monitoring, icon: prometheus, text: "Almost no alerts come until it's back."}
+  gatus: {name: The status page, icon: gatus, text: "Alerts still come without it."}
+  authelia: {name: The login page, icon: authelia, text: "You can't log in to most sites until it's back."}
+  adguard: {name: AdGuard Home, icon: adguard-home, text: "Sites may not open on your devices until it's back."}
+  docker: {name: The app server, icon: docker, text: "Vaultwarden, Seafile and your other apps are off."}
+  terminal: {name: The web terminal, icon: terminal, text: "No Claude Code or playbooks there. Use a PC until it's back."}
+  hermes: {name: Hermes, icon: hermes, text: "It won't answer you until it's back."}
+
 # Loki ruler alerts (B-23 stage 3, ADR-004); tests/loki-rules.yml proves each regex against sample lines
 monitoring_loki_auth_failures: 5 # per user, and separately per IP, in 10 min; Authelia bans at 5 in 15 min
 # host: users whose sudo is expected (Ansible become). A CT goes in here at B-28 step 1a (ADR-007):
@@ -32,7 +60,7 @@ monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   ssh_src: 'from (?P<src>\S+) port'
   tailnet: '100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\..*|fd7a:115c:a1e0:.*' # 100.64.0.0/10 + Tailscale IPv6
   sudo_user: '^\s*(?P<sudo_user>\S+) : '
-  sudo_fail: 'incorrect password|NOT in sudoers|authentication failure'
+  sudo_fail: 'incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure' # B-134: such a line can also hold COMMAND=
   hermes_unauth: 'Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ' # B-114: v1.0.7 logs a refused slash command, never a plain message
   nft_dst: ' DST=(?P<dst>\S+) '
   nft_src: ' SRC=(?P<src>\S+) '

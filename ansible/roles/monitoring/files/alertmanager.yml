@@ -1,7 +1,8 @@
 # Managed by Ansible (roles/monitoring)
+# B-134: a route or receiver that does not fit ends in Urgent (receiver discord), never nowhere
 route:
   receiver: discord
-  group_by: [alertname]
+  group_by: ['...'] # B-134: one problem per message
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 12h
@@ -9,48 +10,94 @@ route:
     # Always-firing Watchdog pings healthchecks.io every 5 min; silence there = pve or monitoring is down
     - matchers: [alertname="Watchdog"]
       receiver: healthchecks
+      group_by: [alertname]
       group_wait: 0s
       group_interval: 1m
       repeat_interval: 5m
     # A-08: /fail on the Watchdog check; its next ping (<= 5 min) clears it, so repeat hourly while Discord fails
     - matchers: [alertname="DiscordNotifyFailing"]
       receiver: healthchecks-fail
+      group_by: [alertname]
       group_wait: 0s
       repeat_interval: 1h
     # CIS 8.11 login events: wait > one 15 s rule check, so 1FA and 2FA a few seconds apart share a message; one per failing user/factor/IP
     - matchers: [severity="info", alertname="AutheliaLogin"]
-      receiver: discord-events
-      group_by: [alertname, user]
+      receiver: discord-later-events
+      group_by: [alertname, user, remote_ip]
       group_wait: 20s
       group_interval: 1m
-    - matchers: [severity="warning", alertname="AutheliaLoginFailed"]
+      repeat_interval: 24h
+    - matchers: [alertname="AutheliaLoginFailed"]
       receiver: discord-events
       group_by: [alertname, user, factor, remote_ip]
       group_wait: 10s
       group_interval: 1m
-    # B-128: a quiet log does not mean the disk healed, so no "Back to normal"; repeats every 12h while smartd keeps logging it
-    - matchers: [alertname="DiskProblem"]
-      receiver: discord-events
     # ADR-031: one message per visitor; the wait is longer than one 1m rule check, so a scan is not split in two
     - matchers: [alertname="TrapTouched"]
       receiver: discord-events
       group_by: [alertname, src]
       group_wait: 90s
+    # B-128, B-134: events; the log going quiet does not mean that anything was fixed
+    - matchers: [alertname="DiskProblem"]
+      receiver: discord-events
+    # B-134: a message that Discord refuses (429) is tried again only after group_interval; an event can be over in 5m
+    - matchers: [alertname=~"AutheliaLoginFailures|AuthBanned|PveSshNotFromTailnet|SudoUnexpected|HermesLanDrop"]
+      receiver: discord-events
+      group_by: [alertname, src, host, sudo_user]
+      group_interval: 2m
+    - matchers: [alertname=~"HermesUnauthorizedUser|SecurityUpdateFailed|MemoryKill"]
+      receiver: discord-later-events
+      group_by: [alertname]
+      group_interval: 2m
+      repeat_interval: 24h
+    # B-134: one message per kind of problem, listing its hosts; JobFailed one per job, TargetDown one per silent source
+    - matchers: [severity=~"warning|info|test-later"]
+      receiver: discord-later
+      group_by: [alertname, name, missing]
+      repeat_interval: 24h
 
-templates: [/etc/prometheus/alertmanager-discord.tmpl]
+inhibit_rules: # B-134: one message for a dead guest, not one per site on it
+  - source_matchers: [alertname="GuestDown", id=~"(lxc|qemu)/.+", host!~"|pve"] # B-134: a guest outside the inventory has pve as host
+    target_matchers: [alertname=~"SiteDown|DnsDown|LokiNotReady|TargetDown|LogsMissing|HermesRestarting|GithubSetRefreshFailed"]
+    equal: [host]
+  # B-134: every site goes through Caddy
+  - source_matchers: [alertname="GuestDown", host="caddy"]
+    target_matchers: [alertname=~"SiteDown|MostSitesDown"]
+  - source_matchers: [alertname="MostSitesDown"]
+    target_matchers: [alertname="SiteDown"]
+
+templates: [/etc/prometheus/alertmanager-*.tmpl]
 
 receivers:
+  # B-134: Alertmanager's Slack sender, because its Discord one has no logo and only two colours; Discord takes Slack messages at <webhook>/slack
   - name: discord
-    discord_configs:
-      - webhook_url_file: /etc/prometheus/discord-webhook
+    slack_configs:
+      - &look
+        api_url_file: /etc/prometheus/discord-webhook
+        send_resolved: true
         title: '{{ template "homelab.title" . }}'
-        message: '{{ template "homelab.message" . }}'
-  - name: discord-events # CIS 8.11: events, not states, so no "Back to normal"
-    discord_configs:
-      - webhook_url_file: /etc/prometheus/discord-webhook
+        text: '{{ template "homelab.text" . }}'
+        color: '{{ template "homelab.color" . }}'
+        thumb_url: '{{ template "homelab.icon" . }}'
+        # B-134: the name and picture come from the webhook itself; the other defaults are Slack's
+        username: ""
+        icon_url: ""
+        title_link: ""
+        fallback: ""
+        footer: ""
+  - name: discord-events # CIS 8.11: events, not states, so no "is back"
+    slack_configs:
+      - <<: *look
         send_resolved: false
-        title: '{{ template "homelab.title" . }}'
-        message: '{{ template "homelab.message" . }}'
+  - name: discord-later # B-134: channel Read later
+    slack_configs:
+      - &later
+        <<: *look
+        api_url_file: /etc/prometheus/discord-webhook-later
+  - name: discord-later-events # B-134
+    slack_configs:
+      - <<: *later
+        send_resolved: false
   - name: healthchecks
     webhook_configs:
       - url_file: /etc/prometheus/healthchecks-watchdog

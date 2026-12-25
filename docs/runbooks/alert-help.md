@@ -1,0 +1,132 @@
+# Alert help
+
+The commands behind the links in the Discord alerts (B-134). An alert says only what is wrong; this page says what to type. Alerts with a page of their own link there: [disks](disk-alert.md), [trap ports](../incident-response.md#trap-port-touched), [Immich](immich-on-demand.md), [certificates](self-signed-certs.md).
+
+A root shell on a guest: Proxmox, pick the machine, Console. On pve: node `pve`, Shell. A playbook run: [run a playbook](run-a-playbook.md).
+
+## Almost all sites are down
+
+Every site goes through Caddy on CT 115.
+
+1. In Proxmox, is CT 115 running? If not, start it.
+2. On CT 115: `systemctl status caddy`, then `journalctl -u caddy -n 50`.
+3. Caddy runs, but no site opens: DNS, see the next section.
+
+## DNS is broken
+
+AdGuard Home on CT 119 answers local names wrongly or not at all.
+
+1. In Proxmox, is CT 119 running? If not, start it.
+2. On CT 119: `systemctl restart adguardhome`, then `journalctl -u adguardhome -n 50`.
+3. Still broken: `scripts/play services adguard --apply` writes its config again.
+4. Keep Tailscale on. The way into pve is `https://pve.tail35e118.ts.net`; when your devices cannot resolve that name either, use pve's Tailscale address.
+
+## The log storage is down
+
+Loki on CT 116, or the relay in front of it. After a cold start it needs about 15 minutes, so wait that long first.
+
+On CT 116: `journalctl -u loki -n 50`, then `journalctl -u alloy -n 50`. Restart the one with the error.
+
+## Some measurements are missing
+
+Prometheus gets no data from one of its sources. [Grafana, query `up == 0`](https://grafana.ixphat.xyz/explore) shows which one: `job` is the kind, `instance` the machine.
+
+- `node`: `systemctl status prometheus-node-exporter` on that machine
+- `pve`: `systemctl status pve-exporter` on CT 116
+- `authelia`: Authelia on CT 118
+- `prometheus`, `alertmanager`: `systemctl status prometheus prometheus-alertmanager` on CT 116
+- `blackbox`, `blackbox-dns`, `blackbox-loki`: `systemctl status prometheus-blackbox-exporter` on CT 116
+
+## Discord did not take an alert
+
+This one comes through healthchecks.io, because Discord is the broken path.
+
+1. On CT 116: `journalctl -u prometheus-alertmanager -n 50`. HTTP 429 means too many messages at once: they come a few minutes later, and nothing is left to do.
+2. HTTP 401 or 404: the webhook is gone. Make a new one in the settings of that Discord channel, put it into ansible-vault (`vault_discord_webhook_url` or `vault_discord_webhook_url_later`), then run `services monitoring`, `services docker` and `host pve`. Proxmox keeps its own copy: delete the target `discord` in Proxmox first (B-78).
+
+## A disk is almost full
+
+- **A container or pve**: as root on that machine, `du -xh -d2 / | sort -h | tail -20` shows what grew. Often it is old packages: `apt-get clean`.
+- **The app server (VM 120)**: `sudo docker system df`. Old images go away with `sudo docker image prune -a`; then look for large folders in `/opt`.
+- **The photo disk** (`/mnt/data1tb` on pve): `sudo du -xh -d2 /mnt/data1tb | sort -h | tail -20`. Never format it.
+- **Proxmox itself (local-lvm)**: delete old snapshots and guests that you no longer need. A full storage gives errors in every guest.
+
+## A machine is running out of memory
+
+- **The app server (VM 120)**: `sudo docker stats --no-stream` shows how much each app uses. If Immich is on, switch it off first: [Immich on demand](immich-on-demand.md).
+- **Hermes (VM 122)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
+- Since when: [the memory graph in Grafana](https://grafana.ixphat.xyz/d/rYdddlPWk).
+
+## The morning checks do not run
+
+`homelab-check` on pve writes its results every morning at 08:00. On pve:
+
+1. `systemctl status homelab-check.timer`: is it active?
+2. `sudo homelab-check --drift` runs every check now.
+3. `journalctl -u homelab-check -n 50` shows the error. A line with `unsure` names the check that could not run, for example because a machine was off.
+
+## A login that was not you
+
+A failed try can also be a typing mistake of your own. Authelia locks a user for one hour after 5 wrong tries.
+
+1. Not you: change your Authelia password, and look at the address in the alert. `.13` is one of your own devices through Tailscale, another address is a device in the house.
+2. Was the login good, so someone is in? Follow [stolen admin PC](../incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) for that device, and end all Authelia sessions with `systemctl restart authelia` on CT 118.
+
+## No logs from a machine
+
+Alloy on that machine sends its logs. On that machine: `systemctl status alloy`, then `systemctl restart alloy`. If it says that it cannot reach `192.168.1.16:3100`, look at CT 116.
+
+## No fresh backup outside your home
+
+On VM 120: `sudo journalctl -u offsite-backup -n 50` shows the last error. After a fix, `sudo systemctl start offsite-backup` runs it now, but never in the [no-touch windows](../policies/backup-policy.md#no-touch-windows).
+
+## Proxmox gets no security updates
+
+On pve: `sudo systemctl enable --now apt-daily-upgrade.timer`.
+
+## A Grafana key runs out
+
+The alert comes 30 days before one of these dates. After renewing, put the new date in `homelab-check` in `ansible/host.yml`.
+
+- **2027-08-22, Grafana's package key** (B-36): Grafana publishes a new one; refresh the pin in `roles/monitoring` and `roles/alloy`.
+- **2027-11-16, the token of the home page** (B-13): Grafana, Service accounts, new token into `vault_homepage_grafana_token`, then run `services docker`.
+
+## The log reader can see too much
+
+Alloy may only read the journal; an update of its package gives it the group `adm` again. Run the playbook for that machine, it takes the group away: `host pve` for pve, `services <machine>` for the others.
+
+## Another firewall may replace yours
+
+Proxmox has a second, newer firewall program. It takes over when `/etc/pve/nodes/pve/host.fw` has a line `nftables: 1`, and then your rules may no longer hold ([firewall plan](../security/pve-firewall-plan.md)). On pve:
+
+1. `grep nftables /etc/pve/nodes/pve/host.fw`: remove that line if it is there.
+2. `sudo nft list tables` must print nothing. If it prints a table, find the program that made it.
+
+## The Tailscale rules do not match
+
+The rules in Tailscale and [the copy in the repo](../tailscale-policy.hujson) differ. The check cannot see who changed what. Put [the live rules](https://login.tailscale.com/admin/acls) next to the repo copy; `sudo journalctl -u homelab-check -n 50` on pve names the part that differs.
+
+- **The repo is right** (nobody should have changed the live rules, or a new rule in the repo was never applied): paste the repo copy into the editor in Tailscale and save.
+- **The live rules are right** (you changed them there): put the change into the repo copy, commit, then run `host pve`, which gives pve the new copy.
+- **Not you, and not in the repo's history**: someone has your Tailscale account. Save the repo copy first, then look at Logs and Users in Tailscale, and follow [stolen admin PC](../incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
+
+## Hermes refused a command
+
+The bot obeys only your account, in one channel. The refusal worked; the question is who tried.
+
+1. Who: Grafana, Explore, `{host="hermes"} |= "Unauthorized slash attempt"`. The number after `id=` is the Discord account. Your own number: you used another channel, and nothing is wrong.
+2. Not yours: someone else is in the bot's private server. Remove them, and delete the server's invites.
+3. You cannot explain it: stop the bot, see [Hermes page or agent compromised](../incident-response.md#hermes-page-or-agent-compromised).
+
+## Software changed
+
+The Monday check found a package, service or container that is not in [ansible/software-baseline](../../ansible/software-baseline), or one that is gone.
+
+- **You did it**: put it in the list of that machine and commit, then run `host pve`, which copies the lists to pve.
+- **Not you**: find out where it comes from before you approve it.
+
+## Syncthing
+
+- **A PC hasn't synced for days**: switch it on and check that Syncthing runs there.
+- **A PC is behind**: open Syncthing on that PC and look for a paused folder, a full disk or an error.
+- **A folder does not sync, or Syncthing does not answer**: on VM 120, `sudo docker ps` shows whether the container runs; the page of Syncthing opens only through an SSH tunnel to port 8384. `sudo journalctl -u syncthing-check -n 50` has the details.

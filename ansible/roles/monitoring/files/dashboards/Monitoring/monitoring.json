@@ -310,7 +310,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (integration) (increase(alertmanager_notifications_total{integration=~\"discord|webhook\"}[$__rate_interval]))",
+          "expr": "sum by (integration) (increase(alertmanager_notifications_total{integration=~\"slack|webhook\"}[$__rate_interval]))",
           "legendFormat": "sent {{integration}}",
           "refId": "A"
         },
@@ -319,7 +319,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (integration) (increase(alertmanager_notifications_failed_total{integration=~\"discord|webhook\"}[$__rate_interval]))",
+          "expr": "sum by (integration) (increase(alertmanager_notifications_failed_total{integration=~\"slack|webhook\"}[$__rate_interval]))",
           "legendFormat": "failed {{integration}}",
           "refId": "B"
         }

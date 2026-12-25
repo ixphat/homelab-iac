@@ -71,6 +71,8 @@ step "tofu fmt"
 tofu -chdir=terraform fmt -check -recursive
 step "homelab-check results and Discord text (B-76)"
 scripts/test-homelab-check.sh
+step "look and channel of every Discord sender (B-134)"
+scripts/test-alert-look.py
 step "ansible-lint (production)"
 (cd ansible && ansible-lint --profile production -q)
 step "gitleaks on $range"

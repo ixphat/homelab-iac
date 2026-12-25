@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # B-76: runs the rendered homelab-check with stub commands; checks each result, the Discord text and the exit code.
-# B-76: --discord <rendered script> prints only the Discord part; ansible/tests/homelab-check-discord.txt was made that way from the script before B-76.
+# B-76, B-134: --discord <rendered script> prints only the Discord part, one block per message; that makes ansible/tests/homelab-check-discord.txt after a wanted change.
 # shellcheck disable=SC2016
 set -uo pipefail
 ansible=$(cd "$(dirname "$0")/../ansible" && pwd)
@@ -22,7 +22,8 @@ if [ "${1-}" = --discord ]; then src=$2; else
   src=$t/on/homelab-render-test/homelab-check
 fi
 mkdir "$t/bin" "$t/py"
-sandbox() { sed -E "s#/(etc|mnt|var/lib/prometheus)/#$r/\1/#g" "$1" >"$t/check"; }
+sandbox() { sed -E "s#/(etc|mnt|var/lib/prometheus)/#$r/\1/#g; s#/usr/local/lib#$t/lib#g" "$1" >"$t/check"; }
+mkdir "$t/lib"; sed -E "s#/(etc|var/lib)/#$r/\1/#g" "$ansible/files/homelab_discord.py" >"$t/lib/homelab_discord.py"
 sandbox "$src"
 
 stub() { printf '#!/bin/bash\non() { [ -e "$S/$1" ]; }\n%s\n' "$2" >"$t/bin/$1"; chmod +x "$t/bin/$1"; }
@@ -59,8 +60,9 @@ grep -q CERT && ! { on certs-expiring && [ "$2" = -checkend ]; }'
 stub nft 'on nft-fails && exit 1; on nft-tables && echo "table inet proxmox-firewall"; true'
 stub date 'on bad-date && [ "$1" = -d ] && exit 1; case "$*" in +%s) echo "$NOW" ;; +%u) echo "$DOW" ;; *) exec /usr/bin/date "$@" ;; esac'
 cat >"$t/py/sitecustomize.py" <<'PY'
-import io, json, os, urllib.request
+import io, json, os, re, time, urllib.request
 S = os.environ["S"]
+time.sleep = lambda s: None
 on = lambda n: os.path.exists(f"{S}/{n}")
 def urlopen(req, data=None, timeout=None):
     url = req if isinstance(req, str) else req.full_url
@@ -70,11 +72,9 @@ def urlopen(req, data=None, timeout=None):
         return io.BytesIO(json.dumps({"access_token": "x"} if "oauth" in url else {"acls": [1] if on("policy-differs") else []}).encode())
     if on("discord-down"):
         raise OSError("down")
-    body = json.loads(req.data)
-    del body["embeds"][0]["timestamp"]
-    text = body["embeds"][0].pop("description")
+    e = json.loads(req.data)["embeds"][0]
     with open(f"{S}/sent", "a") as f:
-        f.write(json.dumps(body, ensure_ascii=False, sort_keys=True) + "\n" + text.rstrip("\n") + "\n")
+        f.write(f"[{url.rsplit('/', 1)[1]}] {e['title']}\n{re.sub(r'\]\([^)]*\)', ']', e['description'])}\n")
 urllib.request.urlopen = urlopen
 PY
 
@@ -87,7 +87,8 @@ setup() { # B-76: a clean host, then the named faults
   for h in pve $(grep -oP '^ *drift \K[a-z]+(?= (yes|no) )' "$t/check"); do printf 'apt curl\nservice cron\n' >"$r/etc/homelab-software-baseline/$h.txt"; done
   echo '{"acls": []}' >"$r/etc/homelab-tailscale-policy.json"
   printf 'TS_CLIENT_ID=x\nTS_CLIENT_SECRET=x\n' >"$r/etc/homelab-tailscale-oauth"
-  echo https://discord.invalid/x >"$r/etc/homelab-discord-webhook"
+  mkdir -p "$r/var/lib"
+  echo https://discord.invalid/urgent >"$r/etc/homelab-discord-webhook"; echo https://discord.invalid/later >"$r/etc/homelab-discord-webhook-later"
   echo '[OPTIONS]' >"$r/etc/pve/nodes/pve/host.fw"
   local f; for f in "$@"; do touch "$S/$f"; done
 }
@@ -116,21 +117,28 @@ if [ $new = 1 ]; then
   [ "$(grep -c '^# TYPE' "$prom") $(cut -d'{' -f1 "$prom" | uniq | sort | uniq -d)" = "3 " ] || bad "lines of one metric are not together"
   [ "$(stat -c %a "$prom") $(ls "${prom%/*}")" = "644 homelab-check.prom" ] || bad "file mode or leftover temporary file"
   [ "$(grep -cE 'max_age_seconds\{check="(software-drift"\} 612000|guest-backups"\} 93600)$' "$prom")" = 2 ] || bad "wrong maximum age"
-  diff <(grep -oP '(^|[ (])(failed|passed|unsure|"\$verdict"|not_due) \K[a-z-]+(?=( "|$|;| ;;))' "$t/check" | sort -u) <(printf '%s\n' "${all[@]}" | sort) || bad "check names in the script differ from this test's list"
+  diff <(grep -oP '(^|[ (])(failed|passed|unsure|"\$verdict"|not_due) \K[a-z-]+(?=( "| pve "| Tailscale "|$|;| ;;))' "$t/check" | sort -u) <(printf '%s\n' "${all[@]}" | sort) || bad "check names in the script differ from this test's list"
   diff <(grep -oP 'max_age_seconds\{check="\K[a-z-]+' "$prom" | sort) <(printf '%s\n' "${all[@]}" | sort) || bad "homelab_checks differs from this test's list"
-  grep -qF 'firewall-takeover: { cis: [] }' "$ansible/group_vars/all/main.yml" || bad "firewall-takeover has a CIS number, but it does not prove that pve's firewall is on (B-43)"
+  grep -A1 'firewall-takeover:$' "$ansible/group_vars/all/main.yml" | grep -qF 'cis: []' || bad "firewall-takeover has a CIS number, but it does not prove that pve's firewall is on (B-43)"
   old_times
 fi
 DOW=2 run; check want 1 1000 software-drift; check want 1 new guest-backups tailscale-policy
 
 setup tuesday-first-run; DOW=2 run; check want -1 none software-drift
 setup drift-by-hand; DOW=2 run --drift; check want 1 new software-drift
-setup test-message; run --test; check want 1 new guest-backups
+setup test-message; run --test; check test ! -e "$prom" || bad "--test must not touch the results"
+
+# B-134: "is back" once, and never for a check that did not run (not due, unreadable, crashed)
+setup told disk-full pool-full drift; run; rm "$S"/{disk-full,pool-full,drift}; touch "$S/lvs-fails"
+DOW=2; name=told-2-one-fixed; run; DOW=1
+touch "$S/df-fails"; name=told-3-crashed; run; rm "$S"/{df-fails,lvs-fails}
+name=told-4-rest-fixed; run; name=told-5-quiet; run
 
 setup failed disk-full pool-full units-stopped monitoring-down certs-expiring groups-wrong offsite-old nft-tables drift policy-differs
 rm "$r"/mnt/data1tb/pve-backup/dump/*115* "$r"/mnt/data1tb/immich-family/backups/*; echo 'nftables: 1' >>"$r/etc/pve/nodes/pve/host.fw"
 mapfile -t faulty < <(printf '%s\n' "${all[@]}" | grep -vx immich-camellia-dumps)
 NOW=1826000000 run; NOW=1826000000 check want 0 new "${faulty[@]}"; NOW=1826000000 check want 1 new immich-camellia-dumps
+setup some-wrong-some-unreadable groups-wrong drift vm-down; run; check want 0 new log-reader-rights software-drift # B-134: a machine that is off is not named as bad
 setup policy-and-drift policy-differs drift; run; check want 0 new tailscale-policy software-drift; check want 1 new firewall-takeover
 
 setup could-not-run; run; check old_times
@@ -179,8 +187,8 @@ run; one_each; want 3 new immich-family-dumps; want 1 new immich-camellia-dumps 
 setup off-without-dump; : >"$family"; touch -d '20 days ago' "$camellia"
 echo 'container immich-camellia-redis-1' >>"$r/etc/homelab-software-baseline/docker.txt"
 run; one_each; want 0 new immich-family-dumps immich-camellia-dumps software-drift
-grep -q 'immich-family: off on purpose, but no DB dump left' "$S/sent" || bad "failed, but Discord does not say why"
-grep -q 'missing: container immich-camellia-redis-1' "$S/sent" || bad "a stopped container of an instance that is on was not reported"
+grep -q 'immich-family is off on purpose, but no database backup is left' "$t/out" || bad "failed, but the log does not say why"
+grep -q 'missing: container immich-camellia-redis-1' "$t/out" || bad "a stopped container of an instance that is on was not reported"
 sandbox "$t/both-off/homelab-render-test/homelab-check"
 setup both-off; echo x | tee "$family" >"$camellia"; touch -d '20 days ago' "$family" "$camellia"
 printf 'container immich-%s-redis-1\n' camellia family >>"$r/etc/homelab-software-baseline/docker.txt"

@@ -1,28 +1,44 @@
 # Availability (sites, DNS, guests, Loki), failed *-check/*-backup units, Authelia bans, CT and pve root disks, Discord delivery;
 # data disk, thin pool, VM 120 root, backups and sync are alerted by homelab-check / syncthing-check
+# B-134: severity picks emoji and channel: warning = 🟡 Read later, none = 🔴 Urgent; words: docs/incident-response.md#alert-format
 groups:
   - name: homelab
     rules:
       - alert: Watchdog # dead man's switch (R-015)
         expr: vector(1)
 
-      - alert: SiteDown
+      - alert: SiteDown # B-134: Alertmanager puts in the site's name and what it means (monitoring_sites)
         expr: probe_success{job="blackbox"} == 0
         for: 5m
         annotations:
-          title: "Site down"
-          summary: "not answering through Caddy"
-          action: "check Gatus, then the backend's logs"
-          link: "https://status.ixphat.xyz"
+          title: "Site is down"
+          summary: "It doesn't answer."
+          action: >-
+            {{ if match "//status[.]" $labels.instance }}[See it in Grafana](https://grafana.ixphat.xyz/d/homelab-sites){{
+            else }}[See what's wrong](https://status.ixphat.xyz){{ end }}
+          fixed: "Site is back"
+
+      - alert: MostSitesDown # B-134: one message when Caddy fails; no other host has over 80% of the sites
+        expr: count(probe_success{job="blackbox"} == 0) / count(probe_success{job="blackbox"}) > 0.8
+        for: 4m
+        labels:
+          host: caddy
+        annotations:
+          title: "Almost all your sites are down"
+          summary: "They all go through Caddy, so start there."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#almost-all-sites-are-down)"
+          fixed: "Your sites are back"
+          icon: caddy
 
       - alert: DnsDown
         expr: probe_success{job="blackbox-dns"} == 0 # host label from the scrape target (ADR-017)
         for: 5m
         annotations:
-          title: "Local DNS broken"
-          summary: "local DNS answers are wrong or missing"
-          action: "systemctl status adguardhome on CT 119; break-glass in incident-response.md"
-          link: "https://status.ixphat.xyz"
+          title: "Your DNS is broken"
+          summary: "Sites may not open on your devices."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#dns-is-broken)"
+          fixed: "Your DNS works again"
+          icon: adguard-home
 
       - alert: LokiNotReady # 20m: Loki needs ~14-16 min after a cold boot (E-076, E-082)
         expr: probe_success{job="blackbox-loki"} == 0
@@ -30,62 +46,81 @@ groups:
         labels:
           host: monitoring
         annotations:
-          title: "Loki not ready"
-          summary: "{{ $labels.instance }} /ready fails for 20 min (loki-relay = Alloy's push relay)"
-          action: "journalctl -u loki (loki-relay: -u alloy) on CT 116"
-          link: "https://grafana.ixphat.xyz"
+          title: "The log storage is down"
+          summary: "You get no alerts about logins or disks until it's back."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#the-log-storage-is-down)"
+          fixed: "The log storage is back"
+          icon: loki
 
       - alert: CertExpiringSoon # Caddy renews at 30 days left, so this means renewal is broken
-        expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+        expr: (probe_ssl_earliest_cert_expiry{job="blackbox"} - time()) / 86400 < 14 # B-90: homelab-check watches the Loki relay's own certificate
         for: 1h
         labels:
           severity: warning
         annotations:
-          title: "Certificate expires soon"
-          summary: "certificate expires in under 14 days"
-          action: "Caddy renewal is broken: journalctl -u caddy on CT 115"
-          link: "https://status.ixphat.xyz"
+          title: 'Your sites stop working in {{ $value | printf "%.0f" }} days'
+          summary: "Caddy hasn't renewed their certificate."
+          action: "[See why](logs)"
+          fixed: "The certificate of your sites is renewed"
+          icon: lets-encrypt
+          logs: '{host="caddy", unit="caddy.service"} |~ "renew|obtain|acme"'
 
-      - alert: GuestDown
+      - alert: GuestDown # B-134: earlier than SiteDown, to hold back the guest's own sites; never keep_firing_for, a site's next outage would stay silent
         expr: pve_up == 0
-        for: 5m
+        for: 3m
         annotations:
-          title: "Guest stopped"
-          summary: "is not running"
-          action: "start it in pve, then find out why it stopped"
-          link: "https://pve.tail35e118.ts.net"
+          title: '{{ if match "^storage/" $labels.id }}Proxmox lost a storage{{ else }}Guest is down{{ end }}'
+          summary: "{{ $labels.id }} isn't running."
+          action: "[Look in Proxmox](https://pve.tail35e118.ts.net)"
+          fixed: '{{ if match "^storage/" $labels.id }}Proxmox has its storage back{{ else }}Guest is back{{ end }}'
 
       - alert: TargetDown
         expr: up == 0
         for: 5m
+        labels: # B-134: missing = one message per machine or kind of check, Alertmanager groups by it
+          severity: warning
+          missing: '{{ $labels.job }}{{ if eq $labels.job "node" }} {{ $labels.instance }}{{ end }}'
         annotations:
-          title: "Metrics target down"
-          summary: "Prometheus cannot scrape {{ $labels.job }}"
-          action: "is the host up and its exporter running?"
-          link: "https://grafana.ixphat.xyz"
+          title: "Some measurements are missing"
+          summary: >- # B-134: "may miss" where homelab-check or syncthing-check still tells it the next morning
+            {{ if and (eq $labels.job "node") (eq $labels.instance "docker")
+            }}Nothing about memory and backups comes from the app server, so you may miss alerts.{{
+            else if and (eq $labels.job "node") (eq $labels.instance "hermes") }}Nothing about memory comes from Hermes. Those alerts won't come.{{
+            else if and (eq $labels.job "node") (eq $labels.instance "pve")
+            }}Nothing about disk space and jobs comes from Proxmox, so you may miss alerts.{{
+            else if eq $labels.job "pve" }}Nothing says which machines are down or full. Those alerts won't come.{{
+            else if eq $labels.job "authelia" }}Nothing about locked-out users comes from the login page. That alert won't come.{{
+            else if eq $labels.job "blackbox" }}Some of your sites aren't checked, so you may not hear when one is down.{{
+            else if eq $labels.job "blackbox-dns" }}Nothing checks your DNS, so you won't hear when it breaks.{{
+            else if eq $labels.job "blackbox-loki" }}The log storage isn't fully checked, so you may not hear when it breaks.{{
+            else if eq $labels.job "alertmanager" }}Nothing checks whether Discord takes your alerts, so a lost one may go unseen.{{
+            else if eq $labels.job "prometheus" }}The monitoring can't measure itself. Your other alerts still come.{{
+            else }}Nothing comes from {{ $labels.job }} on {{ $labels.instance }}, so its alerts won't come.{{ end }}
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#some-measurements-are-missing)"
+          fixed: "Some measurements are back"
+          icon: prometheus
 
-      - alert: DiscordNotifyFailing # A-08: routed to healthchecks.io, since Discord is the broken path
-        expr: sum(increase(alertmanager_notifications_failed_total{integration="discord"}[30m])) > 0
+      - alert: DiscordNotifyFailing # A-08: routed to healthchecks.io, since Discord is the broken path; B-134: slack = Discord in Slack format
+        expr: sum(increase(alertmanager_notifications_failed_total{integration="slack"}[30m])) > 0
         labels:
           host: monitoring
         annotations:
-          title: "Discord alerts not delivered"
-          summary: "Alertmanager failed to send to Discord in the last 30 min"
-          action: "journalctl -u prometheus-alertmanager on CT 116; webhook revoked? new one into vault.yml"
-          link: "https://grafana.ixphat.xyz"
+          title: "Discord didn't take an alert"
+          summary: "Look in Discord whether the webhooks still exist."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#discord-did-not-take-an-alert)"
+          fixed: "Discord takes alerts again"
+          icon: discord
 
       - alert: RootDiskFull # A-10: a full CT 116 stops both logs and alerts
         expr: >-
           pve_disk_usage_bytes{id=~"lxc/.*"} / pve_disk_size_bytes > 0.85
           or 1 - node_filesystem_avail_bytes{instance="pve", mountpoint="/"} / node_filesystem_size_bytes{instance="pve", mountpoint="/"} > 0.85
         for: 15m
-        labels:
-          severity: warning
         annotations:
-          title: "Root disk almost full"
-          summary: "root disk {{ $value | humanizePercentage }} full"
-          action: "du -xh / | sort -h | tail there; grow the disk in terraform/ if it is real growth"
-          link: "https://grafana.ixphat.xyz"
+          title: "Guest is running out of disk space"
+          summary: "It's {{ $value | humanizePercentage }} full and stops working at 100%."
+          action: "[How to free space](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#a-disk-is-almost-full)"
+          fixed: "Guest has enough disk space again"
 
       - alert: MemoryLow # B-132: the VMs have no swap
         expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes"} / node_memory_MemTotal_bytes < 0.1
@@ -93,28 +128,43 @@ groups:
         labels:
           severity: warning
         annotations:
-          title: "Memory almost full"
-          summary: "only {{ $value | humanizePercentage }} of the memory is free"
-          action: "is Immich on and busy? stop it; if it comes back, give the VM more memory in terraform/"
-          link: "https://grafana.ixphat.xyz"
+          title: "Guest is running out of memory"
+          summary: '{{ if eq $labels.instance "docker" }}If Immich is on, switch it off. If not,{{ else }}Linux may soon stop a program.{{ end }}'
+          action: >-
+            [{{ if eq $labels.instance "docker" }}see{{ else }}See{{ end }} what uses the
+            memory](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#a-machine-is-running-out-of-memory){{
+            if eq $labels.instance "docker" }}.{{ end }}
+          fixed: "Guest has enough memory again"
 
       - alert: MemoryKill # B-132: also when a container reaches its own limit
         expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes"}[15m]) > 0
         labels:
           severity: warning
         annotations:
-          title: "Program killed, memory full"
-          summary: "Linux killed a program because memory ran out"
-          action: "journalctl -k -g 'Killed process' there names it; Immich's AI container may just need a restart"
-          link: "https://grafana.ixphat.xyz"
+          title: "Guest had to stop a program"
+          summary: "The memory ran out, for the machine or for one app."
+          action: "[See which one](logs)"
+          logs: '{host="{{ $labels.instance }}"} |= "Killed process"'
 
       - alert: JobFailed # oneshot units stay failed until the next good run
         expr: node_systemd_unit_state{state="failed"} == 1
+        labels: # B-134: a failed backup is urgent, a failed check can wait
+          severity: '{{ if match "-backup[.]service$" $labels.name }}critical{{ else }}warning{{ end }}'
         annotations:
-          title: "Job failed"
-          summary: "{{ $labels.name }} failed"
-          action: "journalctl -u <unit> there; after the fix: systemctl reset-failed <unit>"
-          link: "https://grafana.ixphat.xyz"
+          title: >-
+            The {{ $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
+            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^offsite-" "off-site-"
+            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }} failed
+          summary: '{{ if match "-backup[.]service$" $labels.name }}Don''t count on a new copy.{{ else }}It stopped with an error.{{ end }}'
+          action: "[See why](logs)"
+          fixed: >- # B-134: a reboot also clears the error, so no "works again"
+            The {{ $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
+            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^offsite-" "off-site-"
+            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }} shows no error now
+          icon: >-
+            {{ if match "^(vaultwarden|seafile|ezbookkeeping)-backup" $labels.name }}{{ reReplaceAll "-backup.*" "" $labels.name }}{{
+            else if match "^offsite-backup" $labels.name }}backblaze{{ else }}linux{{ end }}
+          logs: '{host="{{ $labels.instance }}", unit="{{ $labels.name }}"}'
 
       - alert: CheckResultsOld # B-76: homelab-check stopped, crashed or could not write; each check brings its own limit (26 h, drift 170 h)
         expr: >-
@@ -126,10 +176,11 @@ groups:
           severity: warning
           host: pve
         annotations:
-          title: "Daily check results are old"
-          summary: "{{ $value }} homelab-check result(s) too old or missing"
-          action: "on pve: systemctl status homelab-check.timer, then sudo homelab-check --drift"
-          link: "https://grafana.ixphat.xyz"
+          title: "Some checks have no new result"
+          summary: "Trouble with backups or disks may go unseen."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#the-morning-checks-do-not-run)"
+          fixed: "All checks have new results"
+          icon: proxmox
 
       # Authelia: counters appear after the first event, so "or vector(0)" keeps the sum defined
       - alert: AuthBanned # regulation ban hit (5 failures in 15 min bans the user for 1h)
@@ -139,7 +190,7 @@ groups:
         labels:
           host: authelia
         annotations:
-          title: "Banned user tried to log in"
-          summary: "a banned user tried to log in"
-          action: "authelia storage bans on CT 118 lists and lifts bans"
-          link: "https://grafana.ixphat.xyz"
+          title: "A locked-out user keeps trying to log in"
+          summary: "Is it you? Wait an hour. Not you?"
+          action: "[Do this now](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#a-login-that-was-not-you)"
+          icon: authelia

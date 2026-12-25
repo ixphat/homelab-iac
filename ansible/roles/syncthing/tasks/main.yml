@@ -129,6 +129,26 @@
     mode: "0600"
   no_log: true
 
+- name: Read later webhook URL looks right (B-134)
+  ansible.builtin.assert:
+    that: discord_webhook_url_later is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
+    quiet: true
+  no_log: true
+
+- name: Read later webhook URL for syncthing-check (root only, B-134)
+  ansible.builtin.copy:
+    dest: /etc/homelab-discord-webhook-later
+    content: "{{ discord_webhook_url_later }}\n"
+    mode: "0600"
+  no_log: true
+
+- name: Discord sender for syncthing-check (B-134)
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/files/homelab_discord.py"
+    dest: /usr/local/lib/homelab_discord.py
+    mode: "0644"
+    validate: /usr/bin/python3 -m py_compile %s
+
 - name: Install syncthing-check script
   ansible.builtin.template:
     src: syncthing-check.py.j2

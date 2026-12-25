@@ -21,12 +21,13 @@ tests:
       - eval_time: 5h10m
         alertname: SecurityUpdateFailed
         exp_alerts:
-          - exp_labels: { host: stopped }
+          - exp_labels: { severity: warning, host: stopped }
             exp_annotations:
-              title: "Security update failed"
-              summary: "the security update run on stopped failed"
-              action: "journalctl -t upgrade-result and /var/log/unattended-upgrades/ there"
-              link: "https://grafana.ixphat.xyz"
+              title: "The security update failed on stopped"
+              summary: "It tries again tomorrow."
+              action: "[See why](logs)"
+              icon: debian-linux
+              logs: '{host="stopped", unit="apt-daily-upgrade.service"}'
       - eval_time: 6h30m # B-77: the line left the 1 h window
         alertname: SecurityUpdateFailed
       - eval_time: 23h # B-77: never and new pending, neither for 24 h yet
@@ -35,12 +36,14 @@ tests:
         alertname: SecurityUpdateMissing
         exp_alerts:
           - &never
-            exp_labels: { host: never }
+            exp_labels: { severity: warning, host: never }
             exp_annotations:
-              title: "No good security update run"
-              summary: "no successful security update run on never for 2 days"
-              action: "journalctl -u apt-daily-upgrade and /var/log/unattended-upgrades/ there"
-              link: "https://grafana.ixphat.xyz"
+              title: "No security updates on never"
+              summary: "No update run has worked for more than 2 days."
+              action: "[See why](logs)"
+              fixed: "Security updates work again on never"
+              icon: debian-linux
+              logs: '{host="never", unit="apt-daily-upgrade.service"}'
       - eval_time: 49h # B-77: stopped pending since 26 h; skip pending too, cleared by its 49 h run
         alertname: SecurityUpdateMissing
         exp_alerts: [*never]
@@ -48,12 +51,14 @@ tests:
         alertname: SecurityUpdateMissing
         exp_alerts: &two
           - *never
-          - exp_labels: { host: stopped }
+          - exp_labels: { severity: warning, host: stopped }
             exp_annotations:
-              title: "No good security update run"
-              summary: "no successful security update run on stopped for 2 days"
-              action: "journalctl -u apt-daily-upgrade and /var/log/unattended-upgrades/ there"
-              link: "https://grafana.ixphat.xyz"
+              title: "No security updates on stopped"
+              summary: "No update run has worked for more than 2 days."
+              action: "[See why](logs)"
+              fixed: "Security updates work again on stopped"
+              icon: debian-linux
+              logs: '{host="stopped", unit="apt-daily-upgrade.service"}'
       - eval_time: 75h # B-77: one missed day (skip) never fired; daily never fired
         alertname: SecurityUpdateMissing
         exp_alerts: *two

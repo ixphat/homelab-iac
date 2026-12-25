@@ -1,0 +1,16 @@
+{% raw %}{{/* Managed by Ansible (roles/monitoring) */}}{% endraw %}
+
+{% macro define(name, rows, fallback) %}
+{{ '{{' }} define "homelab.{{ name }}" {{ '}}' }}
+{%- for key, value in rows %}
+{{- '{{' }} {{ 'else ' if not loop.first }}if eq . "{{ key }}" {{ '}}' }}{{ value }}
+{%- endfor %}
+{{- '{{' }} else {{ '}}' }}{{ fallback }}{{ '{{' }} end {{ '}}{{' }} end {{ '}}' }}
+{% endmacro %}
+{% set sites = monitoring_sites.values() | list %}
+{% set hosts = monitoring_hosts | dict2items %}
+{{ define('site.icon', sites | map(attribute='name') | zip(sites | map(attribute='icon')), 'homepage') }}
+{{ define('site.text', sites | map(attribute='name') | zip(sites | map(attribute='text')), "It doesn't answer.") }}
+{{ define('host.name', hosts | map(attribute='key') | zip(hosts | map(attribute='value.name')), '{{ . }}') }}
+{{ define('host.icon', hosts | map(attribute='key') | zip(hosts | map(attribute='value.icon')), 'proxmox') }}
+{{ define('host.text', hosts | map(attribute='key') | zip(hosts | map(attribute='value.text')), "It isn't running.") }}

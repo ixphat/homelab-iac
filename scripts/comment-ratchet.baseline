@@ -10,7 +10,7 @@
 1	ansible/ansible.cfg
 5	ansible/cm01-guard.yml
 27	ansible/group_vars/all/main.yml
-59	ansible/host.yml
+53	ansible/host.yml
 15	ansible/inventory.yml
 4	ansible/requirements.yml
 1	ansible/roles/adguard/defaults/main.yml
@@ -94,7 +94,6 @@
 1	ansible/roles/immich/templates/env.j2
 1	ansible/roles/immich/templates/immich-config.json.j2
 8	ansible/roles/monitoring/defaults/main.yml
-3	ansible/roles/monitoring/files/alertmanager-discord.tmpl
 1	ansible/roles/monitoring/files/alertmanager.yml
 6	ansible/roles/monitoring/files/rules.yml
 1	ansible/roles/monitoring/handlers/main.yml
@@ -119,7 +118,7 @@
 11	ansible/roles/syncthing/tasks/main.yml
 1	ansible/roles/syncthing/tasks/update.yml
 6	ansible/roles/syncthing/templates/compose.yml.j2
-13	ansible/roles/syncthing/templates/syncthing-check.py.j2
+10	ansible/roles/syncthing/templates/syncthing-check.py.j2
 2	ansible/roles/tailscale/defaults/main.yml
 1	ansible/roles/tailscale/tasks/health.yml
 6	ansible/roles/tailscale/tasks/main.yml

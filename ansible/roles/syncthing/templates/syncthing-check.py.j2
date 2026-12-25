@@ -1,12 +1,18 @@
 #!/usr/bin/python3
 # Managed by Ansible. Alerts Discord when a PC is unseen for {{ syncthing_alert_days }} days or connected but still not fully synced after a 10 min re-check,
-# a folder has errors, / is >{{ syncthing_disk_limit }}% full, or any systemd unit on this VM failed. --test sends one message. Silent when fine.
-import json, re, shutil, subprocess, sys, time, urllib.error, urllib.request
+# a folder has errors, / is >{{ syncthing_disk_limit }}% full, or any systemd unit on this VM failed. --test sends test messages only. Silent when fine.
+import json, os, re, shutil, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
+LIB = "/usr/local/lib"
+if "--test" in sys.argv:
+    os.execv(sys.executable, [sys.executable, f"{LIB}/homelab_discord.py", "--test", "{{ inventory_hostname }}"])
+sys.path.insert(0, LIB)
+from homelab_discord import logs, safe, send
+
 API = "http://127.0.0.1:8384"
-key = ET.parse("{{ syncthing_dir }}/data/config/config.xml").findtext("gui/apikey")
+HELP = "{{ repo_docs }}/runbooks/alert-help.md"
 
 
 def get(path):
@@ -20,14 +26,24 @@ def last_seen(ts):
     return datetime.fromisoformat(re.sub(r"\.\d+", "", ts))
 
 
-def completion_msg(dev, f, c):
-    return (f"{dev['name']}: folder {f['id']} is {c['completion']:.1f}% synced, "
-            f"remote state {c['remoteState']}, {c['needItems']} items behind")
+problems = {}
+known = {"api"}  # B-134: looked at in this run; only these can be "is back", so not a PC that is away or removed
 
 
-TEST = "Test message: if you can read this, alerts work"
-msgs = [TEST] if "--test" in sys.argv else []
+def problem(key, title, text, fixed, icon="syncthing", urgent=False):
+    problems.setdefault(key, {"title": title, "urgent": urgent, "text": text, "fixed": fixed, "icon": icon})
+
+
+def behind_problem(dev, f, c):
+    name = safe(dev["name"])
+    print(f"{dev['name']}: folder {f['id']} is {c['completion']:.1f}% synced, {c['needItems']} items missing, state {c['remoteState']}")
+    problem(f"behind:{dev['name']}", f"{name} is behind with syncing",
+            f"Is Syncthing paused there, or the disk full? [How to look]({HELP}#syncthing)", f"{name} is up to date again")
+
+
+api_ok = False
 try:
+    key = ET.parse("{{ syncthing_dir }}/data/config/config.xml").findtext("gui/apikey")
     me = get("/rest/system/status")["myID"]
     conns = get("/rest/system/connections")["connections"]
     stats = get("/rest/stats/device")
@@ -38,11 +54,15 @@ try:
         id_ = dev["deviceID"]
         if id_ == me:
             continue
+        known.add(f"seen:{dev['name']}")
         if not conns.get(id_, {}).get("connected"):
             seen = last_seen(stats.get(id_, {}).get("lastSeen", "1970-01-01T00:00:00Z"))
             if now - seen > timedelta(days={{ syncthing_alert_days }}):
-                msgs.append(f"{dev['name']} not seen since {seen:%Y-%m-%d} (PC off or Syncthing stopped?)")
+                name, days = safe(dev["name"]), (now - seen).days
+                problem(f"seen:{dev['name']}", f"{name} hasn't synced for {days} days" if days < 1000 else f"{name} has never synced",
+                        f"Switch it on. If it still doesn't sync, [check it here]({HELP}#syncthing).", f"{name} is connected again")
             continue
+        known.add(f"behind:{dev['name']}")
         # Connected but not up to date: PC disk full, folder paused, errors on the PC side.
         # Last backup starts 02:35, this runs at 08:00; live uploads (camellia) get 10 min to catch up below
         for f in folders:
@@ -50,7 +70,7 @@ try:
                 continue
             c = get(f"/rest/db/completion?device={id_}&folder={f['id']}")
             if c["remoteState"] != "valid":  # paused / notSharing: alert now
-                msgs.append(completion_msg(dev, f, c))
+                behind_problem(dev, f, c)
             elif c["completion"] < 100:
                 behind.append((dev, f))
     if behind:  # may just be catching up: give it 10 minutes
@@ -58,46 +78,47 @@ try:
         for dev, f in behind:
             c = get(f"/rest/db/completion?device={dev['deviceID']}&folder={f['id']}")
             if c["completion"] < 100 or c["remoteState"] != "valid":
-                msgs.append(completion_msg(dev, f, c))
+                behind_problem(dev, f, c)
     for f in folders:
+        known.add(f"folder:{f['id']}")
         state = get(f"/rest/db/status?folder={f['id']}")["state"]
         errors = get(f"/rest/folder/errors?folder={f['id']}").get("errors") or []
         if state == "error" or errors:
-            msgs.append(f"folder {f['id']}: state {state}, {len(errors)} file errors")
+            print(f"folder {f['id']}: state {state}, {len(errors)} files with errors")
+            problem(f"folder:{f['id']}", f'The folder "{safe(f["id"])}" has sync errors', f"Some files may not sync. [How to look]({HELP}#syncthing)",
+                    f'The folder "{safe(f["id"])}" has no sync errors now')
+    api_ok = True
 except Exception as e:  # a broken check must not stay silent
-    msgs.append(f"syncthing-check could not read the Syncthing API: {e}")
+    print(f"Syncthing did not answer the check: {type(e).__name__}")
+    problem("api", "Syncthing doesn't answer", f"Your PCs may get no new backups. [How to fix it]({HELP}#syncthing)", "Syncthing is back")
 
 # Same math as df: used / (used + available)
 d = shutil.disk_usage("/")
 pct = 100 * d.used / (d.used + d.free)
 if pct > {{ syncthing_disk_limit }}:
-    msgs.append(f"/ is {pct:.0f}% full (images, Immich Postgres, /opt/backups)")
+    problem("disk", "The app server is running out of disk space",
+            f"It's {pct:.0f}% full and stops working at 100%. [How to free space]({HELP}#a-disk-is-almost-full)",
+            "The app server has enough disk space again", icon="docker", urgent=True)
 
-out = subprocess.run(["systemctl", "--failed", "--plain", "--no-legend"], capture_output=True, text=True).stdout
-failed = [line.split()[0] for line in out.splitlines() if line.strip()]
-msgs += [f"{u} failed (journalctl -u {u})" for u in failed]
+out = subprocess.run(["systemctl", "--failed", "--plain", "--no-legend"], capture_output=True, text=True)
+for u in [line.split()[0] for line in out.stdout.splitlines() if line.strip()]:
+    name, is_backup = u.removesuffix(".service"), u.endswith("-backup.service")
+    app = name.removesuffix("-backup")
+    shown = {"vaultwarden": "Vaultwarden", "seafile": "Seafile", "ezbookkeeping": "ezBookkeeping", "offsite": "off-site"}.get(app, app)
+    what = f"The {shown} backup" if is_backup else f"The job {name}"
+    icon = {"vaultwarden-backup": "vaultwarden", "seafile-backup": "seafile", "ezbookkeeping-backup": "ezbookkeeping", "offsite-backup": "backblaze"}
+    lines = logs(f'{% raw %}{{host="docker", unit="{u}"}}{% endraw %}')
+    means = "Don't count on a new copy." if is_backup else "It stopped with an error."
+    problem(f"unit:{u}", f"{what} failed", f"{means} [See why]({lines})",
+            f"{what} shows no error now", icon=icon.get(name, "linux"), urgent=is_backup)
 
-if msgs:
-    # v3 look shared by every sender (docs/incident-response.md#alert-format); --test alone is grey
-    test = msgs == [TEST]
-    title = "🧪 Test message" if test else "🟡 " + (msgs[0] if len(msgs) == 1 else f"{len(msgs)} things need a look")
-    rows = [("📋 Message" if test else "📋 Problem", m) for m in msgs] + [("🔎 Found by", "syncthing-check, daily 08:00")]
-    todo = [("👉 Next", "nothing, alerts work" if test else "fix each problem above"),
-            ("🔑 Syncthing GUI", "SSH tunnel first (CLAUDE.md), then 127.0.0.1:8384")]
-    sec = lambda h, r: f"__**{h}**__\n" + "".join(f"> **{k}:** ` {str(v).replace('`', chr(39))} `\n" for k, v in r)
-    embed = {"author": {"name": "Homelab Alerts - {{ inventory_hostname }}"}, "title": title[:256],
-             "color": 0x95A5A6 if test else 0xF1C40F,
-             "description": (sec("Details", rows) + sec("What to do", todo))[:4000],
-             "timestamp": datetime.now(timezone.utc).isoformat()}
-    button = {"type": 1, "components": [{"type": 2, "style": 5, "label": "Open status page", "url": "https://status.{{ proxy_domain }}"}]}
-    url = open("/etc/homelab-discord-webhook").read().strip()
-    # Link button needs with_components; if Discord refuses it, send without, never lose the alert
-    for u, body in ((url + "?with_components=true", {"embeds": [embed], "components": [button]}), (url, {"embeds": [embed]})):
-        # Discord rejects Python's default User-Agent
-        req = urllib.request.Request(u, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "homelab-check"})
-        try:
-            urllib.request.urlopen(req, timeout=30)
-            break
-        except urllib.error.HTTPError as e:
-            if e.code != 400 or "with_components" not in u:
-                raise
+
+def is_fixed(k):  # B-134: only what this run could really look at
+    if k == "disk":
+        return True
+    if k.startswith("unit:"):
+        return out.returncode == 0
+    return api_ok and k in known
+
+
+send("syncthing-check", problems, is_fixed)

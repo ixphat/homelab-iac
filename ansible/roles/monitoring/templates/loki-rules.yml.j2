@@ -1,5 +1,7 @@
 # Managed by Ansible (roles/monitoring). Loki ruler alerts (B-23 stage 3, ADR-004) -> Alertmanager -> Discord
+# B-134: severity picks emoji and channel: info = 🔵 and warning = 🟡 Read later, anything else = 🔴 Urgent; words: docs/incident-response.md#alert-format
 {% set re = monitoring_loki_re %}
+{% set login = '"[Do this now](' ~ repo_docs ~ '/runbooks/alert-help.md#a-login-that-was-not-you)"' %}
 groups:
   - name: authelia-logins
     interval: 15s # CIS 8.11: Discord within about 30-50 s of a login; the other rules stay at 1m
@@ -13,10 +15,10 @@ groups:
           host: authelia
           severity: info
         annotations:
-          title: "Login to Authelia"
-          summary: "{% raw %}{{ $labels.user }} signed in ({{ $labels.factor }}) from {{ $labels.remote_ip }}{% endraw %}"
-          action: "nothing if it was you; otherwise incident-response.md"
-          link: "https://grafana.ixphat.xyz"
+          title: "A login with your account"
+          summary: '{% raw %}Right password or code, from {{ if eq $labels.remote_ip "192.168.1.13" }}one of your own devices, through Tailscale{{ else }}{{ $labels.remote_ip }}{{ end }}{% endraw %}. Not you?'
+          action: {{ login }}
+          icon: authelia
 
       # CIS 8.11; user != "": an unknown username also logs an Unsuccessful line with user '' (one attempt, two lines)
       - alert: AutheliaLoginFailed
@@ -25,12 +27,12 @@ groups:
             | regexp `{{ re.authelia_user }}` | regexp `{{ re.authelia_factor }}` | regexp `{{ re.remote_ip }}` | user != "" [2m])) > 0
         labels:
           host: authelia
-          severity: warning
+          severity: critical
         annotations:
-          title: "Failed login to Authelia"
-          summary: "{% raw %}{{ $value }} failed {{ with $labels.factor }}{{ . }}{{ else }}1FA{{ end }} attempt(s) for '{{ $labels.user }}' from {{ $labels.remote_ip }}{% endraw %}"
-          action: "not you? Grafana Explore, host authelia; then incident-response.md"
-          link: "https://grafana.ixphat.xyz"
+          title: "Someone failed to log in"
+          summary: '{% raw %}As {{ $labels.user }}, from {{ if eq $labels.remote_ip "192.168.1.13" }}one of your own devices, through Tailscale{{ else }}{{ $labels.remote_ip }}{{ end }}{% endraw %}. Not you?'
+          action: {{ login }}
+          icon: authelia
 
       - alert: AutheliaLoginFailures
         expr: |
@@ -42,10 +44,10 @@ groups:
           host: authelia
           severity: critical
         annotations:
-          title: "Repeated failed logins"
-          summary: "{% raw %}{{ $value }} failed logins{{ with $labels.user }} for '{{ . }}'{{ end }}{{ with $labels.remote_ip }} from {{ . }}{{ end }}{% endraw %} in 10 min"
-          action: "not you? Grafana Explore, host authelia; then incident-response.md"
-          link: "https://grafana.ixphat.xyz"
+          title: "Someone keeps trying to log in"
+          summary: "{% raw %}{{ $value }}{% endraw %} wrong tries in 10 minutes. Not you?"
+          action: {{ login }}
+          icon: authelia
 
   - name: homelab-logs
     interval: 1m
@@ -57,10 +59,10 @@ groups:
         labels:
           host: pve
         annotations:
-          title: "SSH to pve from outside the tailnet"
-          summary: "SSH login from {% raw %}{{ $labels.src }}{% endraw %}, not a tailnet address"
-          action: "not you? treat it as an incident (incident-response.md)"
-          link: "https://grafana.ixphat.xyz"
+          title: "Someone got into Proxmox around Tailscale"
+          summary: "{% raw %}From {{ $labels.src }}{% endraw %}. Not you?"
+          action: "[Do this now]({{ repo_docs }}/incident-response.md#pve-compromise-or-ransomware)"
+          icon: proxmox
 
       - alert: LogsMissing # A-09: a dead Alloy silences the log alerts for its host
         expr: |
@@ -68,16 +70,19 @@ groups:
           {{ 'or ' if not loop.first }}absent_over_time({host="{{ host }}"}[45m])
 {% endfor %}
         for: 15m # B-86: 45m + 15m = 1 h as before; a new host gets 15 min for Alloy to start
+        labels:
+          severity: warning
         annotations:
-          title: "No logs from a host"
-          summary: "no log lines from {% raw %}{{ $labels.host }}{% endraw %} in Loki for 1 h"
-          action: "systemctl status alloy there (pve: host.yml, others: services.yml)"
-          link: "https://grafana.ixphat.xyz"
+          title: "{% raw %}No logs from {{ $labels.host }}{% endraw %}"
+          summary: "A break-in there would go unseen."
+          action: "[How to fix it]({{ repo_docs }}/runbooks/alert-help.md#no-logs-from-a-machine)"
+          fixed: "{% raw %}Logs come again from {{ $labels.host }}{% endraw %}"
+          icon: loki
 
       # Any sudo by a host/user pair outside monitoring_loki_sudo_allowed, or any failed sudo anywhere
       - alert: SudoUnexpected
         expr: |
-          (sum by (host, sudo_user) (count_over_time({identifier="sudo"} |= "COMMAND="
+          (sum by (host, sudo_user) (count_over_time({identifier="sudo"} |= "COMMAND=" !~ `{{ re.sudo_fail }}`
             | regexp `{{ re.sudo_user }}`
 {% for host, users in monitoring_loki_sudo_allowed.items() %}
             | host != "{{ host }}" or sudo_user !~ "{{ users | join('|') }}"
@@ -86,21 +91,23 @@ groups:
           or
           (sum by (host) (count_over_time({identifier="sudo"} |~ `{{ re.sudo_fail }}` [5m])) > 0)
         annotations:
-          title: "Unexpected sudo"
-          summary: "unexpected sudo{% raw %}{{ with $labels.sudo_user }} by {{ . }}{{ end }}{% endraw %}"
-          action: "journalctl -t sudo there; not you? incident-response.md"
-          link: "https://grafana.ixphat.xyz"
+          title: "{% raw %}Someone {{ if $labels.sudo_user }}used{{ else }}tried to get{{ end }} admin rights on {{ $labels.host }}{% endraw %}"
+          summary: "{% raw %}{{ if $labels.sudo_user }}Not you? Then someone is inside.{{ else }}It was refused. Not you?{{ end }}{% endraw %}"
+          action: "{% raw %}{{ if $labels.sudo_user }}[See what they did](logs){{ else }}[Check who it was](logs){{ end }}{% endraw %}"
+          icon: linux
+          logs: '{% raw %}{host="{{ $labels.host }}", identifier="sudo"}{% endraw %}'
 
       - alert: HermesUnauthorizedUser # ADR-028 #17, B-114: a refused slash command; also the owner's own in another channel
         expr: |
           sum by (user) (count_over_time({host="hermes"} |= "Unauthorized slash attempt" | regexp `{{ re.hermes_unauth }}` | user != "" [5m])) > 0
         labels:
           host: hermes
+          severity: warning
         annotations:
-          title: "Hermes bot refused a slash command"
-          summary: "Discord user {% raw %}{{ $labels.user }}{% endraw %} was refused by the bot"
-          action: "your own ID = wrong channel; not you? check the bot's private server, its members and invites; rollback in ADR-028"
-          link: "https://grafana.ixphat.xyz"
+          title: "Hermes refused a command in Discord"
+          summary: "Was it you? Then it was the wrong channel. Not you?"
+          action: "[Do this now]({{ repo_docs }}/runbooks/alert-help.md#hermes-refused-a-command)"
+          icon: hermes
 
       - alert: HermesLanDrop # ADR-028 #17: VM 122 tried to reach the LAN, tailnet or another internal range
         expr: |
@@ -108,21 +115,25 @@ groups:
         labels:
           host: hermes
         annotations:
-          title: "Hermes VM tried to reach the lab"
-          summary: "VM 122 sent traffic to {% raw %}{{ $labels.dst }}{% endraw %} (dropped)"
-          action: "Grafana Explore, host hermes, nft-lan-drop: which UID and port; R-067"
-          link: "https://grafana.ixphat.xyz"
+          title: "Hermes tried to get into your home network"
+          summary: "The firewall stopped it."
+          action: "[See what it wanted](logs)"
+          icon: hermes
+          logs: '{host="hermes"} |= "nft-lan-drop "'
 
       - alert: HermesRestarting # ADR-028 A19: SiteDown sees a bot that stays down, this one a crash loop
         expr: |
           sum by (host) (count_over_time({host="hermes", job="hermes"} |= "Starting Hermes Gateway" [10m])) >= 5
         labels:
           host: hermes
+          severity: warning
         annotations:
-          title: "Hermes bot keeps restarting"
-          summary: "the bot started {% raw %}{{ $value }}{% endraw %} times in 10 min"
-          action: "Grafana Explore, host hermes, agent.log: the last lines before each start; ADR-028 A16 and A19"
-          link: "https://grafana.ixphat.xyz"
+          title: "Hermes keeps restarting"
+          summary: "It started {% raw %}{{ $value }}{% endraw %} times in 10 minutes."
+          action: "[See why](logs)"
+          fixed: "Hermes stopped restarting"
+          icon: hermes
+          logs: '{host="hermes", job="hermes"}'
 
       # R-065: JobFailed cannot see CT 121 (no node_exporter); a failed hourly run, or no good run for 3 h (timer dead).
       # R-060: unit init.scope = PID 1's own lines, so user claude cannot fake a good run with logger
@@ -132,11 +143,14 @@ groups:
           or absent_over_time({host="terminal", unit="init.scope"} |= "github-meta.service: Deactivated successfully" [3h])
         labels:
           host: terminal
+          severity: warning
         annotations:
-          title: "GitHub address refresh failed"
-          summary: "CT 121 did not refresh its GitHub address set; the old set stays, git may stop working later"
-          action: "journalctl -u github-meta on CT 121; R-065"
-          link: "https://grafana.ixphat.xyz"
+          title: "The web terminal may lose GitHub"
+          summary: "Its list of GitHub addresses wasn't renewed."
+          action: "[See why](logs)"
+          fixed: "The web terminal renewed its GitHub list"
+          icon: github-light
+          logs: '{host="terminal"} |= "github-meta"'
 
       # B-128: smartd checks every 30 min and repeats a lasting fault, so 2h keeps one alert firing; no numbers in the labels, or each count is a new message
       - alert: DiskProblem
@@ -148,10 +162,10 @@ groups:
         labels:
           host: pve
         annotations:
-          title: "Disk problem on the server"
-          summary: "{% raw %}{{ with $labels.disk }}{{ . }}: {{ end }}{{ $labels.problem }}{% endraw %}"
-          action: "first check that last night's backup is good, then follow the runbook"
-          link: "https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/disk-alert.md"
+          title: "A disk in your server is in trouble"
+          summary: "{% raw %}{{ with $labels.disk }}On {{ . }}, {{ end }}{{ $labels.problem }}{% endraw %}."
+          action: "[Do this now]({{ repo_docs }}/runbooks/disk-alert.md)"
+          icon: proxmox
 
       # ADR-031: nft logs a source and port once in 10 min, and a retry can fall just inside that; 25m keeps such a visitor one alert
       - alert: TrapTouched
@@ -159,19 +173,29 @@ groups:
           sum by (host, src, port) (count_over_time({host=~"docker|hermes", identifier="kernel"} |= "nft-trap "
             | regexp `{{ re.nft_src }}` | regexp `{{ re.nft_port }}` [25m])) > 0
         annotations:
-          title: "Someone touched a trap port"
-          summary: '{% raw %}{{ $labels.src }} tried {% endraw %}{% for port, service in trap_ports.items() %}{{ '{{' }} if eq $labels.port "{{ port }}" {{ '}}' }}{{ service }}{{ '{{ end }}' }}{% endfor %}{% raw %}, port {{ $labels.port }}{% endraw %}'
-          action: '{% raw %}{{ if eq $labels.src "192.168.1.13" }}this is one of your two PCs through Tailscale, or CT 113 itself. Not you? Remove that PC in the Tailscale console{{ else if eq $labels.src "192.168.1.42" }}this is pve, the main server: do NOT switch it off, follow the link{{ else if match "^(192[.]168[.]1[.][1-4][0-9]|172[.].*)$" $labels.src }}this is one of your own servers or containers: stop it, then follow the link{{ else }}find this address in the device list of the router and take it off the Wi-Fi{{ end }}{% endraw %}'
-          link: "https://github.com/ixphat/homelab-iac/blob/main/docs/incident-response.md#trap-port-touched"
+          title: "Something is snooping in your home network"
+          summary: >-
+            It came from {% raw %}{{ if eq $labels.src "192.168.1.13" }}one of your own PCs, through Tailscale,{{
+            else if eq $labels.src "192.168.1.42" }}Proxmox itself{% endraw %}{% for h in (groups['containers'] | default([]) | list + groups['vms'] | default([]) | list) if h != 'tailscale' %}{{ '{{' }}
+            else if eq $labels.src "{{ hostvars[h].ansible_host }}" {{ '}}' }}your own machine ({{ monitoring_hosts[h].name | regex_replace('^The ', 'the ') }}){% endfor %}{% raw %}{{
+            else if match "^172[.]" $labels.src }}a container on {{ if eq $labels.host "hermes" }}the Hermes machine{{ else }}the app server{{ end }}{{
+            else if match "^192[.]168[.]1[.][1-4][0-9]$" $labels.src }}an unknown server, {{ $labels.src }},{{
+            else }}an unknown device, {{ $labels.src }},{{ end }} and tried {% endraw %}{% for port, service in trap_ports.items() %}{{ '{{' }} if eq $labels.port "{{ port }}" {{ '}}' }}{{ service }}{{ '{{ end }}' }}{% endfor %}.{% raw %}{{
+            if eq $labels.src "192.168.1.42" }} Don't switch it off.{{ end }}{% endraw +%}
+          action: "[Do this now]({{ repo_docs }}/incident-response.md#trap-port-touched)"
+          icon: linux
 
       - alert: SecurityUpdateFailed # B-77: verdict line from roles/base upgrade-result
         expr: |
           sum by (host) (count_over_time({identifier="upgrade-result"} |= "run FAILED" [1h])) > 0
+        labels:
+          severity: warning
         annotations:
-          title: "Security update failed"
-          summary: "the security update run on {% raw %}{{ $labels.host }}{% endraw %} failed"
-          action: "journalctl -t upgrade-result and /var/log/unattended-upgrades/ there"
-          link: "https://grafana.ixphat.xyz"
+          title: "{% raw %}The security update failed on {{ $labels.host }}{% endraw %}"
+          summary: "It tries again tomorrow."
+          action: "[See why](logs)"
+          icon: debian-linux
+          logs: '{% raw %}{host="{{ $labels.host }}", unit="apt-daily-upgrade.service"}{% endraw %}'
 
       # B-77: no good run for ~50 h; one missed day (host off 06:00-07:00, Persistent=false) and a first rollout stay quiet
       - alert: SecurityUpdateMissing
@@ -180,8 +204,12 @@ groups:
           {{ 'or ' if not loop.first }}absent_over_time({host="{{ host }}", identifier="upgrade-result"} |= "run ok" [26h])
 {% endfor %}
         for: 24h
+        labels:
+          severity: warning
         annotations:
-          title: "No good security update run"
-          summary: "no successful security update run on {% raw %}{{ $labels.host }}{% endraw %} for 2 days"
-          action: "journalctl -u apt-daily-upgrade and /var/log/unattended-upgrades/ there"
-          link: "https://grafana.ixphat.xyz"
+          title: "{% raw %}No security updates on {{ $labels.host }}{% endraw %}"
+          summary: "No update run has worked for more than 2 days."
+          action: "[See why](logs)"
+          fixed: "{% raw %}Security updates work again on {{ $labels.host }}{% endraw %}"
+          icon: debian-linux
+          logs: '{% raw %}{host="{{ $labels.host }}", unit="apt-daily-upgrade.service"}{% endraw %}'

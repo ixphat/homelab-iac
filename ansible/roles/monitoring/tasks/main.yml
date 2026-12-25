@@ -146,11 +146,26 @@
 - name: Discord webhook for Alertmanager
   ansible.builtin.copy:
     dest: /etc/prometheus/discord-webhook
-    content: "{{ vault_discord_webhook_url }}"
+    content: "{{ vault_discord_webhook_url }}/slack" # B-134: Discord's address for Slack messages
     owner: root
     group: prometheus
     mode: "0640"
-  diff: false
+  no_log: true
+
+- name: Read later webhook URL looks right (B-134)
+  ansible.builtin.assert:
+    that: discord_webhook_url_later is match('^https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
+    quiet: true
+  no_log: true
+
+- name: Read later webhook for Alertmanager (B-134)
+  ansible.builtin.copy:
+    dest: /etc/prometheus/discord-webhook-later
+    content: "{{ discord_webhook_url_later }}/slack"
+    owner: root
+    group: prometheus
+    mode: "0640"
+  no_log: true
 
 - name: Healthchecks.io ping URL for the Watchdog alert
   ansible.builtin.copy:
@@ -175,6 +190,13 @@
   ansible.builtin.copy:
     src: alertmanager-discord.tmpl
     dest: /etc/prometheus/alertmanager-discord.tmpl
+    mode: "0644"
+  notify: Restart prometheus-alertmanager
+
+- name: Names, logos and words per site and guest for the Discord messages (B-134)
+  ansible.builtin.template:
+    src: alertmanager-names.tmpl.j2
+    dest: /etc/prometheus/alertmanager-names.tmpl
     mode: "0644"
   notify: Restart prometheus-alertmanager
 

@@ -1,0 +1,66 @@
+# B-134: renders what the Discord senders use into the folder look_out, for scripts/test-alert-look.py; no host or vault needed
+- name: Render the Discord senders
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all/main.yml
+    - ../roles/monitoring/defaults/main.yml
+    - ../roles/syncthing/defaults/main.yml
+  vars:
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../inventory.yml') | from_yaml).all.children }}"
+    roles_dir: "{{ playbook_dir }}/../roles"
+    look_vars:
+      inventory_hostname: docker
+      ansible_host: "{{ inv.containers.hosts.monitoring.ansible_host }}"
+      hostvars: "{{ inv.containers.hosts | combine(inv.vms.hosts) }}"
+      groups:
+        containers: "{{ inv.containers.hosts.keys() | list }}"
+        vms: "{{ inv.vms.hosts.keys() | list }}"
+        alloy: "{{ inv.alloy.hosts.keys() | list }}"
+    loki_rules: "{{ lookup('ansible.builtin.template', roles_dir ~ '/monitoring/templates/loki-rules.yml.j2', template_vars=look_vars) | from_yaml }}"
+    prom_rules: "{{ lookup('ansible.builtin.file', roles_dir ~ '/monitoring/files/rules.yml') | from_yaml }}"
+    prometheus: "{{ lookup('ansible.builtin.template', roles_dir ~ '/monitoring/templates/prometheus.yml.j2', template_vars=look_vars) | from_yaml }}"
+    renovate: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../.github/workflows/renovate-alert.yml') | from_yaml }}"
+  tasks:
+    - name: Templates
+      ansible.builtin.copy:
+        dest: "{{ look_out }}/{{ item.dest }}"
+        content: "{{ lookup('ansible.builtin.template', roles_dir ~ '/' ~ item.src, template_vars=look_vars) }}"
+        mode: "0600"
+      loop:
+        - {src: syncthing/templates/syncthing-check.py.j2, dest: syncthing-check.py}
+        - {src: monitoring/templates/alertmanager-names.tmpl.j2, dest: alertmanager-names.tmpl}
+
+    - name: Rules, labels, checks and the GitHub step
+      ansible.builtin.copy:
+        dest: "{{ look_out }}/look.json"
+        content: "{{ look | to_json }}"
+        mode: "0600"
+      vars:
+        look:
+          prom: "{{ prom_rules.groups | map(attribute='rules') | flatten }}"
+          loki: "{{ loki_rules.groups | map(attribute='rules') | flatten }}"
+          relabel: "{{ prometheus.alerting.alert_relabel_configs }}"
+          sites: "{{ caddy_proxies | map(attribute='name') | list }}"
+          site_words: "{{ monitoring_sites }}"
+          guests: "{{ dict(look_vars.hostvars.keys() | zip(look_vars.hostvars.values() | map(attribute='ansible_host'))) }}"
+          host_words: "{{ monitoring_hosts }}"
+          checks: "{{ homelab_checks }}"
+          renovate: "{{ renovate.jobs.discord.steps[0].run }}"
+
+    - name: Without the second webhook, Read later goes to Urgent
+      ansible.builtin.assert:
+        that: discord_webhook_url_later == item.want
+      vars:
+        vault_discord_webhook_url: urgent
+        vault_discord_webhook_url_later: "{{ item.later }}"
+      loop:
+        - {later: "", want: urgent}
+        - {later: later, want: later}
+
+    - name: The same with no such line in vault.yml
+      ansible.builtin.assert:
+        that: discord_webhook_url_later == 'urgent'
+      vars:
+        vault_discord_webhook_url: urgent
