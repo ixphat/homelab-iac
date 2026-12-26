@@ -50,6 +50,8 @@ cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw 
 cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vault.yml --vault-password-file ../scripts/rbw-vault-pass; rbw lock
 ```
 
+To add or replace a secret, use [the command below](#add-or-replace-a-vault-secret), not the editor.
+
 `scripts/play` (on CT 121 `play`) unlocks and locks rbw itself: [run a playbook](run-a-playbook.md#check-run). The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
 
 `rbw-pve-sudo` has no TTY and gives the command an empty stdin. Anything interactive (`pct enter`, `qm terminal`, editors, apt prompts, `pveum passwd`) uses the fallback below with the password typed. It never uses `ssh -tt`: a pty would echo the password.
@@ -59,6 +61,43 @@ cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vaul
 After changing an item in Vaultwarden: `rbw sync`. If Vaultwarden is down, unlock and `get` still work from rbw's local (encrypted) copy.
 
 After changing the `ops` master password: on **each** PC, `rbw purge && rbw login && rbw sync && rbw list | grep -c '^homelab-'; rbw lock` (compare the count with what the web vault shows for `ops`); on CT 121 the same as `phat`. Until then that PC's `rbw unlock` still wants the **old** password, because it checks against the local copy (seen on the Fedora PC 2026-11-24, four days after the 2026-11-20 change).
+
+## Add or replace a vault secret
+
+One command, never an editor. It asks for the value (hidden), keeps every other name as it was, and reads the file back. Put the real name on the second line first.
+
+```
+cd ~/homelab-iac/ansible && bash -c '
+export K=vault_NAME
+export P="
+import json, os, sys
+f, k, v = sys.argv[1], os.environ[\"K\"], os.environ[\"VAL\"].strip()
+try:
+    old = json.load(open(f))
+    assert v and k.startswith(\"vault_\") and k != \"vault_NAME\"
+    text = json.dumps({**old, k: v}, indent=2, ensure_ascii=False)
+    open(f, \"w\").write(text + chr(10))
+    print(\"Replaced\" if k in old else \"Added\", k, \"with\", len(v), \"characters\")
+except Exception as e:
+    print(\"STOP, nothing changed:\", type(e).__name__)
+"
+export EDITOR="python3 -c \"import os, textwrap; exec(textwrap.dedent(os.environ[chr(80)]))\""
+V="--vault-password-file ../scripts/rbw-vault-pass"
+rbw unlock || exit 1; trap "rbw lock" EXIT
+read -rsp "Paste the value (hidden): " VAL; echo; export VAL
+ansible-vault edit group_vars/all/vault.yml $V 2>/dev/null
+ansible-vault view group_vars/all/vault.yml $V 2>/dev/null |
+  python3 -c "import json, sys; print(\"Readable:\", len(json.load(sys.stdin)), \"names\")" 2>/dev/null ||
+  echo "NOT readable. git restore group_vars/all/vault.yml drops every uncommitted vault change"
+git status --short .
+'
+```
+
+Good: `Added` or `Replaced` with the length you expect, `Readable` with the right number of names, and one changed file. `STOP`: the file is as it was.
+
+**Why this command**: the decrypted vault is one JSON object, `{ … }`. A new key added after the last `}` makes the whole file unreadable for Ansible, so no secret can be read any more, not only the new one. This happened on 2026-12-25 with an earlier command that put the line there (E-238).
+
+**Consequence**: CI cannot see a broken vault, because it never has the vault password, so it stays green. The next `play` sees it: it stops with exit code 4 before it reaches any host, and until the repair no host run works. Undo: `git restore` before the commit, `git revert` after it.
 
 ## New Proxmox API token
 
