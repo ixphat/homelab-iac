@@ -14,6 +14,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 - [Evidence log](evidence-log.md): dated evidence entries (E-IDs), append-only
 - [Risk register](risk-register.md): risks (R-IDs) and accepted exceptions
 - [CIS IG1 assessment](cis-ig1-assessment.md): safeguard ratings and the backlog (B-IDs)
+- [Board](board.md): what I am doing now, what waits for me, what comes next (kept by hand)
 - Generated, never edited by hand: [roadmap](roadmap.md), [evidence index](evidence-index.md), [software inventory](software-inventory.md)
 - Not moved yet (ADR-020): [incident response](incident-response.md), [log management](log-management.md), [zero trust gap assessment](zero-trust-gap-assessment.md), [Tailscale policy](tailscale-policy.hujson) (config)
 
