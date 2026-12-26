@@ -27,6 +27,7 @@ monitoring_sites:
   adguard: {name: The AdGuard page, icon: adguard-home, text: "You can't change its settings until it's back."}
   term: {name: The web terminal, icon: terminal, text: "No Claude Code in the browser until it's back."}
   admin: {name: The admin terminal, icon: terminal, text: "Run your playbooks from a PC until it's back."}
+  iam: {name: The Grafana login page, icon: authentik, text: "Grafana logs you out until it's back."}
   hermes: {name: The Hermes page, icon: hermes, text: "Try Hermes in Discord instead."}
 # B-134: the same for each guest; pve only gives its name and logo
 monitoring_hosts:

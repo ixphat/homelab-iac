@@ -306,3 +306,6 @@ caddy_sites:
     passkey_only: true
     shell: true
     stream_timeout: 1h # ADR-028 A18: as term
+  - name: iam # ADR-033 #2: authentik on VM 123, LAN/tailnet only, own passkey login; only once 2026.11.1 runs
+    backend: 192.168.1.23:9000
+    probe: /-/health/live/

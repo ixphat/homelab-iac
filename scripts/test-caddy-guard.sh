@@ -4,7 +4,7 @@
 set -uo pipefail
 domain=ixphat.xyz
 guarded=(home adguard term admin hermes)
-open=(vault immich camellia grafana ezb cloud status auth)
+open=(vault immich camellia grafana ezb cloud status auth iam)
 fails=0 port='' net=() work=''
 
 nav=(-H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document')
