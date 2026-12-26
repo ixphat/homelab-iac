@@ -371,9 +371,18 @@
     quiet: true
   no_log: true
 
+- name: Grafana's login provider is authelia, or authentik with its secret
+  ansible.builtin.assert:
+    that:
+      - monitoring_grafana_idp in ['authelia', 'authentik']
+      - monitoring_grafana_idp != 'authentik' or vault_grafana_authentik_client_secret is match('^[A-Za-z0-9]{64}$')
+    fail_msg: monitoring_grafana_idp must be authelia or authentik; authentik needs vault_grafana_authentik_client_secret (64 letters and digits)
+    quiet: true
+  no_log: true
+
 # GF_* env vars override grafana.ini, so the packaged ini stays untouched (no upgrade prompts)
-# Daily login: Authelia OIDC (B-17b); local admin is break-glass only (Vaultwarden, E-061)
-- name: Grafana settings (admin password, Authelia OIDC)
+# Daily login: Authelia OIDC (B-17b) or authentik (ADR-033); local admin is break-glass only (Vaultwarden, E-061)
+- name: Grafana settings (admin password, login provider)
   ansible.builtin.template:
     src: grafana.env.j2
     dest: /etc/grafana/homelab.env

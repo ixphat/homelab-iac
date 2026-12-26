@@ -1,0 +1,82 @@
+# ADR-033 render test: Grafana's settings for both login providers, no host or vault; runs in CI
+- name: Grafana login settings
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: /tmp/grafana-login
+    # ADR-033: Authelia's run has no authentik secret, as on a normal run before VM 123 exists
+    common:
+      ansible_host: 192.168.1.16
+      vault_grafana_admin_password: test-admin
+      vault_grafana_oidc_client_secret: test-authelia
+    cases:
+      authelia: { monitoring_grafana_idp: authelia }
+      authentik: { monitoring_grafana_idp: authentik, vault_grafana_authentik_client_secret: test-authentik }
+    login: '^GF_AUTH_GENERIC_OAUTH_(NAME|CLIENT_ID|CLIENT_SECRET|SCOPES|AUTH_URL|TOKEN_URL|API_URL|(LOGIN|EMAIL|ROLE)_ATTRIBUTE_PATH|USE_REFRESH_TOKEN)='
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Render both, with the break-glass off and on
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/grafana.env.j2', template_vars=facts) }}"
+        dest: "{{ out_dir }}/{{ item.0 }}-{{ item.1 }}"
+        mode: "0600"
+      vars:
+        facts: "{{ common | combine(cases[item.0], {'monitoring_grafana_password_login': item.1}) }}"
+      loop: "{{ ['authelia', 'authentik'] | product(['false', 'true']) }}"
+
+    - name: Each provider gets its own client, and nothing but the login settings differs
+      ansible.builtin.assert:
+        that:
+          - authelia | select('match', login) | list == want_authelia
+          - authentik | reject('match', '#') | select('match', login) | list == want_authentik
+          - authelia | reject('match', '#') | reject('match', login) | list == authentik | reject('match', '#') | reject('match', login) | list
+          - "'GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT=true' in authentik"
+          - authentik | select('search', '(?i)insecure_email_lookup') | list == [] # ADR-033 #11: no match by email
+          - authentik | select('search', 'test-authelia') | list == []
+        quiet: true
+      vars:
+        authelia: "{{ lookup('ansible.builtin.file', out_dir ~ '/authelia-' ~ item).splitlines() }}"
+        authentik: "{{ lookup('ansible.builtin.file', out_dir ~ '/authentik-' ~ item).splitlines() }}"
+        want_authelia:
+          - GF_AUTH_GENERIC_OAUTH_NAME=Authelia
+          - GF_AUTH_GENERIC_OAUTH_CLIENT_ID=grafana
+          - GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET=test-authelia
+          - GF_AUTH_GENERIC_OAUTH_SCOPES=openid profile email groups
+          - GF_AUTH_GENERIC_OAUTH_AUTH_URL=https://auth.ixphat.xyz/api/oidc/authorization
+          - GF_AUTH_GENERIC_OAUTH_TOKEN_URL=https://auth.ixphat.xyz/api/oidc/token
+          - GF_AUTH_GENERIC_OAUTH_API_URL=https://auth.ixphat.xyz/api/oidc/userinfo
+          - GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH=preferred_username
+          - GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH="contains(groups[*], 'admins') && 'Editor'"
+        want_authentik:
+          - GF_AUTH_GENERIC_OAUTH_NAME=authentik
+          - GF_AUTH_GENERIC_OAUTH_CLIENT_ID=grafana
+          - GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET=test-authentik
+          - GF_AUTH_GENERIC_OAUTH_SCOPES=openid profile offline_access app_role
+          - GF_AUTH_GENERIC_OAUTH_AUTH_URL=https://iam.ixphat.xyz/application/o/authorize/
+          - GF_AUTH_GENERIC_OAUTH_TOKEN_URL=https://iam.ixphat.xyz/application/o/token/
+          - GF_AUTH_GENERIC_OAUTH_API_URL=https://iam.ixphat.xyz/application/o/userinfo/
+          - GF_AUTH_GENERIC_OAUTH_LOGIN_ATTRIBUTE_PATH="join('@', [preferred_username, 'iam.ixphat.xyz'])"
+          - GF_AUTH_GENERIC_OAUTH_EMAIL_ATTRIBUTE_PATH="join('@', [preferred_username, 'iam.ixphat.xyz'])"
+          - GF_AUTH_GENERIC_OAUTH_USE_REFRESH_TOKEN=true
+          - GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH=app_role
+      loop: ['false', 'true']
+
+    - name: The break-glass switch opens and shuts the password login the same way for both
+      ansible.builtin.assert:
+        that:
+          - conf | select('match', 'GF_AUTH_DISABLE_LOGIN') | list == ['GF_AUTH_DISABLE_LOGIN=' ~ shut, 'GF_AUTH_DISABLE_LOGIN_FORM=' ~ shut]
+          - "'GF_SECURITY_ADMIN_USER=admin' in conf and 'GF_SECURITY_ADMIN_PASSWORD=test-admin' in conf"
+        quiet: true
+      vars:
+        conf: "{{ lookup('ansible.builtin.file', out_dir ~ '/' ~ item.0 ~ '-' ~ item.1).splitlines() }}"
+        shut: "{{ 'true' if item.1 == 'false' else 'false' }}"
+      loop: "{{ ['authelia', 'authentik'] | product(['false', 'true']) }}"
