@@ -321,11 +321,15 @@ def test_renovate(run, tmp):
     (stub / "curl").chmod(0o755)
     env = {**os.environ, "PATH": f"{stub}:{os.environ['PATH']}", "OUT": str(tmp / "renovate.json"), "WEBHOOK": "https://discord.invalid/x",
            "RUN_URL": "https://github.com/ixphat/homelab-iac/actions/runs/1"}
-    r = subprocess.run(["bash", "-euo", "pipefail", "-c", run], env=env, capture_output=True, text=True)
-    check(r.returncode == 0, f"GitHub step: {r.stderr}")
-    message = json.loads((tmp / "renovate.json").read_text())
-    check(list(message) == ["embeds"], "GitHub step: more than the embed")
-    look(message["embeds"][0], "GitHub step")
+    for kind, title in (("renovate", "🟡 An update is stuck on GitHub"), ("monday", "🟡 The Monday check on GitHub did not pass"),
+                        ("test", "🧪 Test: GitHub can reach this channel")):
+        (tmp / "renovate.json").unlink(missing_ok=True)
+        r = subprocess.run(["bash", "-euo", "pipefail", "-c", run], env={**env, "KIND": kind}, capture_output=True, text=True)
+        check(r.returncode == 0, f"GitHub step, {kind}: {r.stderr}")
+        message = json.loads((tmp / "renovate.json").read_text())
+        check(list(message) == ["embeds"], f"GitHub step, {kind}: more than the embed")
+        check(message["embeds"][0]["title"] == title, f"GitHub step, {kind}: title {message['embeds'][0]['title']!r}")
+        look(message["embeds"][0], f"GitHub step, {kind}")
 
 
 # B-134: the owner's list; no entry for a rule = the test fails

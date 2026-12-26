@@ -67,7 +67,7 @@ Every message has one look and goes to one of two channels (B-134). Never secret
 | `homelab-check` (pve) | `homelab_checks` in group_vars, `ansible/files/homelab_discord.py` | Both; `later: true` = Read later |
 | `syncthing-check` (VM 120) | The script, same sender file | Both |
 | Proxmox | Webhook target in host.yml | Urgent |
-| GitHub Actions | `renovate-alert.yml`, secret `DISCORD_WEBHOOK_CI` | Read later |
+| GitHub Actions: a stuck automerge update, a failed Monday check, a test by hand ([ADR-024](decisions/ADR-024-renovate-automerge-ci-alert.md)) | `renovate-alert.yml`, secret `DISCORD_WEBHOOK_CI` | Read later |
 
 - **No webhook for Read later**: Ansible writes the Urgent one in its place. The two check scripts also fall back to Urgent when Discord refuses Read later. Alertmanager cannot; `DiscordNotifyFailing` then reports it through healthchecks.io
 - **Slack format**: Alertmanager posts to Discord's own `<webhook>/slack` address, because its Discord sender has no logo and only two colours. Nothing goes to Slack
