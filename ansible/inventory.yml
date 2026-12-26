@@ -153,6 +153,8 @@ all:
               elements: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
             internal6: { type: ipv6_addr, flags: interval, elements: ["fc00::/7", "fe80::/10", "ff00::/8"] }
             trap_seen: "{{ trap_seen }}" # ADR-031
+          firewall_output_first:
+            - oifname "lo" meta skuid 10000 tcp dport { 22, 12345 } drop # ADR-028 A29: the VM's own SSH and Alloy
           firewall_output_rules:
             - meta l4proto { tcp, udp } th dport { 53, 853 } ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
             - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept

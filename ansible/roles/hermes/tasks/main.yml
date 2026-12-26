@@ -1,3 +1,7 @@
+# ADR-028 #9: a failure further down must not leave the new rules unloaded
+- name: Firewall rules active before Hermes starts
+  ansible.builtin.meta: flush_handlers
+
 - name: Secrets, the owner's Discord user ID and the bot's channel are set
   ansible.builtin.assert:
     that:

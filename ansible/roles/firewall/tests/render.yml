@@ -226,7 +226,9 @@
           - conf.count('log prefix "nft-lan-drop " flags skuid') == 2
           - "'meta skuid 0 tcp dport { 80, 443 } accept' in conf"
           - "'meta skuid \"systemd-timesync\" udp dport 123 accept' in conf"
-          - conf | regex_findall('skuid 10000') | length == 1 # ADR-028 #9: no per-host list, the Discord gateway is outbound 443
+          - conf | regex_findall('skuid 10000 accept') | length == 1 # ADR-028 #9: no per-host list, the Discord gateway is outbound 443
+          - conf | regex_findall('skuid 10000') | length == 2
+          - conf.index('oifname "lo" meta skuid 10000 tcp dport { 22, 12345 } drop') < conf.index('oifname "lo" accept') # ADR-028 A29
           - conf is not search('[{][{]|[{][%]')
         quiet: true
       loop: [hermes.conf]

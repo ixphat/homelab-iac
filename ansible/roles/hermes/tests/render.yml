@@ -115,3 +115,4 @@
           - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/logs/agent.log']
           - inv.alloy.hosts.hermes.alloy_files | map(attribute='uid') | list == [hermes_uid]
           - inv.vms.hosts.hermes.firewall_output_rules | select('search', 'meta skuid ' ~ hermes_uid ~ ' accept') | list | length == 1
+          - inv.vms.hosts.hermes.firewall_output_first | select('search', 'meta skuid ' ~ hermes_uid ~ ' .* drop$') | list | length == 1 # ADR-028 A29
