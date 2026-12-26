@@ -11,4 +11,7 @@
 {% endfor %}
 {% endfor %}
 -A DOCKER-USER -i {{ ansible_facts['default_ipv4']['interface'] }} ! -s {{ hostvars['caddy']['ansible_host'] }} -j REJECT
+{% if docker_no_egress | default(false) %}
+-A DOCKER-USER -o {{ ansible_facts['default_ipv4']['interface'] }} -j REJECT
+{% endif %}
 COMMIT

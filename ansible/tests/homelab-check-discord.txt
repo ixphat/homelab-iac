@@ -12,7 +12,7 @@
 > New photos and backups will fail. [How to free space]
 [urgent] 🔴 Proxmox is running out of disk space
 > Every machine stops when it's full. [How to free space]
-[later] 🟡 Software on 10 machines doesn't match your list
+[later] 🟡 Software on 11 machines doesn't match your list
 > [See the difference]. If that was you, [approve it].
 == told-2-one-fixed: exit 0
 [urgent] 🔴 Couldn't check the disk space of Proxmox
@@ -47,13 +47,13 @@
 > It runs out within 30 days, or already has. [How to do it]
 [later] 🟡 An internal certificate runs out soon
 > [See which one], then [renew it].
-[later] 🟡 The log reader can see too much on 10 machines
+[later] 🟡 The log reader can see too much on 11 machines
 > It has extra rights, often after an update. [How to fix it]
 [urgent] 🔴 No fresh backup outside your home
 > It's been more than 2 days. [How to fix it]
 [urgent] 🔴 Another firewall may replace yours
 > Your rules on Proxmox may stop working. [How to fix it]
-[later] 🟡 Software on 10 machines doesn't match your list
+[later] 🟡 Software on 11 machines doesn't match your list
 > [See the difference]. If that was you, [approve it].
 [urgent] 🔴 Your Tailscale rules don't match your code
 > Did you change them? If not, [compare them now].
@@ -69,7 +69,7 @@
 [later] 🟡 Couldn't check the installed software
 > It tries again by itself. [See why]
 == policy-and-drift: exit 0
-[later] 🟡 Software on 10 machines doesn't match your list
+[later] 🟡 Software on 11 machines doesn't match your list
 > [See the difference]. If that was you, [approve it].
 [urgent] 🔴 Your Tailscale rules don't match your code
 > Did you change them? If not, [compare them now].
@@ -118,7 +118,7 @@
 == crashed: exit 0
 == crashed-2: exit 1
 == monday-drift: exit 0
-[later] 🟡 Software on 10 machines doesn't match your list
+[later] 🟡 Software on 11 machines doesn't match your list
 > [See the difference]. If that was you, [approve it].
 == tuesday-crash: exit 1
 == killed: exit 0
