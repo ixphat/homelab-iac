@@ -124,11 +124,14 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Fourteen alerts in two groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Nineteen alerts in three groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
-          - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs']
-          - (monitoring_test_rules | from_yaml).groups | map(attribute='interval') | list == ['15s', '1m']
+          - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs', 'authentik']
+          - (monitoring_test_rules | from_yaml).groups | map(attribute='interval') | list == ['15s', '1m', '15s']
+          # ADR-033: the queries run on real authentik lines in CI (scripts/test-authentik.py)
+          - (monitoring_test_rules | from_yaml).groups[2].rules | map(attribute='alert') | list
+            == ['AuthentikLogin', 'AuthentikLoginFailed', 'AuthentikAccountChanged', 'AuthentikSettingsChanged', 'AuthentikNightMissing']
           - (monitoring_test_rules | from_yaml).groups[0].rules | map(attribute='alert') | list
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list

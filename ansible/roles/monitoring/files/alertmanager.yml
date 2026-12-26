@@ -32,6 +32,24 @@ route:
       group_by: [alertname, user, factor, remote_ip]
       group_wait: 10s
       group_interval: 1m
+    # ADR-033 #12: as Authelia's; one message per person for what happens to an account within a minute
+    - matchers: [alertname="AuthentikLogin"]
+      receiver: discord-later-events
+      group_by: [alertname, who, client_ip]
+      group_wait: 20s
+      group_interval: 1m
+      repeat_interval: 24h
+    - matchers: [alertname="AuthentikLoginFailed"]
+      receiver: discord-events
+      group_by: [alertname, who, client_ip]
+      group_wait: 10s
+      group_interval: 1m
+    - matchers: [alertname=~"AuthentikAccountChanged|AuthentikSettingsChanged"]
+      receiver: discord-later-events
+      group_by: [alertname, what]
+      group_wait: 1m
+      group_interval: 2m
+      repeat_interval: 24h
     # ADR-031: one message per visitor; the wait is longer than one 1m rule check, so a scan is not split in two
     - matchers: [alertname="TrapTouched"]
       receiver: discord-events

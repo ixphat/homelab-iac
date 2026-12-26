@@ -10,7 +10,7 @@ alerting:
   # B-134: labels host and site only on alerts, so the stored series and dashboards stay as they are
   alert_relabel_configs:
     - source_labels: [host, instance]
-      regex: ;(pve|docker|hermes|authelia)
+      regex: ;(pve|docker|hermes|authentik|authelia)
       target_label: host
 {% for h in groups['containers'] + groups['vms'] %}
     - source_labels: [id]
@@ -50,7 +50,7 @@ scrape_configs:
   # node_exporter: only this LXC may scrape (systemd IPAddressAllow on each host)
   - job_name: node
     static_configs:
-{% for host in ['pve', 'docker', 'hermes'] %}
+{% for host in ['pve', 'docker', 'hermes', 'authentik'] %}
       - targets: ["{{ pve_lan_ip if host == 'pve' else hostvars[host]['ansible_host'] }}:9100"]
         labels: { instance: {{ host }} }
 {% endfor %}
