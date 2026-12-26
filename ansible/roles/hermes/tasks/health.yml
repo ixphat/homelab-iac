@@ -13,7 +13,7 @@
       - docker
       - inspect
       - -f
-      - "{% raw %}{{.State.Running}} {{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{range .Mounts}}{{.Destination}} {{end}}{% endraw %}"
+      - "{% raw %}{{.State.Running}} {{.HostConfig.NetworkMode}} {{.HostConfig.CapDrop}} {{range .Mounts}}{{.Source}}:{{.Destination}} {{end}}{% endraw %}"
       - hermes
   register: hermes_inspect
   changed_when: false
@@ -21,6 +21,7 @@
   failed_when: >-
     not hermes_inspect.stdout.startswith('true host [ALL]')
     or 'docker.sock' in hermes_inspect.stdout
+    or hermes_dir ~ '/data/' in hermes_inspect.stdout
 
 # ADR-028 #17: Hermes may reset the log folder's mode; then LogsMissing stays quiet (journal) but agent.log stops reaching Loki
 - name: User alloy can read agent.log

@@ -9,7 +9,7 @@
     fail_msg: Set the vault_hermes_* entries in vault.yml (the five keys asserted in this task)
   no_log: true
 
-- name: Folders and log file
+- name: Folders
   ansible.builtin.include_tasks: data.yml
 
 - name: Compose file
@@ -35,22 +35,45 @@
   diff: false
   notify: Restart hermes
 
-# ADR-028 #12: Hermes adds its own lines (API_SERVER_KEY), so one line per key, never the whole file
-- name: Agent secrets in its .env
+# ADR-028 A27: in root's folder, mounted read-only as the agent's .env; made with its final mode before a secret goes in
+- name: File for the agent's secrets
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ hermes_dir }}/agent.env"
+    force: false
+    owner: root
+    group: "{{ hermes_uid }}"
+    mode: "0440"
+
+- name: Agent secrets
   ansible.builtin.lineinfile:
-    path: "{{ hermes_dir }}/data/.env"
+    path: "{{ hermes_dir }}/agent.env"
     regexp: "^{{ item.key }}="
     line: "{{ item.key }}={{ item.value }}"
-    create: true
-    owner: "{{ hermes_uid }}"
+    create: true # ADR-028 A27: --check before the file exists
+    owner: root
     group: "{{ hermes_uid }}"
-    mode: "0600"
+    mode: "0440"
   loop:
     - { key: DISCORD_BOT_TOKEN, value: "{{ vault_hermes_discord_bot_token }}" }
     - { key: OPENCODE_GO_API_KEY, value: "{{ vault_hermes_opencode_go_api_key }}" }
     - { key: HOMELAB_REPO_PAT, value: "{{ vault_hermes_github_pat }}" } # ADR-028 #12; GITHUB_TOKEN is never passed to the terminal
   no_log: true
   diff: false
+  notify: Restart hermes
+
+# ADR-028 A27: Hermes cannot write its own into a read-only file, and scheduled jobs need it
+- name: Key of Hermes's local API
+  ansible.builtin.shell: |
+    set -eu
+    grep -q '^API_SERVER_KEY=.' "$F" && exit 0
+    key=$(openssl rand -hex 32)
+    printf 'API_SERVER_KEY=%s\n' "$key" >> "$F"
+    echo made
+  environment:
+    F: "{{ hermes_dir }}/agent.env"
+  register: hermes_api_key
+  changed_when: hermes_api_key.stdout | default('') == 'made'
   notify: Restart hermes
 
 # ADR-028 A22: made on VM 122; "creates" keeps an existing key and lets --check pass before there is one
@@ -90,13 +113,33 @@
 
 # ADR-028 A2: seed only, Hermes rewrites its own config.yaml (migrations, /model)
 - name: First config.yaml
-  ansible.builtin.template:
-    src: config.yaml.j2
-    dest: "{{ hermes_dir }}/data/config.yaml"
-    owner: "{{ hermes_uid }}"
-    group: "{{ hermes_uid }}"
-    mode: "0640"
-    force: false
+  ansible.builtin.command:
+    argv: "{{ hermes_as_agent + ['sh', '-c', 'umask 027; set -C; cat > \"$1\"', 'sh', hermes_dir ~ '/data/config.yaml'] }}"
+    stdin: "{{ lookup('ansible.builtin.template', 'config.yaml.j2') }}"
+    chdir: /
+    creates: "{{ hermes_dir }}/data/config.yaml"
+
+# ADR-028 A27: where the secrets were until 2026-12; afterwards only Docker's empty mount point is left there
+- name: Look for the earlier secrets file
+  ansible.builtin.stat:
+    path: "{{ hermes_dir }}/data/.env"
+    get_checksum: false
+    get_mime: false
+    get_attributes: false
+  register: hermes_old_env
+
+- name: Container away first, it still mounts the earlier secrets file
+  community.docker.docker_compose_v2:
+    project_src: "{{ hermes_dir }}"
+    state: absent
+  when: hermes_old_env.stat.exists and (hermes_old_env.stat.size > 0 or not hermes_old_env.stat.isreg)
+
+- name: Remove the earlier secrets file
+  ansible.builtin.command:
+    argv: "{{ hermes_as_agent + ['rm', '-rf', '--', hermes_dir ~ '/data/.env'] }}"
+    chdir: /
+  when: hermes_old_env.stat.exists and (hermes_old_env.stat.size > 0 or not hermes_old_env.stat.isreg)
+  changed_when: true
 
 - name: Start Hermes
   community.docker.docker_compose_v2:

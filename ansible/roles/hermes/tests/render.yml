@@ -24,7 +24,7 @@
           - svc.network_mode == 'host'
           - svc.cap_drop == ['ALL'] and svc.cap_add == ['SETUID', 'SETGID', 'CHOWN', 'DAC_OVERRIDE']
           - svc.security_opt == ['no-new-privileges:true']
-          - svc.volumes == ['./data:/opt/data', './data/.env:/opt/data/.env:ro', './logs:/opt/data/logs', './managed:/etc/hermes:ro',
+          - svc.volumes == ['./data:/opt/data', './agent.env:/opt/data/.env:ro', './logs:/opt/data/logs', './managed:/etc/hermes:ro',
             './managed/ssh_config:/etc/ssh/ssh_config.d/hermes-wiki.conf:ro']
           - "'docker.sock' not in (svc | to_json)"
           - svc.ports is not defined and svc.privileged is not defined
@@ -113,4 +113,5 @@
       ansible.builtin.assert:
         that:
           - inv.alloy.hosts.hermes.alloy_files | map(attribute='path') | list == [hermes_dir ~ '/logs/agent.log']
+          - inv.alloy.hosts.hermes.alloy_files | map(attribute='uid') | list == [hermes_uid]
           - inv.vms.hosts.hermes.firewall_output_rules | select('search', 'meta skuid ' ~ hermes_uid ~ ' accept') | list | length == 1

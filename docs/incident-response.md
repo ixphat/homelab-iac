@@ -257,7 +257,7 @@ To close only the page and keep the bot, take the `hermes` entry out of `caddy_s
 cd ~/homelab-iac && rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && rbw lock && ssh -t phat@192.168.1.22 sudo docker exec -it hermes hermes webapp password --username owner'; rbw lock
 ```
 
-**VM 122 rebuilt from zero**: Hermes cannot write its own `API_SERVER_KEY` into the read-only `.env`, and scheduled jobs need it (ADR-028 A20). After the first run, on VM 122: `sudo sh -c 'echo "API_SERVER_KEY=$(openssl rand -hex 32)" >> /opt/hermes/data/.env' && sudo docker restart hermes`. The run also makes a new deploy key for the wiki and prints its public half once (later: `sudo cat /opt/hermes/managed/wiki_key.pub`): add that one on GitHub with write access and delete the old one.
+**VM 122 rebuilt from zero**: the run makes the `API_SERVER_KEY` that scheduled jobs need (ADR-028 A27). It also makes a new deploy key for the wiki and prints its public half once (later: `sudo cat /opt/hermes/managed/wiki_key.pub`): add that one on GitHub with write access and delete the old one.
 
 ### Hermes wiki
 

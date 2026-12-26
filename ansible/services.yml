@@ -83,14 +83,14 @@
         name: "{{ item }}"
       loop: "{{ docker_apps }}"
 
-# ADR-028: Alloy before the firewall (nft resolves skuid "alloy" at load), its log file before Alloy's ACL
+# ADR-028: Alloy before the firewall (nft resolves skuid "alloy" at load), its log folder before Alloy's ACL
 - name: Hermes Agent VM, base (ADR-028)
   hosts: hermes
   roles:
     - docker
     - node_exporter
   tasks:
-    - name: Hermes folders and log file
+    - name: Hermes folders
       ansible.builtin.include_role:
         name: hermes
         tasks_from: data

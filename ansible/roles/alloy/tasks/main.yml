@@ -56,15 +56,16 @@
 
 - name: User alloy may read alloy_files
   ansible.posix.acl:
-    path: "{{ item[0] | dirname if item[1].dir else item[0] }}"
+    path: "{{ item[0].path | dirname if item[1].dir else item[0].path }}"
     default: "{{ item[1].default }}"
     entity: alloy
     etype: user
     permissions: "{{ item[1].perms }}"
     state: present
-  loop: "{{ alloy_files | map(attribute='path') | product(alloy_acl_steps) | list }}"
+  when: item[1].dir or item[0].uid is not defined
+  loop: "{{ alloy_files | product(alloy_acl_steps) | list }}"
   loop_control:
-    label: "{{ item[0] | dirname if item[1].dir else item[0] }} {{ 'default:' if item[1].default else '' }}{{ item[1].perms }}"
+    label: "{{ item[0].path | dirname if item[1].dir else item[0].path }} {{ 'default:' if item[1].default else '' }}{{ item[1].perms }}"
   vars:
     alloy_acl_steps: # file r; folder x to reach it; folder default r for the next file
       - {dir: false, default: false, perms: r}
@@ -72,6 +73,19 @@
       - {dir: true, default: true, perms: r}
   notify: Restart alloy
   ignore_errors: "{{ ansible_check_mode }}" # first --check: user alloy or setfacl not there yet
+
+# ADR-028 A27: after the folder's ACL, before Alloy starts: Alloy 1.21.3 never picks up a file that appears later
+- name: Log file made by its owner
+  ansible.builtin.command:
+    argv:
+      [setpriv, "--reuid={{ item.uid }}", "--regid={{ item.uid }}", --clear-groups, --no-new-privs, --,
+       timeout, "10", sh, -c, '(set -C; : > "$1") || test -e "$1"', sh, "{{ item.path }}"]
+    chdir: /
+    creates: "{{ item.path }}"
+  loop: "{{ alloy_files | selectattr('uid', 'defined') | list }}"
+  loop_control:
+    label: "{{ item.path }}"
+  notify: Restart alloy
 
 # The package makes /etc/alloy 0770 (group-writable): Alloy must not change its own config
 - name: Config folder read-only for alloy
