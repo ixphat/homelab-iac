@@ -81,7 +81,7 @@
       ansible.builtin.assert:
         that: "'chain output' not in conf and conf | regex_findall('\n  set (\\w+)') == (['trap_seen'] if item == 'docker.conf' else [])"
         quiet: true
-      loop: "{{ groups['render'] | difference(['terminal', 'hermes']) | map('regex_replace', '$', '.conf') }}"
+      loop: "{{ groups['render'] | difference(['terminal', 'hermes', 'authentik']) | map('regex_replace', '$', '.conf') }}"
 
     # ADR-031: compared as a whole line, so an accept, a jump or a wider match in it fails here
     - name: The trap rule is the last input rule on both VMs, after the real SSH accepts, and the policy stays drop (ADR-031)
@@ -230,6 +230,58 @@
           - conf is not search('[{][{]|[{][%]')
         quiet: true
       loop: [hermes.conf]
+
+    - name: VM 123 opens nothing internal but DNS and log shipping, and nothing reaches it but SSH and Prometheus (ADR-033)
+      ansible.builtin.assert:
+        that:
+          - input | regex_findall('\n    ([^\n]*accept[^\n]*)') == inbound
+          - output | regex_findall('\n    ([^\n]*(?:accept|drop)[^\n]*)') == outbound
+          - "'192.168.0.0/16' in conf and 'fc00::/7' in conf"
+        quiet: true
+      vars:
+        input: "{{ conf[conf.index('chain input'):conf.index('chain output')] }}"
+        output: "{{ conf[conf.index('chain output'):] }}"
+        inbound:
+          - iifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { icmp, ipv6-icmp } accept
+          - tcp dport 22 ip saddr 192.168.1.13 accept
+          - tcp dport 22 ip saddr 192.168.1.21 accept
+          - tcp dport 9100 ip saddr 192.168.1.16 accept
+        outbound:
+          - type filter hook output priority 0; policy drop;
+          - oifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { tcp, udp } th dport 53 ip daddr 192.168.1.19 accept
+          - meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept
+          - ip daddr @internal4 drop
+          - ip6 daddr @internal6 drop
+          - meta skuid 0 tcp dport { 80, 443 } accept
+          - meta skuid "_apt" tcp dport { 80, 443 } accept
+          - meta skuid "systemd-timesync" udp dport 123 accept
+          - limit rate 6/minute log prefix "nft-out-drop "
+      loop: [authentik.conf]
+
+    # ADR-033 #4: the published port 9000; the role's e2e test in CI (tests/e2e.yml) knocks on it for real
+    - name: Only Caddy opens a published port on VM 123 and no container gets out; the other VMs' rules stay as they were
+      ansible.builtin.assert:
+        that:
+          - rules.authentik == base[:2] + ['-A DOCKER-USER -o eth0 -j REJECT']
+          - rules.hermes == base[:2]
+          - rules.docker | reject('search', '--ctorigdst ') | list == base[:2]
+          - vms.authentik.docker_no_egress and vms.authentik.docker_lan_ports is not defined
+        quiet: true
+      vars:
+        vms: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.vms.hosts }}"
+        base:
+          - -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+          - -A DOCKER-USER -i eth0 ! -s 192.168.1.15 -j REJECT
+        net: { default_ipv4: { interface: eth0, network: 192.168.1.0, prefix: '24' } }
+        tpl: "{{ playbook_dir }}/../../docker/templates/docker-user.rules.j2"
+        rules: >-
+          {% set out = {} %}{% for vm in ['docker', 'hermes', 'authentik'] %}{% set _ = out.update({vm: lookup('ansible.builtin.template', tpl,
+          template_vars=vms[vm] | combine({'ansible_facts': net, 'hostvars': {'caddy': {'ansible_host': '192.168.1.15'}}})).splitlines()
+          | select('match', '-A ') | list}) %}{% endfor %}{{ out }}
 
     # ADR-028 A18
     - name: Only Caddy reaches Hermes's web page, and VM 122 opens internal connections to AdGuard and Loki only
