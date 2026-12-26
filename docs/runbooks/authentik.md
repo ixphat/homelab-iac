@@ -20,7 +20,7 @@ The admin page is `https://iam.ixphat.xyz/if/admin/`, under Directory, Users.
 
 Which department may do what is the table `iam_access` in `ansible/group_vars/all/main.yml`. A new app or role is one more entry there, a commit, and `play services authentik`.
 
-**One-time links are logins.** Open one in a new private window, at once, and never paste it into a chat. The logs of Caddy and authentik keep its address, and an Editor in Grafana can read those logs. A link that was opened is dead, also when no passkey was made: then create a new one.
+**One-time links are logins.** Open one in a new private window, at once, and never paste it into a chat. Grafana shows its address with the secret part cut out, but the log on the machine itself keeps it. A link that was opened is dead, also when no passkey was made: then create a new one. If creating it fails with a server error, the person's old link has expired but is not cleaned up yet: wait 5 minutes and try again.
 
 ## Both passkeys are lost
 
@@ -51,7 +51,7 @@ One run on `admin.ixphat.xyz`:
 cd ~/homelab-iac && play services monitoring --apply -e monitoring_grafana_idp=authelia
 ```
 
-You log in as your old Grafana user again. It holds until the next normal run. To make it stay, commit `monitoring_grafana_idp: authelia`.
+You log in as your old Grafana user again. The switch does not end sessions that are already open: if a stranger may be in, run `docker stop authentik-server` on VM 123 first and wait 10 minutes. It holds until the next normal run. To make it stay, commit `monitoring_grafana_idp: authelia`.
 
 ## A login or change that was not you
 
@@ -70,7 +70,7 @@ What a failed login shows:
 
 ## The settings changed
 
-Somebody changed more than a person: a flow, an app, a group, a system setting. This also comes after an Ansible run that changed settings, or after an update; then it is fine.
+Somebody changed more than a person: a flow, an app, a group, a system setting. An Ansible run or an update does not cause it.
 
 1. See what differs, on VM 123: `authentik-settings check`. It prints names, never values.
 2. It was you: put the change into the repo, or drop it.
@@ -79,23 +79,26 @@ Somebody changed more than a person: a flow, an app, a group, a system setting. 
 
 ## No fresh backup
 
-The job `authentik-nightly` runs at 02:45: it dumps the database and compares the settings. On VM 123:
+The job `authentik-nightly` runs at 02:45: it dumps the database and compares the settings. If it fails, Discord says "The authentik backup failed" the same night, also when only the comparison failed. On VM 123:
 
 ```bash
-systemctl status authentik-nightly; journalctl -u authentik-nightly -n 30; ls -l /opt/authentik/backup
+systemctl status authentik-backup; journalctl -u authentik-backup -n 30; ls -l /opt/authentik/backup
 ```
 
-Try again with `systemctl start authentik-nightly`, outside the [no-touch windows](../policies/backup-policy.md#no-touch-windows).
+Try again with `systemctl start authentik-backup`, outside the [no-touch windows](../policies/backup-policy.md#no-touch-windows).
 
 ## Restore
 
-Backups are on VM 123 for 14 days, and in the nightly backup of the whole VM. Both are on the same server: if it is lost, the staff, the passkeys and the history are lost (accepted for the trial, ADR-033). On VM 123, with a date from `/opt/authentik/backup`:
+Backups are on VM 123 for 14 days, and in the nightly backup of the whole VM. Both are on the same server: if it is lost, the staff, the passkeys and the history are lost (accepted for the trial, ADR-033). On VM 123, with a name from `/opt/authentik/backup`, without `.dump`:
 
 ```bash
 authentik-restore test 2026-12-31
 ```
 
-`test` fills a second database, counts people, passkeys and history in both, and removes it again. `real` in the place of `test` replaces the live database and keeps the old one as `before_restore`. After `real`, run `play services authentik --apply`: the settings are then as in the repo.
+`test` fills a second database, counts people, passkeys and history in both, and removes it again. `real` in the place of `test` fills a new database first, then swaps it with the live one and keeps the old one as `before_restore`. If the backup is damaged, nothing changes. After `real`:
+
+1. `play services authentik --apply`: the settings are then as in the repo.
+2. **Everything about people is as on the day of the backup.** Close again who left since then, and check the passkeys and the departments.
 
 A dump opens only with the same `vault_authentik_secret_key`.
 
@@ -103,9 +106,11 @@ A dump opens only with the same `vault_authentik_secret_key`.
 
 Renovate says when there is a new version. Never skip a major version (2026.11 to 2027.2).
 
-1. Read the release notes. Merge the new version and digest, CI green.
-2. `play update authentik`, then with `--apply`. The run makes a snapshot and a fresh dump, and stops the web server while the database changes.
+1. Read the release notes. In `scripts/test-authentik.py`, set `FIRST` to the version that runs now and `NEXT` to the new one, or CI stays red. Merge both with the new version and digest, CI green.
+2. `play update authentik`, then with `--apply`. The run makes a snapshot and a dump named `<date>-before-<version>`, and stops the web server while the database changes. `play services authentik` with a new version makes the dump too, but no snapshot.
 3. Log in to Grafana once.
+
+After a new version of **Grafana**, start the big test by hand: `gh workflow run authentik.yml`. It does not start by itself for that.
 
 An older version cannot open the new database. The way back is the old version in the repo **and** a `real` restore of the dump from before.
 
@@ -118,4 +123,4 @@ An older version cannot open the new database. The way back is the old version i
 5. Remove the three vault values and their items in Vaultwarden, and both passkeys for `iam.ixphat.xyz`.
 6. Delete the backups of guest 123 in Proxmox (`backup-hdd`): they are not pruned once the guest is gone.
 7. Delete the Grafana users that end in `@iam.ixphat.xyz`, in one run with the break-glass login.
-8. Close B-135 and R-080, set ADR-033 to rejected, evidence entry.
+8. Close B-135 and R-080, set ADR-033 to rejected and ADR-010 back to accepted, evidence entry.

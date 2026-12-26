@@ -174,3 +174,8 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 
 - **Hermes writes to GitHub for the first time**: its own wiki, in one private repo, with a deploy key for that repo only and without asking the owner ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md) A22). Text from the open web can stay there and steer Hermes later, and what Hermes knows can leave that way (R-076).
 - **Hermes's approvals do not see inside a script**, and the agent can schedule or start one without asking (ADR-028 A23). The boundary is the VM, its firewall and what each credential can do (R-067).
+
+### Update 2026-12-26 (authentik trial)
+
+- **A second login server**: `iam.ixphat.xyz` on VM 123 decides who opens Grafana, and with which role (R-080, [ADR-033](../decisions/ADR-033-authentik-trial.md)). LAN and tailnet only, passkeys only, port 9000 answers only Caddy. Its containers have no Docker socket and open no connection to the outside, so a hole in it ends at Grafana: logs and metrics.
+- **One-time links are logins.** Caddy's and authentik's logs keep their address on the machine itself; what reaches Grafana has the secret part cut out. A link is dead after its first use or after its time.

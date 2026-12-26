@@ -8,7 +8,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
 | `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard, terminal | `root` with the admin PCs' SSH keys |
-| `vms` | docker, hermes | `phat`, passwordless sudo |
+| `vms` | docker, hermes, authentik | `phat`, passwordless sudo |
 | `alloy` | Every guest and pve | Log shipping membership only |
 
 ## Host variables
@@ -17,7 +17,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
-| `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept (terminal only); the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
+| `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes, authentik | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept (terminal only); the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
 | `homelab_checks` | group_vars | The checks in `homelab-check` that report to Prometheus, with their CIS numbers, maximum age and Discord words ([monitoring](../concepts/monitoring.md#results-per-check)) |
 | `discord_webhook_url_later` | group_vars | Webhook of the channel Read later; the Urgent one until the vault has `vault_discord_webhook_url_later` (B-134) |
@@ -28,6 +28,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `docker_apps` | docker | Compose app roles to apply, in order |
 | `backup_dir`, `backup_keep`, `backup_gid` | docker | App backup folder, days kept on the VM, group that Syncthing reads with |
 | `docker_lan_ports` | docker | Published ports open to the LAN (Syncthing 22000); all others are Caddy-only |
+| `docker_no_egress` | authentik | `true`: no container opens a connection to anything outside the VM ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | `immich_instances` | docker | Immich instances with port and uid; data on virtiofs mapping `immich-<name>` |
 
 ## Shared variables
@@ -38,6 +39,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `caddy_sites` | Through `caddy_proxies` | One entry per site: `name`, `backend`, optional `probe`, `auth`, `backend_cert`, `dns`, `stream_timeout`, `passkey_only`, `shell`, `paused` |
 | `immich_on` | immich, homepage, and through `caddy_sites`' `paused` gatus and monitoring | `false` per instance: off on purpose, started by hand ([runbook](../runbooks/immich-on-demand.md), B-132) |
 | `authelia_passkey_only` | authelia, and all readers of `caddy_proxies` | `true` turns TOTP off for every site and `admin` and `hermes` on ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
+| `iam_access`, `authentik_apps` | authentik | Which role a department has in which app, and the apps ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | `proxy_domain` | Same | `ixphat.xyz` |
 | `authelia_forward_auth` | caddy, and all readers of `caddy_proxies` | `false` removes every Authelia check and the sites that give a shell, `term`, `admin` and `hermes` (break-glass, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A11) |
 | `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |

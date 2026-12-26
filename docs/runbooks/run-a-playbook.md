@@ -33,6 +33,7 @@ Details: [playbooks and roles](../inventories/playbooks-and-roles.md).
 |---|---|
 | Any host except the rows below, Caddy, Gatus and Hermes included | `admin.ixphat.xyz`, or an admin PC |
 | A limit that includes `terminal` (CT 121) | An admin PC only |
+| The first run on a new guest | An admin PC: CT 121's firewall lets it out to the new address only after its own run |
 | A new Caddy or Gatus binary (a changed `caddy_sha256` or `gatus_sha256`) | An admin PC with the new `build/caddy` or `build/gatus`; elsewhere the check run fails, and a real run stops before it installs the binary, but after its earlier tasks (in `update.yml` also the snapshot and the apt upgrade) |
 | A risky change to what carries `admin.ixphat.xyz` itself: Caddy, Authelia, CT 113 | Better an admin PC, with a session on pve open |
 

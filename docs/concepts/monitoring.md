@@ -67,15 +67,15 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `CertExpiringSoon` | A site's certificate expires in under 14 days (Caddy renews at 30); `homelab-check` watches the self-signed ones |
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or VM 120 is failed (backup and check jobs included) |
-| `RootDiskFull` | A CT root or pve `/` is above 85 % for 15 min |
+| `RootDiskFull` | A CT root, pve `/` or VM 123 `/` is above 85 % for 15 min |
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
-| `MemoryLow` | VM 120 or VM 122 has under 10 % of its memory free for 10 min |
-| `MemoryKill` | Linux killed a program on VM 120 or VM 122 because memory, or a container's own limit, ran out |
+| `MemoryLow` | VM 120, VM 122 or VM 123 has under 10 % of its memory free for 10 min |
+| `MemoryKill` | Linux killed a program on VM 120, VM 122 or VM 123 because memory, or a container's own limit, ran out |
 | `AuthBanned` | A user whom Authelia banned for an hour tries again; failed logins are the Loki rules below (B-106) |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 
-Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `HermesUnauthorizedUser`, `HermesLanDrop`, `HermesRestarting`, `GithubSetRefreshFailed`, `DiskProblem` ([runbook](../runbooks/disk-alert.md)), `TrapTouched` ([trap ports](../decisions/ADR-031-trap-ports.md)), `SecurityUpdateFailed`, `SecurityUpdateMissing`.
+Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `HermesUnauthorizedUser`, `HermesLanDrop`, `HermesRestarting`, `GithubSetRefreshFailed`, `DiskProblem` ([runbook](../runbooks/disk-alert.md)), `TrapTouched` ([trap ports](../decisions/ADR-031-trap-ports.md)), `SecurityUpdateFailed`, `SecurityUpdateMissing`, and for authentik ([runbook](../runbooks/authentik.md)) `AuthentikLogin`, `AuthentikLoginFailed`, `AuthentikAccountChanged`, `AuthentikSettingsChanged`, `AuthentikNightMissing`.
 
 ## Routing
 

@@ -11,8 +11,9 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](../runbo
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | **Seafile** (general files, parallel run, ADR-023) | /opt/seafile-data (libraries as Seafile objects) + MariaDB in /opt/seafile-mysql (VM disk) | Nightly 02:40 `mariadb-dump` of the three databases to /opt/backups/seafile, 14 days on the VM, same Syncthing folder; /opt/seafile-data off-site daily in B2 (04:30, after the dumps) | Vendor order: databases first, then data, no app stop. Files come back only through Seafile's `seaf-fsck` (same image tag); `seaf-fsck --export` needs no database ([restore](../runbooks/restore-a-backup.md#seafile)). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
-| Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, all but `backup_exclude` (CT 121: login token, rebuilt from code, ADR-026); VM 122 included, with its tokens (ADR-028), keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
+| Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, all but `backup_exclude` (CT 121: login token, rebuilt from code, ADR-026); VM 122 and VM 123 included, with their secrets (ADR-028, ADR-033), keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
 | Authelia (2FA registrations, bans) | CT 118 /var/lib/authelia/db.sqlite3 | vzdump only (part of the guests row) | Users and config come from Ansible; the DB is encrypted with `storage_key` (secrets recovery test) |
+| authentik (accounts, passkeys, history; trial) | VM 123 /opt/authentik | Nightly 02:45 `pg_dump` to /opt/authentik/backup, 14 days on the VM; also in vzdump | Same server only: its loss is accepted until the trial ends; kept after that = an off-site copy first (ADR-033). [Restore](../runbooks/authentik.md#restore) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
 
 ## No-touch windows
@@ -21,7 +22,7 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 
 | Window | Jobs inside it |
 |---|---|
-| 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, vzdump 03:00 (the off-site jobs refuse to start here too) |
+| 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, authentik 02:45, vzdump 03:00 (the off-site jobs refuse to start here too) |
 | 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
 
 Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the start time only.

@@ -39,6 +39,7 @@ PQ status: **hybrid PQ measured** (handshake seen) · **hybrid PQ inferred** (fr
 | Vaultwarden server keys | login tokens (`rsa_key*`), sharing key pairs | RS256 JWT; per-user RSA key pair used only for sharing (organisations, emergency access) | RSA-2048 | classical signature / key wrap | repo read | none |
 | Authelia passwords and secrets | login, sessions, storage encryption, OIDC client digests | argon2id user hash; 64+ character random secrets; pbkdf2-sha512 client digests; TOTP HMAC-SHA1 | — | symmetric, not affected | repo read (`roles/authelia` asserts the formats) | none |
 | Authelia OIDC signing key | ID tokens for the OIDC clients (Grafana, both Immich, ezBookkeeping) | RS256 | RSA-2048, made on CT 118 | classical signature | repo read | none |
+| authentik (trial) | tokens for Grafana, sessions, passkeys | RS256 tokens; 64-character random secrets; passkeys as below; Caddy reaches it over plain HTTP (B-21) | RSA certificate made on VM 123 | classical signature | repo read | none |
 | WebAuthn / passkeys | second factor | authenticator signatures | per authenticator (typically ECDSA P-256) | classical signature | — | none |
 | Ansible Vault | secrets in git | AES-256-CTR, HMAC-SHA256, PBKDF2 | 256-bit | symmetric, not affected | M7, 2026-12-05 | none |
 | OpenTofu state | committed state file | `encryption` block: pbkdf2 key provider, aes_gcm, `enforced = true` | 256-bit | symmetric, not affected | repo read (`terraform/versions.tf`) | none |
