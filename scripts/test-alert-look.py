@@ -507,12 +507,19 @@ def test_alertmanager(binary, data, tmp):
         return (relabel(lab, data["relabel"]) if rule in from_prom else lab), ann
 
     try:
-        for _ in range(50):
-            try:
-                urlopen(f"http://127.0.0.1:{port}/-/ready", timeout=1)
-                break
-            except OSError:
-                time.sleep(0.1)
+        deadline = time.monotonic() + 60
+        while True:
+            ended = am.poll() is not None
+            if not ended:
+                try:
+                    urlopen(f"http://127.0.0.1:{port}/-/ready", timeout=1)
+                    break
+                except OSError:
+                    pass
+            if ended or time.monotonic() > deadline:
+                tail = "\n".join((tmp / "am.log").read_text(errors="replace").splitlines()[-20:])
+                sys.exit(f"Alertmanager {'ended' if ended else 'never answered /-/ready in 60 s'}; end of its log:\n{tail}")
+            time.sleep(1)
         named = {n: c for c, names in CHANNELS.items() for n in names.split()}
         check(set(named) == set(rules), f"rules without a decided channel, or gone: {set(named) ^ set(rules)}")
         extra = {"SiteDown": {"instance": "https://grafana.ixphat.xyz/api/health"}, "GuestDown": {"id": "lxc/113", "instance": "pve"},
