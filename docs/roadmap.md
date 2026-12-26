@@ -118,7 +118,6 @@ None.
 | B-123: Planned: a second paper copy of the ops master password, off-site; done only when the… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-126: Follow-up of INC-006. (1) Done 2026-12-23 (E-224 addendum): /tmp on CT 121 is limited to… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-127: Low priority: the Discord CI alert cannot fire when GitHub never starts a job, as on… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-130: Trap ports (ADR-031): five unused ports on VM 120 and VM 122 log a knock, and the Loki… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-131: CISO Assistant trial on the ExpertBook (ADR-032, runbook), 14 days from the first… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-132: Immich only when the owner needs it, and less memory for VM 120 and VM 122 (runbook):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-133: The Immich family photos have no off-site copy: B2, Syncthing and the USB drive hold… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
@@ -126,7 +125,6 @@ None.
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md](decisions/ADR-006-offsite-backup.md#adr-006-off-site-copy-of-the-vzdump-backups-on-the-fedora-pc) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |
 | ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md](decisions/ADR-029-travel-router-beryl-ax.md#adr-029-glinet-beryl-ax-as-a-travel-router-dns-only-on-the-tailnet) |
-| ADR-031: Trap ports on VM 120 and VM 122 | proposed (round part 94, 2026-12-24); accepted once the host runs… | [decisions/ADR-031-trap-ports.md](decisions/ADR-031-trap-ports.md#adr-031-trap-ports-on-vm-120-and-vm-122) |
 | ADR-032: CISO Assistant on the ExpertBook, a 14-day trial | proposed (round part 96, 2026-12-24); the trial ends 14 days after… | [decisions/ADR-032-ciso-assistant-trial.md](decisions/ADR-032-ciso-assistant-trial.md#adr-032-ciso-assistant-on-the-expertbook-a-14-day-trial) |
 
 33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).

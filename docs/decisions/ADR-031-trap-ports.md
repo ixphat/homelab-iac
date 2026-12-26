@@ -1,6 +1,6 @@
 # ADR-031: Trap ports on VM 120 and VM 122
 
-- Status: proposed (round part 94, 2026-12-24); accepted once the host runs and tests are in the evidence log
+- Status: accepted 2026-12-26 (round part 94, E-234); proposed 2026-12-24
 - Date: 2026-12-24
 - Related: ADR-004, ADR-028, B-16, B-58, B-130, R-006, R-027, R-078, CIS 13.3; NIST CSF DE.CM-01; ISO 27001 A.8.16
 

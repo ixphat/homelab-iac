@@ -305,7 +305,7 @@ SEV1 for GitHub, Tailscale, Cloudflare; SEV2 for healthchecks.io, Discord. Recov
 
 Alert `TrapTouched`: something tried a port on VM 120 or VM 122 that nothing here uses ([ADR-031](decisions/ADR-031-trap-ports.md), R-078). The port is closed, so nothing got in. The question is what that device is doing. Not tested yet.
 
-1. Was it you? A scan or a network app on your own device also counts. Then nothing is wrong.
+1. Was it you? A scan or a network app on your own device also counts. Then nothing is wrong. Not for the home PC of E-234: no exception was made for it, so a later hit from it, with ESET Network Inspector off, is looked into as a real alert.
 2. The message names the source, or gives the address of an unknown device:
    - **.13**: one of the two PCs through Tailscale, or CT 113 itself. The alert cannot tell which one. Not you: treat it as a [stolen or hijacked PC](#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
    - **.42**: pve itself. Do not switch it off; follow [pve compromise](#pve-compromise-or-ransomware).
