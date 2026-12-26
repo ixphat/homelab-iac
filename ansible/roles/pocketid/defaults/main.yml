@@ -1,9 +1,0 @@
-# ADR-030: Pocket ID from its release binary. Update: version + SHA-256 from the release's checksums.txt, then update.yml
-pocketid_version: 3.4.0
-pocketid_sha256: 28a7c76402e4103a8812ae9a88a83e1b42eb4fb71a970d0400edcd72f57e805c
-pocketid_port: 1411
-pocketid_url: https://id.{{ proxy_domain }}
-pocketid_admin: phat
-# ADR-030: roles/caddy asks this address too, from CT 115, so not ansible_host
-pocketid_local: http://{{ hostvars['pocketid']['ansible_host'] }}:{{ pocketid_port }}
-pocketid_encryption_key: "{{ vault_pocketid_encryption_key }}"

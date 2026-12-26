@@ -1,9 +1,0 @@
-# ADR-030: also the gate in roles/caddy; a bare 404 is not enough, a wrong path gives one too
-- name: /setup is closed  # checkov:skip=CKV2_ANSIBLE_1
-  ansible.builtin.uri:
-    url: "{{ pocketid_local }}/api/signup/setup"
-    status_code: 404
-    return_content: true
-  register: pocketid_closed
-  check_mode: false
-  failed_when: pocketid_closed.status != 404 or 'setup_not_available' not in pocketid_closed.content | default('')

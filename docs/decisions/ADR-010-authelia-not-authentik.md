@@ -1,6 +1,6 @@
 # ADR-010: Authelia, not Authentik, for SSO
 
-- Status: accepted (owner and advisor, 2026-11-23). Records a choice made when Authelia was built (B-17b, E-063); nothing changes
+- Status: superseded by [ADR-033](ADR-033-authentik-trial.md) (owner, 2026-12-26): authentik runs next to Authelia, for Grafana only, for 14 days. Authelia stays for every other app. None of the reasons under "Revisit when" was met; ADR-033 names the real ones. Was: accepted (owner and advisor, 2026-11-23). Records a choice made when Authelia was built (B-17b, E-063); nothing changes
 - Date: 2026-11-23
 - Related: CT 118 (`roles/authelia`), B-17b, E-063, E-066, E-068, E-110, R-023, CIS 5.4, 6.3, 6.5
 

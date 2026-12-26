@@ -15,7 +15,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 - **Trap ports evidence** (part 94): write down what the trap ports showed after some quiet days.
 - **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
 - **Audit of the web terminals**: check from the outside that only I get in.
-- **Daily access check**: see every day who got in and whether that was expected.
+- **Access check, every day**: see who got in and whether that was expected.
 - **IT operations audit with a recovery drill**: prove that the daily work and a full restore go as written.
 - **n8n runs the control checks**: let a workflow collect the results of the checks.
 
