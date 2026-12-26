@@ -113,14 +113,14 @@ jobs:
       - run: ansible-playbook -i localhost, roles/alloy/tests/render.yml # Alloy config + redaction regexes
       - run: ansible-playbook -i localhost, roles/adguard/tests/render.yml # ADR-017: records, list, no-flap compare
       - run: ansible-playbook -i localhost, roles/gatus/tests/render.yml # ADR-021 branding: Authelia logo/favicon, self-contained CSS
-      - run: ansible-playbook -i localhost, roles/firewall/tests/render.yml # ADR-026, ADR-028, ADR-030: output chain only where set
+      - run: ansible-playbook -i localhost, roles/firewall/tests/render.yml # ADR-026, ADR-028, ADR-033: output chain only where set
       - run: ansible-playbook -i localhost, roles/hermes/tests/render.yml # ADR-028: container, managed scope, Discord allow-list
       - run: ansible-playbook -i localhost, roles/terminal/tests/render.yml # ADR-027 A6, A7: managed settings, tool pins, admin ttyd unit
       - run: ansible-playbook -i localhost, roles/authelia/tests/render.yml # ADR-027 A7: TOTP off and admin.* on move together
       - run: ansible-playbook -i localhost, roles/monitoring/tests/loki-rules.yml # Loki alert rules + their regexes
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
-      - run: ansible-playbook -i localhost, roles/monitoring/tests/grafana-login.yml # ADR-030: both login providers, break-glass on and off
-      - run: ANSIBLE_ROLES_PATH=roles ansible-playbook -i localhost, roles/pocketid/tests/setup.yml # ADR-030: first admin, and no Caddy route while /setup is open
+      - run: ansible-playbook -i localhost, roles/monitoring/tests/grafana-login.yml # ADR-033: both login providers, break-glass on and off
+      - run: ansible-playbook -i localhost, roles/authentik/tests/render.yml # ADR-033: one port, no Docker socket, no password stage
       - run: ansible-playbook -i localhost, roles/immich/tests/render.yml # B-132: an instance that is off stays off, the night stop needs a good dump, nothing removes data
       - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
       - run: ../scripts/test-dashboards.sh # E-169: dashboards check fails on each kind of tampering

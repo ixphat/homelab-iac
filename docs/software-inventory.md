@@ -19,11 +19,11 @@ Supported: `unknown` unless the repo proves it.
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 14 |
-| digest (commit SHA) | 7 |
+| digest (commit SHA) | 8 |
 | distro | 30 |
 | unpinned | 3 |
 | version | 20 |
-| version (label; image updated by GitHub) | 2 |
+| version (label; image updated by GitHub) | 3 |
 
 ## Findings (unpinned or tag only)
 
@@ -154,6 +154,8 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/authentik.yml:17` | CI | unknown |
+| action actions/checkout | see source | digest (commit SHA) | `.github/workflows/authentik.yml:23` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/renovate-alert.yml:22` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
 | action actions/checkout | see source | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
@@ -170,11 +172,11 @@ Supported: `unknown` unless the repo proves it.
 | lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:222` | CI | unknown |
 | prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:229` | CI | unknown |
 | alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:232` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:288` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:302` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:303` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:305` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:323` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:273` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:287` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:288` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:290` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:308` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |
