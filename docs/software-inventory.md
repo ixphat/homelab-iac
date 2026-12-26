@@ -19,11 +19,11 @@ Supported: `unknown` unless the repo proves it.
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 14 |
-| digest (commit SHA) | 11 |
+| digest (commit SHA) | 12 |
 | distro | 29 |
 | unpinned | 3 |
 | version | 17 |
-| version (label; image updated by GitHub) | 2 |
+| version (label; image updated by GitHub) | 3 |
 
 ## Findings (unpinned or tag only)
 
@@ -153,6 +153,8 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/authentik.yml:17` | CI | unknown |
+| action actions/checkout | see source | digest (commit SHA) | `.github/workflows/authentik.yml:23` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/renovate-alert.yml:22` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
 | action actions/checkout | see source | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |

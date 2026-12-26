@@ -1,0 +1,28 @@
+# ADR-033: the real authentik role on a throwaway machine: links, passkeys, roles in Grafana, alerts, restore, update. No secrets, no lab access
+name: authentik
+
+on:
+  push:
+    paths:
+      - ansible/roles/authentik/**
+      - scripts/test-authentik.py
+      - .github/workflows/authentik.yml
+  workflow_dispatch: # ADR-033: by hand after a new Grafana version
+
+permissions: # R-021: CI holds no write token
+  contents: read
+
+jobs:
+  role:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m venv "$RUNNER_TEMP/ansible" && "$RUNNER_TEMP/ansible/bin/pip" install -q --require-hashes -r roles/terminal/files/ansible.txt
+      - run: sudo "$RUNNER_TEMP/ansible/bin/ansible-galaxy" collection install -r requirements.yml -p /usr/share/ansible/collections
+      - run: sudo env "PATH=$RUNNER_TEMP/ansible/bin:$PATH" ANSIBLE_ROLES_PATH=roles GITHUB_ACTIONS=true python3 ../scripts/test-authentik.py
