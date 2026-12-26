@@ -53,7 +53,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - tofu: skill `tofu-plan`.
 - Root on pve: `rbw unlock && ssh-agent bash -c 'scripts/rbw-ssh-add && scripts/rbw-pve-sudo "<cmd>"'; rbw lock`; interactive: `ssh -t phat@pve.tail35e118.ts.net 'sudo …'` typed.
 - SSH tunnels (Prometheus 9090 / Alertmanager 9093 on root@.16, Syncthing GUI 8384 on phat@.20): `… 'scripts/rbw-ssh-add && rbw lock && ssh -N -L 9090:127.0.0.1:9090 root@192.168.1.16'`.
-- Fallback without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass`, `-K`. The ssh-agent lives only for that one command.
+- Fallback without rbw: `ssh-add -t 30m ~/.ssh/id_ed25519`, `--ask-vault-pass`, `-K`.
 - Before a commit: `for g in software-inventory evidence-index roadmap compliance-sync; do python3 scripts/$g.py --check; done`, `cd ansible && ansible-lint --profile production`, `shellcheck scripts/*.sh hooks/pre-push`, `scripts/policy-check.sh` (B-62), checkov as CI pins it. CI tool versions: only `.github/workflows/security.yml` and the uv locks in `roles/terminal/files/` (the pre-push gate repeats conftest/gitleaks, A-46). The pre-push gate (`git config core.hooksPath hooks` once per clone; needs ShellCheck, gitleaks and conftest in `~/.local/bin`) runs all but checkov: `scripts/pre-push-check.sh HEAD origin/main..HEAD`.
 
 ## Commits, evidence, IDs
@@ -64,7 +64,8 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - Evidence (docs/evidence-log.md, docs/evidence/) is append-only: add, never rewrite; only a link target changes when its file moves (ADR-020); skill `evidence-entry`.
 - Only the owner's chat "I sign R-nnn at N" signs a risk: rule in docs/CONTRIBUTING.md.
 - IDs: next free number only; reserved/skipped never used (E-133, B-27, R-049, INC-004). E- evidence, B- backlog (docs/cis-ig1-assessment.md), R- risk, ADR- decision, INC- incident, F- audit finding.
-- Generated, never hand-edited: docs/roadmap.md, docs/evidence-index.md, docs/software-inventory.md, compliance mappings (run the generator).
+- Generated, never hand-edited: docs/{roadmap,evidence-index,software-inventory}.md, compliance mappings.
+- A round's closing commit also updates docs/board.md.
 
 ## Replies
 - Every owner step goes in ONE "🔴 You do" block at the end: one section per place ("On ExpertBook (bash)", "On Fedora PC (fish)", "In chat"), notes above each command, one copy-paste command per section starting with `cd <dir> &&`. Run read-only checks yourself.

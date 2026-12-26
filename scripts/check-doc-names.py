@@ -15,7 +15,7 @@ NAME = re.compile(r"[a-z0-9]+(?:[.-][a-z0-9]+)*|(?:ADR|INC)-\d{3}-[a-z0-9]+(?:-[
 DOCS_ROOT = {
     "README.md", "CONTRIBUTING.md",
     "evidence-log.md", "risk-register.md", "cis-ig1-assessment.md",
-    "roadmap.md", "evidence-index.md", "software-inventory.md",
+    "board.md", "roadmap.md", "evidence-index.md", "software-inventory.md",
     "incident-response.md", "log-management.md", "zero-trust-gap-assessment.md", "tailscale-policy.hujson",  # ADR-020: not moved
 }
 

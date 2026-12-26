@@ -97,6 +97,7 @@ export default defineConfig({
           },
           page('evidence-log.md'),
           page('risk-register.md'),
+          page('board.md'),
           page('roadmap.md'),
           { text: 'Decisions (ADR)', collapsed: true, items: folder('decisions') },
           { text: 'Incidents', collapsed: true, items: folder('incidents') },
