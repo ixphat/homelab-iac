@@ -1,0 +1,6 @@
+#!/bin/bash
+# Managed by Ansible (roles/authentik, ADR-033 #9). A login link for {{ authentik_owner }}, 10 minutes, one use; needs no working login
+set -euo pipefail
+path=$(docker exec authentik-worker ak create_recovery_key 10 {{ authentik_owner }} | grep -o '/recovery/use-token/[^ ]*' || true)
+[[ -n $path ]] || { echo "authentik gave no link" >&2; exit 1; }
+echo "{{ authentik_url }}$path"

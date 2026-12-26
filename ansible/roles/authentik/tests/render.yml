@@ -1,0 +1,68 @@
+# ADR-033 render test: /tmp/authentik-render. From ansible/: ansible-playbook -i localhost, roles/authentik/tests/render.yml
+- name: Add the hosts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Caddy and VM 123
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        ansible_host: "{{ item.ip }}"
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      loop:
+        - { name: caddy, ip: 192.168.1.15 }
+        - { name: authentik, ip: 192.168.1.23 }
+
+- name: Render
+  hosts: authentik
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: /tmp/authentik-render
+    scripts: [authentik-settings, authentik-nightly, authentik-link, authentik-restore]
+    compose: "{{ lookup('ansible.builtin.file', out_dir ~ '/compose.yml') | from_yaml }}"
+    blueprint: "{{ lookup('ansible.builtin.file', out_dir ~ '/homelab.yaml') }}"
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Templates
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/' ~ item ~ '.j2') }}"
+        dest: "{{ out_dir }}/{{ item }}"
+        mode: "0700"
+      loop: "{{ ['compose.yml', 'homelab.yaml'] + scripts | map('regex_replace', '$', '.sh') }}"
+
+    - name: Scripts are valid
+      ansible.builtin.command:
+        argv: "{{ ['shellcheck'] + scripts | map('regex_replace', '^(.*)$', out_dir ~ '/\\1.sh') }}"
+      changed_when: false
+
+    - name: Only Caddy's port on the VM's own address, no Docker socket, no way out for the worker and the database
+      ansible.builtin.assert:
+        that:
+          - compose.services.server.ports == ['192.168.1.23:9000:9000']
+          - "'ports' not in compose.services.worker and 'ports' not in compose.services.postgres"
+          - compose.services.worker.networks == ['back'] and compose.services.postgres.networks == ['back']
+          - compose.networks.back.internal is true
+          - "'docker.sock' not in compose | string"
+          - compose.services.values() | map(attribute='cap_drop') | list == [['ALL'], ['ALL'], ['ALL']]
+          - compose.services.values() | map(attribute='image') | reject('search', '@sha256:[0-9a-f]{64}$') | list == []
+          - compose.services.server.environment.AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS == '192.168.1.15/32'
+        quiet: true
+
+    - name: No password stage and no secret in the settings; the table gives the roles
+      ansible.builtin.assert:
+        that:
+          - "'authentik_stages_password' not in blueprint"
+          - blueprint is search('client_secret. !File /secrets/grafana_client_secret') # ADR-033 #6
+          - >-
+            'roles = {"department-audit": "Viewer", "department-it": "Editor", "department-owner": "Editor"}' in blueprint
+          - blueprint is search('not_configured_action. deny')
+        quiet: true

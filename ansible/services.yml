@@ -106,6 +106,20 @@
     - firewall
     - hermes
 
+# ADR-033 #3, #4: both firewalls are loaded before the first container starts
+- name: Login server authentik, base (ADR-033)
+  hosts: authentik
+  roles:
+    - docker
+    - node_exporter
+    - alloy
+
+- name: Login server authentik (ADR-033)
+  hosts: authentik
+  roles:
+    - firewall
+    - authentik
+
 # After the hosts' own plays; reads Loki's cert from CT 116 (B-23 stage 2)
 - name: Log shipping (Alloy)
   hosts: alloy:!pve # pve: host.yml (become)

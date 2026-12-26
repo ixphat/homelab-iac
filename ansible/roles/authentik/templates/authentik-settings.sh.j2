@@ -1,0 +1,6 @@
+#!/bin/bash
+# Managed by Ansible (roles/authentik, ADR-033)
+# ADR-033 usage: authentik-settings apply|check
+set -euo pipefail
+exec docker exec -e HOMELAB_MODE="$1" -e HOMELAB_OWNER={{ authentik_owner }} authentik-worker \
+  ak shell -c 'exec(open("/homelab/homelab.py").read())'

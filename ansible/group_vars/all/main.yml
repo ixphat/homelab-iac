@@ -230,6 +230,18 @@ authelia_forward_auth: true
 # ADR-027 A1: only after both passkeys and the four device logins; break-glass: docs/incident-response.md
 authelia_passkey_only: true
 
+# ADR-033 #7: who may do what. A person is in one department in authentik; this table gives the department its role per app.
+# ADR-033 #7: a new app or role is one more entry; a department without a role for an app cannot open it
+iam_access:
+  audit: { grafana: Viewer }
+  it: { grafana: Editor }
+  owner: { grafana: Editor }
+authentik_apps:
+  - slug: grafana # ADR-033 #6: its secret is vault_grafana_authentik_client_secret
+    name: Grafana
+    url: "https://grafana.{{ proxy_domain }}"
+    redirect: "https://grafana.{{ proxy_domain }}/login/generic_oauth"
+
 # Reverse proxy hosts: <name>.ixphat.xyz -> backend. Single source for Caddy and AdGuard DNS
 # auth: true = Authelia login (forward_auth) in front of the whole site; its probe path stays open for CT 116/117 only
 # stream_timeout: Caddy closes websockets older than this, plain HTTP backends only (ADR-026)

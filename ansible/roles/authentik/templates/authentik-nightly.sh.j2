@@ -1,0 +1,26 @@
+#!/bin/bash
+# Managed by Ansible (roles/authentik, ADR-033). Dumps the database, then compares the live settings with the last Ansible run
+# ADR-033 usage: authentik-nightly [before VERSION]   before = only a dump with its own name, never written twice on one day
+set -euo pipefail
+umask 077
+dir={{ authentik_backup_dir }}
+file=$dir/$(date +%F)${2:+-before-$2}.dump
+[[ ${1:-} == before && -e $file ]] && { echo "backup is there: $file"; exit 0; }
+
+rm -f "$file.tmp"
+docker exec authentik-postgres pg_dump -U authentik -Fc authentik > "$file.tmp"
+docker exec -i authentik-postgres pg_restore --list < "$file.tmp" | grep 'TABLE DATA public authentik_core_user ' > /dev/null \
+  || { echo "backup failed: the dump has no users table" >&2; exit 1; }
+mv "$file.tmp" "$file"
+find "$dir" -maxdepth 1 -name '20??-??-??*.dump' | sort | head -n -{{ authentik_backup_keep }} | xargs -r rm -f
+echo "backup ok: $file"
+[[ ${1:-} == before ]] && exit 0
+
+out=$(authentik-settings check | grep '^homelab: ' || true)
+[[ $out == *"homelab: done"* ]] || { echo "settings not compared" >&2; exit 1; }
+if grep '^homelab: drift ' <<<"$out"; then
+  echo "settings differ from the repo"
+else
+  echo "settings ok"
+fi
+echo "night ok"
