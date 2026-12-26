@@ -1,6 +1,6 @@
 # ADR-033: by hand after a fresh backup, one major version after the other.
 # ADR-033 #13: releases github.com/goauthentik/authentik/releases, advisories: github.com/goauthentik/authentik/security
-authentik_image: docker.io/authentik/server:2026.11.0@sha256:2621c13c611ef730d1c8bbc807bd4d7e2e786738347352f1c9cc05dcbd005398
+authentik_image: docker.io/authentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
 # ADR-033: PostgreSQL 16 as in authentik's own compose file; a new major version needs a dump and restore
 authentik_postgres_image: docker.io/library/postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
 authentik_dir: /opt/authentik
