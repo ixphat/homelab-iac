@@ -1,8 +1,8 @@
 # ADR-030: Pocket ID next to Authelia, a 14-day trial with Grafana only
 
-- Status: proposed (round part 93, 2026-12-24); the trial ends by 2027-01-10
+- Status: **rejected before the install** (owner, 2026-12-26). The owner also wants a place to practise IAM, and Pocket ID has too few parts for that: [ADR-033](ADR-033-authentik-trial.md) tries authentik instead. Nothing was installed on a host. The code is gone from main; the runbook link below shows its last version. Was: proposed (round part 93, 2026-12-24); the trial ends by 2027-01-10
 - Date: 2026-12-24
-- Related: ADR-009, ADR-010, B-129, R-023, R-050, R-077, CIS 2.2, 4.4, 7.4; [runbook](../runbooks/pocket-id.md)
+- Related: ADR-009, ADR-010, B-129, R-023, R-050, R-077, CIS 2.2, 4.4, 7.4; [runbook](https://github.com/ixphat/homelab-iac/blob/837a1f1/docs/runbooks/pocket-id.md)
 
 ## Context
 
@@ -49,6 +49,6 @@ Keep only if all five hold: the owner likes it in daily use; both passkeys work 
 
 ## Rollback
 
-The [runbook](../runbooks/pocket-id.md#delete-everything) lists the steps.
+The [runbook](https://github.com/ixphat/homelab-iac/blob/837a1f1/docs/runbooks/pocket-id.md#delete-everything) lists the steps.
 
 Sources, read 2026-12-24: [releases](https://github.com/pocket-id/pocket-id/releases), [advisories](https://github.com/pocket-id/pocket-id/security/advisories), the source of v3.4.0 and of Grafana v13.3.1 (`user_sync.go`, `generic_oauth.go`).

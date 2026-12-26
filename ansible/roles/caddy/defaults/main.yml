@@ -9,4 +9,3 @@ caddy_go_version: go1.27.5 # checked against go.dev's published SHA-256
 caddy_go_sha256: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 caddy_build: "{{ playbook_dir }}/../build/caddy" # on the controller
 caddy_binary: /usr/bin/caddy.custom
-caddy_live_file: /etc/caddy/Caddyfile # ADR-030: read by pocketid_gate.yml, a variable for its test

@@ -20,13 +20,10 @@ None.
 |---|---|---|---|
 | after 2027-01-15 | B-55: Caddy cleanup after the first DNS-01 renewal with the pinned binary is proven (ADR-008,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | after 2027-03-04 | B-76: Backup and check age in Grafana (owner accepted 2026-12-04, part 40): the overview shows… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| by 2027-01-10 | ADR-030: Pocket ID next to Authelia, a 14-day trial with Grafana only | proposed (round part 93, 2026-12-24); the trial ends by 2027-01-10 | [decisions/ADR-030-pocket-id-trial.md](decisions/ADR-030-pocket-id-trial.md#adr-030-pocket-id-next-to-authelia-a-14-day-trial-with-grafana-only) |
-| by 2027-01-10 | B-129: Pocket ID trial on CT 123 with Grafana only, 14 days: decide keep or delete by… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | by 2027-01-31 | B-125: By 2027-01-31: check each new Hermes release (Renovate opens a PR) for Python 3.14.10 or… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-02-15 | B-19: Recurring quarterly: independent security audit of the repo, due 2027-02-15, then every… | Recurring quarterly | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-02-15 | B-36: Refactor duplicated tasks (2026-11-21 audit findings 4–6); no change to what hosts run,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | expire 2027-03-22 | B-120: Renew CT 121's two GitHub tokens before they expire on 2027-03-22: terminal-claude (this… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| expires 2027-01-10 | R-077: Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | Accept, with ADR-030 (signature in the addendum, expires 2027-01-10) | [risk-register.md](risk-register.md#r-077) |
 | expires 2027-01-31 | R-074: Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM… | Accept (signature in the addendum, expires 2027-01-31) | [risk-register.md](risk-register.md#r-074) |
 | expires 2027-02-15 | R-041: immich-server v3.4.3 (was v3.4.2): OpenEXR CVEs fixed in Debian, no rebuilt image… | Accept (extension signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-041) |
 | expires 2027-02-15 | R-059: Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML,… | Accept (signed 2026-12-11, expires 2027-02-15) | [risk-register.md](risk-register.md#r-059) |
@@ -121,13 +118,15 @@ None.
 | B-131: CISO Assistant trial on the ExpertBook (ADR-032, runbook), 14 days from the first… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-132: Immich only when the owner needs it, and less memory for VM 120 and VM 122 (runbook):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-133: The Immich family photos have no off-site copy: B2, Syncthing and the USB drive hold… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-135: authentik trial on VM 123 with Grafana only (ADR-033, runbook), 14 days from the day… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md](risk-register.md#r-031) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md](decisions/ADR-006-offsite-backup.md#adr-006-off-site-copy-of-the-vzdump-backups-on-the-fedora-pc) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |
 | ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet | proposed (round part 76, 2026-12-20, docs and tailnet policy only,… | [decisions/ADR-029-travel-router-beryl-ax.md](decisions/ADR-029-travel-router-beryl-ax.md#adr-029-glinet-beryl-ax-as-a-travel-router-dns-only-on-the-tailnet) |
 | ADR-032: CISO Assistant on the ExpertBook, a 14-day trial | proposed (round part 96, 2026-12-24); the trial ends 14 days after… | [decisions/ADR-032-ciso-assistant-trial.md](decisions/ADR-032-ciso-assistant-trial.md#adr-032-ciso-assistant-on-the-expertbook-a-14-day-trial) |
+| ADR-033: authentik next to Authelia, a 14-day trial with Grafana only | proposed (round part 99, 2026-12-26). The trial ends 14 days after… | [decisions/ADR-033-authentik-trial.md](decisions/ADR-033-authentik-trial.md#adr-033-authentik-next-to-authelia-a-14-day-trial-with-grafana-only) |
 
-33 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+34 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

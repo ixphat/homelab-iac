@@ -371,21 +371,9 @@
     quiet: true
   no_log: true
 
-# ADR-030: Pocket ID makes the client ID (a UUID) and the secret (pid_cs_...) itself
-- name: Grafana's login provider is authelia, or pocketid with its client
-  ansible.builtin.assert:
-    that:
-      - monitoring_grafana_idp in ['authelia', 'pocketid']
-      - >-
-        monitoring_grafana_idp != 'pocketid' or (monitoring_grafana_pocketid_client_id is match('^[0-9a-f-]{36}$')
-        and vault_grafana_pocketid_client_secret is match('^[A-Za-z0-9_]{32,}$'))
-    fail_msg: monitoring_grafana_idp must be authelia or pocketid; pocketid needs monitoring_grafana_pocketid_client_id and vault_grafana_pocketid_client_secret
-    quiet: true
-  no_log: true
-
 # GF_* env vars override grafana.ini, so the packaged ini stays untouched (no upgrade prompts)
-# Daily login: Authelia OIDC (B-17b) or Pocket ID (ADR-030); local admin is break-glass only (Vaultwarden, E-061)
-- name: Grafana settings (admin password, login provider)
+# Daily login: Authelia OIDC (B-17b); local admin is break-glass only (Vaultwarden, E-061)
+- name: Grafana settings (admin password, Authelia OIDC)
   ansible.builtin.template:
     src: grafana.env.j2
     dest: /etc/grafana/homelab.env

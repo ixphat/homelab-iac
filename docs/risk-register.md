@@ -97,8 +97,9 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-074](#r-074) | Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (exception, VM 122) | 8 | 4 | Accept (signature in the addendum, expires 2027-01-31) |
 | [R-075](#r-075) | A hijacked Hermes serves its web page to the owner: fake login form, cookies for the parent domain, acts as the owner inside Hermes | 12 | 4 | Accept, with ADR-028 A18 (signature in the addendum, review 2027-02-15) |
 | [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) |
-| [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-030 (signature in the addendum, expires 2027-01-10) |
+| [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | — | Closed 2026-12-26 (never installed, ADR-030 rejected, see R-080) |
 | [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Accept, with ADR-031 (signature in the addendum) |
+| [R-080](#r-080) | authentik trial: a hole in it, or a wrong right given in it, opens Grafana (logs and metrics) | 12 | 6 | Proposed: accept, with ADR-033 (signature in the addendum, until the trial ends) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -958,7 +959,8 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L4 × I3 = 12, residual L2 × I3 = 6 (likelihood: the attacker must already be on the LAN or tailnet and have a flaw that works in the pinned release; impact: limited data exposure, no host or password)
 - **Controls**: only behind Caddy, port 1411 from nowhere else; no egress for Pocket ID; `/setup` closed before Caddy has the route; passkeys only, sign-ups, email codes and device login off; no match by email in Grafana; the client allows only the group `admins`; own unprivileged LXC; binary pinned by SHA-256; one run back to Authelia (`monitoring_grafana_idp`)
 - **Gap**: no login alert and no scan until the trial ends; the owner reads the project's advisories by hand. The signs are an entry in Pocket ID's audit log or a Grafana user the owner does not know
-- **Treatment**: accept until the trial ends, signed in the addendum at the end, expires 2027-01-10 with B-129. Without a decision by then, Grafana goes back to Authelia and CT 123 is deleted ([runbook](runbooks/pocket-id.md#delete-everything)). If Pocket ID stays or a second app moves to it, login alerts come first
+- **Treatment**: accept until the trial ends, signed in the addendum at the end, expires 2027-01-10 with B-129. Without a decision by then, Grafana goes back to Authelia and CT 123 is deleted ([runbook](https://github.com/ixphat/homelab-iac/blob/837a1f1/docs/runbooks/pocket-id.md#delete-everything)). If Pocket ID stays or a second app moves to it, login alerts come first
+- **Closed 2026-12-26**: Pocket ID was never installed, so the risk never existed on a host. ADR-030 is rejected and the code is gone from main. The authentik trial has its own entry, R-080
 
 ### R-078
 **An intruder avoids the trap ports, and silence is read as safety (CIS 13.3; CSF DE.CM-01; ADR-031)**
@@ -969,6 +971,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: trap ports on VM 120 and VM 122 with a Discord alert per visitor; a limit per source, so one noisy device cannot hide another; `LogsMissing` when a VM goes silent; CI checks the rule; the owner knocks at each quarterly review; the other log alerts (`AutheliaLoginFailed`, `PveSshNotFromTailnet`, `SudoUnexpected`, `HermesLanDrop`)
 - **Gap**: nothing sees traffic between other devices in the house. That needs a router with flow logs (B-25)
 - **Treatment**: accept, signed in the addendum at the end. No alert means "nobody knocked", not "nobody is there". **Review 2027-02-15**
+
+### R-080
+**authentik trial: a hole in it, or a wrong right given in it, opens Grafana (CIS 5.4, 6.8, 7.4; CSF PR.AA-01, PR.AA-05; ADR-033)**
+- **Asset**: Grafana as Editor, so every log line and metric of the lab: host names, addresses, login times, errors
+- **Threat**: someone on the LAN or in the tailnet uses a flaw in authentik to log in as `phat` or as its admin; or the owner gives a fictional person the wrong department and leaves the account open. They read Grafana and change no host: Editor saves no dashboard here, alerting is off, and no other app trusts authentik
+- **Weakness**: authentik is a large program with many features the lab does not use. Its admin page can change every setting, and an admin session is one passkey away. People, passkeys and history live only in its database, so a change there shows in no git diff
+- **Score**: inherent L4 × I3 = 12, residual L2 × I3 = 6 (likelihood: the attacker must already be on the LAN or tailnet and have a flaw that works in the pinned release; impact: limited data exposure, no host and no password)
+- **Controls**: only Caddy reaches its port; no route out of the containers and no Docker socket; own VM; image pinned by digest and in the weekly scan; the setup page is never served; passkeys only; the page for new passkeys refuses everyone without a valid one-time link; no match by email in Grafana; no department means no access; Discord hears of each login, each change to a person and each changed setting; a nightly check compares the settings with the last Ansible run; one run back to Authelia (`monitoring_grafana_idp`)
+- **Gap**: an unknown passkey leaves no log line, so nothing reports it. Making a one-time link sends no message, using it does. An Ansible run lists what somebody added by hand and then takes it as normal; the alert came before that. A person's new department does not reach an open Grafana session (close the account first). Backups are on the same machine, so if the whole server is lost, the staff, the passkeys and the history are lost too
+- **Treatment**: accept until the trial ends, 14 days after Grafana switches, with B-135. Without a decision by then, Grafana goes back to Authelia and VM 123 is deleted ([runbook](runbooks/authentik.md#delete-everything)). If authentik is kept, an off-site copy is a condition and this entry gets a new review
 
 ### Addendum 2026-11-15
 
@@ -1195,3 +1207,9 @@ Signed: Phat (owner), 2026-12-24, approved in chat
 Pocket ID will run for 14 days next to Authelia, as the login for Grafana only ([ADR-030](decisions/ADR-030-pocket-id-trial.md)). I have reviewed the new R-077: a hole in it could let someone on the LAN or in the tailnet read logs and metrics, and a login sends no Discord message during the trial. I accept its residual risk, L2 × I3 = 6, until the trial ends, at the latest 2027-01-10.
 
 Signed: Phat (owner), 2026-12-24, approved in chat
+
+### Addendum 2026-12-26 (authentik trial, R-080)
+
+authentik runs next to Authelia for 14 days, as the login for Grafana only ([ADR-033](decisions/ADR-033-authentik-trial.md)). It takes the place of the Pocket ID trial, which was never installed: R-077 is closed. I have reviewed the new R-080: a hole in authentik, or a wrong right I give in it, could let someone on the LAN or in the tailnet read logs and metrics. I also accept that the staff, the passkeys and the history are lost if the whole server is lost during the trial. I accept its residual risk, L2 × I3 = 6, until the trial ends, 14 days after Grafana switches.
+
+Signature: pending
