@@ -35,7 +35,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| docker.io/authentik/server | 2026.11.0 @sha256:2621c13c611e | digest | `ansible/roles/authentik/defaults/main.yml:3` | authentik | unknown |
+| docker.io/authentik/server | 2026.11.1 @sha256:14657b22a2a4 | digest | `ansible/roles/authentik/defaults/main.yml:3` | authentik | unknown |
 | docker.io/library/postgres | 16.16-alpine @sha256:e7642ac3e515 | digest | `ansible/roles/authentik/defaults/main.yml:5` | authentik | unknown |
 | docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
 | docker.io/nousresearch/hermes-agent | v1.0.7 @sha256:23c880e74ba7 | digest | `ansible/roles/hermes/defaults/main.yml:3` | hermes | unknown |
