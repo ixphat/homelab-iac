@@ -18,8 +18,9 @@ homelab-iac defines a single-node Proxmox homelab as code: OpenTofu creates the 
 | VM 120 docker | .20 | Vaultwarden, Immich (two instances), Syncthing, Homepage, ezBookkeeping, Seafile, backup jobs |
 | CT 121 terminal | .21 | Web terminals: Claude Code, and the owner's shell for host runs |
 | VM 122 hermes | .22 | Hermes Agent, a personal assistant with no lab access |
+| VM 123 authentik | .23 | Second login server, on trial with Grafana only ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 
-All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service runs in its own unprivileged LXC container; VM 120 and VM 122 are full VMs because they run Docker.
+All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service runs in its own unprivileged LXC container; VM 120, VM 122 and VM 123 are full VMs because they run Docker.
 
 ## Access
 
@@ -31,7 +32,7 @@ All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service r
 |---|---|
 | Forward auth (Caddy asks Authelia before proxying) | Homepage, AdGuard, the web terminals `term` and `admin`, Hermes |
 | OIDC (the app redirects to Authelia) | Grafana, Immich (both), ezBookkeeping |
-| Own login | Vaultwarden (master password is the vault key; Authelia's passkey is stored in it, [R-030](../risk-register.md#r-030)) |
+| Own login | authentik (passkey only, on trial), Vaultwarden (master password is the vault key; Authelia's passkey is stored in it, [R-030](../risk-register.md#r-030)) |
 | None (tailnet and LAN only) | Gatus status page |
 
 The site list and the `auth` flag are `caddy_proxies` in [ansible/group_vars/all/main.yml](../../ansible/group_vars/all/main.yml); OIDC clients are in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml).

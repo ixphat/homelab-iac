@@ -24,6 +24,7 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 | Status page | gatus | `gatus`, `firewall` |
 | Web terminal | terminal | `terminal`, `tailscale`, `firewall`, then the admin ttyd (`terminal`, `tasks_from: admin`), which must not start before the firewall ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A7) |
 | Hermes Agent VM, base; Hermes Agent | hermes | `docker`, `node_exporter`, `hermes` (folders only), `alloy`; then `firewall`, `hermes` (Alloy before the firewall: nft needs user `alloy`; the container starts only after egress is filtered, [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
+| Login server authentik, base; Login server authentik | authentik | `docker`, `node_exporter`, `alloy`; then `firewall`, `authentik` (both firewalls are loaded before the first container starts, [ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | Docker VM | docker | `docker`, `node_exporter`, `firewall`, `offsite_backup`, then each role in `docker_apps` |
 | Log shipping | `alloy:!pve` | `alloy` (tag `alloy`) |
 
@@ -55,6 +56,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `gatus` | CT 117 | Status page, binary built from pinned source ([R-031](../risk-register.md#r-031)) |
 | `terminal` | CT 121 | ttyd + tmux, binaries pinned by hash and fetched on the controller ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md)); Claude Code from Anthropic's signed apt repository, updated daily (ADR-027 A9); user `phat`, the admin ttyd and CI's tools ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md)) |
 | `hermes` | VM 122 | Hermes Agent container pinned by digest, managed scope at `/etc/hermes` (read-only), Discord allow-list, secrets from the vault ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
+| `authentik` | VM 123 | authentik server and worker with PostgreSQL, pinned by digest; settings as a blueprint; `authentik-link`, `authentik-restore`, `authentik-settings` and the nightly job ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
 | `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
 | `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage`, `seafile` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest; `seafile` also dumps its MariaDB nightly ([ADR-023](../decisions/ADR-023-seafile-file-sync.md)) |

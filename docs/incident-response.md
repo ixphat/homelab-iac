@@ -53,7 +53,7 @@ Every message has one look and goes to one of two channels (B-134). Never secret
 - **Title**: an emoji and what happened, the way a person says it. 🔴 urgent, 🟡 later, 🔵 information, ✅ over, 🧪 test
 - **Text**: after `> `, one short sentence and a link inside the words. No labels, no list of facts. The logo of the app stands beside it
 - **Long details** stay out: the message gives a number and a link to the list. Commands are in [alert help](runbooks/alert-help.md)
-- **Is back**: every alert that can end has its own sentence for that, once, in the same channel, only after a real alert. Events never get it: logins, trap ports, disk warnings, unexpected sudo or SSH, dropped or refused Hermes traffic, a failed security update, a killed program, and everything Proxmox sends
+- **Is back**: every alert that can end has its own sentence for that, once, in the same channel, only after a real alert. Events never get it: logins, changes in authentik, trap ports, disk warnings, unexpected sudo or SSH, dropped or refused Hermes traffic, a failed security update, a killed program, and everything Proxmox sends
 - One problem per message; a check that finds several guests lists them in one message. A dead guest holds back the alerts of its own sites
 
 | Channel | What | Repeats |
@@ -141,7 +141,7 @@ The app runs in the table get a check run first, like any other. Immich and ezBo
 | `hermes` (VM 122) | Closed, also in the break-glass (ADR-028 A18). The bot keeps answering on Discord |
 | AdGuard Home | After step 3, with its own password |
 | Homepage | After step 3, open to LAN and tailnet without a login, read-only |
-| Grafana | Wait, or `scripts/play services monitoring --apply -e monitoring_grafana_password_login=true` (restarts Grafana), then the local `admin` (password-only break-glass from Vaultwarden, R-023) |
+| Grafana | While `monitoring_grafana_idp` is `authentik` it needs that server, not Authelia: [authentik is down](runbooks/authentik.md#authentik-is-down). Otherwise wait, or `scripts/play services monitoring --apply -e monitoring_grafana_password_login=true` (restarts Grafana), then the local `admin` (password-only break-glass from Vaultwarden, R-023) |
 | Immich, both instances | Wait, or `scripts/play services docker --apply -e immich_password_login=true` (recreates the containers), then the admin account. `immich-admin enable-password-login` does not help: Immich reads its settings only from the config file |
 | ezBookkeeping | Wait, or `scripts/play services docker --apply -e ezbookkeeping_password_login=true` (recreates the container) |
 | Seafile | The daily account waits; the local break-glass admin still logs in with its own password and TOTP |

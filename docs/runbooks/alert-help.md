@@ -54,7 +54,7 @@ This one comes through healthchecks.io, because Discord is the broken path.
 ## A machine is running out of memory
 
 - **The app server (VM 120)**: `sudo docker stats --no-stream` shows how much each app uses. If Immich is on, switch it off first: [Immich on demand](immich-on-demand.md).
-- **Hermes (VM 122)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
+- **Hermes (VM 122), authentik (VM 123)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
 - Since when: [the memory graph in Grafana](https://grafana.ixphat.xyz/d/rYdddlPWk).
 
 ## The morning checks do not run
@@ -71,6 +71,8 @@ A failed try can also be a typing mistake of your own. Authelia locks a user for
 
 1. Not you: change your Authelia password, and look at the address in the alert. `.13` is one of your own devices through Tailscale, another address is a device in the house.
 2. Was the login good, so someone is in? Follow [stolen admin PC](../incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) for that device, and end all Authelia sessions with `systemctl restart authelia` on CT 118.
+
+For a login in authentik: [its own page](authentik.md#a-login-or-change-that-was-not-you).
 
 ## No logs from a machine
 
