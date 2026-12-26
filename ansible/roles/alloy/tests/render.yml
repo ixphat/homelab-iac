@@ -66,6 +66,22 @@
             in alloy_test_drop_cfg
           - alloy_test_drop_cfg.index('stage.match') < alloy_test_drop_cfg.index('stage.replace')
 
+    - name: Render with a line limit (as hermes)
+      ansible.builtin.set_fact:
+        alloy_test_limit_cfg: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../templates/config.alloy.j2') }}"
+      vars:
+        alloy_host_label: hermes
+        alloy_loki_url: https://192.168.1.16:3100/loki/api/v1/push
+        alloy_limit: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.alloy.hosts.hermes.alloy_limit }}"
+
+    - name: Line limit on Hermes's two streams (ADR-028 A28)
+      ansible.builtin.assert:
+        that:
+          - "'stage.limit' not in alloy_test_cfg"
+          - alloy_test_limit_cfg | regex_findall('selector = (.*)') == ['"{job=\\"hermes\\"}"', '"{identifier=\\"hermes\\"}"']
+          - alloy_test_limit_cfg | regex_findall('selector = .*\\n\\n    stage[.]limit [{]\\n[^}]* drop  = true\\n') | length == 2
+          - alloy_test_limit_cfg.count('stage.limit') == 2 and alloy_test_limit_cfg.count('stage.truncate') == 2
+
     - name: Each pattern captures exactly the secret
       ansible.builtin.assert:
         that: item[0] | regex_search(alloy_redact[item[1]], '\\1') == [item[2]]

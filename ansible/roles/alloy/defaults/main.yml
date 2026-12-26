@@ -12,6 +12,9 @@ alloy_loki_url: https://{{ hostvars['monitoring']['ansible_host'] }}:3100/loki/a
 # uid = owner of the file and its folder; the file inherits the folder's ACL (ADR-028 A27)
 alloy_files: []
 
+# LogQL selectors of streams that get at most 1 line a second (500 in a burst) of 1 KiB each, per host in the inventory (ADR-028 A28)
+alloy_limit: []
+
 # LogQL selectors (with line filters) for lines never sent to Loki, per host in the inventory (CIS 8.11: CT 118)
 alloy_drop: []
 

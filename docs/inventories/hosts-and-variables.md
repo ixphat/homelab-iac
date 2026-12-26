@@ -25,6 +25,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
 | `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |
 | `alloy_files` | pve, hermes | Log files shipped besides the journal (pveproxy access log; Hermes `agent.log`, ADR-028) |
+| `alloy_limit` | hermes | Log streams with a line limit before Loki (ADR-028 A28) |
 | `docker_apps` | docker | Compose app roles to apply, in order |
 | `backup_dir`, `backup_keep`, `backup_gid` | docker | App backup folder, days kept on the VM, group that Syncthing reads with |
 | `docker_lan_ports` | docker | Published ports open to the LAN (Syncthing 22000); all others are Caddy-only |

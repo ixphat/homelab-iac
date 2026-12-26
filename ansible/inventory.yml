@@ -113,6 +113,7 @@ all:
         hermes: # ADR-028 #17; its own play installs Alloy first: nft needs user alloy
           alloy_files:
             - { path: /opt/hermes/logs/agent.log, job: hermes, uid: 10000 } # ADR-028 A6: INFO+, holds errors.log and gateway.log lines too
+          alloy_limit: ['{job="hermes"}', '{identifier="hermes"}'] # ADR-028 A28
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
