@@ -62,5 +62,5 @@ One row per IG1 safeguard: where the control is written down, where the code is,
 | 14.8 | Insecure networks | ➖ | — | — | — | — | — |
 | 15.1 | Inventory of service providers | ✅ | — | — | — | R-054 | — |
 | 17.1 | Personnel for incident handling | ✅ | [incident-response](incident-response.md) | — | E-015, E-084 | R-012 | — |
-| 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035, E-238 | — | B-63 |
+| 17.2 | Contacts for reporting incidents | ✅ | [incident-response](incident-response.md) | [`ansible/host.yml`](../ansible/host.yml), [`ansible/roles/monitoring`](../ansible/roles/monitoring) | E-015, E-034, E-035, E-238, E-241 | — | B-63 |
 | 17.3 | Process for reporting incidents | ✅ | [incident-response](incident-response.md), [INC-001-vault-password-loss](incidents/INC-001-vault-password-loss.md), [INC-002-immich-db-passwords-in-chat](incidents/INC-002-immich-db-passwords-in-chat.md) | — | E-015, E-034, E-038, E-149 | — | B-126 |
