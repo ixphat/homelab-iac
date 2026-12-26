@@ -29,7 +29,7 @@ LINK = re.compile(r"(?<!\\)\[([A-Za-z][\w' ?-]*)\]\((https://[^\s()]+)\)")
 COLORS = {"🔴": 0xE74C3C, "🟡": 0xF1C40F, "🔵": 0x3498DB, "✅": 0x2ECC71, "🧪": 0x95A5A6}
 ICONS = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/"
 # B-134: each one answered 200 on 2026-12-25; a wrong name is only a missing logo, so CI does not download them
-KNOWN_ICONS = ("adguard-home authelia backblaze caddy debian-linux discord docker ezbookkeeping gatus github-light grafana hermes homepage immich "
+KNOWN_ICONS = ("adguard-home authelia authentik backblaze caddy debian-linux discord docker ezbookkeeping gatus github-light grafana hermes homepage immich "
                "lets-encrypt linux loki prometheus proxmox seafile syncthing tailscale terminal vaultwarden").split()
 fail = 0
 
@@ -335,13 +335,16 @@ def test_renovate(run, tmp):
 # B-134: the owner's list; no entry for a rule = the test fails
 CHANNELS = {
     "urgent": "SiteDown MostSitesDown DnsDown LokiNotReady GuestDown RootDiskFull AuthBanned AutheliaLoginFailed AutheliaLoginFailures "
-              "PveSshNotFromTailnet SudoUnexpected HermesLanDrop DiskProblem TrapTouched",
+              "PveSshNotFromTailnet SudoUnexpected HermesLanDrop DiskProblem TrapTouched AuthentikLoginFailed",
     "later": "CertExpiringSoon TargetDown MemoryLow MemoryKill JobFailed CheckResultsOld LogsMissing HermesUnauthorizedUser HermesRestarting "
-             "GithubSetRefreshFailed SecurityUpdateFailed SecurityUpdateMissing AutheliaLogin",
+             "GithubSetRefreshFailed SecurityUpdateFailed SecurityUpdateMissing AutheliaLogin AuthentikLogin AuthentikAccountChanged "
+             "AuthentikSettingsChanged AuthentikNightMissing",
     "healthchecks": "Watchdog DiscordNotifyFailing",
 }
 EVENTS = ("DiskProblem TrapTouched AutheliaLogin AutheliaLoginFailed AutheliaLoginFailures AuthBanned PveSshNotFromTailnet SudoUnexpected "
-          "HermesLanDrop HermesUnauthorizedUser SecurityUpdateFailed MemoryKill").split()
+          "HermesLanDrop HermesUnauthorizedUser SecurityUpdateFailed MemoryKill AuthentikLogin AuthentikLoginFailed AuthentikAccountChanged "
+          "AuthentikSettingsChanged").split()
+INFO = ("AutheliaLogin", "AuthentikLogin", "AuthentikAccountChanged")
 
 
 def relabel(labels, configs):
@@ -409,6 +412,7 @@ def test_numbers(data):
         ("RootDiskFull", "100%"): True,
         ("AuthBanned", "an hour"): re.search(r"^  ban_time: 1h$", authelia, re.M),
         ("SecurityUpdateMissing", "2 days"): "[26h]" in rules["SecurityUpdateMissing"]["expr"] and rules["SecurityUpdateMissing"]["for"] == "24h",
+        ("AuthentikNightMissing", "2 days"): "[26h]" in rules["AuthentikNightMissing"]["expr"] and rules["AuthentikNightMissing"]["for"] == "24h",
         ("SecurityUpdateFailed", "tomorrow"): True,  # B-77: Debian's daily timer
         ("guest-backups", "2 days"): '-name "vzdump-*-${id}-*.zst" -mtime -2 ' in host,
         ("offsite-backup", "2 days"): "last-ok -mmin -2880 " in host,
@@ -460,7 +464,7 @@ def test_alertmanager(binary, data, tmp):
     conf = (ANSIBLE / "roles/monitoring/files/alertmanager.yml").read_text()
     repeats = re.findall(r"repeat_interval: (\S+)", conf)
     check(repeats[0] == "12h" and set(repeats[3:]) == {"24h"}, f"Alertmanager: repeat times {repeats}")
-    check(conf.count("group_interval: 2m") == 2, "Alertmanager: an event lasts 5 minutes, so its second try must come earlier")
+    check(conf.count("group_interval: 2m") == 3, "Alertmanager: an event lasts 5 minutes, so its second try must come earlier")
     # B-134: only the waits are shorter than on CT 116
     conf = re.sub(r"group_(wait|interval): \S+", r"group_\1: 500ms", conf.replace("/etc/prometheus/", f"{tmp}/"))
     (tmp / "alertmanager.yml").write_text(conf)
@@ -528,6 +532,8 @@ def test_alertmanager(binary, data, tmp):
                  "TrapTouched": {"host": "docker", "src": "192.168.1.57", "port": "23"}, "SudoUnexpected": {"host": "gatus", "sudo_user": "x1"},
                  "TargetDown": {"instance": "docker", "job": "node"}, "MemoryLow": {"instance": "docker"}, "MemoryKill": {"instance": "hermes"}, "PveSshNotFromTailnet": {"src": "192.168.1.57"},
                  "DiskProblem": {"disk": "/dev/sda", "problem": "another part of the disk went bad and was replaced by a spare"},
+                 "AuthentikLogin": {"who": "phat", "client_ip": "192.168.1.13"}, "AuthentikLoginFailed": {"who": "a closed account"},
+                 "AuthentikAccountChanged": {"kind": "user", "what": "test-person", "action": "model_created"},
                  "AutheliaLogin": {"user": "phat", "remote_ip": "192.168.1.13"}, "AutheliaLoginFailed": {"user": "phat", "remote_ip": "192.168.1.13"}}
         alerts = {n: alert(n, **extra.get(n, {})) for n in rules if n != "MostSitesDown"}
         name = {"SiteDown": ("Grafana is down", "Grafana is back"), "GuestDown": ("Tailscale at home is down", "Tailscale at home is back"),
@@ -536,7 +542,7 @@ def test_alertmanager(binary, data, tmp):
         titles = {n: name.get(n, (ann.get("title"), ann.get("fixed"))) for n, (_, ann) in alerts.items()}
         fire(*alerts.values())
         all_sent = take()
-        icons = {n: "🔵" if n == "AutheliaLogin" else {"later": "🟡", "urgent": "🔴"}.get(c) for n, c in named.items()}
+        icons = {n: "🔵" if n in INFO else {"later": "🟡", "urgent": "🔴"}.get(c) for n, c in named.items()}
         want = sorted((named[n], f"{icons[n]} {t[0]}") for n, t in titles.items() if named[n] != "healthchecks")
         check(all_sent == want, f"Alertmanager: each alert once in its channel: {set(all_sent) ^ set(want)}")
         check("hc" in pings and "hc-fail" in pings, f"healthchecks.io must get the Watchdog and the failed Discord alert: {pings}")
@@ -639,6 +645,17 @@ def test_alertmanager(binary, data, tmp):
         time.sleep(3)
         no_link(got[0][1]["text"], "Alertmanager")
         take(0)
+        # ADR-033 #12: a name typed in authentik, by an admin or at the login page
+        fire(alert("AuthentikLoginFailed", who=EVIL, client_ip="192.168.1.57"), alert("AuthentikLogin", who=EVIL, client_ip="192.168.1.57"),
+             alert("AuthentikAccountChanged", kind="user", what=EVIL, action="model_updated"))
+        time.sleep(3)
+        check(len(got) == 3, f"authentik: one message each: {got}")
+        for _, message in got:
+            no_link(message["text"], "authentik")
+        take(0)
+        # ADR-033 #12: made, put in a department and closed within a minute = one message about that person
+        fire(*[alert("AuthentikAccountChanged", kind="user", what="test-person", action=a) for a in ("model_created", "model_updated")])
+        check(take() == [("later", "🔵 An account in authentik changed")], "authentik: the steps for one person must share a message")
         fire(({"alertname": "New", "severity": "typo"}, {}), alert("JobFailed", name="seafile-backup.service", instance="docker"),
              ({"alertname": "T1", "severity": "test"}, {"title": "Test message", "summary": "Urgent alerts arrive here."}),
              ({"alertname": "T2", "severity": "test-later"}, {"title": "Test message", "summary": "Alerts that can wait arrive here."}))

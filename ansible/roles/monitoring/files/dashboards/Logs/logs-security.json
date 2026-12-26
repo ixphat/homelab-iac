@@ -146,7 +146,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\" !~ `incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure`\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  | host != \"hermes\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure` [5m])) > 0)\n",
+          "expr": "(sum by (host, sudo_user) (count_over_time({identifier=\"sudo\"} |= \"COMMAND=\" !~ `incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure`\n  | regexp `^\\s*(?P<sudo_user>\\S+) : `\n  | host != \"pve\" or sudo_user !~ \"phat\"\n  | host != \"docker\" or sudo_user !~ \"phat\"\n  | host != \"gatus\" or sudo_user !~ \"phat\"\n  | host != \"hermes\" or sudo_user !~ \"phat\"\n  | host != \"authentik\" or sudo_user !~ \"phat\"\n  [5m])) > 0)\nor\n(sum by (host) (count_over_time({identifier=\"sudo\"} |~ `incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure` [5m])) > 0)\n",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -399,7 +399,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\nor absent_over_time({host=\"hermes\"}[45m])\n",
+          "expr": "absent_over_time({host=\"gatus\"}[45m])\nor absent_over_time({host=\"tailscale\"}[45m])\nor absent_over_time({host=\"caddy\"}[45m])\nor absent_over_time({host=\"monitoring\"}[45m])\nor absent_over_time({host=\"authelia\"}[45m])\nor absent_over_time({host=\"adguard\"}[45m])\nor absent_over_time({host=\"pve\"}[45m])\nor absent_over_time({host=\"docker\"}[45m])\nor absent_over_time({host=\"terminal\"}[45m])\nor absent_over_time({host=\"hermes\"}[45m])\nor absent_over_time({host=\"authentik\"}[45m])\n",
           "legendFormat": "{{host}}",
           "queryType": "instant",
           "refId": "A"
@@ -525,7 +525,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"hermes\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
+          "expr": "absent_over_time({host=\"gatus\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"tailscale\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"caddy\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"monitoring\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authelia\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"adguard\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"pve\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"docker\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"terminal\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"hermes\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\nor absent_over_time({host=\"authentik\", identifier=\"upgrade-result\"} |= \"run ok\" [26h])\n",
           "legendFormat": "{{host}}",
           "queryType": "instant",
           "refId": "A"
@@ -1303,7 +1303,7 @@
       "id": 12,
       "type": "table",
       "title": "sudo commands by host and user",
-      "description": "Who ran sudo where, in the selected period. Expected: phat on pve, docker, gatus and hermes (Ansible become).",
+      "description": "Who ran sudo where, in the selected period. Expected: phat on pve, docker, gatus, hermes and authentik (Ansible become).",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -1459,6 +1459,166 @@
           "values": false
         },
         "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "AuthentikLogin now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = nobody logged in to authentik in the last 2 min; a number = logins per person and address (info).",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 0, "y": 37, "w": 5, "h": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "expr": "sum by (who, client_ip) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"Created Event\"\n  | json action=\"action\", client_ip=\"client_ip\", who=\"user.username\" | action=\"login\" [2m])) > 0\n",
+          "legendFormat": "{{who}} {{client_ip}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "blue", "value": 1 } ] },
+          "color": { "mode": "thresholds" },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": [ "lastNotNull" ], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "AuthentikLoginFailed now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no failed login seen in the last 2 min. An unknown passkey writes no log line, so it never shows here (ADR-033).",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 5, "y": 37, "w": 5, "h": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "expr": "sum by (who, client_ip) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"Created Event\"\n  | json action=\"action\", client_ip=\"client_ip\", who=\"context.username\" | action=\"login_failed\" [2m])) > 0\nor sum by (who, client_ip) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"invalid_login\"\n  | json line=\"event\", client_ip=\"client_ip\" | line=\"invalid_login\" | label_format who=\"a name that does not exist\" [2m])) > 0\nor sum by (who) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"User is not active\"\n  | json line=\"event\" | line=~\"User is not active.*\" | label_format who=\"a closed account\" [2m])) > 0\n",
+          "legendFormat": "{{who}} {{client_ip}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] },
+          "color": { "mode": "thresholds" },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": [ "lastNotNull" ], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 27,
+      "type": "stat",
+      "title": "AuthentikAccountChanged now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = no account, department or passkey changed in the last 5 min (info).",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 10, "y": 37, "w": 5, "h": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "expr": "sum by (kind, what, action) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"Created Event\"\n  | json action=\"action\", kind=\"context.model.model_name\", what=\"context.model.name\", actor=\"user.username\"\n  | action=~\"model_.*\" | kind=~\"user|webauthndevice\"\n  | label_format what=`{{ if ne .kind \"webauthndevice\" }}{{ .what }}{{ else if ne .actor \"AnonymousUser\" }}{{ .actor }}{{ end }}` [5m])) > 0\n",
+          "legendFormat": "{{what}} {{kind}} {{action}}",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "blue", "value": 1 } ] },
+          "color": { "mode": "thresholds" },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": [ "lastNotNull" ], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 28,
+      "type": "stat",
+      "title": "AuthentikSettingsChanged now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = nobody changed a setting of authentik in the last 5 min, and the nightly comparison with the repo found nothing.",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 15, "y": 37, "w": 5, "h": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "expr": "sum by (host) (count_over_time({host=\"authentik\", identifier=\"authentik-server\"} |= \"Created Event\"\n  | json action=\"action\", kind=\"context.model.model_name\" | action=~\"model_.*\" | kind!~\"user|webauthndevice\"\n  | (kind!=\"token\" or action!=\"model_deleted\") | kind!=\"userswitchingsession\" [5m])) > 0\nor sum by (host) (count_over_time({host=\"authentik\", identifier=\"authentik-nightly\"} |= \"settings differ from the repo\" [5m])) > 0\n",
+          "legendFormat": "changed",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "yellow", "value": 1 } ] },
+          "color": { "mode": "thresholds" },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": [ "lastNotNull" ], "fields": "", "values": false },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "AuthentikNightMissing now",
+      "description": "Runs the alert rule's own query (loki-rules.yml.j2, checked equal in tests/dashboards.yml). OK = the nightly backup and comparison ended well in the last 26 h. The alert waits 24 h more.",
+      "datasource": { "type": "loki", "uid": "loki" },
+      "gridPos": { "x": 20, "y": 37, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "datasource": { "type": "loki", "uid": "loki" },
+          "expr": "absent_over_time({host=\"authentik\", identifier=\"authentik-nightly\"} |= \"night ok\" [26h])\n",
+          "legendFormat": "missing",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "yellow", "value": 1 } ] },
+          "color": { "mode": "thresholds" },
+          "noValue": "OK"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": [ "lastNotNull" ], "fields": "", "values": false },
+        "colorMode": "background",
         "graphMode": "none",
         "textMode": "value_and_name",
         "justifyMode": "auto"

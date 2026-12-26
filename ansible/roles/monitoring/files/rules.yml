@@ -86,6 +86,8 @@ groups:
             {{ if and (eq $labels.job "node") (eq $labels.instance "docker")
             }}Nothing about memory and backups comes from the app server, so you may miss alerts.{{
             else if and (eq $labels.job "node") (eq $labels.instance "hermes") }}Nothing about memory comes from Hermes. Those alerts won't come.{{
+            else if and (eq $labels.job "node") (eq $labels.instance "authentik")
+            }}Nothing about memory or backups comes from authentik, so you may miss alerts.{{
             else if and (eq $labels.job "node") (eq $labels.instance "pve")
             }}Nothing about disk space and jobs comes from Proxmox, so you may miss alerts.{{
             else if eq $labels.job "pve" }}Nothing says which machines are down or full. Those alerts won't come.{{
@@ -114,7 +116,8 @@ groups:
       - alert: RootDiskFull # A-10: a full CT 116 stops both logs and alerts
         expr: >-
           pve_disk_usage_bytes{id=~"lxc/.*"} / pve_disk_size_bytes > 0.85
-          or 1 - node_filesystem_avail_bytes{instance="pve", mountpoint="/"} / node_filesystem_size_bytes{instance="pve", mountpoint="/"} > 0.85
+          or 1 - node_filesystem_avail_bytes{instance=~"pve|authentik", mountpoint="/"}
+          / node_filesystem_size_bytes{instance=~"pve|authentik", mountpoint="/"} > 0.85
         for: 15m
         annotations:
           title: "Guest is running out of disk space"
@@ -123,7 +126,7 @@ groups:
           fixed: "Guest has enough disk space again"
 
       - alert: MemoryLow # B-132: the VMs have no swap
-        expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes"} / node_memory_MemTotal_bytes < 0.1
+        expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes|authentik"} / node_memory_MemTotal_bytes < 0.1
         for: 10m
         labels:
           severity: warning
@@ -137,7 +140,7 @@ groups:
           fixed: "Guest has enough memory again"
 
       - alert: MemoryKill # B-132: also when a container reaches its own limit
-        expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes"}[15m]) > 0
+        expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes|authentik"}[15m]) > 0
         labels:
           severity: warning
         annotations:
@@ -162,7 +165,7 @@ groups:
             | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^offsite-" "off-site-"
             | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }} shows no error now
           icon: >-
-            {{ if match "^(vaultwarden|seafile|ezbookkeeping)-backup" $labels.name }}{{ reReplaceAll "-backup.*" "" $labels.name }}{{
+            {{ if match "^(vaultwarden|seafile|ezbookkeeping|authentik)-backup" $labels.name }}{{ reReplaceAll "-backup.*" "" $labels.name }}{{
             else if match "^offsite-backup" $labels.name }}backblaze{{ else }}linux{{ end }}
           logs: '{host="{{ $labels.instance }}", unit="{{ $labels.name }}"}'
 

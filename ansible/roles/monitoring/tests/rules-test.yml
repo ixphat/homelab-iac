@@ -179,6 +179,10 @@ tests:
         values: 10x30
       - series: node_filesystem_size_bytes{device="/dev/mapper/pve-root",fstype="ext4",instance="pve",job="node",mountpoint="/"}
         values: 100x30
+      - series: node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",instance="authentik",job="node",mountpoint="/"}
+        values: 10x30
+      - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="authentik",job="node",mountpoint="/"}
+        values: 100x30
       - series: node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"} # syncthing-check owns it
         values: 5x30
       - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"}
@@ -200,6 +204,8 @@ tests:
               action: "[How to free space](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#a-disk-is-almost-full)"
               fixed: "Guest has enough disk space again"
           - exp_labels: { device: /dev/mapper/pve-root, fstype: ext4, instance: pve, job: node, mountpoint: / }
+            exp_annotations: *full
+          - exp_labels: { device: /dev/sda1, fstype: ext4, instance: authentik, job: node, mountpoint: / }
             exp_annotations: *full
 
   - interval: 1m # B-76: the daily result is too old after 26 h, the weekly one is not

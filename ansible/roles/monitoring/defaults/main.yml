@@ -40,6 +40,7 @@ monitoring_hosts:
   docker: {name: The app server, icon: docker, text: "Vaultwarden, Seafile and your other apps are off."}
   terminal: {name: The web terminal, icon: terminal, text: "No Claude Code or playbooks there. Use a PC until it's back."}
   hermes: {name: Hermes, icon: hermes, text: "It won't answer you until it's back."}
+  authentik: {name: The Grafana login, icon: authentik, text: "Grafana logs you out until it's back."}
 
 # Loki ruler alerts (B-23 stage 3, ADR-004); tests/loki-rules.yml proves each regex against sample lines
 monitoring_loki_auth_failures: 5 # per user, and separately per IP, in 10 min; Authelia bans at 5 in 15 min
@@ -50,6 +51,7 @@ monitoring_loki_sudo_allowed:
   docker: [phat]
   gatus: [phat] # B-28 1a 2026-11-23 (E-111)
   hermes: [phat] # ADR-028: VM, Ansible's become like VM 120
+  authentik: [phat] # ADR-033: as VM 120
 monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   authelia_ok: 'Successful .* authentication attempt made by' # CIS 8.11: debug line, the only one Alloy keeps (inventory alloy_drop)
   authelia_fail: 'Unsuccessful .* authentication attempt|indicates they do not exist'
@@ -61,6 +63,8 @@ monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   sudo_user: '^\s*(?P<sudo_user>\S+) : '
   sudo_fail: 'incorrect password|a password is required|command not allowed|NOT in sudoers|authentication failure' # B-134: such a line can also hold COMMAND=
   hermes_unauth: 'Unauthorized slash attempt: id=(?P<user>[0-9]{17,20}) ' # B-114: v1.0.7 logs a refused slash command, never a plain message
+  authentik: '{host="authentik", identifier="authentik-server"}'
+  authentik_people: 'user|webauthndevice' # ADR-033 #12: people get their own message, everything else is a setting
   nft_dst: ' DST=(?P<dst>\S+) '
   nft_src: ' SRC=(?P<src>\S+) '
   nft_port: ' DPT=(?P<port>[0-9]+) '

@@ -213,3 +213,86 @@ groups:
           fixed: "{% raw %}Security updates work again on {{ $labels.host }}{% endraw %}"
           icon: debian-linux
           logs: '{% raw %}{host="{{ $labels.host }}", unit="apt-daily-upgrade.service"}{% endraw %}'
+
+  # ADR-033 #12: authentik logs each event as one JSON line; a typed name stays inside its JSON field, and an unknown one is never shown
+  - name: authentik
+    interval: 15s
+    rules:
+      - alert: AuthentikLogin
+        expr: |
+          sum by (who, client_ip) (count_over_time({{ re.authentik }} |= "Created Event"
+            | json action="action", client_ip="client_ip", who="user.username" | action="login" [2m])) > 0
+        labels:
+          host: authentik
+          severity: info
+        annotations:
+          title: "A login to authentik"
+          summary: '{% raw %}By {{ $labels.who }}, from {{ if eq $labels.client_ip "192.168.1.13" }}one of your own devices, through Tailscale{{ else }}{{ $labels.client_ip }}{{ end }}{% endraw %}. Not you?'
+          action: "[Do this now]({{ repo_docs }}/runbooks/authentik.md#a-login-or-change-that-was-not-you)"
+          icon: authentik
+
+      # ADR-033: an unknown passkey writes no line at all
+      - alert: AuthentikLoginFailed
+        expr: |
+          sum by (who, client_ip) (count_over_time({{ re.authentik }} |= "Created Event"
+            | json action="action", client_ip="client_ip", who="context.username" | action="login_failed" [2m])) > 0
+          or sum by (who, client_ip) (count_over_time({{ re.authentik }} |= "invalid_login"
+            | json line="event", client_ip="client_ip" | line="invalid_login" | label_format who="a name that does not exist" [2m])) > 0
+          or sum by (who) (count_over_time({{ re.authentik }} |= "User is not active"
+            | json line="event" | line=~"User is not active.*" | label_format who="a closed account" [2m])) > 0
+        labels:
+          host: authentik
+          severity: critical
+        annotations:
+          title: "Someone failed to log in to authentik"
+          summary: '{% raw %}{{ if $labels.who }}As {{ $labels.who }}{{ else }}With a passkey{{ end }}{{ if eq $labels.client_ip "192.168.1.13" }}, from one of your own devices, through Tailscale{{ else if $labels.client_ip }}, from {{ $labels.client_ip }}{{ end }}{% endraw %}. Not you?'
+          action: "[Do this now]({{ repo_docs }}/runbooks/authentik.md#a-login-or-change-that-was-not-you)"
+          icon: authentik
+
+      # ADR-033 #12: an account's title is the same for each step, so Alertmanager puts the steps of one minute in one message
+      - alert: AuthentikAccountChanged
+        expr: |
+          sum by (kind, what, action) (count_over_time({{ re.authentik }} |= "Created Event"
+            | json action="action", kind="context.model.model_name", what="context.model.name", actor="user.username"
+            | action=~"model_.*" | kind=~"{{ re.authentik_people }}"
+            | label_format what=`{% raw %}{{ if ne .kind "webauthndevice" }}{{ .what }}{{ else if ne .actor "AnonymousUser" }}{{ .actor }}{{ end }}{% endraw %}` [5m])) > 0
+        labels:
+          host: authentik
+          severity: info
+        annotations:
+          title: "An account in authentik changed"
+          summary: >-
+            {% raw %}{{ if eq $labels.kind "webauthndevice" }}A passkey was {{ if eq $labels.action "model_deleted" }}removed{{ else }}added{{ end }}{{
+            if $labels.what }} by {{ $labels.what }}{{ end }}{{ else }}{{ $labels.what }} {{ if eq $labels.action "model_created" }}is new{{
+            else if eq $labels.action "model_deleted" }}was deleted{{ else }}has another state, name or department{{ end }}{{ end }}{% endraw %}. Not you?
+          action: "[Do this now]({{ repo_docs }}/runbooks/authentik.md#a-login-or-change-that-was-not-you)"
+          icon: authentik
+
+      # ADR-033 #6: changed in the web page, or found by the nightly comparison (a change by other means); a used one-time link deletes its token and writes a switching session
+      - alert: AuthentikSettingsChanged
+        expr: |
+          sum by (host) (count_over_time({{ re.authentik }} |= "Created Event"
+            | json action="action", kind="context.model.model_name" | action=~"model_.*" | kind!~"{{ re.authentik_people }}"
+            | (kind!="token" or action!="model_deleted") | kind!="userswitchingsession" [5m])) > 0
+          or sum by (host) (count_over_time({host="authentik", identifier="authentik-nightly"} |= "settings differ from the repo" [5m])) > 0
+        labels:
+          host: authentik
+          severity: warning
+        annotations:
+          title: "The settings of authentik changed"
+          summary: "They don't match your code anymore."
+          action: "[Do this now]({{ repo_docs }}/runbooks/authentik.md#the-settings-changed)"
+          icon: authentik
+
+      - alert: AuthentikNightMissing # ADR-033: no good backup and comparison for two days
+        expr: |
+          absent_over_time({host="authentik", identifier="authentik-nightly"} |= "night ok" [26h])
+        for: 24h
+        labels:
+          severity: warning
+        annotations:
+          title: "The nightly job of authentik has not finished"
+          summary: "It's been more than 2 days. There may be no new backup."
+          action: "[How to fix it]({{ repo_docs }}/runbooks/authentik.md#no-fresh-backup)"
+          fixed: "The nightly job of authentik works again"
+          icon: authentik
