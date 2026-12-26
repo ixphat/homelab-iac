@@ -26,7 +26,7 @@
       register: drift_ctr
       changed_when: false
       check_mode: false
-      when: docker_apps is defined or inventory_hostname == 'hermes' # ADR-028: Docker without compose apps
+      when: docker_apps is defined or inventory_hostname in ['hermes', 'authentik'] # ADR-028, ADR-033: Docker without compose apps
 
     # B-132: an Immich instance that is off keeps its baseline lines, running or not
     - name: Build the current list

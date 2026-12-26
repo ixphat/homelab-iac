@@ -20,3 +20,5 @@ alloy_redact:
   - '(?i)[?&](?:key|token|access_token|id_token|code|state|password|secret|api_key)=([^&\s"]+)'
   - '\b(?:Bearer|Basic|Bot) ([A-Za-z0-9._~+/=-]+)' # ADR-028: Bot = Discord's token scheme
   - 'PVEAPIToken=([^\s"]+)'
+  - 'flow_token(?:=|%(?:25)*3D|\\*"\s*:\s*\\*")([^&%\s"\\]+)' # ADR-033 #9: a one-time link, as an address, inside another address, or in JSON
+  - '/recovery/use-token/([^/?\s"]+)' # ADR-033 #9: a one-time login link, also in Caddy's log

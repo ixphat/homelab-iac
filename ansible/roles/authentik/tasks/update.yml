@@ -1,0 +1,3 @@
+# ADR-033 #13: the same tasks as a deploy, they make a dump before a new version; the new image is in defaults/main.yml
+- name: Apply the pinned version
+  ansible.builtin.include_tasks: main.yml

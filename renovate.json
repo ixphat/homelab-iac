@@ -22,7 +22,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis, hermes: no automerge, B-96 wait, advisories read first, ADR-028 #19)",
+      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis, hermes: no automerge, B-96 wait, advisories read first, ADR-028 #19; authentik with its postgres: by hand after a fresh backup, ADR-033 #13)",
       "managerFilePatterns": ["/^ansible/roles/[^/]+/defaults/main\\.yml$/"],
       "matchStrings": ["_image: (?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
       "datasourceTemplate": "docker"
@@ -138,6 +138,11 @@
       "description": "Seafile's MariaDB stays on 10.11, as in Seafile's official compose",
       "matchPackageNames": ["docker.io/library/mariadb"],
       "allowedVersions": "<10.12"
+    },
+    {
+      "description": "ADR-033: authentik's PostgreSQL stays on 16, as in authentik's compose file; a new major version needs a dump and restore",
+      "matchPackageNames": ["docker.io/library/postgres"],
+      "allowedVersions": "<17"
     },
     {
       "description": "lokitool must match monitoring_loki_version on CT 116; both are bumped by hand together",

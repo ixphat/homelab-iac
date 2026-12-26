@@ -1,0 +1,30 @@
+- name: Docker, guest agent and both firewalls are running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: authentik_units
+  failed_when: authentik_units.status.ActiveState != 'active'
+  loop: [docker, qemu-guest-agent, docker-user-firewall, nftables]
+  check_mode: false
+
+- name: Containers run as deployed
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - -f
+      - "{% raw %}{{.State.Health.Status}} {{.HostConfig.Privileged}} {{.HostConfig.CapDrop}} {{range .Mounts}}{{.Source}} {{end}}{% endraw %}"
+      - "{{ item }}"
+  register: authentik_inspect
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    not authentik_inspect.stdout.startswith('healthy false [ALL]')
+    or 'docker.sock' in authentik_inspect.stdout
+  loop: [authentik-postgres, authentik-worker, authentik-server]
+
+- name: "The setup page is closed (ADR-033 #4)"
+  ansible.builtin.command: /usr/local/sbin/authentik-settings check
+  register: authentik_health
+  changed_when: false
+  check_mode: false
+  failed_when: "'homelab: done' not in authentik_health.stdout_lines or 'setup page' in authentik_health.stdout"

@@ -1,0 +1,75 @@
+# Managed by Ansible (roles/authentik, ADR-033)
+name: authentik
+x-authentik: &authentik
+  image: {{ authentik_image }}
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  shm_size: 512mb
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment:
+    AUTHENTIK_SECRET_KEY: file:///secrets/secret_key
+    AUTHENTIK_POSTGRESQL__HOST: postgres
+    AUTHENTIK_POSTGRESQL__NAME: authentik
+    AUTHENTIK_POSTGRESQL__USER: authentik
+    AUTHENTIK_POSTGRESQL__PASSWORD: file:///secrets/db_password
+    AUTHENTIK_WEB__BASE_URL: {{ authentik_url }}
+    AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: {{ hostvars['caddy']['ansible_host'] }}/32
+    AUTHENTIK_DISABLE_UPDATE_CHECK: "true"
+    AUTHENTIK_DISABLE_STARTUP_ANALYTICS: "true"
+    AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+  volumes:
+    - ./secrets:/secrets:ro
+    - ./blueprints:/blueprints/homelab:ro
+    # ADR-033 #8: the vendor's password login, password change and setup flows never exist
+    - ./empty.yaml:/blueprints/default/flow-default-authentication-flow.yaml:ro
+    - ./empty.yaml:/blueprints/default/flow-password-change.yaml:ro
+    - ./empty.yaml:/blueprints/default/flow-oobe.yaml:ro
+    - ./homelab:/homelab:ro
+    - ./state:/state
+
+services:
+  postgres:
+    image: {{ authentik_postgres_image }}
+    container_name: authentik-postgres
+    restart: unless-stopped
+    user: "{{ authentik_postgres_uid }}:{{ authentik_postgres_uid }}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD_FILE: /secrets/db_password
+    tmpfs: ["/var/run/postgresql:uid={{ authentik_postgres_uid }},gid={{ authentik_postgres_uid }}"]
+    volumes:
+      - ./postgres:/var/lib/postgresql/data
+      - ./postgres-secrets:/secrets:ro
+    networks: [back]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -d authentik -U authentik]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  worker:
+    <<: *authentik
+    container_name: authentik-worker
+    command: worker
+    networks: [back] # ADR-033 #3: no route out
+
+  server:
+    <<: *authentik
+    container_name: authentik-server
+    command: server
+    networks: [back, front]
+    ports:
+      - "{{ ansible_host }}:{{ authentik_port }}:9000"
+
+networks:
+  back:
+    internal: true
+  front: {}

@@ -1,0 +1,37 @@
+#!/bin/bash
+# Managed by Ansible (roles/authentik, ADR-033)
+# ADR-033 usage: authentik-restore test|real NAME   NAME = a file in the backup folder without .dump; test = into a second database that is removed again; real = replaces the live one
+set -euo pipefail
+mode=${1:-} file={{ authentik_backup_dir }}/${2:-}.dump
+[[ $mode == test || $mode == real ]] || { sed -n 3p "$0"; exit 2; }
+[[ -r $file ]] || { echo "no backup $file" >&2; exit 1; }
+sql() { docker exec authentik-postgres psql -U authentik -d "$1" -v ON_ERROR_STOP=1 -Atc "$2"; }
+fill() { docker exec -i authentik-postgres pg_restore -U authentik -d "$1" --no-owner --exit-on-error < "$file"; }
+count() {
+  sql "$1" "select 'people ' || (select count(*) from authentik_core_user) || ', passkeys ' ||
+    (select count(*) from authentik_stages_authenticator_webauthn_webauthndevice) || ', history ' || (select count(*) from authentik_events_event)"
+}
+
+if [[ $mode == test ]]; then
+  trap 'sql postgres "drop database if exists restore_test"' EXIT
+  sql postgres "drop database if exists restore_test"
+  sql postgres "create database restore_test"
+  fill restore_test
+  echo "live:   $(count authentik)"
+  echo "backup: $(count restore_test)"
+  echo "restore test ok: $file"
+  exit
+fi
+
+cd {{ authentik_dir }}
+# ADR-033: the live database stays in place until the backup is in completely
+trap 'sql postgres "drop database if exists restore_new" > /dev/null' EXIT
+sql postgres "drop database if exists restore_new"
+sql postgres "create database restore_new"
+fill restore_new
+docker compose stop server worker
+sql postgres "drop database if exists before_restore"
+sql postgres "alter database authentik rename to before_restore; alter database restore_new rename to authentik"
+docker compose up -d --wait
+echo "restored: $(count authentik)"
+echo "the old database is kept as before_restore until the next restore"

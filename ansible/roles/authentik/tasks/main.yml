@@ -1,0 +1,193 @@
+- name: Secrets are set
+  ansible.builtin.assert:
+    that:
+      - vault_authentik_secret_key | default('') is match('^[A-Za-z0-9]{64}$')
+      - vault_authentik_db_password | default('') is match('^[A-Za-z0-9]{64}$')
+      - vault_grafana_authentik_client_secret | default('') is match('^[A-Za-z0-9]{64}$')
+    fail_msg: Set vault_authentik_secret_key, vault_authentik_db_password and vault_grafana_authentik_client_secret (64 letters and digits, from Vaultwarden)
+    quiet: true
+  no_log: true
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ authentik_dir }}", owner: 0, mode: "0711" }
+    - { path: "{{ authentik_dir }}/blueprints", owner: 0, mode: "0755" }
+    - { path: "{{ authentik_dir }}/homelab", owner: 0, mode: "0755" }
+    - { path: "{{ authentik_dir }}/state", owner: "{{ authentik_uid }}", mode: "0700" }
+    - { path: "{{ authentik_dir }}/secrets", owner: "{{ authentik_uid }}", mode: "0500" }
+    - { path: "{{ authentik_dir }}/postgres-secrets", owner: "{{ authentik_postgres_uid }}", mode: "0500" }
+    - { path: "{{ authentik_dir }}/postgres", owner: "{{ authentik_postgres_uid }}", mode: "0700" }
+    - { path: "{{ authentik_backup_dir }}", owner: 0, mode: "0700" }
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Secret files, without a newline at the end
+  ansible.builtin.copy:
+    dest: "{{ authentik_dir }}/{{ item.path }}"
+    content: "{{ item.value }}"
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0400"
+  loop:
+    - { path: secrets/secret_key, owner: "{{ authentik_uid }}", value: "{{ vault_authentik_secret_key }}" }
+    - { path: secrets/db_password, owner: "{{ authentik_uid }}", value: "{{ vault_authentik_db_password }}" }
+    - { path: secrets/grafana_client_secret, owner: "{{ authentik_uid }}", value: "{{ vault_grafana_authentik_client_secret }}" }
+    - { path: postgres-secrets/db_password, owner: "{{ authentik_postgres_uid }}", value: "{{ vault_authentik_db_password }}" }
+  no_log: true
+  diff: false
+  register: authentik_secret_files
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ authentik_dir }}/compose.yml"
+    mode: "0644"
+
+- name: "Empty file that switches a vendor blueprint off (ADR-033 #8)"
+  ansible.builtin.copy:
+    dest: "{{ authentik_dir }}/empty.yaml"
+    content: ""
+    mode: "0644"
+
+- name: Settings as code
+  ansible.builtin.template:
+    src: homelab.yaml.j2
+    dest: "{{ authentik_dir }}/blueprints/homelab.yaml"
+    mode: "0644"
+
+- name: Script that applies and compares the settings
+  ansible.builtin.copy:
+    src: homelab.py
+    dest: "{{ authentik_dir }}/homelab/homelab.py"
+    mode: "0644"
+
+- name: Commands on the VM
+  ansible.builtin.template:
+    src: "{{ item }}.sh.j2"
+    dest: /usr/local/sbin/{{ item }}
+    mode: "0700"
+  loop: [authentik-settings, authentik-nightly, authentik-link, authentik-restore]
+
+- name: Drop-in folder for Docker
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    mode: "0755"
+
+# ADR-033 #4: at boot docker-user-firewall comes after the containers; Docker keeps rules that are there, and does not start without them
+- name: Docker loads the port rules before it starts a container
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/docker.service.d/rules-first.conf
+    content: |
+      # Managed by Ansible (roles/authentik, ADR-033 #4)
+      [Service]
+      ExecStartPre=/usr/sbin/iptables-restore --noflush /etc/docker-user.rules
+    mode: "0644"
+
+- name: Read which version the web server runs
+  ansible.builtin.command:
+    argv: [docker, inspect, -f, "{% raw %}{{.Config.Image}}{% endraw %}", authentik-server]
+  register: authentik_running
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: "Dump before a new version, there is no way back without it (ADR-033 #13)"
+  ansible.builtin.command:
+    argv: [/usr/local/sbin/authentik-nightly, before, "{{ authentik_image | regex_search(':([^@]+)@', '\\1') | first }}"]
+  changed_when: true
+  when: authentik_running.rc == 0 and authentik_running.stdout != authentik_image
+
+- name: Web server off while the worker moves the database to a new version
+  ansible.builtin.command: docker stop authentik-server
+  changed_when: true
+  when: authentik_running.rc == 0 and authentik_running.stdout != authentik_image
+
+# ADR-033 #4: the web server starts only after the setup page is off
+- name: Database and worker
+  community.docker.docker_compose_v2:
+    project_src: "{{ authentik_dir }}"
+    services: [postgres, worker]
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed or authentik_secret_files is changed else 'auto' }}"
+    wait: true
+    wait_timeout: 600
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Apply the settings
+  ansible.builtin.command: /usr/local/sbin/authentik-settings apply
+  register: authentik_apply
+  changed_when: "authentik_apply.stdout is search('(?m)^homelab: (drift |changed: |added: |removed: )')"
+  failed_when: "authentik_apply.rc != 0 or 'homelab: done' not in authentik_apply.stdout_lines"
+
+- name: What changed in the settings
+  ansible.builtin.debug:
+    msg: "{{ authentik_apply.stdout_lines | select('match', 'homelab: ') | list }}"
+
+- name: Has it been applied before
+  ansible.builtin.stat:
+    path: "{{ authentik_dir }}/state/settings.json"
+  register: authentik_state
+  when: ansible_check_mode
+
+- name: Compare the live settings with the last run
+  ansible.builtin.command: /usr/local/sbin/authentik-settings check
+  register: authentik_check
+  changed_when: "'homelab: drift' in authentik_check.stdout"
+  failed_when: "authentik_check.rc != 0 or 'homelab: done' not in authentik_check.stdout_lines"
+  check_mode: false
+  when: ansible_check_mode and authentik_state.stat.exists
+
+- name: What somebody changed since then
+  ansible.builtin.debug:
+    msg: "{{ authentik_check.stdout_lines | select('match', 'homelab: drift') | list }}"
+  when: ansible_check_mode and authentik_state.stat.exists
+
+- name: Web server
+  community.docker.docker_compose_v2:
+    project_src: "{{ authentik_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed or authentik_secret_files is changed else 'auto' }}"
+    wait: true
+    wait_timeout: 600
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# B-134: the unit is named -backup, so JobFailed reports it the same night
+- name: Nightly backup and settings check, before vzdump at 03:00
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/authentik-backup.{{ item.ext }}
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      content: |
+        [Unit]
+        Description=authentik database dump and settings check (ADR-033)
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/local/sbin/authentik-nightly
+    - ext: timer
+      content: |
+        [Unit]
+        Description=authentik database dump and settings check (ADR-033)
+        [Timer]
+        OnCalendar=*-*-* 02:45
+        Persistent=true
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: authentik-backup.{{ item.ext }}
+
+- name: Enable the nightly timer
+  ansible.builtin.systemd_service:
+    name: authentik-backup.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"

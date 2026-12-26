@@ -9,6 +9,10 @@
     samples: # line, index in alloy_redact, what its group 1 must capture
       - ['"uri":"/api/shared?key=s3cr3tKEY&x=1"', 0, s3cr3tKEY]
       - ['GET /cb?code=XYZ123&state=abc HTTP/1.1', 0, XYZ123]
+      - ['"path":"/if/flow/homelab-passkey-setup/?flow_token=l1nkTOKEN"', 3, l1nkTOKEN]
+      - ['"path":"/api/v3/flows/executor/x/?query=flow_token%3Dl1nkTOKEN%26a%3Db"', 3, l1nkTOKEN]
+      - ['"args": {"flow_token": "l1nkTOKEN"}', 3, l1nkTOKEN]
+      - ['"uri":"/recovery/use-token/l1nkKEY/","status":302', 4, l1nkKEY]
       - ['Authorization: Bearer eyJhbGciOi.x-y_z', 1, eyJhbGciOi.x-y_z]
       - ['Authorization: Basic cGhhdDpwdw==', 1, cGhhdDpwdw==]
       - ['Authorization: Bot fake.discord.token', 1, fake.discord.token]

@@ -1,0 +1,93 @@
+# ADR-033: the real role on a throwaway CI machine, called by scripts/test-authentik.py with -e e2e_step=install|again|update
+- name: Hosts that the templates ask for
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Addresses of the test network
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        ansible_host: "{{ item.ip }}"
+        ansible_connection: local
+        groups: alloy
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      loop:
+        - { name: caddy, ip: 10.99.0.2 }
+        - { name: authentik, ip: 10.99.0.1 }
+
+- name: Install as on VM 123
+  hosts: authentik
+  gather_facts: true
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../../monitoring/defaults/main.yml
+    - ../../alloy/defaults/main.yml
+  vars:
+    secrets_dir: /tmp/authentik-e2e/secrets
+    vault_authentik_secret_key: "{{ lookup('ansible.builtin.password', secrets_dir ~ '/key', length=64, chars=['ascii_letters', 'digits']) }}"
+    vault_authentik_db_password: "{{ lookup('ansible.builtin.password', secrets_dir ~ '/db', length=64, chars=['ascii_letters', 'digits']) }}"
+    vault_grafana_authentik_client_secret: "{{ lookup('ansible.builtin.password', secrets_dir ~ '/client', length=64, chars=['ascii_letters', 'digits']) }}"
+    vault_grafana_admin_password: "{{ lookup('ansible.builtin.password', secrets_dir ~ '/grafana', length=64, chars=['ascii_letters', 'digits']) }}"
+  tasks:
+    - name: Container logs go to the journal, as on VM 123
+      when: e2e_step == 'install'
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../../docker/templates/daemon.json.j2"
+        dest: /etc/docker/daemon.json
+        mode: "0644"
+
+    - name: Docker reads it
+      when: e2e_step == 'install'
+      ansible.builtin.systemd_service:
+        name: docker
+        state: restarted
+
+    - name: DOCKER-USER as VM 123 gets it, for the test network
+      when: e2e_step == 'install'
+      ansible.builtin.copy:
+        content: >-
+          {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../docker/templates/docker-user.rules.j2')
+          | replace('-i ' ~ lan, '-i lan0') | replace('-o ' ~ lan, '-o lan0') }}
+        dest: /etc/docker-user.rules
+        mode: "0600"
+      vars:
+        docker_no_egress: true
+        lan: "{{ ansible_facts['default_ipv4']['interface'] }}"
+
+    - name: Load it before the first container starts
+      when: e2e_step == 'install'
+      ansible.builtin.command: iptables-restore --noflush /etc/docker-user.rules
+      changed_when: true
+
+    - name: Alloy's own config, only the address of Loki differs
+      when: e2e_step == 'install'
+      ansible.builtin.copy:
+        content: >-
+          {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../alloy/templates/config.alloy.j2')
+          | regex_replace('(?s)tls_config [{].*?[}]', 'tenant_id = "alloy"') }}
+        dest: /tmp/authentik-e2e/config.alloy
+        mode: "0600"
+      vars:
+        alloy_loki_url: http://127.0.0.1:3100/loki/api/v1/push
+
+    # ADR-033: systemd drops the quotes and docker does not; Grafana reaches authentik without Caddy here
+    - name: Grafana's settings
+      when: e2e_step == 'install'
+      ansible.builtin.copy:
+        content: >-
+          {{ lookup('ansible.builtin.template', playbook_dir ~ '/../../monitoring/templates/grafana.env.j2')
+          | regex_replace('(?m)="(.*)"$', '=\1')
+          | replace('TOKEN_URL=' ~ authentik_url, 'TOKEN_URL=http://10.99.0.1:9000')
+          | replace('API_URL=' ~ authentik_url, 'API_URL=http://10.99.0.1:9000') }}
+        dest: /tmp/authentik-e2e/grafana.env
+        mode: "0600"
+      diff: false
+      vars:
+        authentik_url: https://iam.{{ proxy_domain }}
+        monitoring_grafana_idp: authentik
+        monitoring_grafana_password_login: true
+
+    - name: Role
+      ansible.builtin.include_role:
+        name: authentik
+        tasks_from: "{{ 'update' if e2e_step == 'update' else 'main' }}"
