@@ -159,4 +159,12 @@ Since E-219 the repo is public and has a ruleset against force pushes and deleti
 
 A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT 121 has no node_exporter, so the `JobFailed` alert cannot see it (R-065).
 
+**A15, host run logs are kept longer** (owner's decision in chat 2026-12-26, round part 102):
+
+| # | Decision | Reason |
+|---|---|---|
+| A15.1 | Amends A10.3: `scripts/play` keeps the newest 500 logs, not 20, on CT 121 and on a PC. No log service, no new tool, no change to who can read them | With 18 runs on 2026-12-25, the logs of 2026-12-24 were gone two days later, and the evidence that points to them could no longer be compared with its source. The largest log on 2026-12-26 had 134 KB, so 500 of that size are about 70 MB; the number is capped, the size is not |
+
+Consequence: a secret that does land in a log (see *Limits* under A10) now stays for weeks or months. A10.4 counts it as leaked from the start, so the answer is the same: delete that log and rotate the secret. Nothing scans the logs; it is noticed only by reading one. Way back: put the number back to 20.
+
 **Built 2026-12-22** (E-220): the first test named under *Last resort* is done: the owner opened the vault from its backup on the ExpertBook, with the lab up but not used, by [scripts/vault-offline.sh](../../scripts/vault-offline.sh). Tests not run are in E-220 and B-119.

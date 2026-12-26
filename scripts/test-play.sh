@@ -83,9 +83,12 @@ n=$(find "$state" -name '*.log' | wc -l)
 for a in -v -vvv --verbose; do run services gatus "$a"; [ "$rc" = 0 ] || bad "$a: exit $rc"; done
 run services gatus -e x_no_log=1
 [ "$(find "$state" -name '*.log' | wc -l)" = "$n" ] || bad "a verbose or no_log run was saved"
-for i in $(seq 10 34); do echo old > "$state/20200101T0000$i-services-check.log"; done
+for i in {1000..1509}; do echo old > "$state/20200101T00$i-services-check.log"; done
+before=$(printf '%s\n' "$state"/*.log)
 run services gatus
-[ "$(find "$state" -name '*.log' | wc -l)" = 20 ] || bad "not 20 logs kept"
+after=$(printf '%s\n' "$state"/*.log)
+[ "$(wc -l <<<"$after")" = 500 ] || bad "not 500 logs kept"
+[ "$(head -n -1 <<<"$after")" = "$(tail -n 499 <<<"$before")" ] || bad "not exactly the oldest logs removed"
 
 refuse 'limit is missing' "no limit" services
 refuse 'limit is missing' "flag as limit" services --apply

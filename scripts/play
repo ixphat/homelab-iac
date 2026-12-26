@@ -75,7 +75,7 @@ if [ $save = yes ]; then
   (umask $mask; set -C; echo "play: start $(TZ=Asia/Bangkok date -Iseconds) playbook=$pb limit=$limit mode=$mode sha=$sha extra=${extra[*]}" > "$log") \
     || stop "cannot create $log"
   logs=("$dir"/*.log)
-  if ((${#logs[@]} > 20)); then rm -f -- "${logs[@]:0:${#logs[@]}-20}"; fi
+  if ((${#logs[@]} > 500)); then rm -f -- "${logs[@]:0:${#logs[@]}-500}"; fi # ADR-027 A15
 else
   echo "play: this run is NOT saved, its output may hold secrets"
 fi
