@@ -19,6 +19,7 @@ homepage_cards:
   admin: { title: Admin terminal, icon: mdi-console-lock, description: Host runs (passkey), group: Infrastructure, order: 10 }
   hermes: { title: Hermes, icon: mdi-robot-outline, description: Personal assistant (passkey) }
   n8n: { title: n8n, icon: n8n.png, description: Weekly control report (passkey), group: Infrastructure, order: 11 }
+  iam: { title: authentik, icon: authentik.png, description: Login for Grafana (trial), group: Infrastructure, order: 12 }
   home: { skip: true } # this page
 
 # ADR-016 D4: read-only PromQL through Grafana's datasource proxy. Max 4 per card

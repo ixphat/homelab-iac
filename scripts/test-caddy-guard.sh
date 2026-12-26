@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# R-060: on the sites behind Authelia Caddy refuses what another site's page sends, except a plain link; no other site changes.
+# R-060: on the sites behind Authelia Caddy refuses what another site's page sends, except a plain link; no other site changes. R-080: iam refuses the SAML addresses.
 # R-060 usage: scripts/test-caddy-guard.sh <caddy binary> (stub backends)   or   scripts/test-caddy-guard.sh --live <log file> (real sites, no login)
 set -uo pipefail
 domain=ixphat.xyz
 guarded=(home adguard term admin hermes n8n)
-open=(vault immich camellia grafana ezb cloud status auth)
+open=(vault immich camellia grafana ezb cloud status auth iam)
 fails=0 port='' net=() work=''
 
 nav=(-H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document')
@@ -19,9 +19,18 @@ evil='Origin: https://evil.example' sister="Origin: https://status.$domain"
 
 check() {
   local want=$1 site=$2 what=$3 got mark=ok; shift 3
-  got=$(curl -sS -o /dev/null -m 10 -w '%{http_code}' "${net[@]}" "$@" "https://$site.$domain$port/" 2>/dev/null)
+  got=$(curl -sS -o /dev/null -m 10 -w '%{http_code}' "${net[@]}" "$@" "https://$site.$domain$port${path:-/}" 2>/dev/null)
   [[ $got =~ ^($want)$ ]] || { mark=BAD; fails=$((fails + 1)); }
   echo "$mark  $site  $got (want $want)  $what"
+}
+
+# R-080: authentik's SAML addresses are refused, however they are written
+saml_blocked() {
+  local path
+  for path in /application/saml/x/ /source/saml/x/ //application/saml/x/ /application/%73aml/x/ \
+    /APPLICATION/SAML/x/ /application%2Fsaml/x/; do
+    check 403 iam "SAML $path" "${post[@]}"
+  done
 }
 
 guarded_site() {
@@ -63,6 +72,7 @@ live() {
   echo "test-caddy-guard: live $(date -Iseconds)"
   for s in "${guarded[@]}"; do guarded_site "$s" '302|303|401'; done
   for s in "${open[@]}"; do open_site "$s" '200|30[1-8]'; done
+  saml_blocked
 }
 
 stub() {
@@ -115,6 +125,8 @@ STUB
     check $up "$s" 'unguarded: form POST from another site' "${post[@]}" -H "$evil" "${cross[@]}" "${nav[@]}"
     check $up "$s" 'unguarded: WebSocket from another site' "${ws[@]}" -H "$evil"
   done
+  saml_blocked
+  path=/application/o/x/ check 299 iam 'OIDC address still reaches authentik'
 }
 
 verdict() { if [ "$1" = 0 ] && [ "$fails" = 0 ]; then echo PASS; else echo "FAIL ($fails wrong)"; return 1; fi; }

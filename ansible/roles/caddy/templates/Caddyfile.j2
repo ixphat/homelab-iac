@@ -63,6 +63,11 @@
 		@{{ p.name }}_outside not remote_ip {{ caddy_auth_sources | join(' ') }}
 		respond @{{ p.name }}_outside 403
 {% endif %}
+{% if p.name == 'iam' %}
+		# R-080: nothing here uses SAML, and authentik reads its XML without a login
+		@{{ p.name }}_saml path /application/saml/* /source/saml/*
+		respond @{{ p.name }}_saml 403
+{% endif %}
 {% if p.auth | default(false) and authelia_forward_auth | bool %}
 		import authelia
 {% endif %}
