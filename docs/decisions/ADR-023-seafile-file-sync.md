@@ -2,6 +2,7 @@
 
 - Status: accepted (owner, 2026-12-13, round part 62); built and deployed 2026-12-13, parallel run. Implementation is B-102
 - Update 2026-12-13 (round part 64): built in B-102 ([E-201](../evidence-log.md)); `NON_ROOT=false`, because `NON_ROOT=true` crash-looped on the fresh install (owner's fallback decided in advance)
+- Update 2026-12-27 (B-140): the desktop client is not a backup, because a file deleted on the server is also deleted on the PC; the one-way copies of Syncthing stay. Before `roles/syncthing` is ever removed, move what else lives in it: the failed-job message, the daily disk check of VM 120 and the Discord sender
 - Date: 2026-12-13
 - Supersedes: [ADR-022](ADR-022-opencloud-file-sync.md) (OpenCloud, blocked on its image channel)
 - Related: `roles/syncthing`, `roles/docker`, `roles/offsite_backup`, Authelia (ADR-010), ADR-009, ADR-012, R-008, R-009, CIS 3.3, 4.1, 11.2
