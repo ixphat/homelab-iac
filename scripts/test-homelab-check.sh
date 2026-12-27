@@ -105,7 +105,7 @@ setup() { # B-76: a clean host, then the named faults
   name=$1; shift
   rm -rf "$r" "$S"; mkdir -p "$S" "$r"/etc/{homelab-software-baseline,pve/nodes/pve} "$r"/mnt/data1tb/{pve-backup/dump,immich-family/backups,immich-camellia/backups} "${prom%/*}"
   touch "$r"/mnt/data1tb/pve-backup/dump/vzdump-{lxc-115,qemu-120}-x.zst "$r"/mnt/data1tb/immich-{family,camellia}/backups/immich-db-backup-1.sql.gz
-  for h in pve $(grep -oP '^ *drift \K[a-z]+(?= (yes|no) )' "$t/check"); do printf 'apt curl\nservice cron\n' >"$r/etc/homelab-software-baseline/$h.txt"; done
+  for h in pve $(grep -oP '^ *drift \K[a-z0-9]+(?= (yes|no) )' "$t/check"); do printf 'apt curl\nservice cron\n' >"$r/etc/homelab-software-baseline/$h.txt"; done
   echo '{"acls": []}' >"$r/etc/homelab-tailscale-policy.json"
   printf 'TS_CLIENT_ID=x\nTS_CLIENT_SECRET=x\n' >"$r/etc/homelab-tailscale-oauth"
   mkdir -p "$r/var/lib"

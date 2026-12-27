@@ -183,6 +183,10 @@ tests:
         values: 10x30
       - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="authentik",job="node",mountpoint="/"}
         values: 100x30
+      - series: node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",instance="n8n",job="node",mountpoint="/"}
+        values: 10x30
+      - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="n8n",job="node",mountpoint="/"}
+        values: 100x30
       - series: node_filesystem_avail_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"}
         values: 10x30
       - series: node_filesystem_size_bytes{device="/dev/sda1",fstype="ext4",instance="docker",job="node",mountpoint="/"}
@@ -214,6 +218,8 @@ tests:
           - exp_labels: { device: /dev/sda1, fstype: ext4, instance: hermes, job: node, mountpoint: / }
             exp_annotations: *full
           - exp_labels: { device: /dev/sda1, fstype: ext4, instance: authentik, job: node, mountpoint: / }
+            exp_annotations: *full
+          - exp_labels: { device: /dev/sda1, fstype: ext4, instance: n8n, job: node, mountpoint: / }
             exp_annotations: *full
 
   - interval: 1m # B-76: the daily result is too old after 26 h, the weekly one is not
