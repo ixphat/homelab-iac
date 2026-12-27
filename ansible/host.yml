@@ -397,10 +397,10 @@
               [[ -n $last ]] && times+="$t{check=\"$c\"} $last"$'\n'
               ages+="$a{check=\"$c\"} $(( max_hours[$c] * 3600 ))"$'\n'
             done
-            tmp=$(mktemp "$results.XXXXXX") || return
-            # B-76: rename in the same folder, so Prometheus never reads half a file
+            tmp=$(mktemp /var/lib/homelab-check.XXXXXX) || return
+            # B-76: a rename on the same disk, so Prometheus never reads half a file
             printf '%s' "# TYPE $v gauge"$'\n'"$values# TYPE $t gauge"$'\n'"$times# TYPE $a gauge"$'\n'"$ages" >"$tmp" \
-              && chmod 0644 "$tmp" && mv -f "$tmp" "$results" && return
+              && chmod 0644 "$tmp" && mv -fT "$tmp" "$results" && return
             rm -f "$tmp"
             return 1
           }

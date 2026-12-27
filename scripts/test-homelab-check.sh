@@ -22,7 +22,7 @@ if [ "${1-}" = --discord ]; then src=$2; else
   src=$t/on/homelab-render-test/homelab-check
 fi
 mkdir "$t/bin" "$t/py"
-sandbox() { sed -E "s#/(etc|mnt|var/lib/prometheus)/#$r/\1/#g; s#/usr/local/lib#$t/lib#g" "$1" >"$t/check"; }
+sandbox() { sed -E "s#/(etc|mnt|var/lib)/#$r/\1/#g; s#/usr/local/lib#$t/lib#g" "$1" >"$t/check"; }
 mkdir "$t/lib"; sed -E "s#/(etc|var/lib)/#$r/\1/#g" "$ansible/files/homelab_discord.py" >"$t/lib/homelab_discord.py"
 sandbox "$src"
 
@@ -115,7 +115,7 @@ check test ! -s "$t/err" || bad "a good run wrote to stderr: $(head -3 "$t/err")
 if [ $new = 1 ]; then
   grep -vqE '^(# TYPE homelab_check_[a-z_]+ gauge|homelab_check_(result|last_run_timestamp_seconds|max_age_seconds)\{check="[a-z-]+"\} -?[0-9]+)$' "$prom" && bad "unexpected line in the results file"
   [ "$(grep -c '^# TYPE' "$prom") $(cut -d'{' -f1 "$prom" | uniq | sort | uniq -d)" = "3 " ] || bad "lines of one metric are not together"
-  [ "$(stat -c %a "$prom") $(ls "${prom%/*}")" = "644 homelab-check.prom" ] || bad "file mode or leftover temporary file"
+  [ "$(stat -c %a "$prom") $(ls "${prom%/*}")$(ls -d "$r"/var/lib/homelab-check.* 2>/dev/null)" = "644 homelab-check.prom" ] || bad "file mode or leftover temporary file"
   [ "$(grep -cE 'max_age_seconds\{check="(software-drift"\} 612000|guest-backups"\} 93600)$' "$prom")" = 2 ] || bad "wrong maximum age"
   diff <(grep -oP '(^|[ (])(failed|passed|unsure|"\$verdict"|not_due) \K[a-z-]+(?=( "| pve "| Tailscale "|$|;| ;;))' "$t/check" | sort -u) <(printf '%s\n' "${all[@]}" | sort) || bad "check names in the script differ from this test's list"
   diff <(grep -oP 'max_age_seconds\{check="\K[a-z-]+' "$prom" | sort) <(printf '%s\n' "${all[@]}" | sort) || bad "homelab_checks differs from this test's list"
@@ -168,6 +168,7 @@ fi
 setup discord-down discord-down disk-full; run; check want 0 new data-disk-space; check want 1 new tailscale-policy
 setup results-not-writable disk-full; rm -r "${prom%/*}"; run
 [ $new = 0 ] || grep -q 'could not write' "$t/err" || bad "no journal line about the failed write"
+[ -z "$(ls -d "$r"/var/lib/homelab-check.* 2>/dev/null)" ] || bad "leftover temporary file after a failed write"
 setup damaged-old-file; printf 'homelab_check_result{check="software-drift"} 7\nhomelab_check_last_run_timestamp_seconds{check="software-drift"} x\n\0' >"$prom"
 DOW=2 run; check want -1 none software-drift; check want 1 new guest-backups
 
