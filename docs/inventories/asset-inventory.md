@@ -112,6 +112,8 @@ Search crt.sh for `ixphat.xyz`: every cert issued by us must be the Caddy wildca
 
 Self-signup is off everywhere (Vaultwarden, ezBookkeeping, Immich). Only the owner creates accounts, one per person, never shared. Service accounts get a token with the least role and a vault entry; pve users and tokens are added in `ansible/host.yml`.
 
+Access to a machine or to Proxmox goes into the code first, then `host.yml` (it gives pve the new list), then `services.yml`. In another order the daily check reports it as [unknown access](../runbooks/alert-help.md#unknown-access) (B-52). What the privileged accounts may do: [privileged accounts](../security/privileged-accounts.md).
+
 ## 6.2 Revoking access
 
 Same day the need ends: disable or delete the app account; remove SSH keys from `phat_ssh_keys` and run `host.yml` + `services.yml`; remove the device from the tailnet; delete the pve token in `host.yml` and the GUI. Apps keep their own sessions after the Authelia login ends (R-050): also sign out the app sessions in Immich (both instances), ezBookkeeping and Grafana, and run `seafile-sign-out` for Seafile ([steps](../runbooks/seafile-lost-device.md)). A lost device follows [incident-response.md](../incident-response.md).

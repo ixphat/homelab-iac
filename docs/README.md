@@ -38,6 +38,7 @@ Where each document lives. The same files build the docs site ([ADR-021](decisio
 - [Threat model](security/threat-model.md)
 - [pve management-plane firewall](security/pve-firewall-plan.md) (design)
 - [Rules of engagement](security/rules-of-engagement.md) for in-lab tests
+- [Privileged accounts](security/privileged-accounts.md): what each may do, how it is protected, where its use leaves a trace
 - [AI risk management](security/ai-rmf.md) (NIST AI RMF): AI agents, what they reach, their controls
 
 ## Runbooks: standing procedures
