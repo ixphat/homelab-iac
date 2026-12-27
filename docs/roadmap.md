@@ -13,6 +13,7 @@ None.
 | Date | Item | Status | Source |
 |---|---|---|---|
 | by 2027-01-10 | ADR-030: Pocket ID next to Authelia, a 14-day trial with Grafana only | proposed (round part 93, 2026-12-24); the trial ends by 2027-01-10 | [decisions/ADR-030-pocket-id-trial.md](decisions/ADR-030-pocket-id-trial.md#adr-030-pocket-id-next-to-authelia-a-14-day-trial-with-grafana-only) |
+| by 2027-01-10 | B-126: Follow-up of INC-006. (1) Done 2026-12-23 (E-224 addendum): /tmp on CT 121 is limited to… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | by 2027-01-10 | B-129: Pocket ID trial on CT 123 with Grafana only, 14 days: decide keep or delete by… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | by 2027-01-10 | B-131: CISO Assistant trial on the ExpertBook (ADR-032, runbook): first import 2026-12-27… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | due 2027-01-04 | B-02: PC baseline evidence. ExpertBook done 2026-11-15 (E-009). Fedora PC run 2026-11-24… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
@@ -117,7 +118,6 @@ None.
 | B-118: Low priority: syncthing-check raises a false alarm when only deletions are pending: it… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-119: B-108 tests not run on 2026-12-22 (E-220), to be done with the quarterly break-glass… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-123: Planned: a second paper copy of the ops master password, off-site; done only when the… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-126: Follow-up of INC-006. (1) Done 2026-12-23 (E-224 addendum): /tmp on CT 121 is limited to… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-127: Low priority: the Discord CI alert cannot fire when GitHub never starts a job, as on… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-132: Immich only when the owner needs it, and less memory for VM 120 and VM 122 (runbook):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-133: The Immich family photos have no off-site copy: B2, Syncthing and the USB drive hold… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
