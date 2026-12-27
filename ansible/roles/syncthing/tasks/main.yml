@@ -27,98 +27,67 @@
     recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}" # new daemon.json defaults (B-38, A-31)
   ignore_errors: "{{ ansible_check_mode }}" # files aren't really written in --check
 
-# Hardening: config.xml exists once the container has started
-- name: Install lxml for the xml module
-  ansible.builtin.apt:
-    name: python3-lxml
-
 - name: GUI password is a bcrypt hash
   ansible.builtin.assert:
     that: vault_syncthing_gui_password_hash is defined and vault_syncthing_gui_password_hash is match('[$]2[aby][$]')
     fail_msg: Set vault_syncthing_gui_password_hash in vault.yml (bcrypt, see .claude/rules/docker-apps.md)
   no_log: true
 
-- name: Options (discovery, relays, NAT, reporting, upgrades off)
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/options/{{ opt.key }}
-    value: "{{ opt.value }}"
-  loop: "{{ syncthing_options | dict2items }}"
+- name: Wait for Syncthing, its first start makes the config
+  ansible.builtin.include_tasks: health.yml
+  when: not ansible_check_mode
+
+- name: Read the API key
+  ansible.builtin.command: docker exec syncthing cat /var/syncthing/config/config.xml
+  register: syncthing_xml
+  changed_when: false
+  check_mode: false # read-only
+  no_log: true
+  ignore_errors: "{{ ansible_check_mode }}" # no container yet in the first --check
+
+# A folder that is not made in the GUI yet answers 404
+- name: Read the live settings  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ syncthing_api }}/{{ opt }}"
+    headers: &syncthing_auth
+      X-API-Key: "{{ syncthing_xml.stdout | regex_search('<apikey>([^<]+)</apikey>', '\\1') | first }}"
+    follow_redirects: none
+    status_code: "{{ [200, 404] if opt.startswith('folders/') else [200] }}"
+  loop: "{{ syncthing_config.keys() | list }}"
   loop_control:
     loop_var: opt # item is taken: the docker role loops over docker_apps
-  diff: false # ADR-027 A10: the diff is made from all of config.xml (API key, device IDs)
-  register: syncthing_opts_result
-  ignore_errors: "{{ ansible_check_mode }}" # lxml/config.xml may not exist yet in --check
-
-- name: GUI login
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/gui/{{ opt.key }}
-    value: "{{ opt.value }}"
-  loop:
-    - { key: user, value: "{{ syncthing_gui_user }}" }
-    - { key: password, value: "{{ vault_syncthing_gui_password_hash }}" }
-  loop_control:
-    loop_var: opt
-  register: syncthing_gui
+  register: syncthing_live
+  check_mode: false # read-only
   no_log: true
   ignore_errors: "{{ ansible_check_mode }}"
 
-- name: Default folder type is send-only
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/defaults/folder
-    attribute: type
-    value: sendonly
-  diff: false
-  register: syncthing_folder
-  ignore_errors: "{{ ansible_check_mode }}"
+- name: Settings that differ from this repo
+  ansible.builtin.set_fact:
+    syncthing_todo: "{{ syncthing_todo | default([]) + [res.opt] }}"
+  loop: "{{ syncthing_live.results | default([]) | selectattr('status', 'defined') | selectattr('status', 'equalto', 200) | list }}"
+  loop_control:
+    loop_var: res
+  when: res.json | combine(syncthing_config[res.opt]) != res.json
+  changed_when: true
+  no_log: true
 
-# Folders are created once in the GUI; from then on they can't drift
-- name: Which shared folders exist
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='{{ opt.key }}']
-    count: true
-  loop: "{{ syncthing_folders | dict2items }}"
+- name: Set them through Syncthing's API  # checkov:skip=CKV2_ANSIBLE_1
+  ansible.builtin.uri:
+    url: "{{ syncthing_api }}/{{ opt }}"
+    method: PATCH
+    headers: *syncthing_auth
+    follow_redirects: none
+    body_format: json
+    body: "{{ syncthing_config[opt] }}"
+  loop: "{{ syncthing_todo | default([]) }}"
   loop_control:
     loop_var: opt
-  diff: false
-  register: syncthing_exists
-  ignore_errors: "{{ ansible_check_mode }}"
-
-- name: Shared folders stay send-only
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='{{ res.opt.key }}']
-    attribute: type
-    value: sendonly
-  loop: "{{ syncthing_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
-  loop_control:
-    loop_var: res
-    label: "{{ res.opt.key }}"
-  diff: false
-  register: syncthing_folder_type
-
-# Read-only mounts: Syncthing can't create .stfolder (docs FAQ: read only filesystem).
-# The marker dir always exists while the share is mounted; if it's missing, Syncthing stops
-- name: Shared folder markers
-  community.general.xml:
-    path: "{{ syncthing_dir }}/data/config/config.xml"
-    xpath: /configuration/folder[@id='{{ res.opt.key }}']/markerName
-    value: "{{ res.opt.value }}"
-  loop: "{{ syncthing_exists.results | default([]) | selectattr('count', 'defined') | selectattr('count', '>', 0) }}"
-  loop_control:
-    loop_var: res
-    label: "{{ res.opt.key }}"
-  diff: false
-  register: syncthing_folder_marker
+  changed_when: true
+  no_log: true
 
 - name: Restart Syncthing to load config changes
   ansible.builtin.command: docker restart syncthing
-  when: >-
-    syncthing_opts_result is changed or syncthing_gui is changed or syncthing_folder is changed
-    or syncthing_folder_type is changed or syncthing_folder_marker is changed
+  when: syncthing_todo is defined
   changed_when: true
 
 # Daily check: PC last seen, folder errors, failed units. The API is only on 127.0.0.1, so it runs here

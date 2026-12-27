@@ -3,20 +3,25 @@ syncthing_image: docker.io/syncthing/syncthing:2.2.0@sha256:49a99e4b6c1304ecd7b7
 syncthing_dir: /opt/syncthing # config + database in ./data (VM disk)
 # Runs as camellia's owner so it can read the photos; the share itself is mounted read-only
 syncthing_uid: "{{ backup_gid }}" # camellia's uid (inventory), also the group that reads /opt/backups
-syncthing_gui_user: phat # password: bcrypt hash in vault.yml (vault_syncthing_gui_password_hash)
-# Hardening, written into config.xml (names from docs.syncthing.net/users/config.html)
-syncthing_options:
-  globalAnnounceEnabled: "false" # no public discovery servers
-  localAnnounceEnabled: "false" # PCs use the static address tcp://<VM>:22000
-  relaysEnabled: "false" # no public relays
-  natEnabled: "false" # no UPnP/NAT-PMP port opening
-  urAccepted: "-1" # usage reporting: no
-  crashReportingEnabled: "false"
-  autoUpgradeIntervalH: "0" # version is pinned above
-  startBrowser: "false"
-# Shared folders (id: marker dir that always exists); created once in the GUI, then kept send-only
-syncthing_folders:
-  camellia: upload
-  backups: vaultwarden
+syncthing_api: http://127.0.0.1:8384/rest/config
+# Hardening, set through the API: path below /rest/config, then its values (names from docs.syncthing.net/users/config.html)
+syncthing_config:
+  options:
+    globalAnnounceEnabled: false # no public discovery servers
+    localAnnounceEnabled: false # PCs use the static address tcp://<VM>:22000
+    relaysEnabled: false # no public relays
+    natEnabled: false # no UPnP/NAT-PMP port opening
+    urAccepted: -1 # usage reporting: no
+    crashReportingEnabled: false
+    autoUpgradeIntervalH: 0 # version is pinned above
+    startBrowser: false
+  defaults/folder: { type: sendonly }
+  # Shared folders are created once in the GUI, then kept send-only. Read-only mounts: Syncthing can't create .stfolder,
+  # so the marker is a dir that always exists while the share is mounted; if it's missing, Syncthing stops
+  folders/camellia: { type: sendonly, markerName: upload }
+  folders/backups: { type: sendonly, markerName: vaultwarden }
+  gui:
+    user: phat
+    password: "{{ vault_syncthing_gui_password_hash }}"
 syncthing_alert_days: 3 # Discord alert when a PC hasn't been seen this long (syncthing-check, daily 08:00)
 syncthing_disk_limit: 85 # alert when the VM's / is fuller than this (%)

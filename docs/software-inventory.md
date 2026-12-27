@@ -20,7 +20,7 @@ Supported: `unknown` unless the repo proves it.
 | checksum (go.sum) | 2 |
 | digest | 12 |
 | digest (commit SHA) | 11 |
-| distro | 30 |
+| distro | 29 |
 | unpinned | 3 |
 | version | 17 |
 | version (label; image updated by GitHub) | 2 |
@@ -81,7 +81,6 @@ Supported: `unknown` unless the repo proves it.
 | openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:279` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | docker, hermes, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-lxml (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/syncthing/tasks/main.yml:32` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:26` | pve, tailscale, terminal | unknown |
 | tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:67` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | git (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:67` | terminal | yes: Debian 13 security updates (unattended-upgrades) |

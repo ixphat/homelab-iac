@@ -8,7 +8,7 @@ vm=${1:?usage: syncthing-receiver.sh <VM 120 device ID> [dest dir]}
 dest=${2:-$HOME/homelab-sync}
 [[ $vm =~ ^[A-Z2-7]{7}(-[A-Z2-7]{7}){7}$ ]] || { echo "not a Syncthing device ID" >&2; exit 1; }
 [[ $dest == /* && $dest != *[\"\\]* ]] || { echo "dest must be an absolute path without quotes" >&2; exit 1; }
-folders=(camellia backups) # = syncthing_folders in ansible/roles/syncthing/defaults
+folders=(camellia backups) # = the folders in syncthing_config, ansible/roles/syncthing/defaults
 st() { syncthing cli "$@"; }
 
 # VM 120 has discovery off and can't reach the tailnet: this PC dials its static address

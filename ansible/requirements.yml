@@ -9,7 +9,7 @@ collections:
   - name: https://github.com/ansible-collections/community.docker.git
     type: git
     version: ade613b433b4511d918141ad926b88b5c623a207 # v5.4.2
-  # alternatives, timezone, xml
+  # alternatives, timezone
   - name: https://github.com/ansible-collections/community.general.git
     type: git
     version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # v14.1.0
