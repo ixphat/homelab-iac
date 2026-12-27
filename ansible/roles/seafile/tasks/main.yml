@@ -79,6 +79,14 @@
     dest: /usr/local/sbin/seafile-backup
     mode: "0700"
 
+- name: Install seafile-sign-out script
+  ansible.builtin.copy:
+    src: seafile-sign-out.sh
+    dest: /usr/local/sbin/seafile-sign-out
+    owner: root
+    group: root
+    mode: "0700"
+
 # ADR-023: after the 02:30/02:35 app backups, before vzdump (03:00) and restic (04:30)
 - name: Nightly database dumps
   ansible.builtin.include_role:

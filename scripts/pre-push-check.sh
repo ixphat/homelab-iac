@@ -9,7 +9,7 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
 commit=$1
 range=${2:-$1} # commits for gitleaks and the vault check (git log syntax)
 
-for tool in python3 ansible-lint shellcheck gitleaks tofu conftest jq; do
+for tool in python3 ansible-lint shellcheck gitleaks tofu conftest jq script; do
   command -v "$tool" >/dev/null || { echo "pre-push: $tool not found, push refused (see CLAUDE.md)" >&2; exit 1; }
 done
 # F-08: same conftest as CI (.github/workflows/security.yml), or Rego results may differ
@@ -71,6 +71,8 @@ step "tofu fmt"
 tofu -chdir=terraform fmt -check -recursive
 step "homelab-check results and Discord text (B-76)"
 scripts/test-homelab-check.sh
+step "Seafile dump check and sign-out (B-140)"
+scripts/test-seafile-scripts.sh
 step "look and channel of every Discord sender (B-134)"
 scripts/test-alert-look.py
 step "ansible-lint (production)"
