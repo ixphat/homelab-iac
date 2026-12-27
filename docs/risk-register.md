@@ -648,6 +648,8 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
 - **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventories/asset-inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
+- **Update 2026-12-27** (ITGC audit, AM-09-X1): Seafile (VM 120, ADR-023) also logs in through Authelia OIDC. The acceptance of 2026-11-27 does not name Seafile; Seafile is assessed in its own round (B-140). Score unchanged
+
 ### R-051
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
 - **Asset**: the repo (all config, encrypted vault and tofu state, evidence log) and every host it configures
