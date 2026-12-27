@@ -2,6 +2,8 @@
 
 Draft of round part 107, phase A. Sections 1 to 6 were written before any sample was tested, except section 4.3, the travel router in section 4 and the levels in section 6. Results follow in later sections.
 
+After the audit (2026-12-27, round part 108): the text below states what was true during the audit. Some record faults it names are corrected since, see E-244 in the [evidence log](../evidence-log.md).
+
 | | |
 |---|---|
 | Entity | homelab-iac: one Proxmox host (`pve`), its guests and services, the GitHub repo and the Tailscale network |
