@@ -137,3 +137,35 @@ Update 2026-11-30: CM-01-O2 closed (E-162). B-73 on main (`8503822`, CI 46443750
 | Severity | Low (one host, approved before the run, the tests repeated locally) |
 | Remediation | None: the rule stays. The guard does not check CI, so the owner's decision was the only control here |
 | Status | Closed 2026-12-27 |
+
+## 2026-12-27: exception CM-01-E3, six real runs while CI started no job (found by the [ITGC audit](itgc-full-2026-12.md), CM-05-X1)
+
+Written after the fact. Until now these runs were recorded in the evidence log only (E-212, E-216, E-218, E-219).
+
+| | |
+|---|---|
+| Date of event | 2026-12-21 and 2026-12-22 (+07) |
+| What happened | Six real runs from commits with no green CI run: 2026-12-21 14:58 (`hermes`, `20da443`), 15:33 (`hermes`, `de8d350`), 16:16 (`software-drift.yml` with a baseline write, `hermes`, after `00302d8`; it writes on the controller only); 2026-12-22 14:53 (`pve`), 14:55 (`caddy`, `docker`, `monitoring`), 15:14 (`docker`, `monitoring`), all three from `e238a73` |
+| Reason | GitHub started no CI job: the account's included quota was used up (E-212). On 2026-12-22 the credentials had to change before the repo became public (E-218) |
+| Approved by | 2026-12-21: not on record (E-212 names one-time exceptions, not who allowed them). 2026-12-22: the owner, for that round (E-218) |
+| In its place | The local pre-push gate passed for the commits, and `git ls-remote` matched (E-212); on 2026-12-22 also a check run read before every real run (E-218) |
+| CI afterwards | [Run 51012575597](https://github.com/ixphat/homelab-iac/actions/runs/51012575597), attempt 2, on `8965d1c`, green on all 8 jobs (E-219). It tested the tip, which contains these commits, not each commit on its own |
+| Impact | No damage is recorded. Unchecked code could have reached a host |
+| Severity | Medium, as CM-01-X1 of the audit |
+| Remediation | None new: the repo is public since 2026-12-22, and E-219 closed the exceptions |
+| Status | Closed 2026-12-22 (E-219); entry written 2026-12-27 |
+
+## 2026-12-27: exception CM-01-E4, a `tofu apply` from uncommitted code (2026-12-12; found by the ITGC audit, CM-05-X1 and CM-06-X1)
+
+Written after the fact. Until now it was recorded in E-196 only.
+
+| | |
+|---|---|
+| Date of event | 2026-12-12 |
+| What happened | The first of two applies that removed Pi-hole (CT 114) ran from the main checkout before the agent's two staged changes were committed. The owner's state commit then took the whole index, so `ec00942` holds three items under a state message |
+| Reason | The agent left files staged during a handoff |
+| Approved by | Not on record as an exception. The plan was the reviewed one (1 change, `protection` only) |
+| Impact | None: the applied code is the code in `ec00942`, which passed the gate and CI (E-196) |
+| Severity | Low |
+| Remediation | Owner commit commands name the file, and the agent stages only right before its own commits (E-196) |
+| Status | Closed 2026-12-12; entry written 2026-12-27 |
