@@ -15,7 +15,7 @@ If it does not answer: `podman logs ciso-assistant-backend`. Before the first st
 
 ## First time: admin and settings
 
-1. Generate a password in Vaultwarden: password, 24 characters, letters and digits, name `CISO Assistant (ExpertBook)`, username `owner@grc.test`. This is a made-up address; the tool sends no mail.
+1. Generate a password in Vaultwarden: password, 24 characters, letters and digits, username `owner@grc.test`. This is a made-up address; the tool sends no mail.
 2. Make the admin; it asks for the address and the password:
 
    ```bash
