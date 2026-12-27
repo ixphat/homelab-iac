@@ -51,21 +51,23 @@
   ansible.builtin.include_tasks: health.yml
   when: not ansible_check_mode
 
-- name: Read whether seahub_settings.py exists
-  ansible.builtin.stat:
-    path: "{{ seafile_data_dir }}/seafile/conf/seahub_settings.py"
-  register: seafile_settings_file
-
 - name: Seahub settings (login, disabled features)
-  ansible.builtin.blockinfile:
-    path: "{{ seafile_data_dir }}/seafile/conf/seahub_settings.py"
-    marker: "# {mark} ANSIBLE MANAGED BLOCK (roles/seafile)"
-    block: "{{ lookup('ansible.builtin.template', 'seahub_settings.py.j2') }}"
-    owner: root
-    group: root
-    mode: "0600"
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - -i
+      - seafile
+      - python3
+      - -Ic
+      - "{{ lookup('ansible.builtin.file', 'settings-block.py') }}"
+      - "{{ 'check' if ansible_check_mode else 'write' }}"
+    stdin: "{{ lookup('ansible.builtin.template', 'seahub_settings.py.j2') }}"
+  register: seafile_settings
+  changed_when: seafile_settings.stdout == 'changed'
+  check_mode: false # ADR-023: in --check it only compares
   no_log: true
-  when: seafile_settings_file.stat.exists
+  ignore_errors: "{{ ansible_check_mode }}"
   notify: Restart Seafile
 
 - name: Restart Seafile now if its settings changed
