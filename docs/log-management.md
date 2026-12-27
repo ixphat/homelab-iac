@@ -6,8 +6,8 @@ Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it i
 
 | Source | Host | Where | Retention | Set by |
 |---|---|---|---|---|
-| System journal | pve, all CTs, VM 120 | `/var/log/journal` (persistent) | Size-capped: 10% of the filesystem, max 4 GB (journald default); no age limit. About 80 days on VM 120 at ~50 MB/day, longer elsewhere | journald defaults, not changed |
-| Caddy access log (client IP, host, path, status) | CT 115 | journald (`journalctl -u caddy`) | As the journal (~390 MB cap on CT 115) | `roles/caddy` Caddyfile `log` |
+| System journal | pve, all CTs, VM 120 | `/var/log/journal` (persistent) | At most 90 days, and size-capped: 10% of the filesystem, max 4 GB (journald default). On a small disk the cap comes first: on 2026-12-27 CT 115 and CT 116 held about a week | `roles/base` (`MaxRetentionSec`); size cap: journald default |
+| Caddy access log (client IP, host, path, status) | CT 115 | journald (`journalctl -u caddy`) | As the journal (~390 MB cap on CT 115): about a week on 2026-12-27. The copy in Loki is kept 30 days | `roles/caddy` Caddyfile `log` |
 | PVE task log (backups, start/stop, apt) | pve | `/var/log/pve/tasks` | Managed by PVE | Proxmox default |
 | PVE web/API access log (GUI logins, API calls) | pve | `/var/log/pveproxy/access.log` | **7 days** (logrotate daily, `rotate 7`) | Proxmox package, not changed (Gaps) |
 | PVE auth failures, SSH logins | pve | journald (`pvedaemon`, `sshd`) | As the journal | journald defaults |
@@ -19,6 +19,8 @@ Covers CIS 8.1–8.3 (B-07). One page for where each log lives and how long it i
 Logs are only readable by root or the service user (journal: root and `adm`; pveproxy: `www-data`, 0640).
 
 Update 2026-11-28 (B-66, A-41, E-155): three statements above are out of date. Line 3 "no host ships to it yet": every CT, pve and VM 120 ship to Loki since 2026-11-23/24 (see Central shipping below). "System journal … no age limit, journald defaults, not changed": `roles/base` sets `MaxRetentionSec=90day` (`journald-retention.conf.j2`, size cap stays the default) on pve, the CTs and VM 120 (E-106, E-113). "Docker container logs … `local` driver": VM 120 uses the `journald` log driver since B-38 (`roles/docker/templates/daemon.json.j2`), so container logs live in its journal and in Loki (E-113).
+
+Update 2026-12-27 (ITGC audit, OP-04-X2): the journal and Caddy rows above now state what the hosts keep. The target of about 90 days is not met on CT 115 and CT 116. No setting changed. The journal text that the 2026-11-28 update quotes is no longer in the table.
 
 ## Process
 
