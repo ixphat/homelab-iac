@@ -161,6 +161,7 @@ All in the [risk register](../risk-register.md): no offsite copy (R-009), B2 hol
 | 2026-11-27 | Off-site (B2, ADR-012): newest Vaultwarden app backup `2026-11-27/db.sqlite3` restored from snapshot `0feda9e6` into a temp folder on VM 120, SHA-256 vs the local copy (E-142) | Match; temp removed. Snapshot has no `thumbs/`, `encoded-video/` or `*.tmp` entries |
 | 2026-11-27 | USB offline copy (ADR-013), first copy after a cut-off by the B2 download cap and `restic repair index`: `usb-offline-copy copy: 2026-11-27T21:16:55+07:00 snapshots=1 size=5.1G used=19% duration=229s check=ok restic=0.20.0` (E-143) | 10% read-back: no errors |
 | 2026-11-27 | USB offline copy: `--restore-test`, newest Vaultwarden `2026-11-27/db.sqlite3` from the USB vs from B2 (E-143) | Match |
+| 2026-12-14 | Off-site (B2): Seafile restored from snapshot `451b32e1` into a scratch stack on VM 120, checked with `seaf-fsck`, one file exported; 65 seconds from B2 to a running stack, without rebuilding VM 120 (E-202) | Pass: file SHA-256 equals the one recorded at upload; scratch stack removed |
 | 2026-12-23 | USB offline copy (ADR-013): `usb-offline-copy copy: 2026-12-23T20:16:24+07:00 snapshots=11 size=5.2G used=19% duration=56s check=ok restic=0.20.0` (E-225) | 10% read-back: no errors |
 | 2026-12-23 | USB offline copy: `--restore-test`, newest Vaultwarden `2026-12-23/db.sqlite3` from the USB vs from B2 (E-225) | Match |
 
