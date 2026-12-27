@@ -4,7 +4,7 @@
   hosts: localhost
   connection: local
   gather_facts: false
-  vars_files: ../defaults/main.yml
+  vars_files: ../../../group_vars/all/main.yml
   tasks:
     - name: Each phase gives the expected users and PermitRootLogin
       ansible.builtin.assert:

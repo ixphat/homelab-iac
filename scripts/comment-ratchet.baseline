@@ -10,7 +10,7 @@
 1	ansible/ansible.cfg
 5	ansible/cm01-guard.yml
 27	ansible/group_vars/all/main.yml
-53	ansible/host.yml
+50	ansible/host.yml
 15	ansible/inventory.yml
 4	ansible/requirements.yml
 1	ansible/roles/adguard/defaults/main.yml
@@ -32,7 +32,6 @@
 16	ansible/roles/authelia/templates/configuration.yml.j2
 2	ansible/roles/authelia/templates/homelab.conf.j2
 2	ansible/roles/authelia/templates/users.yml.j2
-3	ansible/roles/base/defaults/main.yml
 2	ansible/roles/base/files/52homelab-security
 1	ansible/roles/base/files/idle-timeout.sh
 1	ansible/roles/base/tasks/idle-timeout.yml

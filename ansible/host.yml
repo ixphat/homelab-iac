@@ -836,26 +836,24 @@
       ansible.posix.authorized_key:
         user: phat
         path: /home/phat/.ssh/authorized_keys  # lets --check work before phat exists
-        key: "{{ (phat_ssh_keys + terminal_ssh_keys) | join('\n') }}"
+        key: "{{ base_ssh_keys | join('\n') }}"
         exclusive: true
 
-    - name: Check for phat@pam in Proxmox
+    # B-52: accounts, roles and rights come from pve_accounts, pve_custom_roles and pve_acls (group_vars), which homelab-check compares too
+    - name: Check for the accounts in Proxmox
       ansible.builtin.command: pveum user list --output-format json
       register: pve_users
       changed_when: false
       check_mode: false
 
-    - name: Add phat@pam to Proxmox
-      ansible.builtin.command: pveum user add phat@pam
-      when: "'phat@pam' not in pve_users.stdout"
+    - name: Add the accounts to Proxmox (tofu@pve and prometheus@pve have no password, token only)
+      ansible.builtin.command:
+        argv: "{{ ['pveum', 'user', 'add', item.key] + (['--comment', item.value] if item.value else []) }}"
+      loop: "{{ pve_accounts | dict2items }}"
+      when: item.key not in pve_users.stdout
       changed_when: true
 
-    # acl modify is idempotent, so it runs every time
-    - name: Give phat@pam Administrator role
-      ansible.builtin.command: pveum acl modify / --users phat@pam --roles Administrator
-      changed_when: false
-
-    - name: Check for TofuLXC role
+    - name: Check for the custom roles
       ansible.builtin.command: pveum role list --output-format json
       register: pve_roles
       changed_when: false
@@ -874,49 +872,12 @@
         fail_msg: This PVE has no Sys.AccessNetwork; keep Sys.Modify in tofu_privs until it is upgraded
         quiet: true
 
-    - name: Create or update TofuLXC role
+    - name: Create or update the custom roles
       ansible.builtin.command: >
-        pveum role {{ 'modify' if '"TofuLXC"' in pve_roles.stdout else 'add' }}
-        TofuLXC --privs {{ tofu_privs | join(',') }}
-      changed_when: "'\"TofuLXC\"' not in pve_roles.stdout"
-
-    - name: Add tofu@pve user (no password, token only)
-      ansible.builtin.command: pveum user add tofu@pve --comment "OpenTofu LXC provisioning"
-      when: "'tofu@pve' not in pve_users.stdout"
-      changed_when: true
-
-    - name: Give tofu@pve the TofuLXC role
-      ansible.builtin.command: pveum acl modify / --users tofu@pve --roles TofuLXC
-      changed_when: false
-
-    - name: Create or update TofuVM role
-      ansible.builtin.command: >
-        pveum role {{ 'modify' if '"TofuVM"' in pve_roles.stdout else 'add' }}
-        TofuVM --privs {{ tofu_vm_privs | join(',') }}
-      changed_when: "'\"TofuVM\"' not in pve_roles.stdout"
-
-    # ADR-016 D3: scoped per VM, not /; TofuLXC repeated because a deeper ACL replaces /
-    - name: Give tofu@pve the TofuVM role on its VMs
-      ansible.builtin.command: pveum acl modify /vms/{{ item }} --users tofu@pve --roles TofuLXC,TofuVM
-      loop: "{{ tofu_vm_ids }}"
-      changed_when: false
-
-    - name: Create or update TofuNode role
-      ansible.builtin.command: >
-        pveum role {{ 'modify' if '"TofuNode"' in pve_roles.stdout else 'add' }}
-        TofuNode --privs {{ tofu_node_privs | join(',') }}
-      changed_when: "'\"TofuNode\"' not in pve_roles.stdout"
-
-    # ADR-016 D3: same rule as /vms
-    - name: Give tofu@pve the TofuNode role on the node
-      ansible.builtin.command: pveum acl modify /nodes/pve --users tofu@pve --roles TofuLXC,TofuNode
-      changed_when: false
-
-    # Attaching virtiofs needs Mapping.Use on the mapping (+ VM.Config.Disk, in TofuLXC)
-    - name: Let tofu@pve use the directory mappings
-      ansible.builtin.command: pveum acl modify /mapping/dir/{{ item }} --users tofu@pve --roles PVEMappingUser
-      loop: "{{ pve_dir_mappings.keys() | list }}"
-      changed_when: false
+        pveum role {{ 'modify' if ('"' ~ item.key ~ '"') in pve_roles.stdout else 'add' }}
+        {{ item.key }} --privs {{ item.value | join(',') }}
+      loop: "{{ pve_custom_roles | dict2items }}"
+      changed_when: ('"' ~ item.key ~ '"') not in pve_roles.stdout
 
     - name: Check for tofu@pve API token
       ansible.builtin.command: pveum user token list tofu@pve --output-format json
@@ -929,7 +890,8 @@
     - name: Create tofu@pve tokens, secret in /root/pve-token-tofu-<pc>.json on pve (docs/runbooks/rbw.md)
       ansible.builtin.shell: >-
         umask 077 && set -C && : > {{ file }} && set +C &&
-        { pveum user token add tofu@pve {{ item }} --privsep 0 --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
+        { pveum user token add tofu@pve {{ item }} --privsep {{ pve_tokens['tofu@pve'].privsep }}
+        --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
       vars:
         file: /root/pve-token-tofu-{{ item }}.json
       loop: "{{ tofu_token_ids }}"
@@ -937,11 +899,6 @@
       changed_when: true
 
     # Read-only API access for prometheus-pve-exporter (monitoring LXC)
-    - name: Add prometheus@pve user (no password, token only)
-      ansible.builtin.command: pveum user add prometheus@pve --comment "pve-exporter, read-only"
-      when: "'prometheus@pve' not in pve_users.stdout"
-      changed_when: true
-
     - name: Check for prometheus@pve API token
       ansible.builtin.command: pveum user token list prometheus@pve --output-format json
       register: prom_tokens
@@ -952,16 +909,19 @@
     - name: Create prometheus@pve!exporter token, secret in /root/pve-token-exporter.json on pve (docs/runbooks/rbw.md)
       ansible.builtin.shell: >-
         umask 077 && set -C && : > {{ file }} && set +C &&
-        { pveum user token add prometheus@pve exporter --privsep 1 --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
+        { pveum user token add prometheus@pve exporter --privsep {{ pve_tokens['prometheus@pve'].privsep }}
+        --output-format json > {{ file }} || { rm -f {{ file }}; exit 1; }; }
       vars:
         file: /root/pve-token-exporter.json
       when: "'exporter' not in prom_tokens.stdout"
       changed_when: true
 
-    # privsep token: its rights are the overlap of user and token ACLs, so both get PVEAuditor
-    - name: Give prometheus@pve and its token PVEAuditor
-      ansible.builtin.command: pveum acl modify / --{{ item }} --roles PVEAuditor
-      loop: [users prometheus@pve, tokens prometheus@pve!exporter]
+    # B-52: after the roles and tokens they name; acl modify is idempotent, so it runs every time
+    - name: Give the accounts and tokens their rights
+      ansible.builtin.command: pveum acl modify {{ item.1 }} --{{ item.0.type }}s {{ item.0.id }} --roles {{ item.0.roles | join(',') }}
+      loop: "{{ pve_acls | subelements('paths') }}"
+      loop_control:
+        label: "{{ item.0.id }} on {{ item.1 }}"
       changed_when: false
 
     - name: Host metrics for Prometheus

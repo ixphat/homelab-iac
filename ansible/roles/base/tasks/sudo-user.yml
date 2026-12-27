@@ -14,5 +14,5 @@
   ansible.builtin.copy:
     dest: /etc/sudoers.d/90-phat
     mode: "0440"
-    content: "phat ALL=(ALL:ALL) NOPASSWD: ALL\n"
+    content: "{{ base_sudo_rule }}\n"
     validate: visudo -cf %s # ADR-007

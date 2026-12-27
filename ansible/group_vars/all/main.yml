@@ -182,6 +182,21 @@ terminal_ssh_keys:
   - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMjRS1IXi+qXtRLtabF1xxlmWoSDZ5EgBQGJx7VyXMZd phat@terminal
 # phat password hash lives in vault.yml (vault_phat_password_hash)
 
+# B-52: who may log in to a machine and with which keys. The roles make it so, homelab-check compares it every day
+# B-28 (ADR-007): set per CT in inventory.yml. Phase 1: add phat with sudo and keys (Ansible may still log in as root)
+base_sudo_user: false
+# B-28 phase 2 on a CT = drop its `base_root_login: true` once it runs as phat: PermitRootLogin no
+base_root_login: "{{ ansible_user == 'root' }}"
+# B-28: users whose authorized_keys roles/base manages (exclusive)
+base_login_users: "{{ ([ansible_user] + (['phat'] if base_sudo_user | bool else []) + (['root'] if base_root_login | bool else [])) | unique }}"
+# ADR-027 #8: CT 121's key only where the firewall lets CT 121 in, so never on CT 121 itself
+base_ssh_keys: "{{ phat_ssh_keys + (terminal_ssh_keys if firewall_ssh_from_terminal | default(true) | bool else []) }}"
+base_sudo_rule: "phat ALL=(ALL:ALL) NOPASSWD: ALL"
+# B-52: Debian's cloud image writes this rule for its first user at the first boot, no task does; only homelab-check reads it
+cloud_image_sudo_rule: "phat ALL=(ALL) NOPASSWD:ALL"
+terminal_user: claude
+terminal_admin_user: phat # ADR-027 #2: the owner's shell, behind admin.ixphat.xyz
+
 # OpenTofu: least-privilege role, on / and repeated on /vms/<id> and /nodes/pve (host.yml)
 tofu_privs:
   - VM.Allocate
@@ -214,6 +229,27 @@ tofu_token_ids: [expertbook, fedora, terminal]
 pve_dir_mappings:
   immich-family: /mnt/data1tb/immich-family
   immich-camellia: /mnt/data1tb/immich-camellia
+
+# B-52: accounts, tokens, roles and rights in Proxmox. host.yml makes them, homelab-check compares them; account: comment
+pve_accounts:
+  phat@pam: ""
+  tofu@pve: OpenTofu LXC provisioning
+  prometheus@pve: pve-exporter, read-only
+pve_tokens:
+  tofu@pve: { ids: "{{ tofu_token_ids }}", privsep: 0 }
+  prometheus@pve: { ids: [exporter], privsep: 1 }
+pve_custom_roles: { TofuLXC: "{{ tofu_privs }}", TofuVM: "{{ tofu_vm_privs }}", TofuNode: "{{ tofu_node_privs }}" }
+pve_acls:
+  - { paths: [/], type: user, id: phat@pam, roles: [Administrator] }
+  - { paths: [/], type: user, id: tofu@pve, roles: [TofuLXC] }
+  # ADR-016 D3: scoped per VM and node, not /; TofuLXC repeated because a deeper ACL replaces /
+  - { paths: "{{ ['/vms/'] | product(tofu_vm_ids) | map('join') | list }}", type: user, id: tofu@pve, roles: [TofuLXC, TofuVM] }
+  - { paths: [/nodes/pve], type: user, id: tofu@pve, roles: [TofuLXC, TofuNode] }
+  # ADR-016 D3: attaching virtiofs needs Mapping.Use on the mapping (+ VM.Config.Disk, in TofuLXC)
+  - { paths: "{{ ['/mapping/dir/'] | product(pve_dir_mappings) | map('join') | list }}", type: user, id: tofu@pve, roles: [PVEMappingUser] }
+  # B-52: privsep token: its rights are the overlap of user and token ACLs, so both get PVEAuditor
+  - { paths: [/], type: user, id: prometheus@pve, roles: [PVEAuditor] }
+  - { paths: [/], type: token, id: prometheus@pve!exporter, roles: [PVEAuditor] }
 
 # B-132: false = off on purpose, started by hand (docs/runbooks/immich-on-demand.md). The only place that says so:
 # B-132: the role, the night stop, Homepage, Gatus, Prometheus, homelab-check and the software drift check read it
