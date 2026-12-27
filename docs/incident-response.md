@@ -139,6 +139,7 @@ The app runs in the table get a check run first, like any other. Immich and ezBo
 |---|---|
 | `term`, `admin` (CT 121) | Closed, also in the break-glass: ttyd has no login of its own (ADR-027 A11). Work on an admin PC. In a tab that was already open, the shell lives on until step 3 runs or its limit ends it (1 h, 15 min) |
 | `hermes` (VM 122) | Closed, also in the break-glass (ADR-028 A18). The bot keeps answering on Discord |
+| `n8n` (VM 125) | Closed, also in the break-glass (ADR-015 #8). The weekly report still comes |
 | AdGuard Home | After step 3, with its own password |
 | Homepage | After step 3, open to LAN and tailnet without a login, read-only |
 | Grafana | While `monitoring_grafana_idp` is `authentik` it needs that server, not Authelia: [authentik is down](runbooks/authentik.md#authentik-is-down). Otherwise wait, or `scripts/play services monitoring --apply -e monitoring_grafana_password_login=true` (restarts Grafana), then the local `admin` (password-only break-glass from Vaultwarden, R-023) |
@@ -161,13 +162,13 @@ Grafana, Immich, ezBookkeeping and Seafile keep working where you are already si
    authelia storage bans user revoke phat --sqlite.path /var/lib/authelia/db.sqlite3
    ```
 
-2. Check run on the admin PC. The diff may only remove the `import authelia` lines and the whole `term`, `admin` and `hermes` sites:
+2. Check run on the admin PC. The diff may only remove the `import authelia` lines and the whole `term`, `admin`, `hermes` and `n8n` sites:
 
    ```bash
    cd ~/homelab-iac && scripts/play services caddy -e authelia_forward_auth=false
    ```
 
-3. Unlock: the same line with `--apply`. Caddy reloads, which also closes open terminal tabs, and then the run checks that `term`, `admin` and `hermes` are refused and that Vaultwarden answers. Red means a real problem. Until step 4, SiteDown alerts and red rows in Gatus for `term`, `admin`, `hermes` and `auth` are expected.
+3. Unlock: the same line with `--apply`. Caddy reloads, which also closes open terminal tabs, and then the run checks that `term`, `admin`, `hermes` and `n8n` are refused and that Vaultwarden answers. Red means a real problem. Until step 4, SiteDown alerts and red rows in Gatus for `term`, `admin`, `hermes`, `n8n` and `auth` are expected.
 4. Fix Authelia, then run `scripts/play services caddy --apply` without the `-e`, and log in once to confirm. If you opened a password login from the table, rerun `monitoring` or `docker` without its `-e` too. The overrides are only on the command line, so the next normal run of each host ends them.
 5. Log it here as an incident if it wasn't a test.
 

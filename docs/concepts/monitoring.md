@@ -8,6 +8,7 @@ CT 116 runs Prometheus, Alertmanager, Grafana and Loki (`roles/monitoring`). Eve
 | Logs | journald on every host, shipped by Alloy | Loki on CT 116 | 30 days |
 | Site status | Gatus, CT 117 | Gatus SQLite | Status history only |
 | Daily checks | `homelab-check` on pve, `syncthing-check` on VM 120 | Both post to Discord; `homelab-check` also writes one result per check to Prometheus | As metrics |
+| Weekly report | n8n on VM 125 reads those results, the Monday CI run and the due dates ([ADR-015](../decisions/ADR-015-n8n-control-report.md)) | One message in Discord, Tuesday 09:00, with a file as evidence | 90 days in n8n |
 
 ## Metrics
 
@@ -67,10 +68,10 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `CertExpiringSoon` | A site's certificate expires in under 14 days (Caddy renews at 30); `homelab-check` watches the self-signed ones |
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or a VM is failed (backup and check jobs included) |
-| `RootDiskFull` | The root disk of a CT, pve, VM 120, VM 122 or VM 123 is above 85 % for 15 min |
+| `RootDiskFull` | The root disk of a CT, pve, VM 120, VM 122, VM 123 or VM 125 is above 85 % for 15 min |
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
-| `MemoryLow` | VM 120, VM 122 or VM 123 has under 10 % of its memory free for 10 min |
-| `MemoryKill` | Linux killed a program on VM 120, VM 122 or VM 123 because memory, or a container's own limit, ran out |
+| `MemoryLow` | VM 120, VM 122, VM 123 or VM 125 has under 10 % of its memory free for 10 min |
+| `MemoryKill` | Linux killed a program on VM 120, VM 122, VM 123 or VM 125 because memory, or a container's own limit, ran out |
 | `AuthBanned` | A user whom Authelia banned for an hour tries again; failed logins are the Loki rules below (B-106) |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |

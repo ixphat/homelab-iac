@@ -54,7 +54,7 @@ This one comes through healthchecks.io, because Discord is the broken path.
 ## A machine is running out of memory
 
 - **The app server (VM 120)**: `sudo docker stats --no-stream` shows how much each app uses. If Immich is on, switch it off first: [Immich on demand](immich-on-demand.md).
-- **Hermes (VM 122), authentik (VM 123)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
+- **Hermes (VM 122), authentik (VM 123), n8n (VM 125)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
 - Since when: [the memory graph in Grafana](https://grafana.ixphat.xyz/d/rYdddlPWk).
 
 ## The morning checks do not run

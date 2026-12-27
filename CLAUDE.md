@@ -11,11 +11,11 @@ OpenTofu (bpg/proxmox) + Ansible for a single-node Proxmox homelab, and the owne
 | CT 116 monitoring | .16 | Prometheus, Alertmanager, Grafana, Loki |
 | CT 117 gatus | .17 | status page |
 | CT 118 authelia | .18 | SSO + MFA |
-| CT 119 adguard | .19 | AdGuard Home: DNS only, owner devices via Tailscale global nameserver (ADR-001, ADR-017) |
+| CT 119 adguard | .19 | AdGuard Home: DNS for owner devices, Tailscale global nameserver (ADR-001, ADR-017) |
 | CT 121 terminal | .21 | ttyd + Claude Code behind Authelia 2FA, user claude without sudo, public HTTPS only, no lab access (ADR-026, ADR-027) |
 | VM 120 docker | .20 | Vaultwarden, Immich ×2, Syncthing, Homepage, ezBookkeeping, Seafile (ADR-023), off-site backup |
-| VM 122 hermes | .22 | Hermes Agent (Discord, hermes.ixphat.xyz), no lab access (ADR-028) |
-| VM 123 authentik | .23 | second login, trial, Grafana only (ADR-033) |
+| VM 122 hermes | .22 | Hermes Agent (Discord), no lab access (ADR-028) |
+| VM 123 authentik, VM 125 n8n | .23, .25 | trial login, Grafana only (ADR-033); weekly report (ADR-015) |
 | router | .1 | DHCP (pool .50–.99, never a static IP there; DNS 1.1.1.1/1.0.0.1) |
 
 ## Admin PCs (ADR-002, R-028)
@@ -78,7 +78,7 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 - Simplest change that fully solves it: no features, options or abstractions nobody asked for.
 - Surgical: touch only what the task needs, match existing style, clean up only your own leftovers, mention (don't delete) unrelated dead code.
 - Goal-driven: turn the task into a check (test, `--check`, plan), then loop until it passes.
-- Code comments: one short line, only for a WHY the code cannot show (constraint, workaround, vendor quirk, security choice) or the ID of the control the line implements (ADR-, R-, B-, F-, A-, E-, HL-, INC-, CM-, CIS x.y / NIST XX.YY-nn / ISO A.n / ITGC-XX-nn). A cited ADR-/R-/B-/E-/INC- ID must have its record (an ID held for later, e.g. ADR-015, gets its record before code cites it); a tool directive passes only in its exact syntax, text after it is a comment (comment ratchet). No restating, banners, commented-out code, or TODO without a B-ID. A "must stay" comment needs a check (CI step, Conftest rule, hook case, `scripts/test-*.sh`, e.g. `test-comment-constraints.sh`) and then shrinks to its ID; only vendor/upstream behaviour keeps a longer note. Headers: one purpose line (+ID); "Managed by Ansible" only in files rendered onto hosts; usage lines only in scripts run by hand. no_log needs no comment. Never reword a correct comment; a comment that no longer matches the code is a bug, fixed in the same commit as the code.
+- Code comments: one short line, only for a WHY the code cannot show (constraint, workaround, vendor quirk, security choice) or the ID of the control the line implements (ADR-, R-, B-, F-, A-, E-, HL-, INC-, CM-, CIS x.y / NIST XX.YY-nn / ISO A.n / ITGC-XX-nn). A cited ADR-/R-/B-/E-/INC- ID must have its record (an ID held for later gets its record before code cites it); a tool directive passes only in its exact syntax, text after it is a comment (comment ratchet). No restating, banners, commented-out code, or TODO without a B-ID. A "must stay" comment needs a check (CI step, Conftest rule, hook case, `scripts/test-*.sh`, e.g. `test-comment-constraints.sh`) and then shrinks to its ID; only vendor/upstream behaviour keeps a longer note. Headers: one purpose line (+ID); "Managed by Ansible" only in files rendered onto hosts; usage lines only in scripts run by hand. no_log needs no comment. Never reword a correct comment; a comment that no longer matches the code is a bug, fixed in the same commit as the code.
 - Formatting and lint style belong to ansible-lint, shellcheck, `tofu fmt` and checkov, not to this file.
 - graphify (`graphify-out/` gitignored): if present, `graphify query "<q>"` before broad grep, `graphify update .` after code changes.
 
