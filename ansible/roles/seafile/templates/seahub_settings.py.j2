@@ -24,6 +24,10 @@ CSRF_TRUSTED_ORIGINS = ["https://{{ seafile_domain }}"]
 ENABLE_WIKI = False
 ENABLE_OCM = False
 ENABLE_ENCRYPTED_LIBRARY = False
+# B-140: history, trash and the admin page's settings follow the repo
+ENABLE_REPO_HISTORY_SETTING = False
+ENABLE_USER_CLEAN_TRASH = False
+ENABLE_SETTINGS_VIA_WEB = False
 ENABLED_ROLE_PERMISSIONS = {
     "default": {
         "can_generate_share_link": False,
