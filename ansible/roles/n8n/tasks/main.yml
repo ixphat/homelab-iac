@@ -1,0 +1,106 @@
+# ADR-015 #7: a failure further down must not leave the new rules unloaded
+- name: Firewall rules active before n8n starts
+  ansible.builtin.meta: flush_handlers
+
+- name: Secrets are set
+  ansible.builtin.assert:
+    that:
+      - vault_n8n_encryption_key | default('') is match('^[A-Za-z0-9]{64}$')
+      - vault_n8n_discord_webhook_url | default('') is match('^https://discord[.]com/api/webhooks/[0-9]+/[A-Za-z0-9_-]+$')
+      - vault_n8n_healthchecks_url | default('') is match('^https://hc-ping[.]com/[0-9a-f-]{36}$')
+    fail_msg: Set vault_n8n_encryption_key (64 letters and digits), vault_n8n_discord_webhook_url and vault_n8n_healthchecks_url in vault.yml
+    quiet: true
+  no_log: true
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ n8n_dir }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ n8n_uid }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "", owner: 0, mode: "0755" }
+    - { path: data, owner: "{{ n8n_uid }}", mode: "0700" }
+    - { path: secrets, owner: 0, mode: "0750" }
+    - { path: import, owner: 0, mode: "0750" }
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Encryption key, without a newline at the end
+  ansible.builtin.copy:
+    dest: "{{ n8n_dir }}/secrets/encryption_key"
+    content: "{{ vault_n8n_encryption_key }}"
+    owner: root
+    group: "{{ n8n_uid }}"
+    mode: "0440"
+  no_log: true
+  diff: false
+  register: n8n_key_file
+
+- name: Compose file
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ n8n_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Workflow from the repo
+  ansible.builtin.template:
+    src: workflow.json.j2
+    dest: "{{ n8n_dir }}/import/workflow.json"
+    owner: root
+    group: "{{ n8n_uid }}"
+    mode: "0440"
+  no_log: true
+  diff: false
+
+- name: Webhook for n8n's credential store
+  ansible.builtin.copy:
+    dest: "{{ n8n_dir }}/import/credential.json"
+    content: "{{ [{'id': n8n_credential_id, 'name': 'Discord, control reports', 'type': 'discordWebhookApi',
+      'data': {'webhookUri': vault_n8n_discord_webhook_url}}] | to_json }}"
+    owner: root
+    group: "{{ n8n_uid }}"
+    mode: "0440"
+  no_log: true
+  diff: false
+
+- name: Command that brings the workflow into n8n
+  ansible.builtin.template:
+    src: n8n-workflow.py.j2
+    dest: /usr/local/sbin/n8n-workflow
+    mode: "0700"
+
+- name: Start n8n
+  community.docker.docker_compose_v2:
+    project_src: "{{ n8n_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed or n8n_key_file is changed else 'auto' }}"
+    wait: true
+    wait_timeout: 300
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-028: files aren't really written in --check
+
+# ADR-015 #5: an edit in the web page lasts until this task
+- name: Bring the workflow into n8n
+  ansible.builtin.command: /usr/local/sbin/n8n-workflow apply
+  register: n8n_apply
+  changed_when: "'n8n: changed: ' in n8n_apply.stdout"
+  failed_when: "n8n_apply.rc != 0 or 'n8n: done' not in n8n_apply.stdout_lines"
+
+- name: Has it been brought in before
+  ansible.builtin.stat:
+    path: "{{ n8n_dir }}/state.json"
+  register: n8n_state
+  when: ansible_check_mode
+
+- name: Compare n8n with the last run
+  ansible.builtin.command: /usr/local/sbin/n8n-workflow check
+  register: n8n_check
+  changed_when: "'n8n: drift: ' in n8n_check.stdout"
+  failed_when: "n8n_check.rc != 0 or 'n8n: done' not in n8n_check.stdout_lines"
+  check_mode: false
+  when: ansible_check_mode and n8n_state.stat.exists
+
+- name: What changed, and what needs your eye
+  ansible.builtin.debug:
+    msg: "{{ ((n8n_check if ansible_check_mode else n8n_apply).stdout_lines | default([])) | reject('eq', 'n8n: done') | list }}"

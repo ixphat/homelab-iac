@@ -29,7 +29,7 @@
     },
     {
       "customType": "regex",
-      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis, hermes: no automerge, B-96 wait, advisories read first, ADR-028 #19; authentik with its postgres: by hand after a fresh backup, ADR-033 #13)",
+      "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis, hermes, n8n: no automerge, B-96 wait, advisories read first, ADR-028 #19, ADR-015 #3; authentik with its postgres: by hand after a fresh backup, ADR-033 #13)",
       "managerFilePatterns": ["/^ansible/roles/[^/]+/defaults/main\\.yml$/"],
       "matchStrings": ["_image: (?<depName>[\\w./-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
       "datasourceTemplate": "docker"

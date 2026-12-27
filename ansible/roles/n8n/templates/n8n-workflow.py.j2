@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# Managed by Ansible (roles/n8n, ADR-015)
+"""Bring the workflow and the webhook from /import into n8n, or compare them: n8n-workflow apply|check."""
+import hashlib
+import json
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BASE = Path("{{ n8n_dir }}")
+STATE = BASE / "state.json"
+WORKFLOW = "{{ n8n_workflow_id }}"
+CREDENTIAL = "{{ n8n_credential_id }}"
+FILES = ("workflow.json", "credential.json")
+
+
+def say(text):
+    print(f"n8n: {text}")
+
+
+def digest(*parts):
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
+
+
+def wanted():
+    return digest(*[json.loads((BASE / "import" / name).read_text()) for name in FILES])
+
+
+def rows(query, *values):
+    db = sqlite3.connect(f"file:{BASE}/data/.n8n/database.sqlite?mode=ro", uri=True, timeout=30)
+    try:
+        return db.execute(query, values).fetchall()
+    finally:
+        db.close()
+
+
+def live():
+    """What n8n holds now; a column that a new version renamed fails the run instead of passing."""
+    flow = rows("SELECT name, nodes, connections, settings, pinData, versionId, activeVersionId FROM workflow_entity WHERE id = ?", WORKFLOW)
+    hook = rows("SELECT name, type, data FROM credentials_entity WHERE id = ?", CREDENTIAL)
+    published = bool(flow) and flow[0][5] is not None and flow[0][5] == flow[0][6]
+    name, *parts = flow[0][:5] if flow else (None,)
+    found = {"name": name, **dict(zip(("nodes", "connections", "settings", "pinData"), (json.loads(part or "null") or {} for part in parts)))}
+    return digest(found, [list(row) for row in hook]), published, found, hook
+
+
+def brought_in(want, found):
+    """Every part of the repo's workflow is in n8n; n8n may add settings of its own."""
+    nodes = {node["name"]: node for node in found.get("nodes") or []}
+    return (
+        found["name"] == want["name"]
+        and set(nodes) == {node["name"] for node in want["nodes"]}
+        and all(nodes[node["name"]].get(key) == value for node in want["nodes"] for key, value in node.items())
+        and found["connections"] == want["connections"]
+        and want["settings"].items() <= found["settings"].items()
+        and found["pinData"] == {}
+    )
+
+
+def compare():
+    try:
+        state = json.loads(STATE.read_text())
+    except FileNotFoundError:
+        return ["never brought in"]
+    found, published, *_ = live()
+    drift = []
+    if state["wanted"] != wanted():
+        drift.append("the repo has a newer workflow, setting or webhook")
+    if state["live"] != found:
+        drift.append("somebody changed the workflow or the webhook in the web page")
+    if not published:
+        drift.append("the workflow is not published")
+    return drift
+
+
+def remarks():
+    for number, name in rows("SELECT id, name FROM workflow_entity WHERE id != ?", WORKFLOW):
+        say(f"note: a workflow that is not in the repo: {number} {name!r}")
+    for (count,) in rows('SELECT count(*) FROM "user" WHERE email IS NOT NULL AND NOT mfaEnabled'):
+        if count:
+            say(f"note: {count} account without 2FA")
+    if not rows('SELECT 1 FROM "user" WHERE email IS NOT NULL'):
+        say("note: no account yet, make it in the web page now")
+
+
+def cli(*args):
+    subprocess.run(["docker", "exec", "n8n", "n8n", *args], check=True, timeout=300, stdout=subprocess.DEVNULL)
+
+
+def apply():
+    drift = compare()
+    if not drift:
+        return
+    for reason in drift:
+        say(f"changed: {reason}")
+    old_hook = live()[3]
+    cli("import:credentials", "--input=/import/credential.json")
+    cli("import:workflow", "--input=/import/workflow.json")
+    cli("publish:workflow", f"--id={WORKFLOW}")
+    # ADR-015: n8n's commands also end with 0 after an error, so look at the result
+    want = json.loads((BASE / "import/workflow.json").read_text())
+    found, published, flow, hook = live()
+    if not published or not brought_in(want, flow):
+        sys.exit("n8n: the workflow in n8n is not the one from the repo, or it is not published")
+    if not hook or hook == old_hook: # ADR-015: encrypted with a new salt each time
+        sys.exit("n8n: the webhook did not get into n8n")
+    # ADR-015: a running n8n keeps the old schedule until it starts again
+    subprocess.run(["docker", "restart", "n8n"], check=True, timeout=120, stdout=subprocess.DEVNULL)
+    healthy = ["docker", "inspect", "-f", "{% raw %}{{.State.Health.Status}}{% endraw %}", "n8n"]
+    for _ in range(60):
+        if subprocess.run(healthy, check=True, timeout=30, capture_output=True, text=True).stdout.strip() == "healthy":
+            break
+        time.sleep(5)
+    else:
+        sys.exit("n8n: not healthy 5 minutes after the restart")
+    STATE.write_text(json.dumps({"wanted": wanted(), "live": found}))
+
+
+def main():
+    if sys.argv[1:] == ["apply"]:
+        apply()
+    elif sys.argv[1:] == ["check"]:
+        for reason in compare():
+            say(f"drift: {reason}")
+    else:
+        sys.exit("usage: n8n-workflow apply|check")
+    remarks()
+    say("done")
+
+
+if __name__ == "__main__":
+    main()

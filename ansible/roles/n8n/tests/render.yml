@@ -1,0 +1,93 @@
+# ADR-015 render test: /tmp/n8n-render, read by scripts/test-n8n-report.js. From ansible/: ansible-playbook -i localhost, roles/n8n/tests/render.yml
+- name: Render and check the n8n files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: "{{ n8n_test_out | default('/tmp/n8n-render') }}"
+    role: "{{ playbook_dir }}/.."
+    ansible_host: 192.168.1.25
+    vault_n8n_healthchecks_url: https://hc-ping.com/00000000-0000-4000-8000-000000000000
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+    ci: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../../.github/workflows/security.yml') | from_yaml }}"
+    workflow: "{{ lookup('ansible.builtin.file', out_dir ~ '/workflow.json') | from_json }}"
+    nodes: "{{ dict(workflow.nodes | map(attribute='name') | zip(workflow.nodes)) }}"
+    svc: "{{ (lookup('ansible.builtin.file', out_dir ~ '/compose.yml') | from_yaml).services.n8n }}"
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Templates
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', role ~ '/templates/' ~ item ~ '.j2') }}"
+        dest: "{{ out_dir }}/{{ item }}"
+        mode: "0600"
+      loop: [compose.yml, workflow.json, n8n-workflow.py]
+
+    # ADR-015: what the query means, for promtool in CI
+    - name: Query test for promtool
+      ansible.builtin.template:
+        src: query-test.yml.j2
+        dest: "{{ out_dir }}/query-test.yml"
+        mode: "0600"
+
+    - name: The command on the VM is valid Python
+      ansible.builtin.command:
+        argv: ["{{ ansible_playbook_python }}", -c, "import ast,sys; ast.parse(open(sys.argv[1]).read())", "{{ out_dir }}/n8n-workflow.py"]
+      changed_when: false
+
+    - name: "Pinned image, own user, no rights, no Docker socket, only its own folders (ADR-015 #7)"
+      ansible.builtin.assert:
+        that:
+          - svc.image is match('docker[.]io/n8nio/n8n:3[.][0-9]+[.][0-9]+@sha256:[0-9a-f]{64}$')
+          - svc.user == '10125:10125' and svc.network_mode == 'host'
+          - svc.cap_drop == ['ALL'] and svc.cap_add is not defined and svc.privileged is not defined
+          - svc.security_opt == ['no-new-privileges:true']
+          - svc.volumes == ['./data:/data', './secrets:/secrets:ro', './import:/import:ro']
+          - svc.environment.N8N_LISTEN_ADDRESS == inv.vms.hosts.n8n.ansible_host
+          - inv.vms.hosts.n8n.firewall_output_rules | select('search', 'skuid ' ~ n8n_uid ~ ' ') | list | length == 2
+        quiet: true
+
+    - name: "Only the report's nodes, no code, no packages, no public API, no reading of the environment (ADR-015 #4)"
+      ansible.builtin.assert:
+        that:
+          - env.NODES_INCLUDE | from_json == n8n_nodes
+          - workflow.nodes | map(attribute='type') | unique | difference(n8n_nodes) == []
+          - n8n_nodes | difference(workflow.nodes | map(attribute='type')) == []
+          - env.N8N_COMMUNITY_PACKAGES_ENABLED == 'false' and env.N8N_COMMUNITY_PACKAGES_PREVENT_LOADING == 'true'
+          - env.N8N_PUBLIC_API_DISABLED == 'true' and env.N8N_BLOCK_ENV_ACCESS_IN_NODE == 'true'
+          - env.N8N_DIAGNOSTICS_ENABLED == 'false' and env.N8N_INSTANCE_AI_ENABLED == 'false'
+          - "'N8N_ENCRYPTION_KEY' not in env and env.N8N_ENCRYPTION_KEY_FILE == '/secrets/encryption_key'"
+        quiet: true
+      vars:
+        env: "{{ svc.environment }}"
+
+    - name: "The webhook is only a reference, and the three marked fields are filled in (ADR-015 #5)"
+      ansible.builtin.assert:
+        that:
+          - workflow.nodes | selectattr('credentials', 'defined') | map(attribute='name') | list == ['Discord']
+          - nodes.Discord.credentials.discordWebhookApi.id == n8n_credential_id
+          - "'api/webhooks' not in workflow | to_json"
+          - workflow.id == n8n_workflow_id and not workflow.active
+          - (nodes.Settings.parameters.jsonOutput | from_json).checks | list == homelab_checks | list
+          - nodes['Tell healthchecks.io'].parameters.url == '=' ~ vault_n8n_healthchecks_url ~ '{' ~ "{ $('Report').first().json.ping }" ~ '}'
+          - report.startswith('={' ~ '{ (() => {') and report.endswith('})() }' ~ '}')
+          - report[3:-2] is not search('[{][{]|[}][}]')
+          - report is not search('(?m)^\s*//')
+        quiet: true
+      vars:
+        report: "{{ nodes.Report.parameters.jsonOutput }}"
+
+    - name: Every CI job and step in the report exists in security.yml
+      ansible.builtin.assert:
+        that:
+          - item.job in ci.jobs
+          - item.step is not defined or item.step in ci.jobs[item.job].steps | selectattr('name', 'defined') | map(attribute='name')
+        quiet: true
+      loop: "{{ n8n_report_settings.ci }}"

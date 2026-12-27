@@ -1,0 +1,3 @@
+# Same as deploy: pulls only if n8n_image was bumped (B-96 wait, advisories read first)
+- name: Apply the pinned version
+  ansible.builtin.include_tasks: main.yml

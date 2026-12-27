@@ -1,0 +1,52 @@
+# Bump after the B-96 wait and the advisory check, a high hole within 7 days; update.yml then pulls it.
+# ADR-015 #3: stable releases github.com/n8n-io/n8n/releases, advisories: github.com/n8n-io/n8n/security/advisories
+n8n_image: docker.io/n8nio/n8n:3.7.6@sha256:159f0a34add1ebc16dfc788997f2c2d7efafc505527ce735564245520df7d7b4
+n8n_dir: /opt/n8n # ADR-015: data/ is n8n's own (database); compose.yml, secrets/ and import/ are root's and read-only in the container
+n8n_uid: 10125 # ADR-015 #7: no login user has it; nft matches it (inventory firewall_output_rules)
+n8n_port: 5678 # ADR-015 #7: nft lets only Caddy in (inventory firewall_rules)
+n8n_url: https://n8n.{{ proxy_domain }}
+n8n_history_days: 90
+# ADR-015 #4: n8n loads no other node; scripts/n8n-workflow-check.py holds the workflows to the same list
+n8n_nodes:
+  - n8n-nodes-base.scheduleTrigger
+  - n8n-nodes-base.httpRequest
+  - n8n-nodes-base.set
+  - n8n-nodes-base.convertToFile
+  - n8n-nodes-base.discord
+# ADR-015 #4: parts of n8n that never start: AI, agents, MCP, packages from others, git sync
+n8n_modules_off: [instance-ai, agents, agent-evals, skills, workflow-builder, mcp, mcp-servers, mcp-discovery, community-packages, source-control]
+n8n_workflow_id: weeklyControlRep
+n8n_credential_id: reportDiscordHook
+# ADR-015 #5: vault_n8n_encryption_key, vault_n8n_discord_webhook_url and vault_n8n_healthchecks_url come from vault.yml (asserted in tasks/main.yml)
+
+n8n_report_query: |-
+  label_replace(homelab_check_result{instance="pve"}, "m", "now", "", "")
+  or label_replace(homelab_check_last_run_timestamp_seconds{instance="pve"}, "m", "last", "", "")
+  or label_replace(homelab_check_max_age_seconds{instance="pve"}, "m", "max", "", "")
+  or label_replace(max_over_time(timestamp(homelab_check_result{instance="pve"} == 0)[7d:5m]), "m", "failed", "", "")
+  or label_replace(max_over_time((time() - homelab_check_last_run_timestamp_seconds{instance="pve"})[7d:5m]), "m", "worst", "", "")
+  or label_replace(count_over_time(homelab_check_result{instance="pve"}[7d:5m]), "m", "seen", "", "")
+  or label_replace(min(probe_ssl_earliest_cert_expiry{job="blackbox"} - time()) / 86400, "m", "certdays", "", "")
+  or label_replace(count(probe_success{job="blackbox"}) - count(probe_ssl_earliest_cert_expiry{job="blackbox"}), "m", "certmissing", "", "")
+# ADR-015 #2: the checks come from homelab_checks, the numbers behind a CIS safeguard from control-map.json (scripts/control-map.py)
+n8n_report_settings:
+  query: "{{ n8n_report_query }}"
+  checks: "{{ dict(homelab_checks.keys() | zip(homelab_checks.values() | map('dict2items')
+    | map('selectattr', 'key', 'in', ['what', 'cis', 'text']) | map('items2dict'))) }}"
+  links: # ADR-015 #6: where to look; a failed check brings the link of its own alert (homelab_checks)
+    checks: "{{ repo_docs }}/runbooks/alert-help.md#the-morning-checks-do-not-run"
+    prometheus: "{{ repo_docs }}/runbooks/alert-help.md#some-measurements-are-missing"
+    roadmap: "{{ repo_docs }}/roadmap.md"
+    overview: https://grafana.{{ proxy_domain }}/d/homelab-overview
+  certificates: { what: the certificate of the sites, cis: ["3.10"], days: 14 } # ADR-015 #2: as the alert CertExpiringSoon
+  ci:
+    - { job: image-scan, what: the vulnerability scan, cis: ["7.1"] }
+    - { job: gitleaks, what: the secret scan, cis: [] }
+    - { job: policy, what: the policy rules, cis: ["4.1"] }
+    - { job: ansible-lint, step: Overdue roadmap items, what: the due dates, cis: [], list: true } # ADR-015 #2: the report's own list counts too
+  ci_max_age_hours: 170 # ADR-015 #2: weekly, as homelab_checks software-drift
+  due_days: 30
+  words: # ADR-015 #6: the start of a roadmap item, in plainer words
+    USB offline copy refresh: make the USB copy
+    Move the domain to the new registrar: move the domain to the new registrar
+  map: "{{ lookup('ansible.builtin.file', role_path | default(playbook_dir ~ '/..') ~ '/files/control-map.json') | from_json }}"

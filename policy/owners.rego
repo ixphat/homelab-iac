@@ -12,6 +12,7 @@ owned := {
 	"{{ ezbookkeeping_dir }}/storage/",
 	"{{ hermes_dir }}/data/",
 	"{{ hermes_dir }}/logs/",
+	"{{ n8n_dir }}/data/",
 	"/mnt/immich-{{ inst.name }}/",
 	"/var/lib/adguardhome/",
 }

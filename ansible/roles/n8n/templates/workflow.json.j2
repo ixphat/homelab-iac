@@ -1,0 +1,13 @@
+{#- ADR-015 #5: control-report.json with its three marked fields filled in; the webhook stays a reference to n8n's credential store -#}
+{%- set files = role_path | default(playbook_dir ~ '/..') ~ '/files/' -%}
+{%- set workflow = lookup('ansible.builtin.file', files ~ 'control-report.json') | from_json -%}
+{%- set report = lookup('ansible.builtin.file', files ~ 'report.js') | regex_replace('(?m)^\\s*//.*\\n', '') | trim -%}
+{%- for node in workflow.nodes -%}
+{%- if node.name == 'Settings' -%}{%- set _ = node.parameters.update(jsonOutput=n8n_report_settings | to_json) -%}
+{%- elif node.name == 'Report' -%}{%- set _ = node.parameters.update(jsonOutput='={' ~ '{ ' ~ report ~ ' }' ~ '}') -%}
+{%- elif node.name == 'Discord' -%}{%- set _ = node.update(credentials={'discordWebhookApi': {'id': n8n_credential_id, 'name': 'Discord, control reports'}}) -%}
+{%- elif node.name == 'Tell healthchecks.io' -%}
+{%- set _ = node.parameters.update(url='=' ~ vault_n8n_healthchecks_url ~ '{' ~ "{ $('Report').first().json.ping }" ~ '}') -%}
+{%- endif -%}
+{%- endfor -%}
+{{ workflow | to_nice_json(indent=2, sort_keys=false) }}

@@ -1,0 +1,29 @@
+- name: Docker, guest agent and firewall are running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: n8n_units
+  failed_when: n8n_units.status.ActiveState != 'active'
+  loop: [docker, qemu-guest-agent, nftables]
+  check_mode: false
+
+- name: Container runs as deployed
+  ansible.builtin.command:
+    argv:
+      - docker
+      - inspect
+      - -f
+      - "{% raw %}{{.State.Health.Status}} {{.HostConfig.Privileged}} {{.HostConfig.CapDrop}} {{.Config.User}} {{range .Mounts}}{{.Source}} {{end}}{% endraw %}"
+      - n8n
+  register: n8n_inspect
+  changed_when: false
+  check_mode: false
+  failed_when: >-
+    not n8n_inspect.stdout.startswith('healthy false [ALL] ' ~ n8n_uid ~ ':' ~ n8n_uid ~ ' ')
+    or 'docker.sock' in n8n_inspect.stdout
+
+- name: "The workflow is the one from the repo and published (ADR-015 #5)"
+  ansible.builtin.command: /usr/local/sbin/n8n-workflow check
+  register: n8n_health
+  changed_when: false
+  check_mode: false
+  failed_when: "'n8n: done' not in n8n_health.stdout_lines or 'n8n: drift: ' in n8n_health.stdout"

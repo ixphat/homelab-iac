@@ -1,0 +1,58 @@
+# ADR-015: what n8n_report_query answers on day 8, 12:00. From ansible/: promtool test rules /tmp/n8n-render/query-test.yml
+rule_files: []
+evaluation_interval: 5m
+
+# ADR-015: two parts, promtool reads at most 10000 samples in one test
+tests:
+  - interval: 5m
+    input_series:
+      - series: homelab_check_result{check="good",instance="pve",job="node"}
+        values: 1x2500
+      - series: homelab_check_last_run_timestamp_seconds{check="good",instance="pve",job="node"}
+        values: {% for day in range(9) %}{{ day * 86400 }}x287 {% endfor %}
+
+
+      - series: homelab_check_max_age_seconds{check="good",instance="pve",job="node"}
+        values: 93600x2500
+      # ADR-015 #2: a failure more than 7 days back does not count
+      - series: homelab_check_result{check="long-ago",instance="pve",job="node"}
+        values: 0x120 1x2500
+      # R-079: another machine must not be able to add a check
+      - series: homelab_check_result{check="fake",instance="docker",job="node"}
+        values: 1x2500
+      - series: probe_success{instance="https://a",job="blackbox"}
+        values: 1x2500
+      - series: probe_success{instance="https://b",job="blackbox"}
+        values: 0x2500
+      - series: probe_ssl_earliest_cert_expiry{instance="https://a",job="blackbox"}
+        values: 5227200x2500
+    promql_expr_test:
+      - expr: &query |-
+          {{ n8n_report_query | indent(10) }}
+        eval_time: 204h
+        exp_samples:
+          - { labels: 'homelab_check_result{check="good",instance="pve",job="node",m="now"}', value: 1 }
+          - { labels: 'homelab_check_result{check="long-ago",instance="pve",job="node",m="now"}', value: 1 }
+          - { labels: 'homelab_check_last_run_timestamp_seconds{check="good",instance="pve",job="node",m="last"}', value: 691200 }
+          - { labels: 'homelab_check_max_age_seconds{check="good",instance="pve",job="node",m="max"}', value: 93600 }
+          - { labels: '{check="good",instance="pve",job="node",m="worst"}', value: 86100 }
+          - { labels: '{check="good",instance="pve",job="node",m="seen"}', value: 2017 }
+          - { labels: '{check="long-ago",instance="pve",job="node",m="seen"}', value: 2017 }
+          - { labels: '{m="certdays"}', value: 52 }
+          - { labels: '{m="certmissing"}', value: 1 }
+
+  - interval: 5m
+    input_series:
+      - series: homelab_check_result{check="was-bad",instance="pve",job="node"}
+        values: 0x1008 1x1199 _x200 1x99
+      - series: homelab_check_last_run_timestamp_seconds{check="stopped",instance="pve",job="node"}
+        values: 0x2500
+    promql_expr_test:
+      - expr: *query
+        eval_time: 204h
+        exp_samples:
+          - { labels: 'homelab_check_result{check="was-bad",instance="pve",job="node",m="now"}', value: 1 }
+          - { labels: '{check="was-bad",instance="pve",job="node",m="failed"}', value: 302400 }
+          - { labels: '{check="was-bad",instance="pve",job="node",m="seen"}', value: 1818 }
+          - { labels: 'homelab_check_last_run_timestamp_seconds{check="stopped",instance="pve",job="node",m="last"}', value: 0 }
+          - { labels: '{check="stopped",instance="pve",job="node",m="worst"}', value: 734400 }

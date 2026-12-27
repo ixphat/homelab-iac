@@ -75,6 +75,10 @@ step "Seafile dump check and sign-out (B-140)"
 scripts/test-seafile-scripts.sh
 step "look and channel of every Discord sender (B-134)"
 scripts/test-alert-look.py
+step "n8n workflow: allowed nodes, no credential, control numbers (ADR-015)"
+python3 scripts/n8n-workflow-check.py
+python3 scripts/test-n8n-workflow-check.py
+python3 scripts/control-map.py --check
 step "ansible-lint (production)"
 (cd ansible && ansible-lint --profile production -q)
 step "gitleaks on $range"

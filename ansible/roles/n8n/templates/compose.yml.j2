@@ -1,0 +1,50 @@
+# Managed by Ansible (roles/n8n, ADR-015)
+name: n8n
+services:
+  n8n:
+    image: {{ n8n_image }}
+    container_name: n8n
+    restart: unless-stopped
+    network_mode: host # ADR-015 #7: n8n is host UID {{ n8n_uid }}, so nft matches it
+    user: "{{ n8n_uid }}:{{ n8n_uid }}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOME: /data
+      N8N_USER_FOLDER: /data
+      N8N_ENCRYPTION_KEY_FILE: /secrets/encryption_key
+      N8N_LISTEN_ADDRESS: {{ ansible_host }}
+      N8N_PORT: "{{ n8n_port }}"
+      N8N_HOST: {{ n8n_url | regex_replace('^https://', '') }}
+      N8N_EDITOR_BASE_URL: {{ n8n_url }}
+      N8N_WEBHOOK_URL: {{ n8n_url }}
+      N8N_PROXY_HOPS: "1"
+      GENERIC_TIMEZONE: Asia/Bangkok
+      TZ: Asia/Bangkok
+      # ADR-015 #4: only the report's nodes exist, and no way to add others
+      NODES_INCLUDE: '{{ n8n_nodes | to_json }}'
+      N8N_COMMUNITY_PACKAGES_ENABLED: "false"
+      N8N_COMMUNITY_PACKAGES_PREVENT_LOADING: "true"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_PUBLIC_API_DISABLED: "true"
+      N8N_INSTANCE_AI_ENABLED: "false"
+      N8N_DISABLED_MODULES: {{ n8n_modules_off | join(',') }}
+      # ADR-015 #7: nothing is sent to n8n's makers; the firewall would drop it too
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_HIRING_BANNER_ENABLED: "false"
+      N8N_DYNAMIC_BANNERS_ENABLED: "false"
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "{{ n8n_history_days * 24 }}"
+    volumes:
+      - ./data:/data
+      - ./secrets:/secrets:ro
+      - ./import:/import:ro
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://{{ ansible_host }}:{{ n8n_port }}/healthz/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s

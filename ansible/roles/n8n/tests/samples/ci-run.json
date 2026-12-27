@@ -1,0 +1,16 @@
+{
+  "total_count": 7,
+  "workflow_runs": [
+    {
+      "id": 50744356590,
+      "name": "security",
+      "head_branch": "main",
+      "head_sha": "bb5292accf8b12f1b4abd8a2bdf907308ac05394",
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2027-01-04T06:37:04Z",
+      "updated_at": "2027-01-04T06:42:32Z"
+    }
+  ]
+}

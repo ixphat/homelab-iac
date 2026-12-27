@@ -1,0 +1,165 @@
+{
+  "id": "weeklyControlRep",
+  "name": "Weekly control report",
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Bangkok",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": true
+  },
+  "nodes": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Tuesday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "parameters": { "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 * * 2" }] } }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [220, 0],
+      "parameters": { "mode": "raw", "jsonOutput": "SETTINGS", "options": {} }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Checks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [440, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "http://192.168.1.16:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [{ "name": "query", "value": "={{ $('Settings').first().json.query }}" }] },
+        "options": { "timeout": 30000, "response": { "response": { "fullResponse": true, "responseFormat": "json" } } }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "CI run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [660, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://api.github.com/repos/ixphat/homelab-iac/actions/workflows/security.yml/runs?event=schedule&branch=main&per_page=1",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "User-Agent", "value": "n8n" }] },
+        "options": { "timeout": 30000, "response": { "response": { "fullResponse": true, "responseFormat": "json" } } }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "CI jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [880, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "=https://api.github.com/repos/ixphat/homelab-iac/actions/runs/{{ Number($('CI run').first().json.body?.workflow_runs?.[0]?.id ?? 0) }}/jobs?per_page=100",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "User-Agent", "value": "n8n" }] },
+        "options": { "timeout": 30000, "response": { "response": { "fullResponse": true, "responseFormat": "json" } } }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Due dates",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1100, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://api.github.com/repos/ixphat/homelab-iac/contents/docs/roadmap.md",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "User-Agent", "value": "n8n" },
+            { "name": "Accept", "value": "application/vnd.github.raw+json" }
+          ]
+        },
+        "options": { "timeout": 30000, "response": { "response": { "fullResponse": true, "responseFormat": "text", "outputPropertyName": "data" } } }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [1320, 0],
+      "parameters": { "mode": "raw", "jsonOutput": "REPORT", "options": {} }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "File",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [1540, 0],
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "file",
+        "binaryPropertyName": "data",
+        "options": { "fileName": "={{ $json.name }}" }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Discord",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2.1,
+      "position": [1760, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": {
+        "authentication": "webhook",
+        "operation": "sendLegacy",
+        "content": "",
+        "options": {},
+        "embeds": { "values": [{ "inputMethod": "json", "json": "={{ JSON.stringify($('Report').first().json.embed) }}" }] },
+        "files": { "values": [{ "inputFieldName": "data" }] }
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Tell healthchecks.io",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [1980, 0],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "parameters": { "url": "PING", "options": { "timeout": 30000 } }
+    }
+  ],
+  "connections": {
+    "Tuesday 09:00": { "main": [[{ "node": "Settings", "type": "main", "index": 0 }]] },
+    "Settings": { "main": [[{ "node": "Checks", "type": "main", "index": 0 }]] },
+    "Checks": { "main": [[{ "node": "CI run", "type": "main", "index": 0 }]] },
+    "CI run": { "main": [[{ "node": "CI jobs", "type": "main", "index": 0 }]] },
+    "CI jobs": { "main": [[{ "node": "Due dates", "type": "main", "index": 0 }]] },
+    "Due dates": { "main": [[{ "node": "Report", "type": "main", "index": 0 }]] },
+    "Report": { "main": [[{ "node": "File", "type": "main", "index": 0 }]] },
+    "File": { "main": [[{ "node": "Discord", "type": "main", "index": 0 }]] },
+    "Discord": { "main": [[{ "node": "Tell healthchecks.io", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      { "metric": { "check": "guest-backups", "instance": "pve", "job": "node", "m": "now" }, "value": [1799114400.123, "1"] },
+      { "metric": { "check": "guest-backups", "instance": "pve", "job": "node", "m": "last" }, "value": [1799114400.123, "1799110800"] },
+      { "metric": { "check": "guest-backups", "instance": "pve", "job": "node", "m": "max" }, "value": [1799114400.123, "93600"] },
+      { "metric": { "check": "guest-backups", "instance": "pve", "job": "node", "m": "worst" }, "value": [1799114400.123, "86700"] },
+      { "metric": { "check": "guest-backups", "instance": "pve", "job": "node", "m": "seen" }, "value": [1799114400.123, "2016"] },
+      { "metric": { "check": "software-drift", "instance": "pve", "job": "node", "m": "seen" }, "value": [1799114400.123, "2014"] },
+      { "metric": { "check": "software-drift", "instance": "pve", "job": "node", "m": "now" }, "value": [1799114400.123, "1"] },
+      { "metric": { "check": "software-drift", "instance": "pve", "job": "node", "m": "last" }, "value": [1799114400.123, "1799110800"] },
+      { "metric": { "check": "software-drift", "instance": "pve", "job": "node", "m": "max" }, "value": [1799114400.123, "612000"] },
+      { "metric": { "check": "software-drift", "instance": "pve", "job": "node", "m": "worst" }, "value": [1799114400.123, "604900"] },
+      { "metric": { "m": "certdays" }, "value": [1799114400.123, "61.4"] },
+      { "metric": { "m": "certmissing" }, "value": [1799114400.123, "0"] }
+    ]
+  }
+}

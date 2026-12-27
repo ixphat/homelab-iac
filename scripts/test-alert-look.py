@@ -30,7 +30,7 @@ COLORS = {"🔴": 0xE74C3C, "🟡": 0xF1C40F, "🔵": 0x3498DB, "✅": 0x2ECC71,
 ICONS = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/"
 # B-134: each one answered 200 on 2026-12-25; a wrong name is only a missing logo, so CI does not download them
 KNOWN_ICONS = ("adguard-home authelia authentik backblaze caddy debian-linux discord docker ezbookkeeping gatus github-light grafana hermes homepage immich "
-               "lets-encrypt linux loki prometheus proxmox seafile syncthing tailscale terminal vaultwarden").split()
+               "lets-encrypt linux loki n8n prometheus proxmox seafile syncthing tailscale terminal vaultwarden").split()
 fail = 0
 
 
