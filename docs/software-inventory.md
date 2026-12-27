@@ -72,15 +72,15 @@ Supported: `unknown` unless the repo proves it.
 | sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes | yes: Debian 13 security updates (unattended-upgrades) |
 | nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, authentik, caddy, docker, gatus, hermes, monitoring, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:22` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| python3-packaging (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:53` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus-blackbox-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:119` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus-alertmanager (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:119` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| grafana (apt.grafana.com) | 13.3.1 | version | `ansible/roles/monitoring/tasks/main.yml:263` | monitoring | unknown |
-| loki (apt.grafana.com) | 3.7.10 | version | `ansible/roles/monitoring/tasks/main.yml:279` | monitoring | unknown |
-| openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:279` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:39` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:39` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:71` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| python3-packaging (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:71` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus-blackbox-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:137` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus-alertmanager (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:137` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
+| grafana (apt.grafana.com) | 13.3.1 | version | `ansible/roles/monitoring/tasks/main.yml:281` | monitoring | unknown |
+| loki (apt.grafana.com) | 3.7.10 | version | `ansible/roles/monitoring/tasks/main.yml:297` | monitoring | unknown |
+| openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:297` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | authentik, docker, hermes, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:26` | pve, tailscale, terminal | unknown |
@@ -100,7 +100,7 @@ Supported: `unknown` unless the repo proves it.
 
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
-| prometheus-pve-exporter (PyPI, deps unpinned) | 3.12.0 | version | `ansible/roles/monitoring/tasks/main.yml:64` | monitoring | unknown |
+| prometheus-pve-exporter (PyPI, deps unpinned) | 3.12.0 | version | `ansible/roles/monitoring/tasks/main.yml:82` | monitoring | unknown |
 
 ## Downloads (get_url)
 
@@ -111,7 +111,7 @@ Supported: `unknown` unless the repo proves it.
 | https://www.authelia.com/keys/authelia-security.gpg | - | checksum | `ansible/roles/authelia/tasks/main.yml:13` | authelia | unknown |
 | https://dl.cloudsmith.io/public/caddy/stable/gpg.key | - | checksum | `ansible/roles/caddy/tasks/main.yml:4` | caddy | unknown |
 | https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | authentik, docker, hermes | unknown |
-| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:234` | monitoring | unknown |
+| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:252` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale, terminal | unknown |
 | https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 | - | checksum | `ansible/roles/terminal/tasks/main.yml:12` | terminal | unknown |

@@ -18,20 +18,38 @@
       nameserver 1.1.1.1
       options timeout:2 attempts:2
 
+# ADR-015 #7: no firewall, no Prometheus. Before the package, whose own start would listen on every address
+- name: Drop-in folder for prometheus
+  ansible.builtin.file:
+    path: /etc/systemd/system/prometheus.service.d
+    state: directory
+    mode: "0755"
+
+- name: Prometheus starts only behind the loaded firewall
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/prometheus.service.d/homelab.conf
+    content: |
+      [Unit]
+      Requires=nftables.service
+      After=nftables.service
+    mode: "0644"
+  notify: Restart prometheus
+
 - name: Install Prometheus
   ansible.builtin.apt:
     name: [prometheus, curl]
     install_recommends: false # no node_exporter inside the LXC
 
 # 90 days: docs/log-management.md; 8 GB cap so the TSDB can't fill CT 116's 24 GB root (A-10)
-- name: Prometheus flags (localhost only, 90 days or 8 GB of history)
+# ADR-015 #7: every IPv4 address (2.53 takes one), nft lets in only VM 125; no admin, reload or write options: it has no login
+- name: Prometheus flags (90 days or 8 GB of history)
   ansible.builtin.copy:
     dest: /etc/default/prometheus
     mode: "0644"
     content: |
       # Managed by Ansible
       # external-url: alert links open through the SSH tunnel
-      ARGS="--web.listen-address=127.0.0.1:9090 --web.external-url=http://localhost:9090/ --storage.tsdb.retention.time=90d --storage.tsdb.retention.size=8GB"
+      ARGS="--web.listen-address=0.0.0.0:9090 --web.external-url=http://localhost:9090/ --storage.tsdb.retention.time=90d --storage.tsdb.retention.size=8GB"
   notify: Restart prometheus
 
 - name: Prometheus config
@@ -265,7 +283,7 @@
     update_cache: true
 
 # Loki (ADR-004): same Grafana repo, pinned like Grafana. The package starts it once with its
-# default config; 3100 is closed only if roles/firewall already ran (fresh CT: firewall runs after, services.yml)
+# default config; 3100 is closed then, because services.yml runs roles/firewall first
 - name: Pin Loki {{ monitoring_loki_version }}
   ansible.builtin.copy:
     dest: /etc/apt/preferences.d/loki

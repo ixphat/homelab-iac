@@ -33,3 +33,22 @@
           - "'192.168.1.42:9100' in conf"
       vars:
         conf: "{{ lookup('ansible.builtin.file', out ~ '/prometheus.yml') }}"
+
+    # ADR-015 #7: Prometheus has no login; with one of these options VM 125 could delete data, stop it or write to it
+    - name: Prometheus takes questions only, and starts only behind the loaded firewall
+      ansible.builtin.assert:
+        that:
+          - flags | length == 1 and flags[0] is search('--web[.]listen-address=0[.]0[.]0[.]0:9090 ')
+          - flags[0] is not search('enable-admin-api|enable-lifecycle|enable-remote-write-receiver|enable-otlp|enable-feature|web[.]cors')
+          - before_install | select('match', 'Prometheus starts only behind the loaded firewall$') | list | length == 1
+          - dropin.split() == ['[Unit]', 'Requires=nftables.service', 'After=nftables.service']
+          - plays | selectattr('hosts', 'defined') | selectattr('hosts', 'eq', 'monitoring') | map(attribute='roles') | list == [['firewall', 'monitoring']]
+        quiet: true
+      vars:
+        role_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | from_yaml }}"
+        plays: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../services.yml') | from_yaml }}"
+        before_install: "{{ (role_tasks | map(attribute='name') | join('\n')).split('\nInstall Prometheus\n')[0].split('\n') }}"
+        flags_task: "{{ role_tasks | selectattr('name', 'match', 'Prometheus flags') | first }}"
+        flags: "{{ flags_task['ansible.builtin.copy'].content.splitlines() | select('match', 'ARGS=') | list }}"
+        dropin_task: "{{ role_tasks | selectattr('name', 'match', 'Prometheus starts only behind') | first }}"
+        dropin: "{{ dropin_task['ansible.builtin.copy'].content }}"

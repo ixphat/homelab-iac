@@ -40,9 +40,10 @@ grep -nE '^\s*flush\s+ruleset' $a/roles/firewall/templates/nftables.conf.j2 \
 grep -qE '^\s*protocols h1 h2\s*$' $a/roles/caddy/templates/Caddyfile.j2 \
   || fail "Caddyfile lost 'protocols h1 h2' (HTTP/3 off, E-065)"
 grep -nE '^\s*- .*\budp\b.*\b443\b' $a/inventory.yml && fail "inventory.yml opens UDP 443 (HTTP/3 off, E-065)"
-# Prometheus has no auth: Homepage reads it through Grafana's datasource proxy
-[ "$(awk '/dest: \/etc\/default\/prometheus$/{p=1} /^- name:/{p=0} p' $a/roles/monitoring/tasks/main.yml | grep -oE -- '--web\.listen-address[= ][^ "]+')" = '--web.listen-address=127.0.0.1:9090' ] \
-  || fail "Prometheus --web.listen-address is not only 127.0.0.1:9090"
+# ADR-015 #7: Prometheus has no auth, so only VM 125 may ask it directly; Homepage reads it through Grafana's datasource proxy
+[ "$(grep -oE '^\s*- .*\b9090\b.* accept' $a/inventory.yml | sed 's/^ *//')" = "- tcp dport 9090 ip saddr {{ hostvars['n8n']['ansible_host'] }} accept
+- meta skuid 10125 tcp dport 9090 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept" ] \
+  || fail "inventory.yml opens Prometheus (9090) to more than VM 125 (ADR-015)"
 # Gatus is a status page only: alerts stay in Alertmanager
 grep -nE '^\s*alerting:' $a/roles/gatus/templates/config.yaml.j2 && fail "gatus config.yaml.j2 has an alerting: block"
 # A-22: no-touch window, also for a Persistent catch-up

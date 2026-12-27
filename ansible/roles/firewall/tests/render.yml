@@ -44,6 +44,7 @@
         firewall_output_rules: "{{ host_vars.firewall_output_rules | default([]) }}"
         firewall_output_first: "{{ host_vars.firewall_output_first | default([]) }}"
         firewall_sets: "{{ host_vars.firewall_sets | default({}) }}"
+        n8n_out: "{{ host_vars.n8n_out | default({}) }}"
         firewall_ssh_from_terminal: "{{ host_vars.firewall_ssh_from_terminal | default(true) }}"
         loki_senders: "{{ host_vars.loki_senders | default([]) }}"
 
@@ -81,7 +82,7 @@
       ansible.builtin.assert:
         that: "'chain output' not in conf and conf | regex_findall('\n  set (\\w+)') == (['trap_seen'] if item == 'docker.conf' else [])"
         quiet: true
-      loop: "{{ groups['render'] | difference(['terminal', 'hermes', 'authentik']) | map('regex_replace', '$', '.conf') }}"
+      loop: "{{ groups['render'] | difference(['terminal', 'hermes', 'authentik', 'n8n']) | map('regex_replace', '$', '.conf') }}"
 
     # ADR-031: compared as a whole line, so an accept, a jump or a wider match in it fails here
     - name: The trap rule is the last input rule on both VMs, after the real SSH accepts, and the policy stays drop (ADR-031)
@@ -263,6 +264,74 @@
           - meta skuid "systemd-timesync" udp dport 123 accept
           - limit rate 6/minute log prefix "nft-out-drop "
       loop: [authentik.conf]
+
+    # ADR-015 #7: Prometheus has no login, so a wider rule or a port range here must fail
+    - name: CT 116 lets in only these, Prometheus only for VM 125
+      ansible.builtin.assert:
+        that:
+          - "'type filter hook input priority 0; policy drop;' in conf"
+          - accepts | reject('match', 'tcp dport 3100 ip saddr [{] [0-9., ]+ [}] accept$') | list == inbound
+        quiet: true
+      vars:
+        accepts: "{{ conf | regex_findall('\n    ([^\n]*accept[^\n]*)') }}"
+        inbound:
+          - iifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { icmp, ipv6-icmp } accept
+          - tcp dport 22 ip saddr 192.168.1.13 accept
+          - tcp dport 22 ip saddr 192.168.1.21 accept
+          - tcp dport 3000 ip saddr 192.168.1.15 accept
+          - tcp dport 9090 ip saddr 192.168.1.25 accept
+      loop: [monitoring.conf]
+
+    # ADR-015 #7: compared as whole lists, so a wider rule or another order fails here
+    - name: VM 125 asks only Prometheus inside, and outside n8n reaches only the fixed lists
+      ansible.builtin.assert:
+        that:
+          - input | regex_findall('\n    ([^\n]*accept[^\n]*)') == inbound
+          - output | regex_findall('\n    ([^\n]*(?:accept|drop)[^\n]*)') == outbound
+          - "'192.168.0.0/16' in conf and 'fc00::/7' in conf"
+          - report4 | length > 20 and report4 | select('search', '/') | map('regex_replace', '^.*/', '') | map('int') | min >= 20
+        quiet: true
+      vars:
+        input: "{{ conf[conf.index('chain input'):conf.index('chain output')] }}"
+        output: "{{ conf[conf.index('chain output'):] }}"
+        report4: "{{ (conf | regex_search('set report4 [{][^}]*elements = [{] ([^}]*) [}]', '\\1') | first).split(', ') }}"
+        inbound:
+          - iifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { icmp, ipv6-icmp } accept
+          - tcp dport 22 ip saddr 192.168.1.13 accept
+          - tcp dport 22 ip saddr 192.168.1.21 accept
+          - tcp dport 9100 ip saddr 192.168.1.16 accept
+          - tcp dport 5678 ip saddr 192.168.1.15 accept
+        outbound:
+          - type filter hook output priority 0; policy drop;
+          - oifname "lo" meta skuid 10125 tcp dport { 22, 9100, 12345 } drop
+          - oifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { tcp, udp } th dport 53 ip daddr 192.168.1.19 accept
+          - meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept
+          - meta skuid 10125 tcp dport 9090 ip daddr 192.168.1.16 accept
+          - ip daddr @internal4 limit rate 6/minute log prefix "nft-lan-drop " flags skuid
+          - ip daddr @internal4 drop
+          - ip6 daddr @internal6 drop
+          - meta skuid 10125 tcp dport 443 ip daddr @report4 accept
+          - meta skuid 0 tcp dport { 80, 443 } accept
+          - meta skuid "_apt" tcp dport { 80, 443 } accept
+          - meta skuid "systemd-timesync" udp dport 123 accept
+          - limit rate 6/minute log prefix "nft-out-drop " flags skuid
+      loop: [n8n.conf]
+
+    - name: Only VM 125 reaches Prometheus on CT 116, and no other guest opens that port (ADR-015)
+      ansible.builtin.assert:
+        that: conf | regex_findall('[^\n]*9090[^\n]*') == ([rule[item]] if item in rule else [])
+        quiet: true
+      vars:
+        rule:
+          monitoring.conf: "    tcp dport 9090 ip saddr 192.168.1.25 accept"
+          n8n.conf: "    meta skuid 10125 tcp dport 9090 ip daddr 192.168.1.16 accept"
+      loop: "{{ groups['render'] | map('regex_replace', '$', '.conf') }}"
 
     # ADR-033 #4: the published port 9000; the role's e2e test in CI (tests/e2e.yml) knocks on it for real
     - name: Only Caddy opens a published port on VM 123 and no container gets out; the other VMs' rules stay as they were

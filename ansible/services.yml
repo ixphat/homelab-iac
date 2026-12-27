@@ -34,8 +34,8 @@
 - name: Monitoring (Prometheus, Grafana, exporters)
   hosts: monitoring
   roles:
+    - firewall # ADR-015 #7: first, Prometheus listens on the LAN and needs nftables to start
     - monitoring
-    - firewall
 
 - name: Status page (Gatus)
   hosts: gatus

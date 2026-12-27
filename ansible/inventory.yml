@@ -34,6 +34,7 @@ all:
           firewall_rules:
             - tcp dport 3000 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # Grafana, only via Caddy
             - tcp dport 3100 ip saddr { {{ loki_senders | join(', ') }} } accept
+            - tcp dport 9090 ip saddr {{ hostvars['n8n']['ansible_host'] }} accept # ADR-015 #7: Prometheus has no login, so this line is the only lock
         gatus:
           ansible_host: 192.168.1.17
           base_sudo_user: true # B-28 phase 1 (ADR-007)
@@ -116,6 +117,7 @@ all:
             - { path: /opt/hermes/logs/agent.log, job: hermes, uid: 10000 } # ADR-028 A6: INFO+, holds errors.log and gateway.log lines too
           alloy_limit: ['{job="hermes"}', '{identifier="hermes"}'] # ADR-028 A28
         authentik: # ADR-033 #12: the login alerts read its container logs
+        n8n: # ADR-015 #7: its own play installs Alloy first, nft needs user alloy
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
@@ -194,3 +196,62 @@ all:
             - meta skuid "_apt" tcp dport { 80, 443 } accept
             - meta skuid "systemd-timesync" udp dport 123 accept
             - limit rate 6/minute log prefix "nft-out-drop "
+        n8n: # ADR-015 #7: n8n runs as UID 10125 (roles/n8n)
+          ansible_host: 192.168.1.25
+          firewall_rules:
+            - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept
+            - tcp dport 5678 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept
+          firewall_output_policy: drop
+          firewall_sets:
+            internal4:
+              type: ipv4_addr
+              flags: interval
+              elements: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
+            internal6: { type: ipv6_addr, flags: interval, elements: ["fc00::/7", "fe80::/10", "ff00::/8"] }
+            report4: # ADR-015 #7: fixed lists; a changed address shows as "no data" or a missing report, the runbook says how to refresh them
+              type: ipv4_addr
+              flags: interval
+              elements: "{{ n8n_out.github_api + n8n_out.discord + n8n_out.healthchecks }}"
+          firewall_output_first:
+            - oifname "lo" meta skuid 10125 tcp dport { 22, 9100, 12345 } drop # ADR-015 #7: the VM's own SSH, node_exporter and Alloy
+          firewall_output_rules:
+            - meta l4proto { tcp, udp } th dport 53 ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
+            - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept
+            - meta skuid 10125 tcp dport 9090 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept
+            - ip daddr @internal4 limit rate 6/minute log prefix "nft-lan-drop " flags skuid
+            - ip daddr @internal4 drop
+            - ip6 daddr @internal6 drop
+            - meta skuid 10125 tcp dport 443 ip daddr @report4 accept
+            - meta skuid 0 tcp dport { 80, 443 } accept
+            - meta skuid "_apt" tcp dport { 80, 443 } accept
+            - meta skuid "systemd-timesync" udp dport 123 accept
+            - limit rate 6/minute log prefix "nft-out-drop " flags skuid
+          n8n_out:
+            # ADR-015 #7: "api" in https://api.github.com/meta, IPv4, 2026-12-27
+            github_api:
+              - 192.30.252.0/22
+              - 185.199.108.0/22
+              - 140.82.112.0/20
+              - 143.55.64.0/20
+              - 20.205.243.168
+              - 20.87.245.6
+              - 4.237.22.34
+              - 4.228.31.149
+              - 20.207.73.85
+              - 20.27.177.116
+              - 20.200.245.245
+              - 20.175.192.149
+              - 20.233.83.146
+              - 20.29.134.17
+              - 20.199.39.228
+              - 20.217.135.0
+              - 4.225.11.201
+              - 20.250.119.72
+              - 4.208.26.200
+              - 20.26.156.210
+              - 172.182.252.137
+              - 4.249.131.166
+              - 48.202.248.39
+              - 48.204.201.2
+            discord: [162.159.128.0/20] # ADR-015 #7: discord.com is behind Cloudflare, other sites answer there too (R-079)
+            healthchecks: [159.69.66.229, 176.9.71.146, 178.63.26.145, 188.40.122.95] # ADR-015 #7: https://healthchecks.io/ipv4.txt, 2026-12-27
