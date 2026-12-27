@@ -62,6 +62,7 @@
     etype: user
     permissions: "{{ item[1].perms }}"
     state: present
+    follow: false
   when: item[1].dir or item[0].uid is not defined
   loop: "{{ alloy_files | product(alloy_acl_steps) | list }}"
   loop_control:
