@@ -58,6 +58,7 @@ all:
           firewall_rules:
             - tcp dport 7681 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # ttyd, only via Caddy (ADR-026)
             - tcp dport 7682 ip saddr {{ hostvars['caddy']['ansible_host'] }} accept # admin ttyd, only via Caddy (ADR-027 #2)
+          shell_users: "{{ [terminal_user, terminal_admin_user] }}" # B-52: may log in without an SSH key, besides base_login_users
           # ADR-027 A7: no other local user may open phat's shell past Authelia; root only for the health check
           firewall_output_first:
             - oifname "lo" tcp dport 7682 meta skuid 0 accept

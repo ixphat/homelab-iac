@@ -291,6 +291,22 @@
         mode: "0644"
         validate: /usr/bin/python3 -m py_compile %s
 
+    - name: Access comparison for homelab-check (B-52)
+      ansible.builtin.copy:
+        src: homelab_access.py
+        dest: /usr/local/lib/homelab_access.py
+        mode: "0644"
+        validate: /usr/bin/python3 -m py_compile %s
+
+    - name: Who may have access, for homelab-check (B-52, root only)
+      ansible.builtin.template:
+        src: files/homelab-access.json.j2
+        dest: /etc/homelab-access.json
+        owner: root
+        mode: "0600"
+        validate: /usr/bin/python3 -m json.tool %s /dev/null
+      diff: false # B-52: no key text in a run log
+
     # Ping base URL (root only: anyone with it could fake a ping)
     - name: Healthchecks.io ping URL
       ansible.builtin.copy:
@@ -369,12 +385,15 @@
           # proxmox-firewall could take over from pve-firewall (nftables line in host.fw, any nft table; B-43),
           # VM 120 has no successful off-site backup in 48 h (ADR-012), smartd is not running (B-128),
           # or, with homelab_check_tailscale_policy on, the live Tailscale policy differs from the repo file (ADR-014 C1),
-          # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98).
+          # or, on Mondays and with --drift, a host's software differs from ansible/software-baseline (B-98),
+          # or somebody has access that the code does not know, or lacks access that it does (ADR-014 C2, B-52).
           # --test only sends one test message to each channel, no checks (B-134). Silent when all is fine.
+          # --access only prints the access comparison: no message, no result (B-52)
           # B-76: every run writes one result per homelab_checks row for Prometheus: 1 passed, 0 failed, -1 could not run, 3 off on purpose.
           # A row starts as "could not run"; only `passed <check>` at its end makes it a 1 (B-76)
           set -euo pipefail
           [[ ${1:-} == --test ]] && exec python3 /usr/local/lib/homelab_discord.py --test {{ inventory_hostname }}
+          [[ ${1:-} == --access ]] && exec python3 /usr/local/lib/homelab_access.py /etc/homelab-access.json
           results=/var/lib/prometheus/node-exporter/homelab-check.prom # B-76: the folder Debian's node_exporter reads
           declare -A max_hours=({% for name, c in homelab_checks.items() %}[{{ name }}]={{ c.hours | default(26) }} {% endfor %}) result=()
           # B-76, B-134: failed/unsure <check> <where> <problem>; the first finding stays, so a later "unsure" or "passed" cannot hide it
@@ -586,6 +605,21 @@
             *) unsure tailscale-policy Tailscale "$ts_msg" ;;
           esac
           {% endif %}
+          # B-52: a machine that could not be read makes both results "could not run", so an open finding there is never called resolved
+          access_unread() { unsure access-missing "$1" "$2"; result[access-unknown]=${result[access-unknown]:--1}; }
+          access_done=no
+          while IFS=$'\t' read -r kind where text; do
+            case $kind in
+              unknown) failed access-unknown "$where" "$text" ;;
+              missing) failed access-missing "$where" "$text" ;;
+              unread) access_unread "$where" "$text" ;;
+              note) echo "$text" ;;
+              done) access_done=yes ;;
+            esac
+          done < <(python3 /usr/local/lib/homelab_access.py /etc/homelab-access.json)
+          [[ $access_done == yes ]] || access_unread pve "the access comparison itself failed"
+          passed access-unknown
+          passed access-missing
           # B-134: one message per check, "is back" when a reported check passes again
           results_now=()
           for c in "${!max_hours[@]}"; do results_now+=("$c" "${result[$c]:--1}"); done

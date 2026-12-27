@@ -153,3 +153,18 @@ Appended; the sections above are unchanged.
 - **Unchanged**: the Discord messages and the exit code; a test compares both with the script from before this change. The healthchecks.io ping depends only on the exit code, and its unit was not touched.
 - **Control numbers**: only the CIS numbers, in `homelab_checks` (group_vars). CSF and ISO follow from them through the mappings in `docs/compliance/`. An empty list means that no record in this repo maps the check, or that the check alone does not prove a safeguard (`firewall-takeover`: it does not test that pve's firewall is on).
 - **Why**: a later report (B-63) can only read results that exist. It must count anything but a fresh "passed" as not passed.
+
+## Build notes 2026-12-27 (C2, B-52, round part 109)
+
+Appended; the sections above are unchanged. Plan and limits approved by the owner in chat on 2026-12-27.
+
+- **Two checks, not one**: `access-unknown` (there, but not in the code: Urgent) and `access-missing` (in the code, but not there: Read later). Both run daily in `homelab-check`; `--access` prints the comparison without a message.
+- **What is compared**: Proxmox accounts, tokens, groups, own roles and rights; on pve and every guest the accounts that can log in, a second account with user ID 0, empty passwords, members of `sudo`, `docker` and equal groups, sudo rules, every account's SSH key files, and SSH settings that would read keys from another place. A guest that is not in the inventory is reported too.
+- **Where the list comes from**: the variables that the roles use themselves (`base_*`, `terminal_user`, `pve_accounts`, `pve_tokens`, `pve_custom_roles`, `pve_acls`), so there is no second list by hand. `host.yml` renders it to `/etc/homelab-access.json`, root only. By hand in the check: Debian's own accounts and sudo lines, the sudo rule of Debian's cloud image, and pve's own node key.
+- **How pve reads a guest**: `pct exec` for containers, the guest agent for VMs, as the other checks do. No new key, account or port. pve never opens a file inside a guest by its path, because a link planted there could point at a file of pve.
+- **A guest's answer is hostile text**: it is cut into fields and compared, never run; limited in time and size; names lose every odd character; at most 20 lines per machine. Discord shows only the machine, by the name from the inventory. Account and label are in the log. Key text, fingerprints and password fields are in neither; the password field does not even leave the guest.
+- **Never "all fine" by mistake**: a list that is missing, empty, broken or readable by others, a machine that does not answer, or an answer that is cut short gives "Couldn't check", and an open finding is then not called resolved.
+- **Limit 1, a guest can lie**: root on a guest can fake the answer of that guest, and so hide an account or key there. It cannot change the answer of pve, of Proxmox or of another guest. Root on pve can change the check itself.
+- **Limit 2, one look a day**: access that is made and taken away again between two checks is not seen. The login alerts and the logs in Loki are the only trace of it.
+- **No product for privileged access, no session recording**: for one person they would add a system to protect, and no second pair of eyes.
+- **Not covered**: GitHub, Tailscale accounts and the accounts inside the apps. They stay in the [quarterly review](../inventories/asset-inventory.md#53-dormant-accounts-quarterly).

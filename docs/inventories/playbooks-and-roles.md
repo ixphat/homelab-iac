@@ -68,6 +68,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `roles/*/tests/*.yml` | Render tests (`ansible-playbook` on `localhost`) and promtool rule tests (`*-test.yml`), in CI |
 | `ansible/tests/render-scripts.yml` | Renders `homelab-check`, `app-backup`, the off-site script and `seafile-backup`, then `bash -n` and ShellCheck |
 | `scripts/test-homelab-check.sh` | Runs the rendered `homelab-check` with stub commands: the result of a passed, failed, crashed, skipped or unreadable check, and the same Discord text and exit code as before B-76 |
+| `scripts/test-homelab-access.py` | Part of the test above: the access comparison (B-52) on made-up machines, with new, missing and hostile entries |
 | `scripts/test-seafile-scripts.sh` | `seafile-backup` refuses an empty or cut-off dump; `seafile-sign-out` deletes only after a good dump and a yes, and always starts Seafile again (stub commands) |
 | `ansible/tests/update-unreachable.yml` | A link that stays down during `update.yml` ends in rescue (snapshot kept), not a silent stop |
 | `scripts/test-cm01-guard.sh` | The CM-01 guard reads no variable, so forged extra vars cannot pass a dirty tree |

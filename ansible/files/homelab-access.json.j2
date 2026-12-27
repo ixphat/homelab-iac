@@ -1,0 +1,34 @@
+{# B-52: who may have access, read by homelab_access.py on pve; every value comes from the variables that the roles use #}
+{% set ns = namespace(machines={}, tokens={}, acls=[]) %}
+{% for h in ['pve'] + groups['containers'] + groups['vms'] %}
+{%   set v = hostvars[h] %}
+{%   set kind = 'host' if h == 'pve' else 'vm' if h in groups['vms'] else 'ct' %}
+{%   set logins = namespace(all={'root': []}) %}
+{%   for u in v.shell_users | default([]) %}
+{%     set logins.all = logins.all | combine({u: []}) %}
+{%   endfor %}
+{%   for u in v.base_login_users %}
+{%     set logins.all = logins.all | combine({u: v.base_ssh_keys}) %}
+{%   endfor %}
+{%   set ns.machines = ns.machines | combine({h: {
+       'kind': kind,
+       'vmid': none if h == 'pve' else 100 + (v.ansible_host.split('.')[-1] | int),
+       'logins': logins.all,
+       'groups': {} if kind == 'ct' else {'sudo': [v.ansible_user]},
+       'sudo': ([v.base_sudo_rule] if v.base_sudo_user | bool else []) + ([v.cloud_image_sudo_rule] if kind == 'vm' else []),
+     }}) %}
+{% endfor %}
+{% for user, t in pve_tokens.items() %}
+{%   for id in t.ids %}
+{%     set ns.tokens = ns.tokens | combine({user ~ '!' ~ id: t.privsep}) %}
+{%   endfor %}
+{% endfor %}
+{% for acl in pve_acls %}
+{%   for path in acl.paths %}
+{%     for role in acl.roles %}
+{%       set ns.acls = ns.acls + [[path, acl.type, acl.id, role]] %}
+{%     endfor %}
+{%   endfor %}
+{% endfor %}
+{{ {'proxmox': {'users': ['root@pam'] + pve_accounts.keys() | list, 'tokens': ns.tokens, 'acls': ns.acls, 'roles': pve_custom_roles},
+    'machines': ns.machines} | to_nice_json }}

@@ -112,6 +112,26 @@ The rules in Tailscale and [the copy in the repo](../tailscale-policy.hujson) di
 - **The live rules are right** (you changed them there): put the change into the repo copy, commit, then run `host pve`, which gives pve the new copy.
 - **Not you, and not in the repo's history**: someone has your Tailscale account. Save the repo copy first, then look at Logs and Users in Tailscale, and follow [stolen admin PC](../incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
 
+## Unknown access
+
+Every morning pve compares who has access on Proxmox, pve and every guest with the code (B-52). Something is there that the code does not know: an account, an SSH key, an admin group, a sudo rule, a Proxmox token or right. The check never changes anything. On pve, `sudo homelab-check --access` compares again now, without a message; an empty result is one `note` line and `done`.
+
+1. **You did it, and only the order was wrong**: the list on pve comes from `host pve`. Put the change into the code, commit, push, run `host pve`, then `services <machine>`. The next check sends "No more unknown access".
+2. **A rebuilt machine**: run `services <machine>`; it takes away the keys that the first start put there.
+3. **You cannot explain it**: treat it as a break-in. Do not delete it yet: note the machine, the account and the time, and look at who logged in there (Grafana, Explore, `{host="<machine>"} |= "Accepted"`). Then take the access away and follow [incident response](../incident-response.md).
+
+To take access away: `services <machine>` (or `host pve`) removes every SSH key that is not in the code for the accounts that the code manages. An account, a group, a sudo rule, a Proxmox token or right is removed by hand. Afterwards, `sudo homelab-check --access` must no longer show it.
+
+What the check cannot see is in [ADR-014](../decisions/ADR-014-continuous-compliance-monitoring.md#build-notes-2026-12-27-c2-b-52-round-part-109).
+
+## Access is missing
+
+The code lists an account, key or right that a machine does not have. Nobody has too much access, but a login or a job may fail.
+
+- **You are in the middle of a change**: run `services <machine>`, or `host pve` for pve and Proxmox.
+- **You took something away on purpose**: take it out of the code too, or the next run brings it back.
+- **Couldn't check who has access**: the log names the machine. It was off, too slow, or gave an answer that makes no sense. If it says that the list of known access is not usable, run `host pve`.
+
 ## Hermes refused a command
 
 The bot obeys only your account, in one channel. The refusal worked; the question is who tried.

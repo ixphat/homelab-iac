@@ -18,13 +18,34 @@ if [ "${1-}" = --discord ]; then src=$2; else
   render on true true & pids+=($!)
   render off false true & pids+=($!)
   render both-off false false & pids+=($!)
+  render_access() { # B-52: an inventory copy without the vault, so each host's own variables count
+    mkdir -p "$t/inv/group_vars/all"; cp "$ansible/inventory.yml" "$t/inv/"; cp "$ansible/group_vars/all/main.yml" "$t/inv/group_vars/all/"
+    (cd "$ansible" && ansible-playbook -i "$t/inv/inventory.yml" tests/homelab-access.yml -e "access_out=$t/access.json" >"$t/access.log" 2>&1) \
+      || { tail -30 "$t/access.log"; return 1; }
+  }
+  render_access & pids+=($!)
   for p in "${pids[@]}"; do wait "$p" || exit 1; done
   src=$t/on/homelab-render-test/homelab-check
+  python3 "${0%/*}/test-homelab-access.py" "$t/access.json" >"$t/access-test" 2>&1 & access_test=$!
 fi
 mkdir "$t/bin" "$t/py"
 sandbox() { sed -E "s#/(etc|mnt|var/lib)/#$r/\1/#g; s#/usr/local/lib#$t/lib#g" "$1" >"$t/check"; }
 mkdir "$t/lib"; sed -E "s#/(etc|var/lib)/#$r/\1/#g" "$ansible/files/homelab_discord.py" >"$t/lib/homelab_discord.py"
 sandbox "$src"
+# B-52: only the answers; scripts/test-homelab-access.py tests the comparison itself
+cat >"$t/lib/homelab_access.py" <<'PY'
+import os, sys
+on = lambda n: os.path.exists(f"{os.environ['S']}/{n}")
+if on("access-unknown"):
+    print("unknown\tcaddy\taccount root has an unknown SSH key (authorized_keys, line 3)")
+if on("access-missing"):
+    print("missing\tgatus\tthe sudo rule for phat")
+if on("access-unread"):
+    print("unread\tcaddy\tcould not read who has access: no answer in time")
+if on("access-crash"):
+    sys.exit(1)
+print("note\tpve\taccess (B-52): 13 of 13 lists read\ndone")
+PY
 
 stub() { printf '#!/bin/bash\non() { [ -e "$S/$1" ]; }\n%s\n' "$2" >"$t/bin/$1"; chmod +x "$t/bin/$1"; }
 # B-76: what any host answers; each file in $S switches one fault on
@@ -106,7 +127,7 @@ want() { # B-76: <value> <new|1000|none> <check>...
   done
 }
 all=(data-disk-space guest-disk-pool guest-backups immich-family-dumps immich-camellia-dumps monitoring-running security-updates-timer disk-health-watch
-  expiring-keys internal-certificates log-reader-rights offsite-backup firewall-takeover software-drift tailscale-policy)
+  expiring-keys internal-certificates log-reader-rights offsite-backup firewall-takeover software-drift tailscale-policy access-unknown access-missing)
 new=1; [ "${1-}" = --discord ] && new=0 # B-76: the script before B-76 writes no results
 check() { [ $new = 0 ] || "$@"; }
 
@@ -134,17 +155,25 @@ DOW=2; name=told-2-one-fixed; run; DOW=1
 touch "$S/df-fails"; name=told-3-crashed; run; rm "$S"/{df-fails,lvs-fails}
 name=told-4-rest-fixed; run; name=told-5-quiet; run
 
-setup failed disk-full pool-full units-stopped monitoring-down certs-expiring groups-wrong offsite-old nft-tables drift policy-differs
+setup failed disk-full pool-full units-stopped monitoring-down certs-expiring groups-wrong offsite-old nft-tables drift policy-differs access-unknown access-missing
 rm "$r"/mnt/data1tb/pve-backup/dump/*115* "$r"/mnt/data1tb/immich-family/backups/*; echo 'nftables: 1' >>"$r/etc/pve/nodes/pve/host.fw"
 mapfile -t faulty < <(printf '%s\n' "${all[@]}" | grep -vx immich-camellia-dumps)
 NOW=1826000000 run; NOW=1826000000 check want 0 new "${faulty[@]}"; NOW=1826000000 check want 1 new immich-camellia-dumps
 setup some-wrong-some-unreadable groups-wrong drift vm-down; run; check want 0 new log-reader-rights software-drift # B-134: a machine that is off is not named as bad
 setup policy-and-drift policy-differs drift; run; check want 0 new tailscale-policy software-drift; check want 1 new firewall-takeover
 
+# B-52: one Urgent message for a test key, no "resolved" while its machine cannot be read, "resolved" once after its removal
+setup access-key access-unknown; run; check want 0 new access-unknown; check want 1 new access-missing
+rm "$S/access-unknown"; touch "$S/access-unread"; name=access-key-unread; run; check want -1 "$NOW" access-unknown access-missing
+rm "$S/access-unread"; touch "$S/access-crash"; name=access-crash; run; check want -1 "$NOW" access-unknown access-missing
+rm "$S/access-crash"; name=access-key-gone; run; check want 1 new access-unknown access-missing; name=access-quiet; run
+setup access-by-hand access-unknown; run --access; check test ! -e "$prom" || bad "--access must not touch the results"
+grep -q 'unknown.*caddy.*line 3' "$t/out" || bad "--access does not print the finding"
+
 setup could-not-run; run; check old_times
-touch "$S"/{unmounted,lvs-fails,list-fails,certs-unreadable,groups-unreadable,vm-down,nft-fails,hosts-unreadable,api-down}
+touch "$S"/{access-unread,unmounted,lvs-fails,list-fails,certs-unreadable,groups-unreadable,vm-down,nft-fails,hosts-unreadable,api-down}
 name=could-not-run-2; run
-check want -1 1000 data-disk-space guest-disk-pool guest-backups internal-certificates log-reader-rights offsite-backup firewall-takeover software-drift tailscale-policy
+check want -1 1000 data-disk-space guest-disk-pool guest-backups internal-certificates log-reader-rights offsite-backup firewall-takeover software-drift tailscale-policy access-unknown access-missing
 check want 1 new monitoring-running expiring-keys
 DOW=2; name=not-due-keeps-could-not-run; run; check want -1 1000 software-drift; DOW=1
 
@@ -197,5 +226,6 @@ run; one_each; want 3 new immich-family-dumps immich-camellia-dumps; want 1 new 
 [ ! -e "$S/sent" ] || bad "sent a message: $(cat "$S/sent")"
 check old_times; touch "$S/df-fails"
 name=both-off-crashed; run; want -1 1000 "${all[@]}"
+name="access comparison (B-52)"; wait "$access_test" || bad "failed"; cat "$t/access-test"
 echo "homelab-check test: fail=$fail"
 exit "$fail"

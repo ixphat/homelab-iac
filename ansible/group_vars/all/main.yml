@@ -155,6 +155,21 @@ homelab_checks:
     text: "[See the difference](logs). If that was you, [approve it]({{ repo_docs }}/runbooks/alert-help.md#software-changed)."
     fixed: The software list is right again
     icon: debian-linux
+  access-unknown:
+    cis: ["5.3", "6.2"]
+    what: unknown access
+    title: Unknown access on <where>
+    text: "An account, key or right isn't in your code. [See which](logs), then [act now]({{ repo_docs }}/runbooks/alert-help.md#unknown-access)."
+    fixed: No more unknown access on <where>
+    icon: proxmox
+  access-missing:
+    cis: ["5.3", "6.2"]
+    later: true
+    what: who has access
+    title: Access is missing on <where>
+    text: "Your code lists it, the machine doesn't. [See which](logs), then [fix it]({{ repo_docs }}/runbooks/alert-help.md#access-is-missing)."
+    fixed: Access is complete again on <where>
+    icon: proxmox
 repo_docs: https://github.com/ixphat/homelab-iac/blob/main/docs
 
 # B-134: until vault.yml has the second webhook, Read later goes to Urgent

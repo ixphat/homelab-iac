@@ -22,6 +22,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `homelab_checks` | group_vars | The checks in `homelab-check` that report to Prometheus, with their CIS numbers, maximum age and Discord words ([monitoring](../concepts/monitoring.md#results-per-check)) |
 | `discord_webhook_url_later` | group_vars | Webhook of the channel Read later; the Urgent one until the vault has `vault_discord_webhook_url_later` (B-134) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |
+| `shell_users` | terminal | Accounts that may log in without an SSH key, besides `base_login_users` (B-52) |
 | `caddy_auth_sources` | caddy | Addresses allowed to reach `auth.ixphat.xyz` |
 | `loki_senders`, `alloy_push_relay` | monitoring | Who may push logs to CT 116; push-only relay in front of Loki |
 | `alloy_files` | pve, hermes | Log files shipped besides the journal (pveproxy access log; Hermes `agent.log`, ADR-028) |
@@ -43,6 +44,8 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 | `iam_access`, `authentik_apps` | authentik | Which role a department has in which app, and the apps ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | `proxy_domain` | Same | `ixphat.xyz` |
 | `authelia_forward_auth` | caddy, and all readers of `caddy_proxies` | `false` removes every Authelia check and the sites that give a shell, `term`, `admin` and `hermes` (break-glass, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A11) |
+| `base_login_users`, `base_ssh_keys`, `base_sudo_rule`, `base_root_login` | base, homelab-check | Who logs in to a machine, with which keys and which sudo rule; the daily access check compares them (B-52) |
+| `pve_accounts`, `pve_tokens`, `pve_custom_roles`, `pve_acls` | host.yml, homelab-check | Accounts, tokens, own roles and rights in Proxmox, made by `host.yml` and compared every day (B-52) |
 | `pve_lan_ip` | host.yml, monitoring | pve's LAN address; `ansible_host` is its tailnet name |
 | `homelab_timezone` | base, immich | `Asia/Bangkok` |
 | `dns_servers` | host.yml | pve's resolvers, independent of the DNS guests |

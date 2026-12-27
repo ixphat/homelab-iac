@@ -1,0 +1,11 @@
+# B-52: renders the access list from an inventory copy without the vault; scripts/test-homelab-check.sh makes the copy and runs this
+- name: Render the access list
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The list as host.yml writes it
+      ansible.builtin.template:
+        src: ../files/homelab-access.json.j2
+        dest: "{{ access_out }}"
+        mode: "0600"

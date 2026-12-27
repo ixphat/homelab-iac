@@ -57,6 +57,10 @@
 > [See the difference]. If that was you, [approve it].
 [urgent] 🔴 Your Tailscale rules don't match your code
 > Did you change them? If not, [compare them now].
+[urgent] 🔴 Unknown access on caddy
+> An account, key or right isn't in your code. [See which], then [act now].
+[later] 🟡 Access is missing on gatus
+> Your code lists it, the machine doesn't. [See which], then [fix it].
 == some-wrong-some-unreadable: exit 0
 [later] 🟡 The log reader can see too much on 8 machines
 > It has extra rights, often after an update. [How to fix it]
@@ -73,6 +77,22 @@
 > [See the difference]. If that was you, [approve it].
 [urgent] 🔴 Your Tailscale rules don't match your code
 > Did you change them? If not, [compare them now].
+== access-key: exit 0
+[urgent] 🔴 Unknown access on caddy
+> An account, key or right isn't in your code. [See which], then [act now].
+== access-key-unread: exit 0
+[later] 🟡 Couldn't check who has access
+> It tries again by itself. [See why]
+== access-crash: exit 0
+[later] 🟡 Couldn't check who has access
+> It tries again by itself. [See why]
+== access-key-gone: exit 0
+[urgent] ✅ No more unknown access on caddy
+> Nothing left to do.
+[later] ✅ The check of who has access works again
+> Nothing left to do.
+== access-quiet: exit 0
+== access-by-hand: exit 0
 == could-not-run: exit 0
 == could-not-run-2: exit 0
 [urgent] 🔴 Couldn't check the disk space of Proxmox
@@ -91,6 +111,8 @@
 > It tries again by itself. [See why]
 [urgent] 🔴 Couldn't check the Tailscale rules
 > It tries again by itself. [See why]
+[later] 🟡 Couldn't check who has access
+> It tries again by itself. [See why]
 == not-due-keeps-could-not-run: exit 0
 [urgent] 🔴 Couldn't check the disk space of Proxmox
 > It tries again by itself. [See why]
@@ -105,6 +127,8 @@
 [urgent] 🔴 Couldn't check the firewall of Proxmox
 > It tries again by itself. [See why]
 [urgent] 🔴 Couldn't check the Tailscale rules
+> It tries again by itself. [See why]
+[later] 🟡 Couldn't check who has access
 > It tries again by itself. [See why]
 == no-guests: exit 0
 == failed-and-unreadable: exit 0
