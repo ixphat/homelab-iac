@@ -648,7 +648,6 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3
 - **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventories/asset-inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
-
 ### R-051
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
 - **Asset**: the repo (all config, encrypted vault and tofu state, evidence log) and every host it configures
@@ -850,7 +849,7 @@ Signed: Phat (owner), 2026-11-15
 - **Gap**: data the agent can read (memory, drafts, the repo through the PAT) can still be sent to any public host; prompts also reach the model provider, and the free model's provider may log and train on them, so only the rule above keeps personal data out (A12); the pins of A13 hold once Hermes has loaded its files, but it re-reads them while it runs, the agent's `.env` first, so the agent can take itself offline and may get past a pin for a moment (A16, E-227)
 - **Update 2026-12-24** (ADR-028 A22, A23): "routines never run one" in the score above is wrong. The check reads the commands the agent types, not the inside of a script, and the agent can schedule or start a script without asking the owner. A fourth secret is on the VM: the deploy key of the wiki repo (R-076). Proposed score unchanged, residual L2 × I2 = 4: it already rested on the firewall and on what each credential can do, not on the approvals
 - **Update 2026-12-27** ([Hermes audit](audit/security-hermes-2026-12-26.md), E-242): until this day "the loss is limited to the three tokens and the agent's memory" was wrong. A hijacked agent could take over a file of VM 122 at the next Ansible run (HS-1), perhaps reach root there (HS-2, not proven), and fill the lab's log store (HS-3). All three are fixed and live. "Logged and alerted" is not true for ports 53 and 853: those attempts are dropped and logged, but raise no alert (B-137). **The score of 4 was too low before the fix**: it should have been L2 × I3 = 6. Proposed score since the fix: L2 × I2 = 4, as signed
-- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-028; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-068
 **Discord account takeover gives control of the Hermes bot (CIS 5.2, 6.5; CSF PR.AA-03; ADR-028)**
@@ -861,7 +860,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: one allowed user ID, in one allowed server channel or by DM to the bot, other bots ignored, strangers' DMs ignored, a refused slash command logged and alerted (`HermesUnauthorizedUser`, B-114), the allow-list pinned in the managed scope the agent cannot edit (ADR-028 #7, #17, addendum A1, A2); Discord 2FA on the owner's account (B-109); bot token only in `.env` on VM 122; rollback resets the token (ADR-028 Rollback)
 - **Gap**: the bot and the lab alert channel share the owner's Discord account, so one takeover also reaches the alerts that would report misuse; Slack in a separate workspace was considered and dropped (ADR-028 addendum A1, accepted). Hermes v1.0.7 refuses a stranger's plain message or DM without a log line, so nobody sees that attempt; only an upstream change can fix it (B-114). The pairing list is a file the agent owns, so a hijacked agent could let a second person in; that person still needs a shared server or a DM to reach the bot
 - **Update 2026-12-24** (ADR-028 A18): the Discord user ID is no longer the only way to command the agent: the web page is a second one, behind the Authelia passkey and its own password (R-075). A Discord takeover does not open it, so this score stays L1 × I4 = 4
-- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-028; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-069
 **Read-only GitHub token on VM 122 leaks this repo and `claude-memory` (CIS 3.3, 5.4; CSF PR.AA-05; ADR-028)**
@@ -870,7 +869,7 @@ Signed: Phat (owner), 2026-11-15
 - **Weakness**: the PAT is passed through to the agent's terminal on purpose, so any command there can read it
 - **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (impact stays I3, limited data exposure: the repo is written to be public by default, with no secrets, emails or identifying data and only ciphertext in `vault.yml` and the state file, but its layout and history still help an attacker; `claude-memory` is not written for publication, which keeps impact at I3 rather than lower; the token cannot write)
 - **Controls**: fine-grained PAT, this repo and `claude-memory` only, Contents read + Metadata read, expires 2027-01-19 (ADR-028 #12, addendum A8); GitHub's permission tables refuse writes to contents, refs, issues, comments and pull requests without the matching write permission (push, comment and branch refusal tested in B-109, both repos); no SSH key or credential helper on VM 122; `approvals.deny` for `git push*`, `gh *`, `*api.github.com*` (#11); public-by-default rule for every commit
-- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-028; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 - **Update 2026-12-22** (E-219): this repo is public, so leaking its contents no longer counts here; what is left is `claude-memory`, which is private and keeps the impact at I3. Score unchanged; the owner re-rates (addendum 2026-12-22)
 - **Update 2026-12-24** (ADR-028 A22): two controls above changed: `git push*` is no longer denied, and VM 122 holds one SSH key, the deploy key of the wiki repo. This token still cannot write, so GitHub refuses a push with it. Its data can now also leave through the wiki (R-076). Score unchanged
 
@@ -882,7 +881,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I3 = 9, residual L2 × I2 = 4 (impact: bounded by the plan's limits; a paid plan with no top-up)
 - **Controls**: OpenCode Go plan limits (ADR-028 #13); tool-loop hard stop on for gateway and cron (#11); one allowed Discord user (#7); key revocable at the provider (Rollback)
 - **Gap**: no alert on usage; the owner sees it in the provider's dashboard
-- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-028; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-071
 **Hermes releases daily with no backports: a fixed flaw stays open while the pin waits (CIS 7.3, 7.4; CSF ID.RA-01; ADR-028, B-96)**
@@ -893,7 +892,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: Renovate PR on the digest, no automerge, release notes read before the run (ADR-028 #19); before each run and at build, check the advisory list for the running version; Webapp on loopback only (#8, addendum A4); allow-list on Discord (#7, addendum A1)
 - **Update 2026-12-24** (ADR-028 A18): the web page is published at `hermes.ixphat.xyz`, so "not published" and "loopback only" above no longer hold. Proposed score unchanged, residual L3 × I2 = 6, for another reason. Likelihood stays "possible": releases are still daily and the pin still waits. Impact stays low: a flaw in the page is reachable only through Caddy and after the Authelia passkey, except one exact health path for the two monitoring hosts, and whoever gets through reaches the agent, not the lab (R-067). A flaw in the page's own sign-in alone opens nothing. New work: the advisory check before each run now covers the page too; on 2026-12-24 none of the 4 published advisories affected 1.0.7
 - **Update 2026-12-27** ([Hermes audit](audit/security-hermes-2026-12-26.md) HS-9): "only through Caddy" has an exception: Caddy to port 9120 is plain HTTP, trusted by address, so a LAN device that spoofs Caddy's address gets past Authelia and meets only the page's own sign-in (R-027, B-21). Score unchanged
-- **Treatment**: proposed with ADR-028; owner signs when B-109 is built. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-028; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-072
 **Travel router's uplink is a network other people run: they see and can tamper with traffic outside the tunnels (CIS 4.2, 12.1; CSF PR.IR-01; ADR-029)**
@@ -903,7 +902,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L4 × I3 = 12, residual L3 × I2 = 6 (likelihood stays "possible": shared networks are the normal case for this router; impact: lab traffic goes over Tailscale and apps over HTTPS, so what leaks is metadata and plain-text traffic only)
 - **Controls**: owner devices reach the lab only over their own Tailscale (WireGuard) tunnels (B-57); every lab app over HTTPS with the wildcard cert; the router's WAN side answers nothing (Remote Access Control, port forwards, DMZ, UPnP off; ADR-029 #4); DNS goes to AdGuard over the tailnet, or to an encrypted public resolver as the fallback (#7); the travel LAN is not advertised into the tailnet (#2); its Wi-Fi is WPA3 with a unique key (#6, #9)
 - **Gap**: no exit node (ADR-029 #3, accepted): non-lab internet traffic leaves through the place's network
-- **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-029; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-073
 **Travel router taken over (vendor flaw, cloud service, theft) and used against the owner's devices or the tailnet (CIS 4.2, 4.6, 12.1; CSF PR.PS-02; ADR-029)**
@@ -914,7 +913,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: GoodCloud and GL.iNet Account off, Remote Access Control off, SSH off (ADR-029 #4); stock stable firmware at least 4.11.5, clean flash, updates within 14 days, monthly check and advisory watch (#5); one tailnet grant, DNS to .19 only, and no device may reach the router (#2, tests in [tailscale-policy.hujson](tailscale-policy.hujson)); device approval on; unique admin password and Wi-Fi key in Vaultwarden (#9); lost or suspect router = remove its machine in the Tailscale console, then reinstall without keeping settings (ADR-029 Rollback, GL.iNet recovery advice)
 - **Gap**: no log or alert from the router (its logs stay on the device); firmware updates are manual
 - **Update 2026-12-20** (E-214): the router joined by bind link as the owner and was tagged afterwards, so its key expiry stayed on (6 months): the node drops off the tailnet by itself unless re-authenticated, which narrows the stolen-router window; re-authenticating with the tag may turn expiry off, so check it then. The router runs Tailscale 1.92.5 from the firmware, older than the other nodes
-- **Treatment**: proposed with ADR-029; owner signs when B-111 is done. **Review 2027-02-15**
+- **Treatment**: accept, with ADR-029; signed 2026-12-21 (addendum at the end). **Review 2027-02-15**
 
 ### R-074
 **Hermes v1.0.7 runs with six fixable Criticals and no fixed upstream image (CIS 7.2, 7.4; CSF ID.RA-08; ISO 8.8; ADR-028)**
