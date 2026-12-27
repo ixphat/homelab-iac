@@ -120,3 +120,20 @@ Update 2026-11-30: CM-01-O2 closed (E-162). B-73 on main (`8503822`, CI 46443750
 | Change | The second assert in `ansible/cm01-guard.yml` adds `HEAD == git ls-remote origin refs/heads/main` (read-only, nothing fetched or changed locally), so a PC whose local origin/main is stale stops too. The run now needs GitHub reachable; offline only `-e cm01_override` |
 | Test | `scripts/test-cm01-guard.sh`: a bare fixture "GitHub"; new case "HEAD == local origin/main but GitHub main differs" stops (fails against the old guard) |
 | Known limits | CI green is still checked by the owner, not the guard. Unchanged: `--skip-tags always`, `-e cm01_override` with its banner and a CM-01-E entry |
+
+## 2026-12-27: exception CM-01-E2, a real run while one CI job was red (round part 103, E-242)
+
+| | |
+|---|---|
+| Date of event | 2026-12-27 |
+| What happened | One check run (10:45:06 to 10:46:14 +07) and one real run (10:47:42 to 10:49:16) of `services` on `hermes` from commit `3423ea7`, while CI run 51982641257 was red. Clean tree, HEAD = GitHub's main; the guard passed and `cm01_override` was not used |
+| Reason | A security fix was waiting and its code was already public. Only the job `ansible-lint` was red: Ansible Galaxy answered 503 to its download of the collections, before the job tested anything. The other 7 jobs were green |
+| Approved by | Owner, in chat, 2026-12-27 about 10:32 +07, before both runs: for this commit and `hermes` only, and no push to main before the job is green |
+| Skipped | The CI job `ansible-lint`: lint, generator checks, script tests, render tests, alert rule tests |
+| In its place | The job's steps on CT 121, 10:35 to 10:43, in fresh clones at `3423ea7`, with the collection, ansible-core and ansible-lint versions that CI pins. All passed except the steps in the next row. One alert rule test first stopped because `/tmp` was full, and passed with its temporary files on disk |
+| Not covered | The terminal render test fails without `gpg`, as it does on the older code. Not run: `fish -n` (no fish), the unreachable-host test and the USB copy test (blocked for the agent), the Galaxy download |
+| CI afterwards | The job was never green on `3423ea7` itself ([run 51982641257](https://github.com/ixphat/homelab-iac/actions/runs/51982641257), not rerun). `ansible/requirements.yml` now installs the same collection versions from the official GitHub repositories, pinned by commit, not from Ansible Galaxy (`36c9f9f`, `9fa8a44`; ADR-009 update 2026-12-27). [Run 52063972857](https://github.com/ixphat/homelab-iac/actions/runs/52063972857) on `9fa8a44` is green, all 8 jobs; the run before it, 52060694092 on `36c9f9f`, was red only on our own disk tool check. The green run covers the code of `3423ea7`: `9fa8a44` contains it, and the two commits after it change only the collections' source, Renovate, the inventory, one check and docs. Those two commits are the CI fix and reached main before the job was green. The owner approved both pushes in the part 106 chat on 2026-12-27, each before it was pushed, as an exception while main was red |
+| Impact | None seen: only the expected tasks changed, failed=0, and Hermes works (E-242) |
+| Severity | Low (one host, approved before the run, the tests repeated locally) |
+| Remediation | None: the rule stays. The guard does not check CI, so the owner's decision was the only control here |
+| Status | Closed 2026-12-27 |
