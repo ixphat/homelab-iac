@@ -41,7 +41,7 @@ Files inside a role:
 
 | Path | Holds |
 |---|---|
-| `policy/` | Conftest (Rego) rules HL-01–HL-06 with unit tests; accepted exceptions in `exceptions.yaml` ([policy as code](../compliance/policy-as-code.md)) |
+| `policy/` | Conftest (Rego) rules HL-01–HL-07 with unit tests; accepted exceptions in `exceptions.yaml` ([policy as code](../compliance/policy-as-code.md)) |
 | `caddy/` | `go.mod` / `go.sum` for the pinned Caddy build with the Cloudflare DNS plugin ([ADR-008](../decisions/ADR-008-pinned-caddy-build.md)) |
 | `scripts/` | Generators (`software-inventory.py`, `roadmap.py`, `evidence-index.py`, `compliance-sync.py`, `gen-repo-tree.py`), checks (`check-*.py`, `policy-check.sh`, `pre-push-check.sh`), fixture tests (`test-*.sh`), build scripts (`build-caddy.sh`, `build-gatus.sh`) and the `rbw-*` secret helpers |
 | `hooks/pre-push` | Runs `scripts/pre-push-check.sh` before every push |

@@ -21,7 +21,7 @@ Reserved and skipped numbers are listed at the top of the evidence log.
 | `A-nn` | Finding of the part 28 whole-repo audit (A-01–A-47) | [audit report](../evidence/audit-part28-2026-11-28.md) |
 | `F-nn` | Finding of an ITGC audit report, local to that report | [audit/](../audit/) |
 | `S-n` and area prefixes | Findings of a security audit, local to that report; they become B- or R- rows when opened | [audit method](../audit/method.md) |
-| `HL-nn` | Conftest policy rule (HL-01–HL-06) | [Policy as code](../compliance/policy-as-code.md) |
+| `HL-nn` | Conftest policy rule (HL-01–HL-07) | [Policy as code](../compliance/policy-as-code.md) |
 | `ITGC-CM-01`, `ITGC-AM-01` | IT general controls: change management, access management | [audit/](../audit/) |
 | `CM-01-E<n>` | Logged use of the CM-01 emergency override | [ITGC change management](../audit/itgc-change-management-2026-11.md) |
 
