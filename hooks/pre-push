@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs scripts/pre-push-check.sh on the tip of each pushed ref, with the pushed range for gitleaks
 # and the vault check (every commit); a failure stops the push.
-# Setup, once per clone: git config core.hooksPath hooks
+# Setup, once per clone: ln -s ../../hooks/pre-push .git/hooks/pre-push
 zero=0000000000000000000000000000000000000000
 while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue # branch delete: nothing to check

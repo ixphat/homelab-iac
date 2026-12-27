@@ -43,10 +43,14 @@ No `*.tfvars`, token file or vault password file exists on disk. The helper scri
 
 ```bash
 git clone https://github.com/ixphat/homelab-iac.git ~/homelab-iac
-cd ~/homelab-iac && git config core.hooksPath hooks
+cd ~/homelab-iac && ln -s ../../hooks/pre-push .git/hooks/pre-push && test -x .git/hooks/pre-push && echo linked
 ```
 
-`hooks/pre-push` runs [scripts/pre-push-check.sh](../../scripts/pre-push-check.sh) on the commit being pushed: vault encryption across the pushed range, generated-doc drift, Conftest policies, ShellCheck, fixture tests, `tofu fmt`, ansible-lint and gitleaks. It runs in a temporary worktree, so uncommitted files cannot hide a failure.
+An older clone may still have `core.hooksPath` set, which switches the link off: make the link first, then run `git config --unset core.hooksPath`.
+
+On a PC also install `play` and `host-run-check` outside the clone, with the command in [update the copies](../runbooks/run-a-playbook.md#update-the-copies); `~/.local/bin` must be on the `PATH`. On CT 121 `roles/terminal` does that.
+
+The link is the only hook, and it covers worktrees of the clone too. `hooks/pre-push` runs [scripts/pre-push-check.sh](../../scripts/pre-push-check.sh) on the commit being pushed: vault encryption across the pushed range, generated-doc drift, Conftest policies, ShellCheck, fixture tests, `tofu fmt`, ansible-lint and gitleaks. It runs in a temporary worktree, so uncommitted files cannot hide a failure.
 
 ## Next
 
