@@ -13,3 +13,4 @@ Prepare checklists and read-only data; the owner does every test step.
 4. Independent repo audit (B-19) and the GitHub third-party access review (docs/inventories/asset-inventory.md).
 5. Trap ports (R-078): the owner knocks once, docs/incident-response.md#trap-port-touched; one Discord message comes.
 6. Evidence entries for each part (skill `evidence-entry`); new findings become B- rows.
+7. Approval sample (CM-03, docs/CONTRIBUTING.md): the owner compares the `Approved:` time of a few commits with the chat record.

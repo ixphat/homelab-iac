@@ -58,26 +58,27 @@ Never work around a block, a hook or the auto-mode classifier (other tool, wrapp
 
 ## Commits, evidence, IDs
 - Conventional Commits, one item each, no AI co-author line. Show messages + files and commit only after the owner's OK; never push unasked. "ok ok ok" = commit what was shown, push, watch CI to green.
-- Before showing commit messages, run the `reviewer` subagent on the staged diff and show its output, with its explanation and better alternative (B-71); it does not replace the advisor review (maker-checker).
+- After the OK, end messages `Approved: chat <time>` (CM-03, CONTRIBUTING).
+- Before showing commit messages, run the `reviewer` subagent on the staged diff and show its output, explanation and better alternative (B-71); it does not replace the advisor review.
 - `ansible/group_vars/all/vault.yml` must start with `$ANSIBLE_VAULT` before any commit. Stage `scripts/` as a folder (rbw-* paths are deny-listed). Don't name the B2 key script in commit messages.
 - A change under `.github/` is its own commit; show its full diff before the owner approves the push (R-064).
 - Evidence (docs/evidence-log.md, docs/evidence/) is append-only: add, never rewrite; only a link target changes when its file moves (ADR-020); skill `evidence-entry`.
 - Only the owner's chat "I sign R-nnn at N" signs a risk: rule in docs/CONTRIBUTING.md.
 - IDs: next free number only; reserved/skipped never used (E-133, B-27, R-049, INC-004). E- evidence, B- backlog (docs/cis-ig1-assessment.md), R- risk, ADR- decision, INC- incident, F- audit finding.
-- Generated, never hand-edited: docs/roadmap.md, docs/evidence-index.md, docs/software-inventory.md, compliance mappings (run the generator).
+- Generated, never hand-edited: docs/roadmap.md, docs/evidence-index.md, docs/software-inventory.md, compliance mappings.
 
 ## Replies
 - Every owner step goes in ONE "🔴 You do" block at the end: one section per place ("On ExpertBook (bash)", "On Fedora PC (fish)", "In chat"), notes above each command, one copy-paste command per section starting with `cd <dir> &&`. Run read-only checks yourself.
 - Round handoff (report to the homelab advisor) only when asked; ask first.
 
 ## Working style
-- Think first: state assumptions; if unclear or there are two readings, ask instead of picking silently.
+- Think first: state assumptions; if unclear or two readings, ask instead of picking silently.
 - Simplest change that fully solves it: no features, options or abstractions nobody asked for.
 - Surgical: touch only what the task needs, match existing style, clean up only your own leftovers, mention (don't delete) unrelated dead code.
 - Goal-driven: turn the task into a check (test, `--check`, plan), then loop until it passes.
 - Code comments: one short line, only for a WHY the code cannot show (constraint, workaround, vendor quirk, security choice) or the ID of the control the line implements (ADR-, R-, B-, F-, A-, E-, HL-, INC-, CM-, CIS x.y / NIST XX.YY-nn / ISO A.n / ITGC-XX-nn). A cited ADR-/R-/B-/E-/INC- ID must have its record (an ID held for later, e.g. ADR-015, gets its record before code cites it); a tool directive passes only in its exact syntax, text after it is a comment (comment ratchet). No restating, banners, commented-out code, or TODO without a B-ID. A "must stay" comment needs a check (CI step, Conftest rule, hook case, `scripts/test-*.sh`, e.g. `test-comment-constraints.sh`) and then shrinks to its ID; only vendor/upstream behaviour keeps a longer note. Headers: one purpose line (+ID); "Managed by Ansible" only in files rendered onto hosts; usage lines only in scripts run by hand. no_log needs no comment. Never reword a correct comment; a comment that no longer matches the code is a bug, fixed in the same commit as the code.
 - Formatting and lint style belong to ansible-lint, shellcheck, `tofu fmt` and checkov, not to this file.
-- graphify (local, `graphify-out/` gitignored): if present, `graphify query "<q>"` before broad grep, `graphify update .` after code changes.
+- graphify (`graphify-out/` gitignored): if present, `graphify query "<q>"` before broad grep, `graphify update .` after code changes.
 
 ## Where things are
 | Topic | Read |

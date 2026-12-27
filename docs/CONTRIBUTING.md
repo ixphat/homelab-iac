@@ -22,6 +22,10 @@
 - The owner signs with a chat message that says "I sign R-nnn at N". "ok", "OK push" or a note from anyone else is never a signature. If the ID or the score differs from the draft, the agent asks. Without that sentence the line stays pending.
 - The agent then writes `Signed: Phat (owner), <date>, approved in chat` and shows that line before the push. Older signatures stay as they are.
 
+## Approving a commit
+
+Each commit the agent writes ends with `Approved: chat <date time>`, the time of the owner's OK (+07), written only after the owner gave it (CM-03). Limit: the agent writes the line itself, so it proves nothing alone; at each quarterly review a small sample is compared with the chat record.
+
 ## Moving a file
 
 `git mv`, then update every link and path to it in the same commit, the evidence log included (link targets only: link text and plain-text paths there stay as written). No stub at the old path. Record the move in a new evidence entry.
