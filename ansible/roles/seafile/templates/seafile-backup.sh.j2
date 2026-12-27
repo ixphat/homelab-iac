@@ -12,6 +12,9 @@ for db in ccnet_db seafile_db seahub_db; do
   docker exec seafile-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mariadb-dump -uroot --single-transaction --routines --databases "$1"' sh "$db" > "$dest.tmp/$db.sql"
   tail -n 1 "$dest.tmp/$db.sql" | grep -q '^-- Dump completed' || { echo "dump incomplete: $db" >&2; exit 1; }
 done
+# B-140: Seafile always has a library and a user, so a dump without one must not replace the good ones
+grep -q '^INSERT INTO `Repo` VALUES' "$dest.tmp/seafile_db.sql" || { echo "dump has no library" >&2; exit 1; }
+grep -q '^INSERT INTO `EmailUser` VALUES' "$dest.tmp/ccnet_db.sql" || { echo "dump has no user" >&2; exit 1; }
 chgrp -R {{ backup_gid }} "$dest.tmp" && chmod -R g+rX "$dest.tmp"
 rm -rf "$dest" && mv "$dest.tmp" "$dest"
 
