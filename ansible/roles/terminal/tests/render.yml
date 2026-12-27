@@ -89,6 +89,15 @@
       ansible.builtin.set_fact:
         terminal_repo: "{{ playbook_dir }}/../../../.."
 
+    - name: Role tasks stay on system paths (ADR-027)
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/' ~ item) is not search('(/home/|~)([{][{] *terminal_user *[}][}]|claude)/')
+          - lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/' ~ item) is not search('recurse:')
+          - query('ansible.builtin.fileglob', playbook_dir ~ '/../tasks/*') | length == 6
+        quiet: true
+      loop: [admin.yml, health.yml, main.yml, phat.yml, tools.yml, update.yml]
+
     - name: Every tool has a version in its URL and a SHA-256, read from CI's pins
       ansible.builtin.assert:
         that:

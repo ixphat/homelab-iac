@@ -91,6 +91,14 @@
     mode: "0644"
   notify: [Restart ttyd, Restart ttyd-admin]
 
+# ADR-026: at the end of .bashrc, since Debian's sets its own PS1 after /etc/profile.d; before the user, whose new home is a copy of this folder
+- name: Prompt (Dracula) for new homes
+  ansible.builtin.blockinfile:
+    path: /etc/skel/.bashrc
+    marker: "# {mark} ANSIBLE MANAGED PROMPT"
+    block: |
+      PS1='\[\e[38;2;80;250;123m\]\u@\h\[\e[0m\] \[\e[38;2;189;147;249m\]\w\[\e[0m\] \[\e[38;2;255;121;198m\]❯\[\e[0m\] '
+
 # ADR-026: no sudo, no SSH key, password locked; the only way in is ttyd behind Authelia 2FA
 - name: User {{ terminal_user }}
   ansible.builtin.user:
@@ -106,14 +114,6 @@
     owner: "{{ terminal_user }}"
     group: "{{ terminal_user }}"
     mode: "0700"
-
-# ADR-026: at the end of ~/.bashrc, since Debian's .bashrc sets its own PS1 after /etc/profile.d
-- name: Prompt (Dracula)
-  ansible.builtin.blockinfile:
-    path: /home/{{ terminal_user }}/.bashrc
-    marker: "# {mark} ANSIBLE MANAGED PROMPT"
-    block: |
-      PS1='\[\e[38;2;80;250;123m\]\u@\h\[\e[0m\] \[\e[38;2;189;147;249m\]\w\[\e[0m\] \[\e[38;2;255;121;198m\]❯\[\e[0m\] '
 
 - name: Binaries, root-owned
   ansible.builtin.copy:
