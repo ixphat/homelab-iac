@@ -357,3 +357,10 @@ caddy_sites:
     passkey_only: true
     shell: true
     stream_timeout: 1h # ADR-028 A18: as term
+  - name: n8n # ADR-015 #8: n8n on VM 125, LAN/tailnet only; its own account with 2FA stays on behind Authelia
+    backend: 192.168.1.25:5678
+    probe: /healthz
+    auth: true
+    passkey_only: true
+    shell: true # ADR-015 #8: closed too when Authelia is bypassed
+    stream_timeout: 1h # ADR-015 #8: as term
