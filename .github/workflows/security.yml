@@ -121,6 +121,11 @@ jobs:
       - run: ansible-playbook -i localhost, roles/monitoring/tests/dashboards.yml # B-40: alert panels = rules
       - run: ansible-playbook -i localhost, roles/monitoring/tests/grafana-login.yml # ADR-033: both login providers, break-glass on and off
       - run: ansible-playbook -i localhost, roles/authentik/tests/render.yml # ADR-033: one port, no Docker socket, no password stage
+      - run: ansible-playbook -i localhost, roles/n8n/tests/render.yml # ADR-015: one port, no code nodes, no secret in the compose file
+      - run: node ../scripts/test-n8n-report.js # ADR-015 #6: no data never looks like passed, the message fits into Discord
+      - run: python3 ../scripts/n8n-workflow-check.py # ADR-015 #4: only the allowed nodes and addresses, no credential
+      - run: python3 ../scripts/test-n8n-workflow-check.py # ADR-015 #4: each forbidden change is refused
+      - run: python3 ../scripts/control-map.py --check # ADR-015 #2: the numbers match docs/compliance/
       - run: ansible-playbook -i localhost, roles/immich/tests/render.yml # B-132: an instance that is off stays off, the night stop needs a good dump, nothing removes data
       - run: python3 ../scripts/dashboards.py --check # E-169: pinned community dashboards match the manifest, uids, datasources, no IPs
       - run: ../scripts/test-dashboards.sh # E-169: dashboards check fails on each kind of tampering
@@ -240,6 +245,7 @@ jobs:
       - run: ./promtool test rules roles/monitoring/tests/logs-missing-test.yml # B-86, rule file from the loki-rules step
       - run: ./promtool test rules roles/monitoring/tests/security-update-test.yml # B-77, rule file from the loki-rules step
       - run: ./promtool test rules roles/monitoring/tests/trap-test.yml # ADR-031, rule file from the loki-rules step
+      - run: ./promtool test rules /tmp/n8n-render/query-test.yml # ADR-015 #2: the report's question to Prometheus, file from the n8n render step
       - run: ./amtool check-config roles/monitoring/files/alertmanager.yml
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks alertname=Watchdog # R-015: never Discord
       - run: ./amtool config routes test --config.file=roles/monitoring/files/alertmanager.yml --verify.receivers=healthchecks-fail alertname=DiscordNotifyFailing # A-08: never Discord

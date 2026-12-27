@@ -19,11 +19,11 @@ Supported: `unknown` unless the repo proves it.
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 15 |
-| digest (commit SHA) | 12 |
+| digest (commit SHA) | 13 |
 | distro | 29 |
 | unpinned | 3 |
 | version | 17 |
-| version (label; image updated by GitHub) | 3 |
+| version (label; image updated by GitHub) | 4 |
 
 ## Findings (unpinned or tag only)
 
@@ -156,6 +156,8 @@ Supported: `unknown` unless the repo proves it.
 |---|---|---|---|---|---|
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/authentik.yml:17` | CI | unknown |
 | action actions/checkout | see source | digest (commit SHA) | `.github/workflows/authentik.yml:23` | CI | unknown |
+| GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/n8n.yml:20` | CI | unknown |
+| action actions/checkout | see source | digest (commit SHA) | `.github/workflows/n8n.yml:26` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/renovate-alert.yml:22` | CI | unknown |
 | GitHub runner image | ubuntu-24.04 | version (label; image updated by GitHub) | `.github/workflows/security.yml:16` | CI | unknown |
 | action actions/checkout | see source | digest (commit SHA) | `.github/workflows/security.yml:18` | CI | unknown |
@@ -168,15 +170,15 @@ Supported: `unknown` unless the repo proves it.
 | python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
 | uv-x86_64-unknown-linux-gnu.tar.gz | 0.13.7 | checksum | `.github/workflows/security.yml:64` | CI, terminal | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:79` | CI, terminal | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:141` | CI, terminal | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:223` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:230` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:233` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:274` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:288` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:289` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:291` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:309` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:146` | CI, terminal | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:228` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:235` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:238` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:280` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:294` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:295` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:297` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:315` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |
