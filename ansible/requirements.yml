@@ -1,12 +1,19 @@
 # Collections this repo uses beyond ansible.builtin; exact versions = what CI resolved and tested (B-31)
-# Comments on their own lines: Renovate's ansible-galaxy manager reads an inline comment as part of the name
+# ADR-009: from GitHub, not Galaxy, pinned by commit. The URL is the name: with name + source, ansible-galaxy crashes on a second install
 collections:
   # acl, mount, authorized_key
-  - name: ansible.posix
-    version: "2.2.2"
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # v2.2.2
   # docker_compose_v2
-  - name: community.docker
-    version: "5.4.2"
+  - name: https://github.com/ansible-collections/community.docker.git
+    type: git
+    version: ade613b433b4511d918141ad926b88b5c623a207 # v5.4.2
   # alternatives, timezone, xml
-  - name: community.general
-    version: "14.1.0"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # v14.1.0
+  # community.library_inventory_filtering_v1, needed by community.docker; without this entry the install asks Galaxy for it
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 5f70dd8678885157cb186e8b64382a30cab3e12f # v1.1.5

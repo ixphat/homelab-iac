@@ -11,7 +11,7 @@ Versions match CI's pins in [.github/workflows/security.yml](../../.github/workf
 | OpenTofu | `tofu plan` / `apply` in `terraform/` | Standalone binary |
 | tflint | Terraform lint (CI only) | Standalone binary |
 | ansible-core, ansible-lint | Playbooks and lint | `uv tool install --python 3.12 ansible-lint==<v> --with ansible-core==<v> --with-executables-from ansible-core` |
-| Ansible collections | `ansible.posix`, `community.docker`, `community.general` | `ansible-galaxy collection install -r ansible/requirements.yml` |
+| Ansible collections | `ansible.posix`, `community.docker` (with its dependency), `community.general`, from GitHub by commit | `ansible-galaxy collection install -r ansible/requirements.yml` (needs git) |
 | checkov | IaC scan, same rules as CI | `uv tool install --python 3.12 checkov==<v>` |
 | gitleaks, conftest | Secret scan and Rego policies in the pre-push gate | Standalone in `~/.local/bin`, checksums in security.yml |
 | ShellCheck, jq, python3 | Script lint, generators and checks | Distribution packages |

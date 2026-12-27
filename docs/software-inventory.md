@@ -19,10 +19,10 @@ Supported: `unknown` unless the repo proves it.
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
 | digest | 12 |
-| digest (commit SHA) | 7 |
+| digest (commit SHA) | 11 |
 | distro | 30 |
 | unpinned | 3 |
-| version | 20 |
+| version | 17 |
 | version (label; image updated by GitHub) | 2 |
 
 ## Findings (unpinned or tag only)
@@ -182,6 +182,7 @@ Supported: `unknown` unless the repo proves it.
 | @types/node (npm, docs site; deps in pnpm-lock.yaml) | 22.20.8 | checksum | `package.json:11` | admin PCs, CI | unknown |
 | typescript (npm, docs site; deps in pnpm-lock.yaml) | 7.1.2 | checksum | `package.json:12` | admin PCs, CI | unknown |
 | vitepress (npm, docs site; deps in pnpm-lock.yaml) | 1.6.4 | checksum | `package.json:13` | admin PCs, CI | unknown |
-| Ansible collection ansible.posix | 2.2.2 | version | `ansible/requirements.yml:5` | admin PCs, CI | unknown |
-| Ansible collection community.docker | 5.4.2 | version | `ansible/requirements.yml:8` | admin PCs, CI | unknown |
-| Ansible collection community.general | 14.1.0 | version | `ansible/requirements.yml:11` | admin PCs, CI | unknown |
+| Ansible collection ansible.posix | 2.2.2 | digest (commit SHA) | `ansible/requirements.yml:7` | admin PCs, CI | unknown |
+| Ansible collection community.docker | 5.4.2 | digest (commit SHA) | `ansible/requirements.yml:11` | admin PCs, CI | unknown |
+| Ansible collection community.general | 14.1.0 | digest (commit SHA) | `ansible/requirements.yml:15` | admin PCs, CI | unknown |
+| Ansible collection community.library_inventory_filtering | 1.1.5 | digest (commit SHA) | `ansible/requirements.yml:19` | admin PCs, CI | unknown |

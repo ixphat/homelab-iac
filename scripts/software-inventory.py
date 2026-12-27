@@ -296,12 +296,14 @@ def scan_ci():
         elif m := re.search(r'^\s+"([@\w/.-]+)": "(\d[\w.]*)"', line):
             add("ci", f"{m.group(1)} (npm, docs site; deps in pnpm-lock.yaml)", m.group(2), "checksum", f"{rel(pkg)}:{n}", "admin PCs, CI")
     req = ANS / "requirements.yml"
-    lines = req.read_text().splitlines()
-    for n, line in enumerate(lines, 1):
+    name = None
+    for n, line in enumerate(req.read_text().splitlines(), 1):
         if m := re.search(r"- name: (\S+)", line):
-            ver = re.search(r'version: "?([^"]+)"?', lines[n]).group(1)
-            add("ci", f"Ansible collection {m.group(1)}", ver,
-                "version" if ver[0].isdigit() else "unpinned", f"{rel(req)}:{n}", "admin PCs, CI")
+            name = m.group(1).rsplit("/", 1)[-1].removesuffix(".git")
+        elif m := re.search(r"^\s+version: (\S+)(?: # v(\S+))?", line):
+            sha = re.fullmatch(r"[0-9a-f]{40}", m.group(1))
+            add("ci", f"Ansible collection {name}", m.group(2) or m.group(1),
+                "digest (commit SHA)" if sha else "unpinned", f"{rel(req)}:{n}", "admin PCs, CI")
 
 
 EOL_API = "https://endoflife.date/api/v1/products/"  # the only host --eol talks to

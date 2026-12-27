@@ -2,7 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "ADR-009, ADR-024. One PR per dependency (groups only where pins move together), Monday after the image scan. Automerge only CI-side patch/digest updates, by Renovate once every check is green (no platform automerge: main requires no status checks). Checksums and self-built hashes are not updated by Renovate: their PRs fail CI until the new value is set (intended). Exception: CT 121's tofu, node and pnpm hashes (roles/terminal/defaults) are checked only at the next tool install, which refuses a wrong one. Renovate cannot regenerate docs/software-inventory.md either: every update of a component other than actions, checkov and ansible-lint is done on main with the inventory regenerated, and its PR is closed by Renovate (ADR-024 update 2026-12-14).",
   "extends": ["config:recommended"],
-  "enabledManagers": ["github-actions", "ansible-galaxy", "gomod", "terraform", "npm", "pip-compile", "custom.regex"],
+  "enabledManagers": ["github-actions", "gomod", "terraform", "npm", "pip-compile", "custom.regex"],
   "pip-compile": {
     "description": "ADR-027 #15: ansible-core, ansible-lint and checkov with every dependency's hash; Renovate reruns the uv command in the header. CI and CT 121 install the same lock. graphify is only on CT 121 (ADR-027 A8.3)",
     "managerFilePatterns": ["/^ansible/roles/terminal/files/(ansible|checkov|graphify)\\.txt$/"]
@@ -20,6 +20,13 @@
   "internalChecksFilter": "strict",
   "postUpdateOptions": ["gomodTidy"],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Ansible collections from GitHub, pinned by commit with the version in the comment (ansible/requirements.yml); the built-in ansible-galaxy manager cannot update a commit pin",
+      "managerFilePatterns": ["/^ansible/requirements\\.yml$/"],
+      "matchStrings": ["name: https://github\\.com/(?<depName>[\\w-]+/[\\w.-]+)\\.git\\s+type: git\\s+version: (?<currentDigest>[a-f0-9]{40}) # v(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "datasourceTemplate": "github-tags"
+    },
     {
       "customType": "regex",
       "description": "Images pinned as name:tag@sha256 in role defaults (vaultwarden, syncthing, ezbookkeeping, homepage, immich postgres/valkey, seafile with its mariadb/redis, hermes: no automerge, B-96 wait, advisories read first, ADR-028 #19)",

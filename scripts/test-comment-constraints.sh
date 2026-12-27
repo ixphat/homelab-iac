@@ -30,8 +30,9 @@ grep -rnE --include='*.yml' 'community\.general\.(parted|filesystem|lvg|lvol)\b|
 # SSH hardening is the last pve task: earlier tasks still run over the old sshd settings
 [ "$(awk '/^  handlers:/{exit} /^    - name:/{n=$0} END{print n}' $a/host.yml)" = '    - name: SSH key-only, no root login' ] \
   || fail "host.yml: 'SSH key-only, no root login' is not the last task"
-# Renovate's ansible-galaxy manager reads an inline comment as part of the collection name
-grep -nE '^\s*- name: .*#' $a/requirements.yml && fail "inline comment on a requirements.yml collection-name line"
+# ADR-009: the one shape renovate.json's regex reads; any other entry would silently get no updates
+[ "$(grep -cE '^\s*- ' $a/requirements.yml)" = "$(grep -Pzo '\n  - name: https://github\.com/[\w-]+/[\w.-]+\.git\n    type: git\n    version: [a-f0-9]{40} # v\d+\.\d+\.\d+(?=\n)' $a/requirements.yml | tr -cd '\0' | wc -c)" ] \
+  || fail "requirements.yml has a collection that is not GitHub URL as name, type git, commit # vX.Y.Z (ADR-009)"
 # B-58: a ruleset flush would also drop Docker's tables on VM 120
 grep -nE '^\s*flush\s+ruleset' $a/roles/firewall/templates/nftables.conf.j2 \
   && fail "nftables.conf.j2 flushes the whole ruleset (B-58)"
