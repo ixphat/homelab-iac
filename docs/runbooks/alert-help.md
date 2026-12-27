@@ -46,7 +46,7 @@ This one comes through healthchecks.io, because Discord is the broken path.
 
 ## A disk is almost full
 
-- **A container or pve**: as root on that machine, `du -xh -d2 / | sort -h | tail -20` shows what grew. Often it is old packages: `apt-get clean`.
+- **A container, pve, Hermes (VM 122) or authentik (VM 123)**: as root on that machine, `du -xh -d2 / | sort -h | tail -20` shows what grew. Often it is old packages: `apt-get clean`.
 - **The app server (VM 120)**: `sudo docker system df`. Old images go away with `sudo docker image prune -a`; then look for large folders in `/opt`.
 - **The photo disk** (`/mnt/data1tb` on pve): `sudo du -xh -d2 /mnt/data1tb | sort -h | tail -20`. Never format it.
 - **Proxmox itself (local-lvm)**: delete old snapshots and guests that you no longer need. A full storage gives errors in every guest.

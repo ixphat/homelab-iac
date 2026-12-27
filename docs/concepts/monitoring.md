@@ -67,7 +67,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `CertExpiringSoon` | A site's certificate expires in under 14 days (Caddy renews at 30); `homelab-check` watches the self-signed ones |
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or a VM is failed (backup and check jobs included) |
-| `RootDiskFull` | A CT root, pve `/` or VM 123 `/` is above 85 % for 15 min |
+| `RootDiskFull` | The root disk of a CT, pve, VM 120, VM 122 or VM 123 is above 85 % for 15 min |
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
 | `MemoryLow` | VM 120, VM 122 or VM 123 has under 10 % of its memory free for 10 min |
 | `MemoryKill` | Linux killed a program on VM 120, VM 122 or VM 123 because memory, or a container's own limit, ran out |

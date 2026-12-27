@@ -32,7 +32,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-008](#r-008) | virtiofsd runs as root, no uid mapping | 8 | 6 | Mitigate + accept |
 | [R-009](#r-009) | No off-site copy of the vzdumps | 5 | 3 | Accept (signed 2026-11-27) |
 | [R-010](#r-010) | Backup RPO depends on a PC being on | 9 | 6 | Mitigate + accept |
-| [R-011](#r-011) | Four apps share VM 120 | 10 | 8 | Mitigate + accept |
+| [R-011](#r-011) | Five apps share VM 120 | 10 | 8 | Mitigate + accept |
 | [R-012](#r-012) | No separation of duties | 6 | 3 | Mitigate + accept |
 | [R-013](#r-013) | Four cold archives of old CTs kept on backup-hdd | 3 | 3 | Accept (review quarterly) |
 | [R-014](#r-014) | Monitoring history only in vzdump | 4 | 4 | Accept |
@@ -70,7 +70,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-046](#r-046) | One off-pve copy of camellia and the app backups (ExpertBook only) | 10 | — | Closed 2026-11-24 (E-120) |
 | [R-047](#r-047) | Third-party apt repo apt.grafana.com on pve and the CTs (Alloy, Grafana, Loki) | 10 | 5 | Accept (review 2027-11-23) |
 | [R-048](#r-048) | journald rate limit can drop container log bursts on VM 120 | 6 | 4 | Accept (review 2027-02-15) |
-| [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich) | 6 | 3 | Accept (review 2027-02-15) |
+| [R-050](#r-050) | App sessions outlive the Authelia account (ezBookkeeping, Immich, Grafana, Seafile) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-051](#r-051) | Renovate GitHub App has write access to the IaC repo (ADR-009) | 10 | 5 | Mitigate + accept (review 2027-02-15) |
 | [R-052](#r-052) | pve-exporter's Python dependencies are not pinned (CT 116) | 6 | 3 | Accept (review 2027-02-15) |
 | [R-053](#r-053) | Tailscale apt package unpinned on pve and CT 113 (owner decision) | 10 | 5 | Accept (review 2027-02-15) |
@@ -78,7 +78,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-055](#r-055) | Secrets briefly on a process command line (PVE Discord webhook; Pi-hole part gone 2026-12-12) | 4 | 2 | Accept (signed 2026-12-05, review 2027-02-15) |
 | [R-056](#r-056) | Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN TLS legs) | 3 | 2 | Mitigate (B-89) + accept (review 2027-02-15) |
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
-| [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11, review 2027-02-15) |
+| [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11 and 2026-12-28, review 2027-02-15) |
 | [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (signed 2026-12-11, expires 2027-02-15) |
 | [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027; `term` 4, `admin` 5) | 15 | 5 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Accept (signed 2026-12-19, review 2027-02-15) |
@@ -100,6 +100,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | — | Closed 2026-12-26 (never installed, ADR-030 rejected, see R-080) |
 | [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Accept, with ADR-031 (signature in the addendum) |
 | [R-080](#r-080) | authentik trial: a hole in it, or a wrong right given in it, opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-033 (signature in the addendum, until the trial ends) |
+| [R-081](#r-081) | A mass delete in Seafile raises no alert | 6 | 3 | Accept (signed 2026-12-28, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
 
@@ -209,12 +210,13 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Controls**: `syncthing-check` alerts when a PC hasn't connected for more than 3 days or isn't fully synced (`ansible/roles/syncthing/templates/syncthing-check.py.j2`, 49bc06b); 14 days of app backups also stay on the VM
 
 ### R-011
-**Vaultwarden, Immich, Syncthing and ezBookkeeping share VM 120** (plus the Homepage dashboard, which holds no data)
-- **Asset**: all four apps and their data
+**Vaultwarden, Immich, Syncthing, ezBookkeeping and Seafile share VM 120** (plus the Homepage dashboard, which holds no data)
+- **Asset**: all five apps and their data
 - **Threat**: one VM failure or compromise hits them all
 - **Score**: inherent L2 × I5 = 10, residual L2 × I4 = 8
 - **Treatment**: mitigate, then accept. One VM per app isn't worth the RAM and upkeep; Vaultwarden is the first to split out if this is tightened
 - **Controls**: one uid and data folder per app (Homepage: uid 1104, config read-only, no docker.sock, read-only API keys); published ports reachable only from Caddy (DOCKER-USER, `ansible/roles/docker/templates/docker-user-firewall.service.j2`); backups mounted read-only; recovery copies outside the VM (vzdump, PCs)
+- **Update 2026-12-28** (B-140, E-245): Seafile ([ADR-023](decisions/ADR-023-seafile-file-sync.md)) shares VM 120 too, so one break-in or failure there can hit all its apps. "One uid per app" does not hold for it: Seafile runs as root inside its container (`NON_ROOT=false`), with one folder of its own mounted. Score unchanged
 
 ### R-012
 **No separation of duties: one operator does every role**
@@ -650,6 +652,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: single user (no other account to revoke); the owner's devices lock and are encrypted; revoking app sessions is now a step in [inventory.md](inventories/asset-inventory.md#62-revoking-access) 6.2 and in the [lost or stolen admin PC](incident-response.md#lost-or-stolen-admin-pc-expertbook-or-fedora-pc) playbook
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
 - **Update 2026-12-27** (ITGC audit, AM-09-X1): Seafile (VM 120, ADR-023) also logs in through Authelia OIDC. The acceptance of 2026-11-27 does not name Seafile; Seafile is assessed in its own round (B-140). Score unchanged
+- **Update 2026-12-28** (B-140, E-245): Seafile logins also outlive Authelia. `seafile-sign-out` on VM 120 ends every browser login, app key and sync key at once ([steps](runbooks/seafile-lost-device.md)). Files already copied to a lost device stay on it. Score unchanged
 
 ### R-051
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
@@ -705,6 +708,7 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-11-28** (B-66, A-14, E-155): *Threat* (1) "deletes it, including prior versions" and the first sentence of *Weakness* describe the old key. With the files-only key (E-147) root on VM 120 can read the backup and hide current files, but not remove prior versions; a `forget`/`prune` run from VM 120 only hides files, which the lifecycle rule keeps for 30 days. No rating change
 - **Update 2026-12-14** ([ADR-025](decisions/ADR-025-delete-proof-offsite-backup.md), option D accepted by the owner, B-104, E-205). Treatment adds a written recovery for a hidden or overwritten repo: rclone `--b2-version-at` with ADR-013's read-only key, so no key that can delete is needed ([runbook](runbooks/restore-a-backup.md#b2-repository-hidden-or-overwritten)). Prior versions will be kept 60 days instead of 30 (B2 console, later round after Part 65), longer than two USB copy cycles; the account check (2FA, no stored master key) is in the same round. *Weakness* "No Object Lock (clashes with restic's prune)" is out of date: Object Lock works with restic on B2 but covers only recent uploads, so it was not chosen. Threat (2), account takeover, still relies on the USB copy. No rating change (already L1)
 - **Update 2026-12-14** (B-104, E-206): ADR-025's switch plan steps 1–3 are done; step 4 (the 2026-12-20 Sunday check) is open. The lifecycle keeps prior versions 60 days; 2FA is on for the B2 login and no master key is stored; VM 120's key was shown to hide a throwaway file but get 403 `AccessDenied` on deleting its version. No rating change
+- **Update 2026-12-28** (B-140, E-245): *Asset* leaves out Seafile. Since E-201 the repository also holds Seafile's libraries and database dumps. All apps share the 10 GB; when it is full, the off-site copy stops and alerts. No rating change
 
 ### R-055
 **Secrets briefly on a process command line (CIS 3.11, audit A-25)**
@@ -748,6 +752,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: AppArmor, the default seccomp profile, `no-new-privileges` daemon-wide, restricted capabilities, no privileged container, no Docker socket or sensitive host folder in a container (docker-bench 5.2, 5.4–5.6, 5.22, 5.26, 5.32 passed); images pinned by digest; Docker packages held at pinned versions, so dockerd restarts only on a `daemon.json` change; sudo use reaches Loki through Alloy; a `daemon.json` change shows in the next Ansible `--check`
 - **Why accepted**: `userns-remap` changes the ownership of every volume; a read-only root filesystem would not stop persistence, since each app's data volume stays writable; live restore matters only on an owner-planned restart; the residual stays inside R-011
 - **Treatment**: accept, as proposed by the part 49 audit (L3); record opened on the owner's instruction 2026-12-11 (part 50b), **signed** by the owner 2026-12-11 (addendum at the end). **Review 2027-02-15** with the register, earlier if Docker's defaults change or B-93 finds an image that must run as root
+- **Update 2026-12-28** (B-139, B-140, E-245): the Seafile audit found a way that needed no second fault (SF-1). It is closed (E-243), so an escape needs a second fault again. Two leftovers are accepted: a very short gap in Alloy's access step on pve, and root scripts that read files an app owns; what they read does not go back to the app ([report](audit/security-seafile-2026-12-27.md#accepted)). Score unchanged
 
 ### R-059
 **Fixable image CVEs past the SLA with no fixed upstream image (CIS 7.2; CSF ID.RA-08; ISO 8.8; B-96)**
@@ -987,6 +992,16 @@ Signed: Phat (owner), 2026-11-15
 - **Gap**: an unknown passkey leaves no log line, so nothing reports it. Making a one-time link sends no message, using it does. An Ansible run lists what somebody added by hand and then takes it as normal; the alert came before that. A person's new department does not reach an open Grafana session (close the account first). Backups are on the same machine, so if the whole server is lost, the staff, the passkeys and the history are lost too. **On 2026-12-27 the image had 3 Critical findings without a fix**, in 2026.11.0 and 2026.11.1 alike ([triage](vuln-triage/2026-12-27.md)): two in a Perl module that is not in the image, and CVE-2026-6653 in libxml2. An address that needs no login hands XML to libxml2, but authentik refuses the kind of document the flaw needs. The acceptance rests on that one check, read and tested on its own, not on the running server, and on no SAML provider or source being set up. Looked at again at each new authentik release, when the Monday scan fails because one of the three has a fix, and before any SAML is set up
 - **Treatment**: accept until the trial ends, 14 days after Grafana switches, with B-135. Without a decision by then, Grafana goes back to Authelia and VM 123 is deleted ([runbook](runbooks/authentik.md#delete-everything)). If authentik is kept, an off-site copy is a condition and this entry gets a new review
 
+### R-081
+**A mass delete in Seafile raises no alert (CIS 8.11; audit SF-5, ADR-018, ADR-023)**
+- **Asset**: the files in Seafile
+- **Threat**: a thief with an open login, or a mistake, deletes or changes many files, and it is noticed late
+- **Weakness**: no alert rule reads Seafile's own log lines
+- **Score**: inherent L2 × I3 = 6, residual L1 × I3 = 3 (likelihood: one user, a login with a second factor, only the home LAN and the tailnet reach it; impact: up to a day of changes if noticed within a week, later up to a week or a month, because only weekly and monthly copies are left)
+- **Controls**: one user, who would notice by looking; a signed-in device cannot shorten the history or empty the trash; B2 daily (7 daily, 4 weekly, 6 monthly copies) and the nightly VM backup; `seafile-sign-out` ([steps](runbooks/seafile-lost-device.md))
+- **Why accepted**: an alert on deletes would also fire at normal cleaning up
+- **Treatment**: accept. **Review 2027-02-15** with the register, or earlier when a second person uses Seafile
+
 ### Addendum 2026-11-15
 
 R-027 (IoT devices on the flat LAN, residual 8) and R-028 (AI coding agent, residual 5) were added after the statement above was signed. I have reviewed both, with their controls and gaps, and accept their residual risks. B-10 was built the same day (E-020–E-022); it closed R-002 and R-003, lowered R-001 to 3 and added R-029 (Tailscale on pve, residual 5), which I also accept.
@@ -1218,3 +1233,14 @@ Signed: Phat (owner), 2026-12-24, approved in chat
 authentik runs next to Authelia for 14 days, as the login for Grafana only ([ADR-033](decisions/ADR-033-authentik-trial.md)). It takes the place of the Pocket ID trial, which was never installed: R-077 is closed. I have reviewed the new R-080: a hole in authentik, or a wrong right I give in it, could let someone on the LAN or in the tailnet read logs and metrics. I also accept that the staff, the passkeys and the history are lost if the whole server is lost during the trial. I accept its residual risk, L2 × I3 = 6, until the trial ends, 14 days after Grafana switches.
 
 Signed: Phat (owner), 2026-12-27, approved in chat
+
+### Addendum 2026-12-28 (Seafile audit, R-011, R-050, R-058, R-081)
+
+I have reviewed these four after the second Seafile round (E-245) and accept their residual risk until the 2027-02-15 review:
+
+- R-011 at 8: Seafile shares VM 120 too, so one break-in or failure there can hit all its apps.
+- R-050 at 3: Seafile logins also outlive Authelia; `seafile-sign-out` ends them.
+- R-058 at 4: the write path of SF-1 is closed, so an escape needs a second fault again. Two leftovers stay: Alloy's short gap on pve, and root scripts that read app files.
+- R-081 at 3: nobody is alerted to a mass delete in Seafile. If I notice it within a week, up to a day of changes can be lost; later, more.
+
+Signed: Phat (owner), 2026-12-28, approved in chat

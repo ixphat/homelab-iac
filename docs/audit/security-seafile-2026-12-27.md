@@ -1,6 +1,6 @@
 # Security audit: Seafile on VM 120 (2026-12-27)
 
-Status 2026-12-27: SF-1 and three places with the same cause are fixed: live on pve, and on VM 120 proven by a check run ([Fixes](#fixes)). SF-1's `file:line` is the code before the fix, `3423ea7`. This report holds the fixed and the accepted findings. Findings that are still open are not listed here; they are tracked in B-140 and get published when they are fixed or accepted.
+Status 2026-12-27: SF-1 and three places with the same cause are fixed: live on pve, and on VM 120 proven by a check run ([Fixes](#fixes)). SF-1's `file:line` is the code before the fix, `3423ea7`. This report holds the fixed and the accepted findings. Update 2026-12-28: the rest is fixed and live, or accepted, see the [addendum](#addendum-2026-12-28-second-round); nothing of this audit is open.
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ A search for the same cause in the whole repo found three more places. They were
 
 Nothing had to change on VM 120: the problem was in what a run would do, not in the state of the machine. The run logs on CT 121 show no run on VM 120 between the finding and the fix; the logs on the PCs were not looked at.
 
-Limits:
+Limits of the first round (the look for signs and the first real write came later, see the [addendum](#addendum-2026-12-28-second-round)):
 
 - SF-1 is proven from source and in a scratch test, not on VM 120. Nobody looked for signs that it was ever used; the settings in both apps are as the repo says.
 - The step that writes has not yet run in the two real containers, because no setting differed.
@@ -46,7 +46,7 @@ Limits:
 
 ## Accepted
 
-The owner's decision of 2026-12-27. Only SF-14 is in the risk register so far; the other three get their line there in the next round (B-140).
+The owner's decision of 2026-12-27. In the risk register: SF-5 as [R-081](../risk-register.md#r-081), SF-14 under R-027 and R-035, the two without a number under [R-058](../risk-register.md#r-058).
 
 | ID | Sev | Finding | Why accepted |
 |---|---|---|---|
@@ -74,4 +74,29 @@ The owner's decision of 2026-12-27. Only SF-14 is in the risk register so far; t
 ## Backlog
 
 - **B-139** (done): SF-1, the three places with the same cause, and rule HL-07.
-- **B-140** (open): the findings of this audit that are still open.
+- **B-140** (done 2026-12-28): the other findings, see the addendum.
+
+## Addendum 2026-12-28: second round
+
+B-140, E-245. Live on VM 120 and CT 116 since the runs of 2026-12-27, 23:26 to 23:50.
+
+| ID | Sev | Finding | What changed | Proof |
+|---|---|---|---|---|
+| SF-2, SF-3 | Low, Info | The written sign-out did not end every Seafile login, and a lost phone had no steps | `seafile-sign-out` and [one page of steps](../runbooks/seafile-lost-device.md) | Scratch MariaDB 10.11.20 with the tables of 13.0.32: logins gone, every other table identical, a failed delete undone, the dump brings all back. Live 2026-12-28 00:03: 9 browser sessions and 1 app key deleted, all eight tables at 0, and the browser asked for a new login |
+| SF-4 | Low | A signed-in device could shorten the history and empty the trash | Two settings | Written into the live container, Seafile restarted and opens. Nobody has looked at the menus |
+| SF-6 | Low | A dump without data counted as good | The job needs a library and a user in the dump | Empty, cut-off and good dump tested. Live: a run by hand on the real data ended with success and three new files |
+| SF-7, SF-8 | Low | No size limit; one 10 GB space in B2 for all apps | A limit of 2000 MB for the daily user; `RootDiskFull` covers VM 120 | Set by the owner in the admin page; promtool test |
+| SF-9 | Info | Values saved in the admin page won over the repo | Saving settings in that page is off | As SF-4 |
+| SF-12 | Info | Four risk texts left out Seafile | R-011, R-050, R-054 and R-058 name it | [Risk register](../risk-register.md) |
+| SF-13 | Info | After a hijack more secrets are lost than the steps named | The steps name all of them | Text only, not tested |
+| SF-18, SF-19 | Info | What must stay if Syncthing changes; a two-way client is not a backup | One line in ADR-023 | Text only |
+
+Accepted by the owner on 2026-12-27:
+
+- SF-10 (Info): the API login skips the captcha. A long random password and a one-time code stay in front of it, with at most 60 tries a minute per address, and only the home LAN and the tailnet reach it.
+- SF-11 (Info): the restore of Seafile was tried once. B-119 repeats it.
+- With the limit: old versions of files do not count towards it, so the disk alert and the failed-backup alert are the safety net. A dump that lost only some of its data still counts as good.
+
+**Look for signs of earlier use**, 2026-12-28, read-only: no link that leaves its folder and no pipe in the app folders below `/opt` on VM 120 and in the backups there, and none in the two log and metrics folders and the two photo folders on pve. A link that was removed again leaves no trace.
+
+Not tested: a real phone or PC with the Seafile app; deleting sync keys on the live system, because there were none.

@@ -23,6 +23,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 The last 10, newest first.
 
+- **Seafile audit** (part 105): close the gaps the audit found, and sign out a lost device with one command.
 - **One look for every alert** (part 98): alerts in plain words, in two channels.
 - **Smaller VMs** (part 97): give memory back to the Proxmox host.
 - **Results per check** (part 95): see for each daily check when it last passed.
@@ -32,4 +33,3 @@ The last 10, newest first.
 - **Host runs from the web terminal**: do the daily admin work without one of my PCs.
 - **Lockout drill**: prove that I can get back in when the login server is down.
 - **December offline copy**: a fresh backup on a USB disk that is not plugged in.
-- **Public repo**: show the whole lab as a portfolio, with the settings checked first.
