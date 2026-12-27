@@ -96,7 +96,8 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 | CT 116 | 22/tcp | SSH | CT 113 only (B-58) | roles/firewall |
 | CT 116 | 3000/tcp | Grafana | Caddy only | inventory |
 | CT 116 | 3100/tcp | Loki push (TLS) | pve + guests (`loki_senders`; .13 carries tailnet clients, R-035) | inventory |
-| CT 116 | 9090, 9093, 9115, 9221 | Prometheus, Alertmanager, blackbox, pve-exporter | localhost only | roles/monitoring |
+| CT 116 | 9090/tcp | Prometheus, no login | VM 125 only (ADR-015); the firewall is the only lock | inventory, roles/monitoring |
+| CT 116 | 9093, 9115, 9221 | Alertmanager, blackbox, pve-exporter | localhost only | roles/monitoring |
 | CT 117 | 22/tcp, 8080/tcp | SSH (CT 113 only, B-58), Gatus (Caddy only) | as stated | inventory |
 | CT 118 | 22/tcp | SSH | CT 113 only (B-58) | roles/firewall |
 | CT 118 | 9091/tcp | Authelia (TLS) | Caddy only | inventory |
@@ -179,3 +180,8 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 
 - **A second login server**: `iam.ixphat.xyz` on VM 123 decides who opens Grafana, and with which role (R-080, [ADR-033](../decisions/ADR-033-authentik-trial.md)). LAN and tailnet only, passkeys only, port 9000 answers only Caddy. Its containers have no Docker socket and open no connection to the outside, so a hole in it ends at Grafana: logs and metrics.
 - **One-time links are logins.** Caddy's and authentik's logs keep their address on the machine itself; what reaches Grafana has the secret part cut out. A link is dead after its first use or after its time.
+
+### Update 2026-12-28 (n8n)
+
+- **An automation tool that can do almost nothing**: n8n on VM 125 reads the results of the checks and writes one message a week ([ADR-015](../decisions/ADR-015-n8n-control-report.md), R-079). It holds no key of any host. Taken over, it can read all metrics, send a false report and reach other sites at Cloudflare.
+- **Prometheus leaves localhost.** It has no login, so the firewall of CT 116 decides alone who may ask: VM 125. Without the loaded firewall Prometheus does not start.

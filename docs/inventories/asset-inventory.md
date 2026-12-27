@@ -16,6 +16,7 @@ Covers CIS 1.1, 1.2, 2.3, 5.1, 5.3, 6.1, 6.2. Guests come from `terraform/*.tf` 
 | CT 121 terminal | 192.168.1.21 | Web terminal with Claude Code (ttyd, tmux), egress rules per user: `claude` reaches public websites over HTTPS, no internal address (A8.1); `phat` GitHub, Vaultwarden, pve over the tailnet and guest SSH ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md); [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md), E-220) | `terraform/terminal.tf`, `roles/terminal` |
 | VM 122 hermes | 192.168.1.22 | Hermes Agent, the owner's personal assistant on Discord and at `hermes.ixphat.xyz`; every internal range dropped ([ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) | `terraform/hermes.tf`, `roles/hermes` |
 | VM 123 authentik | 192.168.1.23 | Login server on trial for Grafana (authentik with PostgreSQL); its containers open no connection to the outside ([ADR-033](../decisions/ADR-033-authentik-trial.md), [runbook](../runbooks/authentik.md)) | `terraform/authentik.tf`, `roles/authentik` |
+| VM 125 n8n | 192.168.1.25 | Weekly control report to Discord (n8n); reads Prometheus and public pages, holds no key ([ADR-015](../decisions/ADR-015-n8n-control-report.md), [runbook](../runbooks/n8n.md)) | `terraform/n8n.tf`, `roles/n8n` |
 | VM 120 docker | 192.168.1.20 | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage, Seafile (parallel run, ADR-023) | `terraform/docker.tf`, `docker_apps` |
 | Router (ISP-managed fiber ONU, since 2026-11-17) | 192.168.1.1 | Gateway, DHCP .50–.99 | ISP (TR-069), [router-baseline.md](router-baseline.md), E-042 |
 | ExpertBook (Windows 11) | DHCP (seen at .50 and .51, Ethernet) | Admin PC, backup copy | Manual, E-009 |
@@ -27,6 +28,10 @@ Static addresses: .11–.49, VMID = 100 + last octet.
 **Tailnet** (all owner's): ExpertBook, Fedora PC, iPhone, iPad, CT 113, pve (`tag:pve`, B-10, E-020), CT 121 (`tag:terminal`, ADR-027, E-220).
 
 **Other LAN devices** (out of scope, no admin access; DHCP): household devices.
+
+### Move the domain to the new registrar
+
+**Next step by 2027-05-15**: move `ixphat.xyz`. The domain expires 2027-07-05, and every site and its certificate need it. After the move, write the new expiry date and the next date here. The weekly report (ADR-015) and the Monday CI job read this line through the roadmap.
 
 ## 1.2 Unauthorized devices (quarterly)
 
@@ -70,6 +75,9 @@ Columns: **MFA** = second factor at login (E-ID where evidenced); **Credential**
 | authentik | `phat` | The only admin (R-080) | Two passkeys, no password | The passkey checks the person | Main vault and Windows Hello | `roles/authentik`; [lost passkeys](../runbooks/authentik.md#both-passkeys-are-lost) |
 | authentik | Three fictional staff accounts | Their department's role in Grafana, nothing else | Passkey | As above | Main vault | Made and closed in the web page, all closed after the exercise |
 | authentik | `akadmin` | None: made by the vendor, closed, no password | None | n/a | None | `roles/authentik` keeps it closed |
+| VM 125 | `phat` | Admin (passwordless sudo) | SSH key | Key + passphrase | `homelab-ssh-*` (`ops`) | cloud-init (`terraform/n8n.tf`), `roles/base`; revoke as above |
+| n8n | owner | The only account (R-079) | Password, at `n8n.ixphat.xyz` behind Authelia | TOTP in n8n, turned on by hand; each Ansible run says when it is off | Main vault | Made in the web page after the first run; [lost password or factor](../runbooks/n8n.md#password-or-second-factor-is-lost) |
+| Discord | webhook of the report channel | Service (may only post there) | Webhook address in n8n's encrypted store and `/opt/n8n/import` on VM 125 | n/a (address) | `vault_n8n_discord_webhook_url` | Delete it in Discord, make a new one |
 | Discord | Hermes bot in the owner's private server (not the alert server) | Bot (token; Message Content intent, no Server Members intent) | Token in `/opt/hermes/agent.env` on VM 122 | n/a (token) | `vault_hermes_discord_bot_token` | Reset the token or delete the application in the Discord developer portal (ADR-028 Rollback) |
 | OpenCode Go | model key for Hermes | API key (R-070) | Key in `/opt/hermes/agent.env` | n/a (key) | `vault_hermes_opencode_go_api_key` | Revoke at the provider |
 | GitHub | fine-grained PAT for Hermes, this repo and `claude-memory`, Contents read + Metadata read, expires 2027-01-19 (R-069) | Read-only | Token in `/opt/hermes/agent.env` as `HOMELAB_REPO_PAT` | n/a (token) | `vault_hermes_github_pat` | Revoke in GitHub settings; not renewed when it expires (owner's decision) |

@@ -36,6 +36,7 @@ None.
 | first by 2027-02-15 | Quarterly secrets-recovery test: every critical secret retrievable from both Vaultwarden and paper, tested… | Not yet run | [incidents/INC-001-vault-password-loss.md](incidents/INC-001-vault-password-loss.md#corrective-actions) |
 | first by 2027-02-15 | Yearly tabletop exercise | Not yet run | [incident-response.md](incident-response.md#yearly-tabletop-exercise) |
 | next by 2027-01-27 | USB offline copy refresh (monthly, ADR-013) | Due | [policies/backup-policy.md](policies/backup-policy.md#usb-offline-copy-refresh-monthly-adr-013) |
+| next by 2027-05-15 | Move the domain to the new registrar | Due | [inventories/asset-inventory.md](inventories/asset-inventory.md#move-the-domain-to-the-new-registrar) |
 | review 2027-02-15 | R-048: journald rate limit can drop container log bursts on VM 120 | Accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-048) |
 | review 2027-02-15 | R-050: App sessions outlive the Authelia account (ezBookkeeping, Immich, Grafana, Seafile) | Accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-050) |
 | review 2027-02-15 | R-051: Renovate GitHub App has write access to the IaC repo (ADR-009) | Mitigate + accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-051) |
@@ -88,7 +89,7 @@ None.
 | B-54: Merge the near-identical LXC files in terraform/ (adguard, authelia, caddy, gatus,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28; owner… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
