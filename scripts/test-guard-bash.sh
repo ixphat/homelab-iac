@@ -21,6 +21,8 @@ echo '{"tool_name":"Monitor","tool_input":{"ws":{"url":"wss://example.invalid"},
 echo '{"tool_name":"Bash","tool_input":{"description":"x"}}' | python3 -I "$hook" | grep -q '"deny"' || { echo "::error::guard-bash: Bash without command allowed"; fail=1; }
 jq -e '.hooks.PreToolUse[] | select(any(.hooks[]; .command | test("guard-bash"))) | .matcher | split("|") | index("Monitor")' \
   "$root/.claude/settings.json" >/dev/null || { echo "::error::guard-bash: settings.json matcher misses Monitor"; fail=1; }
+# R-028: Write and Edit do not pass the hook, an Edit deny rule covers both
+jq -e '.permissions.deny | index("Edit(//**/.git/hooks/**)")' "$root/.claude/settings.json" >/dev/null || { echo "::error::guard-bash: settings.json lets Write/Edit into .git/hooks"; fail=1; }
 # R-064: the push question names .github/ changes, committed or not, and stays quiet without them
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR # INC-005
 tmp=$(mktemp -d)

@@ -114,6 +114,7 @@ terminal_claude_settings: # ADR-026: managed settings outrank the user's; update
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
   permissions: # ADR-027 #4, A6: the ask stops agent mistakes, not a determined agent or a stolen shell
     ask: [Bash(git push *)]
+    deny: ["Edit(//**/.git/hooks/**)"] # R-028: covers Write too
     disableBypassPermissionsMode: disable
   hooks:
     PreToolUse:

@@ -110,8 +110,44 @@ D	git commit --no-verify -m x
 D	git config core.hooksPath /dev/null
 D	git config --unset core.hooksPath
 D	git push origin main; ssh -V
-A	git config core.hooksPath hooks
+D	git config core.hooksPath hooks
+D	git config set core.hooksPath hooks
 A	git config --get core.hooksPath
+# R-028: the gate is the link .git/hooks/pre-push: no removing, moving, replacing, chmod or writing; reading stays
+D	rm -f .git/hooks/pre-push
+D	unlink /home/x/homelab-iac/.git/hooks/pre-push
+D	cd .git/hooks && rm pre-push
+D	cd .git && rm -r hooks
+D	rm -rf .git
+D	find .git/hooks -name pre-push -delete
+D	bash -c 'rm .git/hooks/pre-push'
+D	mv .git/hooks/pre-push /tmp/x
+D	mv .git/hooks .git/off
+D	cp /dev/null .git/hooks/pre-push
+D	ln -sf /bin/true .git/hooks/pre-push
+D	install -m 755 x .git/hooks/pre-push
+D	echo 'exit 0' > .git/hooks/pre-push
+D	echo x | tee .git/hooks/pre-push
+D	sed -i 1d .git/hooks/pre-push
+D	python3 -c "import os; os.remove('.git/hooks/pre-push')"
+D	chmod -x .git/hooks/pre-push
+D	cd .git/hooks && chmod 644 pre-push
+D	chmod -R a-x .git
+D	rm -rf .git/*
+D	find .git -name pre-push -delete
+D	find .git/hooks -name pre-push -exec rm {} ;
+D	rm "$(git rev-parse --git-common-dir)/hooks/pre-push"
+D	chmod -x hooks/pre-push
+A	wc -l < .git/hooks/pre-push
+A	find .git/hooks -type l
+A	gh pr create --body "link .git/hooks/pre-push"
+A	find . -name .git -prune -o -name x.yml -exec grep -l a {} +
+A	ls -l .git/hooks
+A	test -x .git/hooks/pre-push && echo linked
+A	readlink .git/hooks/pre-push 2>/dev/null
+A	git commit -m "docs: link .git/hooks/pre-push"
+A	rm -f .git/index.lock
+A	shellcheck hooks/pre-push
 A	git log --grep push -3
 A	git commit -m "fix(claude): ask on git -C . push"
 # A-04 (E-159): shell keywords, redirects, backslash, piped shells, more wrappers, run0/pkexec (\n = newline)

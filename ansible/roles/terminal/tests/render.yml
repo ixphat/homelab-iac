@@ -12,6 +12,7 @@
       ansible.builtin.assert:
         that:
           - "'Bash(git push *)' in settings.permissions.ask"
+          - "'Edit(//**/.git/hooks/**)' in settings.permissions.deny"
           - settings.permissions.disableBypassPermissionsMode == 'disable'
           - settings.hooks.PreToolUse[0].matcher == 'Bash|Monitor'
           - hook.command == 'python3 -I ' ~ terminal_guard_hook

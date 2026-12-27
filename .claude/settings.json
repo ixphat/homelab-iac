@@ -39,6 +39,7 @@
       "Read(//mnt/c/Users/*/.ssh/**)",
       "Edit(~/.ssh/**)",
       "Edit(//mnt/c/Users/*/.ssh/**)",
+      "Edit(//**/.git/hooks/**)",
       "Read(~/.config/gh/**)",
       "Read(./**/*.tfvars)",
       "Read(./**/*.tfstate*)",

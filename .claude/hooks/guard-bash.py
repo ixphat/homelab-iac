@@ -37,6 +37,9 @@ GIT_ARG = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"
 # Secret paths (A-02, E-154; A-35 bare .ssh): ~/.ssh, gh config (token), rbw config/data, *.tfvars
 SECRET_PATH = re.compile(r"(^|[\s'\"=/])\.ssh(/|\b)|\.config/gh\b|\.(config|cache|local/share)/rbw\b"
                          r"|/run/user/[^/\s]+/rbw\b|\.tfvars\b")
+# R-028: .git/hooks/pre-push is the push gate, only these may name its folder
+HOOK_READERS = {"cd", "pushd", "ls", "test", "[", "[[", "cat", "head", "tail", "wc", "stat", "file", "readlink", "realpath",
+                "grep", "rg", "diff", "cmp", "sha256sum", "echo", "printf", "git", "gh", "shellcheck", "find"}
 
 
 def deny(reason):
@@ -71,6 +74,8 @@ def parse(s, i, out, close=None):
         if word is not None and not drop:
             seg.append(word)
         elif word is not None:
+            if drop == ">":
+                out.append(["redirect", word])
             drop = False
         word = None
 
@@ -154,7 +159,7 @@ def parse(s, i, out, close=None):
                 continue
             while s[i:i + 1] in (" ", "\t"):
                 i += 1
-            drop = not here_string  # a here-string word stays: `bash <<< "cmd"`
+            drop = not here_string and (">" if m and ">" in m.group(0) else "<")  # a here-string word stays: `bash <<< "cmd"`
             continue
         elif c in ";&|(){}":
             end_seg()
@@ -232,6 +237,13 @@ def check(cmd, cwd=None):
             continue
         if prog in ("cd", "pushd"):
             cwd = os.path.join(cwd, os.path.expanduser((words[1:] or ["~"])[0]))
+        paths = [os.path.normpath(os.path.join(cwd, os.path.expanduser(w))) for w in words[1:]]
+        find_deletes = prog == "find" and "-delete" in words
+        find_writes = prog == "find" and ("-delete" in words or FIND_EXEC & set(words))
+        if any(".git/hooks" in p for p in paths) and (prog not in HOOK_READERS or find_writes) or \
+                (prog in ("rm", "mv", "chmod") or find_deletes) and any(
+                    p.endswith(("/.git", "/.git/*", "/hooks/pre-push")) for p in paths):
+            deny("changing .git/hooks can switch the pre-push gate off")
         if prog == "find":
             segs += [words[i + 1:] for i, w in enumerate(words) if w in FIND_EXEC]
         # bare `ansible` touches no host (keeps `command -v ansible` working)
@@ -250,8 +262,8 @@ def check(cmd, cwd=None):
             sub = git_sub(words)
             if sub == "config" and "core.hookspath" in low:
                 rest = [w for w in low[low.index("core.hookspath") + 1:] if not w.startswith("-")]
-                if rest not in ([], ["hooks"]) or {"--unset", "--unset-all", "unset"} & set(low):
-                    deny("changing core.hooksPath away from hooks/ skips the pre-push gate")
+                if rest or {"--unset", "--unset-all", "unset"} & set(low):
+                    deny("changing core.hooksPath can skip the pre-push gate, the link .git/hooks/pre-push")
             if sub == "credential" or sub.startswith("credential-"):
                 deny("git credential prints the gh token; owner-only")
             if sub == "push":
