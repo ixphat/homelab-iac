@@ -22,7 +22,7 @@ ip=$(grep -A1 "^        adguard:\$" $a/inventory.yml | grep -oP 'ansible_host: \
 grep -E '^dns_servers:' $a/group_vars/all/main.yml | grep -qF "$ip" \
   && fail "dns_servers in group_vars/all/main.yml contains the adguard IP $ip"
 # R-008: no partition, filesystem or wipe tool anywhere in Ansible
-grep -rnE --include='*.yml' 'community\.general\.(parted|filesystem|lvg|lvol)\b|^\s*-?\s*(parted|filesystem|lvg|lvol):\s*$|\b(parted|mkfs(\.[a-z0-9]+)?|wipefs|sgdisk|fdisk)\b' $a \
+grep -rnE --include='*.yml' --exclude-dir=.ansible 'community\.general\.(parted|filesystem|lvg|lvol)\b|^\s*-?\s*(parted|filesystem|lvg|lvol):\s*$|\b(parted|mkfs(\.[a-z0-9]+)?|wipefs|sgdisk|fdisk)\b' $a \
   && fail "disk tool in ansible/ (R-008)"
 # ADR-008: validate handler first, so a bad config stops the play before the restart
 [ "$(grep -m1 -E '^- name:' $a/roles/caddy/handlers/main.yml)" = '- name: Validate caddy config' ] \
