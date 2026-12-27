@@ -28,7 +28,7 @@ resource "proxmox_virtual_environment_vm" "authentik" {
     datastore_id = "local-lvm"
     import_from  = proxmox_download_file.debian13_cloud.id
     interface    = "scsi0"
-    size         = 32
+    size         = 16
     discard      = "on" # ADR-028 #1: thin LVM, give freed space back
   }
 
