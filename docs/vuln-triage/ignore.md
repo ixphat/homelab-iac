@@ -11,6 +11,7 @@ Basis, one of:
 |---|---|---|---|---|
 | CVE-2026-4738 | docker.io/mayswind/ezbookkeeping:2.2.0 | N/A | 2027-02-15 | zlib `contrib/infback9`, not in libz ([2026-11-21](2026-11-21.md)); re-keyed from 2.1.1 2026-11-30, package verified 2026-12-13 (grype 0.122.1): zlib 1.3.2-r1 |
 | CVE-2026-4738 | ghcr.io/gethomepage/homepage:v2.9.1 | N/A | 2027-02-15 | same zlib false match ([2026-11-21](2026-11-21.md)); re-keyed from v2.8.0 2026-12-11 (B-96), package verified 2026-12-13 (grype 0.122.1): zlib 1.3.2-r1 |
+| CVE-2026-155441 | docker.io/library/postgres:16.16-alpine | N/A | 2027-02-15 | krb5 `kadmind`, not in the image: 3,637 files of the pinned digest read ([2026-12-27](2026-12-27.md)); krb5-libs 1.22.4-r0 |
 | CVE-2026-42216 | ghcr.io/immich-app/immich-server:v3.4.3 | R-041 | 2027-02-15 | libopenexr; re-keyed from v3.4.2 2026-12-23, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.3 digest (grype 0.122.1); extended from 2026-12-21 on 2026-12-11 ([2026-12-11](2026-12-11.md)) |
 | CVE-2026-42217 | ghcr.io/immich-app/immich-server:v3.4.3 | R-041 | 2027-02-15 | libopenexr; re-keyed from v3.4.2 2026-12-23, package verified: libopenexr-3-1-30 3.1.13-2 in the pinned v3.4.3 digest (grype 0.122.1); extended from 2026-12-21 on 2026-12-11 ([2026-12-11](2026-12-11.md)) |
 | GO-2026-6612 | ghcr.io/immich-app/immich-server:v3.4.3 | N/A | 2027-02-15 | x/net in restic, an HTTP/2 client here ([2026-11-21](2026-11-21.md)); re-keyed from v3.4.2, package verified 2026-12-23 (grype 0.122.1): golang.org/x/net v0.55.0 |
