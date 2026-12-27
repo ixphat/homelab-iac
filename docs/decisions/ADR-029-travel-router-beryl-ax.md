@@ -1,6 +1,6 @@
 # ADR-029: GL.iNet Beryl AX as a travel router, DNS-only on the tailnet
 
-- Status: proposed (round part 76, 2026-12-20, docs and tailnet policy only, E-213); installed and verified in B-111
+- Status: accepted (owner, 2026-12-27, round part 108); proposed in round part 76 (2026-12-20, docs and tailnet policy only, E-213); installed 2026-12-20 (E-214), R-072 and R-073 signed 2026-12-21; checks on another network are open (B-111)
 - Date: 2026-12-20
 - Related: ADR-001, ADR-011, ADR-014, ADR-017, B-25, B-57, B-111, B-112, R-027, R-072, R-073, CIS 1.1, 4.1, 4.2, 4.6, 4.7, 5.2, 9.2, 11.1, 11.2, 12.1; [travel router baseline](../inventories/travel-router-baseline.md)
 
