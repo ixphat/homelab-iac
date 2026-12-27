@@ -52,7 +52,7 @@ cd ~/homelab-iac/ansible && rbw unlock && ansible-vault edit group_vars/all/vaul
 
 To add or replace a secret, use [the command below](#add-or-replace-a-vault-secret), not the editor.
 
-`scripts/play` (on CT 121 `play`) unlocks and locks rbw itself: [run a playbook](run-a-playbook.md#check-run). The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
+`play` unlocks and locks rbw itself: [run a playbook](run-a-playbook.md#check-run). The same lines work in bash and fish. A tunnel or plain `ssh` session locks rbw as soon as the key is loaded; the open connection outlives the key's 30 min.
 
 `rbw-pve-sudo` has no TTY and gives the command an empty stdin. Anything interactive (`pct enter`, `qm terminal`, editors, apt prompts, `pveum passwd`) uses the fallback below with the password typed. It never uses `ssh -tt`: a pty would echo the password.
 

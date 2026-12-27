@@ -38,10 +38,10 @@ Details: [playbooks and roles](../inventories/playbooks-and-roles.md).
 
 ## Check run
 
-With the AI agent idle; the same line works in bash and fish. On CT 121 use `play`, the root-owned copy, instead of `scripts/play` ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A10): the copy in the clone comes with the commits you are about to check.
+With the AI agent idle; the same line works in bash and fish, on CT 121 and on a PC. `play` is a copy outside the clone, root-owned on CT 121 ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A10) and in `~/.local/bin` on a PC: `scripts/play` in the clone comes with the commits you are about to check.
 
 ```bash
-cd ~/homelab-iac && git pull --ff-only && scripts/play services gatus
+cd ~/homelab-iac && git pull --ff-only && play services gatus
 ```
 
 [scripts/play](../../scripts/play) `<host|services|update|software-drift> <limit>`:
@@ -58,6 +58,22 @@ cd ~/homelab-iac && git pull --ff-only && scripts/play services gatus
 If a run ever shows a broken `.env` line (a Docker Compose error can quote one), the owner deletes that log and rotates the secret.
 
 `--check` does not show the apt upgrade in `host.yml` (tag `upgrade`): a config-only change runs with `--skip-tags upgrade`, check and real run alike.
+
+### Update the copies
+
+An old copy keeps working by its old rules; `play` prints a note when it or `host-run-check` differs from the clone's, and stops when `host-run-check` is not installed. On a PC, answer `n` and read what would change (the first time, read both files):
+
+```bash
+cd ~/homelab-iac && diff ~/.local/bin/play scripts/play; diff ~/.local/bin/host-run-check scripts/host-run-check.sh
+```
+
+Then install them:
+
+```bash
+cd ~/homelab-iac && install -D -m 755 scripts/play ~/.local/bin/play && install -m 755 scripts/host-run-check.sh ~/.local/bin/host-run-check
+```
+
+On CT 121 the next `services terminal` run from a PC updates both.
 
 ## Real run
 

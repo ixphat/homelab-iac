@@ -55,6 +55,7 @@ refuse 'not accepted' "answer n on the first run" services gatus
 answers="$first\ny\n"
 run services gatus --tags alloy -e a=b
 [ "$rc" = 0 ] || bad "first good run: exit $rc: $out"
+grep -q "NOTE, play .* differs from the clone's" <<<"$out" || bad "no note that the copy differs from the clone's"
 [ "$(cat "$t/calls")" = "rbw unlock
 key
 playbook services.yml --limit=gatus --vault-password-file ../scripts/rbw-vault-pass --diff --tags=alloy -e a=b --check
@@ -90,6 +91,9 @@ after=$(printf '%s\n' "$state"/*.log)
 [ "$(wc -l <<<"$after")" = 500 ] || bad "not 500 logs kept"
 [ "$(head -n -1 <<<"$after")" = "$(tail -n 499 <<<"$before")" ] || bad "not exactly the oldest logs removed"
 
+rm "$t/bin/host-run-check"
+PATH="$t/bin:/usr/bin:/bin" refuse 'host-run-check is not installed' "no host-run-check on the PATH" services gatus
+ln -s "$repo/scripts/host-run-check.sh" "$t/bin/host-run-check"
 refuse 'limit is missing' "no limit" services
 refuse 'limit is missing' "flag as limit" services --apply
 refuse 'limit is missing' "limit from a file" services @hosts
@@ -131,6 +135,11 @@ moved "file added after the question" file; rm new
 [ ! -e "$t/clone-code-ran" ] || bad "the clone's inventory ran after the clone had changed"
 [ "$(cat "$state/accepted-sha")" = "$first" ] || bad "a commit was stored after the clone had changed"
 answers='y\n'; LATE=1 refuse 'changed after the check' "file added while the limit is resolved" services gatus; rm late
+
+cp "$t/play" "$t/origin/scripts/play"; cp "$repo/scripts/host-run-check.sh" "$t/origin/scripts/"
+git -C "$t/origin" add .; commit "$t/origin" four; git pull -q --ff-only
+run services gatus
+if [ "$rc" != 0 ] || grep -q 'NOTE, play' <<<"$out"; then bad "same copies: exit $rc or a note: $out"; fi
 
 # ADR-027 A10: signals go to the whole foreground group, as from a terminal; Python sends them, a background job of bash ignores INT
 for s in INT:130 TERM:143 HUP:129; do
