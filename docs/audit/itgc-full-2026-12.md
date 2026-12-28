@@ -356,3 +356,12 @@ A read-only AI agent tried to disprove these conclusions once. Its points were c
 |---|---|---|---|
 | Prepared by | Phat | | |
 | Reviewed by | | | |
+
+## 10. Update (2026-12-28, B-52)
+
+Appended 2026-12-28; sections 1–9 are unchanged, and so is the rating of AM-10 for the period.
+
+| Exception | Status |
+|---|---|
+| AM-10-E1 no alert on access changes | **Closed 2026-12-28** (E-246): `homelab-check` compares accounts, keys, admin groups, sudo rules and Proxmox rights with the code every day. A throwaway key on one container gave an Urgent message, and a second one after its removal. What stays: access made and undone between two checks is not seen, root on a guest can fake that guest's answer, and root on pve can change the check itself ([limits](../decisions/ADR-014-continuous-compliance-monitoring.md#build-notes-2026-12-27-c2-b-52-round-part-109)). Not tested live: an unknown Proxmox account, token or right, and the first run by the timer on 2026-12-29 |
+| AM-02-X1 SSH keys compared by number only | Open until the quarterly review. The daily check now compares the keys themselves; its first comparison found no difference (E-246) |

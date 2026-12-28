@@ -131,7 +131,7 @@ Updated 2026-11-27 (advisor decision): the order below is agreed, and B-57 to B-
 | 1 | **B-56**: files-only B2 key for VM 120 | Medium | Small (owner in the B2 console) | Existing |
 | 2 | **B-57**: narrow the tailnet → LAN grant (phone: `.15:443`, `.14:53` only); add policy `tests` that deny the phone port 22; device approval on; quarterly live-vs-repo policy compare kept under `docs/evidence/` | Medium | Small (repo + console paste) | Done (2026-11-28, E-146) |
 | 3 | **B-58**: guest SSH only from `.13` (N-4); default-drop input filter on VM 120 that keeps Docker's chains | Medium | Medium (lockout risk: `pct enter` and the VM 120 console ready first) | Done (2026-11-28, E-148) |
-| 4 | **B-52**: daily access-drift alert (pve users, tokens, ACLs, key fingerprints) | Medium | Medium | Existing |
+| 4 | **B-52**: daily access-drift alert (pve users, tokens, ACLs, key fingerprints) | Medium | Medium | Done (2026-12-28, E-246) |
 | 5 | **B-21**: TLS on the Caddy → backend legs | Medium | Large | Existing (plan) |
 | 6 | **B-28**: sudo user and no root SSH on the CTs | Medium | Medium | Existing (phase 1 on CT 117) |
 | 7 | **B-59**: Authelia in front of the status page | Low | Small | Open (2026-11-27) |

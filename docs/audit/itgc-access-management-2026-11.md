@@ -156,3 +156,7 @@ Appended 2026-11-28; line references only, no rating change. `ansible/host.yml` 
 | AM-01 `host.yml:572-697` | `host.yml:623-755` | Step 5: `phat`, `phat@pam`, TofuLXC/TofuVM roles, `tofu@pve` and its tokens, `prometheus@pve` and its token |
 | AM-02 `host.yml:654-659` | `host.yml:709-715` | "Create tofu@pve tokens" (adds, never removes) |
 | AM-08 `host.yml:736-755` | `host.yml:781-813` | "Firewall config (staged)": `policy_in: DROP`, 22/443/8006 on `tailscale0`, .16 → 8006/9100 |
+
+## 12. Update (2026-12-28, B-52)
+
+Appended 2026-12-28; sections 1–11 are unchanged. AM-10-E1 is closed (E-246): the daily access check is live and tested. Details and limits are in the [December paper](itgc-full-2026-12.md#10-update-2026-12-28-b-52).
