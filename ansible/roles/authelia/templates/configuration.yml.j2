@@ -52,8 +52,8 @@ access_control:
 session:
   name: authelia_session
   same_site: strict
-  inactivity: 5m # forget fast: every app needs password + 2FA again after 5 min idle
-  expiration: 1h
+  inactivity: 1h
+  expiration: 12h # ADR-027 A16: renewed while in use, so authelia-restart.timer sets the hard limit
   remember_me: -1 # off: no long-lived cookie
   cookies:
     - domain: {{ proxy_domain }}

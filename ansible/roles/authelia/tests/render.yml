@@ -42,7 +42,7 @@
           - conf.access_control.default_policy == 'deny'
           - conf.access_control.rules[-1] == dict(domain='*.ixphat.xyz', subject='group:admins', policy='two_factor')
           - ('admin.ixphat.xyz' in conf.access_control.rules | selectattr('policy', 'eq', 'bypass') | map(attribute='domain')) == (item == 'on')
-          - conf.session.inactivity == '5m' and conf.session.expiration == '1h'
+          - conf.session.inactivity == '1h' and conf.session.expiration == '12h' and conf.session.remember_me == -1
         quiet: true
       vars:
         conf: "{{ lookup('ansible.builtin.file', out_dir ~ '/authelia-' ~ item) | regex_replace('[{][{] secret [^}]+[}][}]', 'x') | from_yaml }}"

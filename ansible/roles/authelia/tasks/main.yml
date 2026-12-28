@@ -182,3 +182,39 @@
     enabled: true
     daemon_reload: true
   ignore_errors: "{{ ansible_check_mode }}"
+
+# ADR-027 A16: ends every session once a day; try-restart leaves an Authelia that was stopped on purpose stopped
+- name: Daily restart units
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/authelia-restart.{{ item.ext }}
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop:
+    - ext: service
+      content: |
+        # Managed by Ansible (roles/authelia)
+        [Unit]
+        Description=Restart Authelia to end every session
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/systemctl try-restart authelia.service
+    - ext: timer
+      content: |
+        # Managed by Ansible (roles/authelia)
+        [Unit]
+        Description=Restart Authelia to end every session
+        [Timer]
+        OnCalendar=*-*-* 05:00
+        Persistent=false
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: authelia-restart.{{ item.ext }}
+
+- name: Enable the daily restart
+  ansible.builtin.systemd_service:
+    name: authelia-restart.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
