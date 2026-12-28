@@ -47,7 +47,7 @@ None.
 | review 2027-02-15 | R-056: Traffic without a measured hybrid key exchange (tailnet until Tailscale 1.106+, two LAN… | Mitigate (B-89) + accept (review 2027-02-15) | [risk-register.md](risk-register.md#r-056) |
 | review 2027-02-15 | R-057: Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | Accept (signed 2026-12-06, review 2027-02-15) | [risk-register.md](risk-register.md#r-057) |
 | review 2027-02-15 | R-058: Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules,… | Accept (signed 2026-12-11 and 2026-12-28, review 2027-02-15) | [risk-register.md](risk-register.md#r-058) |
-| review 2027-02-15 | R-060: Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027;… | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md](risk-register.md#r-060) |
+| review 2027-02-15 | R-060: Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027;… | Accept, exception with no planned fix (signed 2026-12-28, review 2027-02-15;… | [risk-register.md](risk-register.md#r-060) |
 | review 2027-02-15 | R-061: Egress allow-list of CT 121 drifts from Anthropic's published ranges | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md](risk-register.md#r-061) |
 | review 2027-02-15 | R-062: Data leaves CT 121 through DNS queries or HTTPS (web access for claude) | Accept (signed 2026-12-22, review 2027-02-15) | [risk-register.md](risk-register.md#r-062) |
 | review 2027-02-15 | R-063: claude.ai login token on CT 121's disk | Accept (signed 2026-12-19, review 2027-02-15) | [risk-register.md](risk-register.md#r-063) |

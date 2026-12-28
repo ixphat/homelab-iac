@@ -81,7 +81,7 @@ access_control:
       policy: two_factor
 ```
 
-Sessions end after 5 minutes idle or 1 hour in total, with no "remember me". Five failed logins in 15 minutes ban the user for an hour. Forward-auth sites keep their probe path open for CT 116 and CT 117 only, so monitoring needs no credentials. OIDC clients: `authelia_oidc_clients` in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml).
+A session ends after 1 hour idle, and normally 12 hours after the login, with no "remember me". Authelia renews those 12 hours for a session in use, so the hard limit is a restart of Authelia every day at 05:00, which ends every session. App logins through Authelia (OIDC) do not check the idle time ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A16). Five failed logins in 15 minutes ban the user for an hour. Forward-auth sites keep their probe path open for CT 116 and CT 117 only, so monitoring needs no credentials. OIDC clients: `authelia_oidc_clients` in [roles/authelia/defaults/main.yml](../../ansible/roles/authelia/defaults/main.yml).
 
 Break-glass: `authelia_forward_auth: false` removes every forward-auth check and the sites `term`, `admin`, `hermes` and `n8n` from Caddy ([incident response](../incident-response.md#authelia-down-or-locked-out-break-glass)).
 

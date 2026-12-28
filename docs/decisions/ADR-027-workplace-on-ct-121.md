@@ -167,4 +167,24 @@ A failed refresh of the GitHub set raises `GithubSetRefreshFailed` from Loki: CT
 
 Consequence: a secret that does land in a log (see *Limits* under A10) now stays for weeks or months. A10.4 counts it as leaked from the start, so the answer is the same: delete that log and rotate the secret. Nothing scans the logs; it is noticed only by reading one. Way back: put the number back to 20.
 
+**A16, a longer Authelia session for every site** (owner's decision in chat 2026-12-28, round part 100):
+
+| # | Decision | Reason |
+|---|---|---|
+| A16.1 | Amends #12 and the session times in *Context* and in ADR-026 #9. The shared session ends after 1 hour idle, and normally 12 hours after the login; remember-me stays off. This counts for every site, `admin` included | A new login after every 5 idle minutes interrupted the owner's daily work. #12 still holds: Authelia cannot give `admin` its own session times |
+| A16.2 | New. A systemd timer on CT 118 restarts Authelia every day at 05:00, outside the no-touch windows. It changes no config, does not catch up after a boot (a boot ends the sessions too) and leaves an Authelia that was stopped on purpose stopped | Authelia keeps sessions only in memory, so a restart ends all of them. Without it a session in use has no hard limit |
+| A16.3 | New. `AutheliaRestartMissed` fires when Authelia has run for more than 25 hours. An Authelia that does not come back raises `SiteDown` after 5 minutes; the short outage of the restart itself stays below that | No existing alert would notice a timer that stopped working |
+
+Limits of A16, from reading the source of Authelia 4.39.28, not from a live test:
+
+- Authelia renews the 12 hours while a session is in use. The hard limit is the next restart at 05:00, so up to 24 hours. That counts for a stolen session cookie too. If the restart is missed, the session lasts until the next one.
+- A page that refreshes itself can keep a session from going idle.
+- Logins to apps through Authelia (OIDC) do not check the idle time, so such a login can work without a passkey after more than 1 idle hour.
+- Login bans and registered passkeys are in Authelia's database on disk; a restart keeps them.
+- Web terminals that are open, and the apps' own logins (R-050), survive the restart.
+
+Consequence: until the session ends, someone at the owner's unlocked device, or with a stolen session, needs no passkey for the sites behind Authelia and the apps that log in through it; Hermes and n8n still ask for their own login. Caddy still closes a web terminal after its limit (#12, ADR-026 #9), but the page can open a new one as long as the session lives, so "at most ~1 h 15 min after the last login" in #12 no longer holds. For `admin` the protection is then the rbw master password: rbw is locked except during a run or a command, and after 5 idle minutes. `term` has no such second lock. The login alerts show logins, not the use of a session that is already open. R-060 is rated again for this.
+
+Way back for A16: put 5m and 1h back in `roles/authelia/templates/configuration.yml.j2` and its render test, then run `services authelia`. The timer can stay.
+
 **Built 2026-12-22** (E-220): the first test named under *Last resort* is done: the owner opened the vault from its backup on the ExpertBook, with the lab up but not used, by [scripts/vault-offline.sh](../../scripts/vault-offline.sh). Tests not run are in E-220 and B-119.

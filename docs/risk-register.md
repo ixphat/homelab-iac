@@ -80,7 +80,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-057](#r-057) | Login lockout of the only user from the tailnet or a guest (public username, per-user ban) | 4 | 2 | Accept (signed 2026-12-06, review 2027-02-15) |
 | [R-058](#r-058) | Docker daemon defaults kept on VM 120 (no user-namespace remap, no auditd rules, writable root filesystems, no live restore) | 10 | 4 | Accept (signed 2026-12-11 and 2026-12-28, review 2027-02-15) |
 | [R-059](#r-059) | Fixable image CVEs past the SLA with no fixed upstream image (Immich server, ML, Postgres; ezBookkeeping; Vaultwarden; B-96) | 6 | 3 | Accept (signed 2026-12-11, expires 2027-02-15) |
-| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027; `term` 4, `admin` 5) | 15 | 5 | Accept (signed 2026-12-22, review 2027-02-15) |
+| [R-060](#r-060) | Stolen Authelia session gives a shell in the lab (web terminal CT 121, ADR-026, ADR-027; `term` 8, `admin` 10) | 15 | 10 | Accept, exception with no planned fix (signed 2026-12-28, review 2027-02-15; before: 5, signed 2026-12-22) |
 | [R-061](#r-061) | Egress allow-list of CT 121 drifts from Anthropic's published ranges | 4 | 2 | Accept (signed 2026-12-19, review 2027-02-15) |
 | [R-062](#r-062) | Data leaves CT 121 through DNS queries or HTTPS (web access for `claude`) | 6 | 6 | Accept (signed 2026-12-22, review 2027-02-15) |
 | [R-063](#r-063) | claude.ai login token on CT 121's disk | 8 | 3 | Accept (signed 2026-12-19, review 2027-02-15) |
@@ -103,7 +103,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-080](#r-080) | authentik trial: a hole in it, or a wrong right given in it, opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-033 (signature in the addendum, until the trial ends) |
 | [R-081](#r-081) | A mass delete in Seafile raises no alert | 6 | 3 | Accept (signed 2026-12-28, review 2027-02-15) |
 
-No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220).
+No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220) and R-060 (10 when the longer session of ADR-027 A16 is deployed, accepted without a planned fix).
 
 ## Risks
 
@@ -654,6 +654,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept (advisor decision, 2026-11-27). **Review 2027-02-15** with the register
 - **Update 2026-12-27** (ITGC audit, AM-09-X1): Seafile (VM 120, ADR-023) also logs in through Authelia OIDC. The acceptance of 2026-11-27 does not name Seafile; Seafile is assessed in its own round (B-140). Score unchanged
 - **Update 2026-12-28** (B-140, E-245): Seafile logins also outlive Authelia. `seafile-sign-out` on VM 120 ends every browser login, app key and sync key at once ([steps](runbooks/seafile-lost-device.md)). Files already copied to a lost device stay on it. Score unchanged
+- **Update 2026-12-28** (ADR-027 A16, applies when it is deployed): the Authelia session becomes 1 h idle and normally 12 h, and ends at the latest at the daily restart at 05:00, unless that restart is missed. The apps' own logins outlive that restart too. Score unchanged; the longer session itself is rated in R-060
 
 ### R-051
 **Renovate GitHub App has write access to the IaC repo (ADR-009, CIS 2.2, 7.3)**
@@ -783,6 +784,15 @@ Signed: Phat (owner), 2026-11-15
 - **Update 2026-12-24** (E-228): two changes, scores unchanged.
   - **New control**: a browser treats all `*.ixphat.xyz` names as one site, so a hostile page on one of them could send requests with the owner's Authelia cookie to another. Caddy now refuses them (403) on home, adguard, term and admin, except a plain link; `scripts/test-caddy-guard.sh` proves it in CI with the pinned build. The other eight sites are not covered and rely on their own login and checks. Such a page can still open a guarded site in a new tab, where it cannot type or read
   - **More within reach**: a stolen `admin` session now also reaches SSH on VM 122 (ADR-027 A14). It still needs the rbw master password for the key, and with that it already had root on pve and so VM 122. Residual `admin` stays L1 × I5 = 5. The log of a Hermes run is read by `claude`, so text from a hijacked VM 122 could try to instruct it; that such text is data is a rule, not a lock. An SSH login on VM 122 raises no alert
+- **Update 2026-12-28, longer session** (ADR-027 A16, applies when it is deployed). Signed in the addendum of 2026-12-28 at the end
+  - **What changes**: the Authelia session goes from 5 min idle and 1 h to 1 h idle and normally 12 h, for every site, `admin` included. This replaces the session times and the "~2 h after the last login" in *Controls*
+  - **Limits**, from reading the source of Authelia 4.39.28, not from a live test: Authelia renews the 12 h while a session is in use, so the hard limit is the daily restart at 05:00. A stolen session cookie can live until then, up to 24 h, and longer if a restart is missed. Web terminals that are open and the apps' own logins (R-050) survive the restart. App logins through Authelia do not check the idle time
+  - **Consequence**: until the session ends, someone at the owner's unlocked device, or with a stolen session, needs no passkey for the sites behind Authelia, both web terminals, and the apps that log in through it, with photos, files and finance records
+  - **Score**: residual `admin` L2 × I5 = 10 (was 5), `term` L2 × I4 = 8 (was 4); the table shows the higher one. Likelihood goes from 1 to 2: a session is open for most of the day, and the passkey protects only the login. Impact stays: with `admin`, all hosts, if the rbw master password is caught too; photos and finance records without it. `term` holds no lab secret, but the logins `claude` works with (R-063, R-064)
+  - **What still protects**: a login needs the password and a passkey; the sites answer only on the LAN and tailnet; the owner's devices lock and are encrypted; Caddy closes a web terminal after 15 min (`admin`) or 1 h (`term`), though the page can open a new one while the session lives; `admin` holds no key without the rbw master password, except while rbw is unlocked for a run or a command (it locks again after 5 idle min)
+  - **How it is noticed**: it is not. The login alerts show logins, not the use of a session that is already open. `AutheliaRestartMissed` tells the owner that the daily restart did not happen, a little more than 25 h after the last start
+  - **Exception for the 9–14 band**: accepted because the owner is the only user and works in these sites all day, and a new login after every 5 idle minutes interrupted that work. Planned fix: none today, so this is an exception to the scoring rule, which asks for both. **Review 2027-02-15**, or earlier if a device is lost or a login was not the owner's
+  - **Way back**: the old times in one commit and one `services authelia` run; the score then goes back to 5
 
 ### R-061
 **Egress allow-list of CT 121 drifts from Anthropic's published ranges (CIS 4.4, 12.2; ADR-026)**
@@ -814,6 +824,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L2 × I4 = 8, residual L1 × I3 = 3 (likelihood: needs root on pve or a shell on CT 121; impact: account misuse until revoked, no homelab secret)
 - **Controls**: CT 121 left out of vzdump, so the token is never on the data disk or off-site; unprivileged CT; claude.ai lets the owner end sessions; alternative (a) API key with a cap is documented in ADR-026
 - **Treatment**: accept; **signed** by the owner 2026-12-19 (addendum at the end). **Review 2027-02-15**
+- **Update 2026-12-28** (ADR-027 A16, applies when it is deployed): the longer Authelia session makes a shell as `claude` through a stolen session more likely. That way to the token is rated inside R-060 (`term` 8), not twice; this score covers the other ways, root on pve or CT 121, and stays 3
 
 ### R-064
 **Unapproved commit on main or `claude-memory` from CT 121 (CIS 4.1, 16.1; CSF PR.PS-01; ISO 8.32; ADR-027, R-039)**
@@ -1253,5 +1264,11 @@ I have reviewed these four after the second Seafile round (E-245) and accept the
 - R-050 at 3: Seafile logins also outlive Authelia; `seafile-sign-out` ends them.
 - R-058 at 4: the write path of SF-1 is closed, so an escape needs a second fault again. Two leftovers stay: Alloy's short gap on pve, and root scripts that read app files.
 - R-081 at 3: nobody is alerted to a mass delete in Seafile. If I notice it within a week, up to a day of changes can be lost; later, more.
+
+Signed: Phat (owner), 2026-12-28, approved in chat
+
+### Addendum 2026-12-28 (longer Authelia session, R-060)
+
+I have reviewed the update "longer session" of 2026-12-28 in R-060 ([ADR-027](decisions/ADR-027-workplace-on-ct-121.md) A16) with its limits, and accept its residual risk, `admin` L2 × I5 = 10 and `term` L2 × I4 = 8, until the 2027-02-15 review. There is no planned fix, as an exception to this register's rule for 9–14, for the reason given there.
 
 Signed: Phat (owner), 2026-12-28, approved in chat

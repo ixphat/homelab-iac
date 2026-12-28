@@ -185,3 +185,7 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 
 - **An automation tool that can do almost nothing**: n8n on VM 125 reads the results of the checks and writes one message a week ([ADR-015](../decisions/ADR-015-n8n-control-report.md), R-079). It holds no key of any host. Taken over, it can read all metrics, send a false report and reach other sites at Cloudflare.
 - **Prometheus leaves localhost.** It has no login, so the firewall of CT 116 decides alone who may ask: VM 125. Without the loaded firewall Prometheus does not start.
+
+### Update 2026-12-28 (longer Authelia sessions)
+
+- **A login now lasts longer**: 1 hour idle, normally 12 hours, and at most until the restart of Authelia at 05:00, unless that restart is missed (before: 5 minutes and 1 hour). In that time an open session needs no passkey, for `admin` too, so the "at most about 1 h 15 min after the last login" above no longer holds. Web terminals that are open, and the apps' own logins, survive the restart. No alert shows the use of a session that someone else holds (R-060, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A16).
