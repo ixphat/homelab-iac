@@ -6,6 +6,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 - **authentik as a second login** (part 99): a nicer login for Grafana and a real place to practise IAM, on trial for 14 days.
 - **A weekly report on my controls** (part 110): every Tuesday Discord says what passed, what failed and which dates are near.
+- **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
 
 ## Waiting for me
 
@@ -14,7 +15,6 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 ## Next
 
 - **Trap ports evidence** (part 94): write down what the trap ports showed after some quiet days.
-- **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
 - **Audit of the web terminals**: check from the outside that only I get in.
 - **IT operations audit with a recovery drill**: prove that the daily work and a full restore go as written.
 
