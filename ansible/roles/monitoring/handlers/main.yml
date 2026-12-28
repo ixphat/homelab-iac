@@ -4,6 +4,16 @@
     state: restarted
     daemon_reload: true
 
+# B-63: Prometheus ends on a reload signal that comes while it starts, and systemd takes that for a normal stop
+- name: Wait until prometheus is ready
+  listen: Restart prometheus
+  ansible.builtin.uri:
+    url: http://127.0.0.1:9090/-/ready
+  register: monitoring_prometheus_ready
+  until: monitoring_prometheus_ready.status == 200
+  retries: 36
+  delay: 5
+
 - name: Reload prometheus
   ansible.builtin.service:
     name: prometheus
