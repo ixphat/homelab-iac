@@ -271,7 +271,7 @@ jobs:
           persist-credentials: false
       - name: Install grype 0.122.1 (checksum from the release's checksums.txt)
         run: |
-          curl -sSLo grype.tgz https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz
+          curl -sSLo grype.tgz https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
           echo "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  grype.tgz" | sha256sum -c -
           tar xzf grype.tgz grype
       - run: scripts/scan-images.sh ./grype ${{ github.event_name == 'schedule' && '--gate' || '' }} | tee -a "$GITHUB_STEP_SUMMARY" # log too: the API does not serve summaries
