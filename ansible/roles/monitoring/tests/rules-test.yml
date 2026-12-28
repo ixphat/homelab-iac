@@ -321,6 +321,30 @@ tests:
       - eval_time: 30m
         alertname: CheckResultsOld
 
+  - interval: 1m # ADR-027 A16: started at 0 h, restarted at 24 h, then a missed restart until 50 h
+    input_series:
+      - series: process_start_time_seconds{instance="authelia",job="authelia"}
+        values: 0x1439 86400x1559 180000x60
+    alert_rule_test:
+      - eval_time: 23h59m
+        alertname: AutheliaRestartMissed
+      - eval_time: 25h30m
+        alertname: AutheliaRestartMissed
+      - eval_time: 49h10m
+        alertname: AutheliaRestartMissed
+      - eval_time: 49h20m
+        alertname: AutheliaRestartMissed
+        exp_alerts:
+          - exp_labels: { severity: warning, host: authelia, instance: authelia, job: authelia }
+            exp_annotations:
+              title: "Authelia missed its daily restart"
+              summary: "Old logins stay open until it restarts."
+              action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#authelia-did-not-restart)"
+              fixed: "No missed restart of Authelia anymore"
+              icon: authelia
+      - eval_time: 50h5m
+        alertname: AutheliaRestartMissed
+
   - interval: 1m # B-134: what is missing in plain words; a new, unknown source keeps its own name
     input_series:
       - series: up{instance="docker",job="node"}

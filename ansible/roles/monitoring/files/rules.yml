@@ -92,7 +92,7 @@ groups:
             else if and (eq $labels.job "node") (eq $labels.instance "pve")
             }}Nothing about disk space and jobs comes from Proxmox, so you may miss alerts.{{
             else if eq $labels.job "pve" }}Nothing says which machines are down or full. Those alerts won't come.{{
-            else if eq $labels.job "authelia" }}Nothing about locked-out users comes from the login page. That alert won't come.{{
+            else if eq $labels.job "authelia" }}Nothing about lockouts or restarts comes from Authelia. Those alerts won't come.{{
             else if eq $labels.job "blackbox" }}Some of your sites aren't checked, so you may not hear when one is down.{{
             else if eq $labels.job "blackbox-dns" }}Nothing checks your DNS, so you won't hear when it breaks.{{
             else if eq $labels.job "blackbox-loki" }}The log storage isn't fully checked, so you may not hear when it breaks.{{
@@ -197,4 +197,17 @@ groups:
           title: "A locked-out user keeps trying to log in"
           summary: "Is it you? Wait an hour. Not you?"
           action: "[Do this now](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#a-login-that-was-not-you)"
+          icon: authelia
+
+      - alert: AutheliaRestartMissed # ADR-027 A16: the restart at 05:00 is the hard limit of a session
+        expr: time() - process_start_time_seconds{job="authelia"} > 25 * 3600
+        for: 15m
+        labels:
+          severity: warning
+          host: authelia
+        annotations:
+          title: "Authelia missed its daily restart"
+          summary: "Old logins stay open until it restarts."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/alert-help.md#authelia-did-not-restart)"
+          fixed: "No missed restart of Authelia anymore"
           icon: authelia

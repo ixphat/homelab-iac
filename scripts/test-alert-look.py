@@ -338,7 +338,7 @@ CHANNELS = {
               "PveSshNotFromTailnet SudoUnexpected HermesLanDrop DiskProblem TrapTouched AuthentikLoginFailed",
     "later": "CertExpiringSoon TargetDown MemoryLow MemoryKill JobFailed CheckResultsOld LogsMissing HermesUnauthorizedUser HermesRestarting "
              "GithubSetRefreshFailed SecurityUpdateFailed SecurityUpdateMissing AutheliaLogin AuthentikLogin AuthentikAccountChanged "
-             "AuthentikSettingsChanged AuthentikNightMissing",
+             "AuthentikSettingsChanged AuthentikNightMissing AutheliaRestartMissed",
     "healthchecks": "Watchdog DiscordNotifyFailing",
 }
 EVENTS = ("DiskProblem TrapTouched AutheliaLogin AutheliaLoginFailed AutheliaLoginFailures AuthBanned PveSshNotFromTailnet SudoUnexpected "

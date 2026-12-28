@@ -74,6 +74,14 @@ A failed try can also be a typing mistake of your own. Authelia locks a user for
 
 For a login in authentik: [its own page](authentik.md#a-login-or-change-that-was-not-you).
 
+## Authelia did not restart
+
+Authelia restarts every day at 05:00, which ends every open login. It has now run for more than 25 hours. On CT 118:
+
+1. `systemctl restart authelia` ends the old logins now. You log in again.
+2. `systemctl list-timers authelia-restart.timer`: is a next run listed? If not, run `services` for `authelia` ([how](run-a-playbook.md)).
+3. `journalctl -u authelia-restart -n 20` shows an error, if there was one.
+
 ## No logs from a machine
 
 Alloy on that machine sends its logs. On that machine: `systemctl status alloy`, then `systemctl restart alloy`. If it says that it cannot reach `192.168.1.16:3100`, look at CT 116.

@@ -73,6 +73,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `MemoryLow` | VM 120, VM 122, VM 123 or VM 125 has under 10 % of its memory free for 10 min |
 | `MemoryKill` | Linux killed a program on VM 120, VM 122, VM 123 or VM 125 because memory, or a container's own limit, ran out |
 | `AuthBanned` | A user whom Authelia banned for an hour tries again; failed logins are the Loki rules below (B-106) |
+| `AutheliaRestartMissed` | Authelia has run for more than 25 h, so the daily restart at 05:00 that ends every session did not happen ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A16) |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 
