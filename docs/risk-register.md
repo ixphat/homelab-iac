@@ -793,6 +793,7 @@ Signed: Phat (owner), 2026-11-15
   - **How it is noticed**: it is not. The login alerts show logins, not the use of a session that is already open. `AutheliaRestartMissed` tells the owner that the daily restart did not happen, a little more than 25 h after the last start
   - **Exception for the 9–14 band**: accepted because the owner is the only user and works in these sites all day, and a new login after every 5 idle minutes interrupted that work. Planned fix: none today, so this is an exception to the scoring rule, which asks for both. **Review 2027-02-15**, or earlier if a device is lost or a login was not the owner's
   - **Way back**: the old times in one commit and one `services authelia` run; the score then goes back to 5
+- **Note 2026-12-29** (E-247): the longer session is deployed since 2026-12-29 00:12, so the score of 10 applies. A restart ended the old session and kept the passkey, and the timer restarted Authelia at 05:00. The idle times and the full 12 hours were not tested
 
 ### R-061
 **Egress allow-list of CT 121 drifts from Anthropic's published ranges (CIS 4.4, 12.2; ADR-026)**

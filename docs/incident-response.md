@@ -202,7 +202,7 @@ The password plus a one-time code from CT 118 is enough to register a new passke
 
 **A device was stolen, not just lost**: delete its passkey first (step 5), then end every Authelia session and every open web terminal.
 
-- On CT 118: `systemctl restart authelia`. Sessions live only in its memory. Tested on a throwaway Authelia 4.39.28 (the session was gone after the restart), not on CT 118. The daily restart at 05:00 does the same; do not wait for it.
+- On CT 118: `systemctl restart authelia`. Sessions live only in its memory. Tested on a throwaway Authelia 4.39.28 (the session was gone after the restart), and on CT 118 on 2026-12-29 (E-247). The daily restart at 05:00 does the same; do not wait for it.
 - On CT 115 (`root@192.168.1.15`): `systemctl restart caddy`, which closes open web terminals. Not tested. It does not stop what was started in them: if the thief could have opened `term` or `admin`, follow "CT 121 compromised" below (R-060).
 - The passkey in Vaultwarden is shared by every device signed in to the main account, so deleting it affects them all. For the device's other access, app sessions included, follow [lost or stolen admin PC](#lost-or-stolen-admin-pc-expertbook-or-fedora-pc).
 
