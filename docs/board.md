@@ -5,7 +5,6 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 ## Doing
 
 - **authentik as a second login** (part 99): a nicer login for Grafana and a real place to practise IAM, on trial for 14 days.
-- **A weekly report on my controls** (part 110): every Tuesday Discord says what passed, what failed and which dates are near.
 
 ## Waiting for me
 
@@ -21,6 +20,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 The last 10, newest first.
 
+- **A weekly report on my controls** (part 110): every Tuesday Discord says what passed, what failed and which dates are near.
 - **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
 - **Access check, every day** (part 109): hear about an account, key or right that is not in the code.
 - **Seafile audit** (part 105): close the gaps the audit found, and sign out a lost device with one command.
@@ -30,4 +30,3 @@ The last 10, newest first.
 - **Disk warnings** (part 92): hear about a dying disk before it fails.
 - **Hermes keeps a wiki** (part 91): the assistant writes its notes to its own private repo.
 - **Hermes in the browser**: open the assistant at its own address, behind my passkey.
-- **Host runs from the web terminal**: do the daily admin work without one of my PCs.

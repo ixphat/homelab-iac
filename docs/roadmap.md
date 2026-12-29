@@ -63,7 +63,7 @@ None.
 | review 2027-02-15 | R-073: Travel router taken over (vendor flaw, cloud service, theft) and used against the… | Accept, with ADR-029 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-073) |
 | review 2027-02-15 | R-075: A hijacked Hermes serves its web page to the owner: fake login form, cookies for the… | Accept, with ADR-028 A18 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-075) |
 | review 2027-02-15 | R-076: Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through… | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-076) |
-| review 2027-02-15 | R-079: n8n taken over: it reads every metric, writes false reports and has a way out to… | Accept, with ADR-015 (Signature: pending, review 2027-02-15) | [risk-register.md](risk-register.md#r-079) |
+| review 2027-02-15 | R-079: n8n taken over: it reads every metric, writes false reports and has a way out to… | Accept, with ADR-015 (signed 2026-12-28, review 2027-02-15) | [risk-register.md](risk-register.md#r-079) |
 | review 2027-02-15 | R-081: A mass delete in Seafile raises no alert | Accept (signed 2026-12-28, review 2027-02-15) | [risk-register.md](risk-register.md#r-081) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, asset-inventory, crypto-inventory, risk-register | Scheduled | [cis-ig1-assessment.md](cis-ig1-assessment.md#cis-controls-v81-ig1-self-assessment), [compliance/iso27001-soa.md](compliance/iso27001-soa.md#isoiec-270012022-statement-of-applicability-annex-a), [compliance/nist-csf-2.0-profile.md](compliance/nist-csf-2.0-profile.md#nist-csf-20-profile-from-the-cis-ig1-self-assessment), [incident-response.md](incident-response.md#incident-response-homelab), [inventories/asset-inventory.md](inventories/asset-inventory.md#asset-and-account-inventory), [inventories/crypto-inventory.md](inventories/crypto-inventory.md#cryptography-inventory), [risk-register.md](risk-register.md#risk-register) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md](risk-register.md#r-043) |
@@ -90,7 +90,6 @@ None.
 | B-54: Merge the near-identical LXC files in terraform/ (adguard, authelia, caddy, gatus,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-59: Status page behind Authelia (zero trust assessment, tenet 6, Low): auth: true on status… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-60: Vaultwarden container as a non-root uid (zero trust assessment, least privilege, Low):… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
-| B-63: n8n as a read-only reporting and orchestration layer (ADR-014 decision 2026-11-28; owner… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-64: Trivy in CI as a second scanner (advisor 2026-11-28), only for what is new. Overlap… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-65: SLOs as code with Sloth (advisor 2026-11-28; Pyrra rejected: Kubernetes-oriented,… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-67: Revisit the B-16 IPv6-off reason after B-58 (comment scan 2026-11-29, E-156). B-16… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
@@ -123,6 +122,7 @@ None.
 | B-135: authentik trial on VM 123 with Grafana only (ADR-033, runbook), 14 days from the day… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-137: Hermes audit HS-5 and HS-11 (report): make HermesLanDrop read only kernel lines and also… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | B-138: Hermes audit, small fixes (report): the agent's accept rule for IPv4 only (HS-4); a… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
+| B-141: Three leftovers of part 110 (E-248). (1) roles/n8n/files/report.js says "New check" for… | Open | [cis-ig1-assessment.md](cis-ig1-assessment.md#prioritized-backlog) |
 | R-031: Gatus binary is built from source on the admin PC | Mitigate + accept (planned fix) | [risk-register.md](risk-register.md#r-031) |
 | ADR-006: Off-site copy of the vzdump backups on the Fedora PC | proposed (design only, not built; implementation is B-29) | [decisions/ADR-006-offsite-backup.md](decisions/ADR-006-offsite-backup.md#adr-006-off-site-copy-of-the-vzdump-backups-on-the-fedora-pc) |
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |

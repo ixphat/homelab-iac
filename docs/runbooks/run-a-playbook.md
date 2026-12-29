@@ -5,7 +5,7 @@ Every change to a host goes through one of four playbooks, run by the owner from
 ## Before the run
 
 1. The change is committed, pushed and CI is green on `main`.
-2. The local clone is on that commit: `git pull --ff-only`, nothing uncommitted.
+2. The local clone is on that commit: `git pull --ff-only`, nothing uncommitted. Pull also in the clone that pushed: `git-push-main` does not refresh `origin/main`.
 3. The clock is outside the no-touch windows, 02:00–03:30 and 04:15–04:50 Asia/Bangkok; don't start after 01:45 ([backup policy](../policies/backup-policy.md#no-touch-windows)), or at 06:00–07:00 while CT 121 upgrades itself ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A9.1).
 
 The CM-01 guard, the first play of every playbook, stops the run, `--check` included, inside a no-touch window or unless the tree is clean and HEAD equals `origin/main` locally and on GitHub. CI status is not checked by the guard:

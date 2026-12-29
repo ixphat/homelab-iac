@@ -1,6 +1,6 @@
 # ADR-015: n8n sends a weekly control report
 
-- Status: accepted (owner, 2026-12-27, before the build); built locally in part 110, not on a host yet
+- Status: accepted (owner, 2026-12-27, before the build); live on VM 125 since 2026-12-28, first scheduled report 2026-12-29 (E-248)
 - Date: 2026-12-27
 - Related: [ADR-014](ADR-014-continuous-compliance-monitoring.md) (the checks themselves), ADR-011, ADR-028, ADR-033, B-63, B-76, R-035, R-079; CIS 8.11, 17.2; CSF GV.OV-01, DE.AE-06; [runbook](../runbooks/n8n.md)
 

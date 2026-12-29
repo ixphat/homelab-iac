@@ -99,7 +99,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-076](#r-076) | Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the private repo | 12 | 6 | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) |
 | [R-077](#r-077) | Pocket ID trial: a hole in a young login server opens Grafana (logs and metrics) | 12 | — | Closed 2026-12-26 (never installed, ADR-030 rejected, see R-080) |
 | [R-078](#r-078) | An intruder avoids the trap ports, and silence is read as safety | 9 | 6 | Accept, with ADR-031 (signature in the addendum) |
-| [R-079](#r-079) | n8n taken over: it reads every metric, writes false reports and has a way out to Cloudflare | 9 | 6 | Accept, with ADR-015 (Signature: pending, review 2027-02-15) |
+| [R-079](#r-079) | n8n taken over: it reads every metric, writes false reports and has a way out to Cloudflare | 9 | 6 | Accept, with ADR-015 (signed 2026-12-28, review 2027-02-15) |
 | [R-080](#r-080) | authentik trial: a hole in it, or a wrong right given in it, opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-033 (signature in the addendum, until the trial ends) |
 | [R-081](#r-081) | A mass delete in Seafile raises no alert | 6 | 3 | Accept (signed 2026-12-28, review 2027-02-15) |
 
@@ -1003,7 +1003,7 @@ Signed: Phat (owner), 2026-11-15
 - **Score**: inherent L3 × I3 = 9, residual L2 × I3 = 6 (likelihood: the attacker must already be on the LAN or in the tailnet, or have a hole that works from inside a fixed list of answers; impact: limited data exposure and a false report, no host and no password of another app)
 - **Controls**: own VM; no key of any host and no token; Authelia with a passkey, then n8n's own login; five kinds of node, none for code, commands, files or SSH, checked in CI; no packages from others, no public API; own UID, no capabilities, no Docker socket; nftables lets it reach only DNS, Prometheus, GitHub's API, Discord and healthchecks.io; image pinned by digest and in the weekly scan; each Ansible run compares the workflow with the repo; CI checks the rule for port 9090 and that Prometheus cannot start without the firewall; the report repeats what Alertmanager and `homelab-check` already told the owner on their own way
 - **Gap**: nothing reports a changed workflow between two Ansible runs. After `nft delete table inet homelab` on CT 116 port 9090 is open to the LAN until the rules are loaded again. The address lists are kept by hand
-- **Treatment**: accept, with ADR-015. **Signature: pending**. Review 2027-02-15
+- **Treatment**: accept, with ADR-015. Signed: Phat (owner), 2026-12-28, approved in chat (recorded 2026-12-29, E-248). Review 2027-02-15
 
 ### R-080
 **authentik trial: a hole in it, or a wrong right given in it, opens Grafana (CIS 5.4, 6.8, 7.4; CSF PR.AA-01, PR.AA-05; ADR-033)**

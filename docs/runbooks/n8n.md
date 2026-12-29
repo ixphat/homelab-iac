@@ -29,11 +29,17 @@ To see a forced result: open the node **Checks**, run it once, press **Edit outp
 - **Failed**: change the value of a line with `"m": "now"` to `"0"`.
 - **No data**: delete that line, or change the value of a line with `"m": "last"` to a time that is too old.
 
-Unpin the data afterwards. A pin that is left behind does not reach the weekly run, and the next Ansible run removes it.
+**Edit output** replaces the whole answer of the node, so a short made-up answer works too: every check that is not in it says "no data".
+
+A test with **Edit output** saves a new version of the workflow itself, not a copy, and unpinning does not undo that. So after every such test:
+
+1. Unpin the data.
+2. `play services n8n`, then with `--apply`. It reports that somebody changed the workflow: that was you.
+3. `play services n8n` once more. It must say changed=0.
 
 ## No report came
 
-healthchecks.io tells you at about 15:00 on Tuesday. On VM 125:
+healthchecks.io tells you at about 15:00 on Tuesday, by ntfy and email. On VM 125:
 
 ```bash
 docker ps -a; docker logs --since 24h n8n | tail -50; journalctl -k --since 09:00 | grep nft- | tail
