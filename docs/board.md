@@ -4,15 +4,14 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 ## Doing
 
-- **authentik as a second login** (part 99): a nicer login for Grafana and a real place to practise IAM, on trial for 14 days.
+- **authentik as a second login** (part 99): Grafana logs in through it now; the staff exercise is next, then keep or delete by 2027-01-12.
 
 ## Waiting for me
 
-- **CISO Assistant trial** (part 96): do the first import, then use it for 14 days and decide.
+- **CISO Assistant trial** (part 96): the first import is done; use it, then keep or delete by 2027-01-10.
 
 ## Next
 
-- **Trap ports evidence** (part 94): write down what the trap ports showed after some quiet days.
 - **Audit of the web terminals**: check from the outside that only I get in.
 - **IT operations audit with a recovery drill**: prove that the daily work and a full restore go as written.
 

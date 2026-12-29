@@ -4,6 +4,8 @@ VM 123, `iam.ixphat.xyz`, login for Grafana only ([ADR-033](../decisions/ADR-033
 
 Settings are code (`roles/authentik/templates/homelab.yaml.j2`, `iam_access` in `group_vars`). Only people are made, moved and closed in the web page.
 
+A login at authentik lasts 12 hours, one through `authentik-link` 24 hours. In a browser window that still has it, Grafana opens without asking for a passkey. To test a login, close every private window first.
+
 Commands "on VM 123" start from a root shell. On `admin.ixphat.xyz` or an admin PC:
 
 ```bash
@@ -86,7 +88,7 @@ The job `authentik-nightly` runs at 02:45: it dumps the database and compares th
 systemctl status authentik-backup; journalctl -u authentik-backup -n 30; ls -l /opt/authentik/backup
 ```
 
-Try again with `systemctl start authentik-backup`, outside the [no-touch windows](../policies/backup-policy.md#no-touch-windows).
+A second run on the same day replaces that day's dump. Try again with `systemctl start authentik-backup`, outside the [no-touch windows](../policies/backup-policy.md#no-touch-windows).
 
 ## Restore
 
@@ -121,7 +123,7 @@ An older version cannot open the new database. The way back is the old version i
 
 1. Commit `monitoring_grafana_idp: authelia`, then `play services monitoring --apply`. Log in to Grafana once.
 2. Remove: `iam` in `caddy_sites`; `authentik` in the inventory, `services.yml` and `software-drift.yml`; `iam_access`, `authentik_apps` and 123 in `tofu_vm_ids`; `roles/authentik`; every line `grep -ri authentik ansible scripts renovate.json .github` still finds; `terraform/authentik.tf`; the rows in the inventory and overview docs. `.github/` is its own commit. One push, CI green.
-3. `play services caddy,adguard,monitoring,gatus,docker --apply`, then `play host pve --skip-tags upgrade --apply`. From a PC: `scripts/play services terminal --apply`.
+3. `play services caddy,adguard,authelia,monitoring,gatus,docker --apply` (Authelia's settings read the site list), then `play host pve --skip-tags upgrade --apply`. From a PC: `scripts/play services terminal --apply`.
 4. `tofu plan` shows one VM to destroy, 123, and nothing else. Apply, commit and push the state.
 5. Remove the three vault values and their items in Vaultwarden, and both passkeys for `iam.ixphat.xyz`.
 6. Delete the backups of guest 123 in Proxmox (`backup-hdd`): they are not pruned once the guest is gone.

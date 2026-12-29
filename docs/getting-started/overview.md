@@ -27,12 +27,13 @@ All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service r
 
 - **Network**: no inbound port is open on the router. Owner devices join a Tailscale tailnet; CT 113 advertises the LAN to it. Tailscale sets AdGuard (CT 119) as the devices' DNS server. Other LAN clients use the router's DNS ([ADR-001](../decisions/ADR-001-pihole-tailscale-dns.md), [ADR-017](../decisions/ADR-017-adguard-home-not-pihole.md)).
 - **TLS**: every site name points to Caddy, which holds one wildcard certificate, so site names do not appear in Certificate Transparency logs (E-036).
-- **Login**: Authelia is the single login with MFA ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)):
+- **Login**: Authelia is the single login with MFA ([ADR-010](../decisions/ADR-010-authelia-not-authentik.md)). One exception until 2027-01-12: Grafana logs in through authentik, on trial ([ADR-033](../decisions/ADR-033-authentik-trial.md)):
 
 | Method | Sites |
 |---|---|
 | Forward auth (Caddy asks Authelia before proxying) | Homepage, AdGuard, the web terminals `term` and `admin`, Hermes, n8n |
-| OIDC (the app redirects to Authelia) | Grafana, Immich (both), ezBookkeeping |
+| OIDC (the app redirects to Authelia) | Immich (both), ezBookkeeping, Seafile |
+| OIDC (the app redirects to authentik) | Grafana (trial) |
 | Own login | authentik (passkey only, on trial), Vaultwarden (master password is the vault key; Authelia's passkey is stored in it, [R-030](../risk-register.md#r-030)) |
 | None (tailnet and LAN only) | Gatus status page |
 

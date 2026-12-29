@@ -102,7 +102,7 @@ Routes, receivers and inhibition: [alertmanager.yml](../../ansible/roles/monitor
 ## Status page and dashboards
 
 - **Gatus** (`status.ixphat.xyz`): one endpoint per `caddy_proxies` site, DNS checks and host pings, generated from the same lists. It sends no alerts.
-- **Grafana** (`grafana.ixphat.xyz`, login through Authelia OIDC): dashboard folders Overview, Sites, Hosts, Logs and Monitoring, provisioned from [roles/monitoring/files/dashboards/](../../ansible/roles/monitoring/files/dashboards/).
+- **Grafana** (`grafana.ixphat.xyz`, login through OIDC, `monitoring_grafana_idp`: authentik on trial, [ADR-033](../decisions/ADR-033-authentik-trial.md)): dashboard folders Overview, Sites, Hosts, Logs and Monitoring, provisioned from [roles/monitoring/files/dashboards/](../../ansible/roles/monitoring/files/dashboards/).
 
 ## Tests in CI
 
