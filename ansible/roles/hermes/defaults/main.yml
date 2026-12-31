@@ -1,6 +1,6 @@
 # Pinned (tag + digest from Docker Hub); bump after the B-96 wait and the advisory check, update.yml then pulls it.
 # ADR-028 #19: releases github.com/NousResearch/hermes-agent/releases, advisories: github.com/NousResearch/hermes-agent/security
-hermes_image: docker.io/nousresearch/hermes-agent:v1.0.7@sha256:23c880e74ba785f7a6a39455a712bf2a1d4c798d63aa29034919a1464383c68f
+hermes_image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
 hermes_dir: /opt/hermes # ADR-028 A2: compose.yml, data/ (= /opt/data in the container); read-only: managed/ (= /etc/hermes), agent.env (its .env)
 hermes_uid: 10000 # ADR-028 #5: the image's user; nft matches it (inventory firewall_output_first, firewall_output_rules)
 # ADR-028 A27: runs a command as the image's user
