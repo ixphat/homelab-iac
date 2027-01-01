@@ -19,6 +19,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 The last 10, newest first.
 
+- **Polka can be installed, backed up and watched** (part 113): the code is ready and tested, nothing runs on its machine yet.
 - **A machine of its own for Polka** (part 112): an empty VM whose containers cannot reach my home network.
 - **A weekly report on my controls** (part 110): every Tuesday Discord says what passed, what failed and which dates are near.
 - **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
@@ -28,4 +29,3 @@ The last 10, newest first.
 - **Smaller VMs** (part 97): give memory back to the Proxmox host.
 - **Results per check** (part 95): see for each daily check when it last passed.
 - **Disk warnings** (part 92): hear about a dying disk before it fails.
-- **Hermes keeps a wiki** (part 91): the assistant writes its notes to its own private repo.
