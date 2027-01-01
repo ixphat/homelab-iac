@@ -44,6 +44,7 @@ monitoring_hosts:
   hermes: {name: Hermes, icon: hermes, text: "It won't answer you until it's back."}
   authentik: {name: The Grafana login, icon: authentik, text: "Grafana logs you out until it's back."}
   n8n: {name: The weekly report, icon: n8n, text: "No control report on Tuesday until it's back."}
+  polka: {name: Polka, icon: discord, text: "Your Discord bot is off until it's back."}
 
 # Loki ruler alerts (B-23 stage 3, ADR-004); tests/loki-rules.yml proves each regex against sample lines
 monitoring_loki_auth_failures: 5 # per user, and separately per IP, in 10 min; Authelia bans at 5 in 15 min
@@ -56,6 +57,7 @@ monitoring_loki_sudo_allowed:
   hermes: [phat] # ADR-028: VM, Ansible's become like VM 120
   authentik: [phat] # ADR-033: as VM 120
   n8n: [phat] # ADR-015: as VM 120
+  polka: [phat] # ADR-034: as VM 120
 monitoring_loki_re: # RE2, inserted raw into backtick LogQL strings
   authelia_ok: 'Successful .* authentication attempt made by' # CIS 8.11: debug line, the only one Alloy keeps (inventory alloy_drop)
   authelia_fail: 'Unsuccessful .* authentication attempt|indicates they do not exist'

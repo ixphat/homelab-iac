@@ -335,14 +335,14 @@ def test_renovate(run, tmp):
 # B-134: the owner's list; no entry for a rule = the test fails
 CHANNELS = {
     "urgent": "SiteDown MostSitesDown DnsDown LokiNotReady GuestDown RootDiskFull AuthBanned AutheliaLoginFailed AutheliaLoginFailures "
-              "PveSshNotFromTailnet SudoUnexpected HermesLanDrop DiskProblem TrapTouched AuthentikLoginFailed",
+              "PveSshNotFromTailnet SudoUnexpected HermesLanDrop PolkaLanDrop DiskProblem TrapTouched AuthentikLoginFailed",
     "later": "CertExpiringSoon TargetDown MemoryLow MemoryKill JobFailed CheckResultsOld LogsMissing HermesUnauthorizedUser HermesRestarting "
              "GithubSetRefreshFailed SecurityUpdateFailed SecurityUpdateMissing AutheliaLogin AuthentikLogin AuthentikAccountChanged "
              "AuthentikSettingsChanged AuthentikNightMissing AutheliaRestartMissed",
     "healthchecks": "Watchdog DiscordNotifyFailing",
 }
 EVENTS = ("DiskProblem TrapTouched AutheliaLogin AutheliaLoginFailed AutheliaLoginFailures AuthBanned PveSshNotFromTailnet SudoUnexpected "
-          "HermesLanDrop HermesUnauthorizedUser SecurityUpdateFailed MemoryKill AuthentikLogin AuthentikLoginFailed AuthentikAccountChanged "
+          "HermesLanDrop PolkaLanDrop HermesUnauthorizedUser SecurityUpdateFailed MemoryKill AuthentikLogin AuthentikLoginFailed AuthentikAccountChanged "
           "AuthentikSettingsChanged").split()
 INFO = ("AutheliaLogin", "AuthentikLogin", "AuthentikAccountChanged")
 
@@ -531,7 +531,7 @@ def test_alertmanager(binary, data, tmp):
                  "SecurityUpdateMissing": {"host": "gatus"}, "JobFailed": {"name": "homelab-check.service", "instance": "pve"},
                  "TrapTouched": {"host": "docker", "src": "192.168.1.57", "port": "23"}, "SudoUnexpected": {"host": "gatus", "sudo_user": "x1"},
                  "TargetDown": {"instance": "docker", "job": "node"}, "MemoryLow": {"instance": "docker"}, "MemoryKill": {"instance": "hermes"}, "PveSshNotFromTailnet": {"src": "192.168.1.57"},
-                 "DiskProblem": {"disk": "/dev/sda", "problem": "another part of the disk went bad and was replaced by a spare"},
+                 "PolkaLanDrop": {"dst": "192.168.1.15"}, "DiskProblem": {"disk": "/dev/sda", "problem": "another part of the disk went bad and was replaced by a spare"},
                  "AuthentikLogin": {"who": "phat", "client_ip": "192.168.1.13"}, "AuthentikLoginFailed": {"who": "a closed account"},
                  "AuthentikAccountChanged": {"kind": "user", "what": "test-person", "action": "model_created"},
                  "AutheliaLogin": {"user": "phat", "remote_ip": "192.168.1.13"}, "AutheliaLoginFailed": {"user": "phat", "remote_ip": "192.168.1.13"}}

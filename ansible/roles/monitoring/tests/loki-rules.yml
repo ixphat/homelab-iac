@@ -73,6 +73,7 @@
     nft_drop: # ADR-028: kernel log line, destination the rule must extract
       - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=192.168.1.20 LEN=60 TOS=0x00 PROTO=TCP SPT=40000 DPT=443 UID=10000", "192.168.1.20"]
       - ["nft-lan-drop IN= OUT=eth0 SRC=192.168.1.22 DST=169.254.169.254 LEN=60 PROTO=TCP SPT=40000 DPT=80 UID=0", "169.254.169.254"]
+      - ["nft-lan-drop IN=br-0123456789ab OUT=eth0 MAC=00:00:5e:00:53:01 SRC=172.18.0.2 DST=192.168.1.15 PROTO=TCP DPT=443", "192.168.1.15"] # ADR-034
     smartd: # B-128: level, line as smartd 7.5 wrote it against fake disks, start of the problem text ('' = no alert)
       - [crit, "Device: /dev/sdb [SAT], FAILED SMART self-check. BACK UP DATA NOW!", the disk itself]
       - [crit, "Device: /dev/sdb [SAT], 8 Currently unreadable (pending) sectors", some sectors]
@@ -124,7 +125,7 @@
         dest: "{{ loki_rules_out | default('/tmp/loki-rules.yml') }}"
         mode: "0644"
 
-    - name: Nineteen alerts in three groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
+    - name: Twenty alerts in three groups (login alerts every 15 s), valid YAML, Prometheus templates kept, no Jinja left
       ansible.builtin.assert:
         that:
           - (monitoring_test_rules | from_yaml).groups | map(attribute='name') | list == ['authelia-logins', 'homelab-logs', 'authentik']
@@ -136,7 +137,7 @@
             == ['AutheliaLogin', 'AutheliaLoginFailed', 'AutheliaLoginFailures']
           - (monitoring_test_rules | from_yaml).groups[1].rules | map(attribute='alert') | list
             == ['PveSshNotFromTailnet', 'LogsMissing', 'SudoUnexpected', 'HermesUnauthorizedUser', 'HermesLanDrop',
-                'HermesRestarting', 'GithubSetRefreshFailed', 'DiskProblem', 'TrapTouched', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
+                'PolkaLanDrop', 'HermesRestarting', 'GithubSetRefreshFailed', 'DiskProblem', 'TrapTouched', 'SecurityUpdateFailed', 'SecurityUpdateMissing']
           - "'$labels.user' in monitoring_test_rules"
           - monitoring_test_rules is not search('[{][%]')
           - monitoring_test_rules.count('host != ') == monitoring_loki_sudo_allowed | length
@@ -288,6 +289,15 @@
       ansible.builtin.assert:
         that: item[0] | regex_search(re.nft_dst, '\g<dst>') == [item[1]]
       loop: "{{ nft_drop }}"
+
+    - name: Polka's alert reads the prefix that its forward chain logs, from the kernel only, and names the target (ADR-034)
+      ansible.builtin.assert:
+        that:
+          - ('({host="polka", identifier="kernel"} |= "nft-lan-drop " | regexp `' ~ re.nft_dst ~ '`') in rule.expr
+          - "'$labels.dst' in rule.annotations.summary"
+          - "'log prefix \"nft-lan-drop \"' in lookup('ansible.builtin.file', playbook_dir ~ '/../../firewall/templates/nftables.conf.j2')"
+      vars:
+        rule: "{{ (monitoring_test_rules | from_yaml).groups[1].rules | selectattr('alert', 'eq', 'PolkaLanDrop') | first }}"
 
     - name: A Hermes crash loop is counted on v1.0.7's own start line in agent.log, not in the journal's copy (ADR-028 A19)
       ansible.builtin.assert:

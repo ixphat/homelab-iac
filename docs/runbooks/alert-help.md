@@ -46,7 +46,7 @@ This one comes through healthchecks.io, because Discord is the broken path.
 
 ## A disk is almost full
 
-- **A container, pve, Hermes (VM 122) or authentik (VM 123)**: as root on that machine, `du -xh -d2 / | sort -h | tail -20` shows what grew. Often it is old packages: `apt-get clean`.
+- **A container, pve, Hermes (VM 122), authentik (VM 123) or Polka (VM 124)**: as root on that machine, `du -xh -d2 / | sort -h | tail -20` shows what grew. Often it is old packages: `apt-get clean`.
 - **The app server (VM 120)**: `sudo docker system df`. Old images go away with `sudo docker image prune -a`; then look for large folders in `/opt`.
 - **The photo disk** (`/mnt/data1tb` on pve): `sudo du -xh -d2 /mnt/data1tb | sort -h | tail -20`. Never format it.
 - **Proxmox itself (local-lvm)**: delete old snapshots and guests that you no longer need. A full storage gives errors in every guest.
@@ -54,7 +54,7 @@ This one comes through healthchecks.io, because Discord is the broken path.
 ## A machine is running out of memory
 
 - **The app server (VM 120)**: `sudo docker stats --no-stream` shows how much each app uses. If Immich is on, switch it off first: [Immich on demand](immich-on-demand.md).
-- **Hermes (VM 122), authentik (VM 123), n8n (VM 125)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
+- **Hermes (VM 122), authentik (VM 123), Polka (VM 124), n8n (VM 125)**, or when no app stands out: `ps -eo rss,comm --sort=-rss | head` shows the biggest programs, in KB.
 - Since when: [the memory graph in Grafana](https://grafana.ixphat.xyz/d/rYdddlPWk).
 
 ## The morning checks do not run
@@ -147,6 +147,21 @@ The bot obeys only your account, in one channel. The refusal worked; the questio
 1. Who: Grafana, Explore, `{host="hermes"} |= "Unauthorized slash attempt"`. The number after `id=` is the Discord account. Your own number: you used another channel, and nothing is wrong.
 2. Not yours: someone else is in the bot's private server. Remove them, and delete the server's invites.
 3. You cannot explain it: stop the bot, see [Hermes page or agent compromised](../incident-response.md#hermes-page-or-agent-compromised).
+
+## Polka tried to get into your home network
+
+A container on VM 124 asked for a private address, or used IPv6. The firewall stopped it ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)). Polka has no reason to do either. An address with colons is IPv6, and it can also be one on the internet.
+
+1. Was it `scripts/polka-isolation-proof.sh`? Then nothing is wrong.
+2. Not that: treat the container as taken over. On VM 124: `sudo docker stop <name>`, and keep its logs. Then [restore the machine](../incident-response.md#compromised-or-corrupted-guest--restore); it has no nightly image, so build it again from code.
+
+## Docker is down on Polka's machine
+
+On VM 124 Docker runs only while the firewall is loaded. A plain stop of `nftables` stops Docker too, and it stays down.
+
+1. Bring all back: `sudo systemctl start docker`. It starts `nftables` first, then the containers that have a restart policy.
+2. Look: `systemctl is-active nftables docker` must say `active` twice, then `sudo docker ps`.
+3. It does not start: `journalctl -u nftables -n 20` names the bad rule. Fix it in the repo and run `services polka`. Do not take the dependency away.
 
 ## Software changed
 

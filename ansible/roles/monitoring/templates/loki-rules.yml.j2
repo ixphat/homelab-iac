@@ -121,6 +121,18 @@ groups:
           icon: hermes
           logs: '{host="hermes"} |= "nft-lan-drop "'
 
+      - alert: PolkaLanDrop # ADR-034 #3: a container on VM 124 tried a private address or IPv6; kernel lines only, a container cannot fake one
+        expr: |
+          sum by (dst) (count_over_time({host="polka", identifier="kernel"} |= "nft-lan-drop " | regexp `{{ re.nft_dst }}` [5m])) > 0
+        labels:
+          host: polka
+        annotations:
+          title: "Polka tried to get into your home network"
+          summary: "{% raw %}It tried {{ $labels.dst }}, maybe more. The firewall stopped it.{% endraw %}"
+          action: "[See what it wanted](logs)"
+          icon: discord
+          logs: '{host="polka", identifier="kernel"} |= "nft-lan-drop "'
+
       - alert: HermesRestarting # ADR-028 A19: SiteDown sees a bot that stays down, this one a crash loop
         expr: |
           sum by (host) (count_over_time({host="hermes", job="hermes"} |= "Starting Hermes Gateway" [10m])) >= 5

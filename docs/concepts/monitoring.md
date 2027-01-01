@@ -68,16 +68,16 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | `CertExpiringSoon` | A site's certificate expires in under 14 days (Caddy renews at 30); `homelab-check` watches the self-signed ones |
 | `LokiNotReady` | Loki or the relay is not ready for 20 min |
 | `JobFailed` | A systemd unit on pve or a VM is failed (backup and check jobs included) |
-| `RootDiskFull` | The root disk of a CT, pve, VM 120, VM 122, VM 123 or VM 125 is above 85 % for 15 min |
+| `RootDiskFull` | The root disk of a CT, pve, VM 120 or VM 122 to VM 125 is above 85 % for 15 min |
 | `CheckResultsOld` | A `homelab-check` result is older than its maximum, or a check never ran, for 15 min |
-| `MemoryLow` | VM 120, VM 122, VM 123 or VM 125 has under 10 % of its memory free for 10 min |
-| `MemoryKill` | Linux killed a program on VM 120, VM 122, VM 123 or VM 125 because memory, or a container's own limit, ran out |
+| `MemoryLow` | VM 120 or VM 122 to VM 125 has under 10 % of its memory free for 10 min |
+| `MemoryKill` | Linux killed a program on VM 120 or VM 122 to VM 125 because memory, or a container's own limit, ran out |
 | `AuthBanned` | A user whom Authelia banned for an hour tries again; failed logins are the Loki rules below (B-106) |
 | `AutheliaRestartMissed` | Authelia has run for more than 25 h, so the daily restart at 05:00 that ends every session did not happen ([ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A16) |
 | `DiscordNotifyFailing` | Alertmanager cannot deliver to Discord |
 | `Watchdog` | Always; proves the pipeline is alive |
 
-Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `HermesUnauthorizedUser`, `HermesLanDrop`, `HermesRestarting`, `GithubSetRefreshFailed`, `DiskProblem` ([runbook](../runbooks/disk-alert.md)), `TrapTouched` ([trap ports](../decisions/ADR-031-trap-ports.md)), `SecurityUpdateFailed`, `SecurityUpdateMissing`, and for authentik ([runbook](../runbooks/authentik.md)) `AuthentikLogin`, `AuthentikLoginFailed`, `AuthentikAccountChanged`, `AuthentikSettingsChanged`, `AuthentikNightMissing`.
+Loki rules ([loki-rules.yml.j2](../../ansible/roles/monitoring/templates/loki-rules.yml.j2)): `AutheliaLogin`, `AutheliaLoginFailed`, `AutheliaLoginFailures`, `PveSshNotFromTailnet`, `LogsMissing`, `SudoUnexpected`, `HermesUnauthorizedUser`, `HermesLanDrop`, `PolkaLanDrop` ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)), `HermesRestarting`, `GithubSetRefreshFailed`, `DiskProblem` ([runbook](../runbooks/disk-alert.md)), `TrapTouched` ([trap ports](../decisions/ADR-031-trap-ports.md)), `SecurityUpdateFailed`, `SecurityUpdateMissing`, and for authentik ([runbook](../runbooks/authentik.md)) `AuthentikLogin`, `AuthentikLoginFailed`, `AuthentikAccountChanged`, `AuthentikSettingsChanged`, `AuthentikNightMissing`.
 
 ## Routing
 

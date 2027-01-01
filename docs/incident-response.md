@@ -53,7 +53,7 @@ Every message has one look and goes to one of two channels (B-134). Never secret
 - **Title**: an emoji and what happened, the way a person says it. 🔴 urgent, 🟡 later, 🔵 information, ✅ over, 🧪 test
 - **Text**: after `> `, one short sentence and a link inside the words. No labels, no list of facts. The logo of the app stands beside it
 - **Long details** stay out: the message gives a number and a link to the list. Commands are in [alert help](runbooks/alert-help.md)
-- **Is back**: every alert that can end has its own sentence for that, once, in the same channel, only after a real alert. Events never get it: logins, changes in authentik, trap ports, disk warnings, unexpected sudo or SSH, dropped or refused Hermes traffic, a failed security update, a killed program, and everything Proxmox sends
+- **Is back**: every alert that can end has its own sentence for that, once, in the same channel, only after a real alert. Events never get it: logins, changes in authentik, trap ports, disk warnings, unexpected sudo or SSH, dropped or refused Hermes traffic, dropped Polka traffic, a failed security update, a killed program, and everything Proxmox sends
 - One problem per message; a check that finds several guests lists them in one message. A dead guest holds back the alerts of its own sites
 
 | Channel | What | Repeats |

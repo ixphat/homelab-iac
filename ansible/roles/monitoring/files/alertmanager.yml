@@ -59,7 +59,7 @@ route:
     - matchers: [alertname="DiskProblem"]
       receiver: discord-events
     # B-134: a message that Discord refuses (429) is tried again only after group_interval; an event can be over in 5m
-    - matchers: [alertname=~"AutheliaLoginFailures|AuthBanned|PveSshNotFromTailnet|SudoUnexpected|HermesLanDrop"]
+    - matchers: [alertname=~"AutheliaLoginFailures|AuthBanned|PveSshNotFromTailnet|SudoUnexpected|HermesLanDrop|PolkaLanDrop"]
       receiver: discord-events
       group_by: [alertname, src, host, sudo_user]
       group_interval: 2m

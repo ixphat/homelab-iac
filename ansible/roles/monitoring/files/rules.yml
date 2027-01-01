@@ -87,6 +87,7 @@ groups:
             }}Nothing about memory and backups comes from the app server, so you may miss alerts.{{
             else if and (eq $labels.job "node") (eq $labels.instance "hermes") }}Nothing about memory comes from Hermes. Those alerts won't come.{{
             else if and (eq $labels.job "node") (eq $labels.instance "n8n") }}Nothing about memory comes from the weekly report. Those alerts won't come.{{
+            else if and (eq $labels.job "node") (eq $labels.instance "polka") }}Nothing about memory and disk space comes from Polka. Those alerts won't come.{{
             else if and (eq $labels.job "node") (eq $labels.instance "authentik")
             }}Nothing about memory or backups comes from authentik, so you may miss alerts.{{
             else if and (eq $labels.job "node") (eq $labels.instance "pve")
@@ -117,8 +118,8 @@ groups:
       - alert: RootDiskFull # A-10: a full CT 116 stops both logs and alerts
         expr: >-
           pve_disk_usage_bytes{id=~"lxc/.*"} / pve_disk_size_bytes > 0.85
-          or 1 - node_filesystem_avail_bytes{instance=~"pve|docker|hermes|authentik|n8n", mountpoint="/"}
-          / node_filesystem_size_bytes{instance=~"pve|docker|hermes|authentik|n8n", mountpoint="/"} > 0.85
+          or 1 - node_filesystem_avail_bytes{instance=~"pve|docker|hermes|authentik|n8n|polka", mountpoint="/"}
+          / node_filesystem_size_bytes{instance=~"pve|docker|hermes|authentik|n8n|polka", mountpoint="/"} > 0.85
         for: 15m
         annotations:
           title: "Guest is running out of disk space"
@@ -127,7 +128,7 @@ groups:
           fixed: "Guest has enough disk space again"
 
       - alert: MemoryLow # B-132: the VMs have no swap
-        expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes|authentik|n8n"} / node_memory_MemTotal_bytes < 0.1
+        expr: node_memory_MemAvailable_bytes{instance=~"docker|hermes|authentik|n8n|polka"} / node_memory_MemTotal_bytes < 0.1
         for: 10m
         labels:
           severity: warning
@@ -141,7 +142,7 @@ groups:
           fixed: "Guest has enough memory again"
 
       - alert: MemoryKill # B-132: also when a container reaches its own limit
-        expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes|authentik|n8n"}[15m]) > 0
+        expr: increase(node_vmstat_oom_kill{instance=~"docker|hermes|authentik|n8n|polka"}[15m]) > 0
         labels:
           severity: warning
         annotations:
