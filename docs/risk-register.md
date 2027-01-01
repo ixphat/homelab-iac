@@ -102,6 +102,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-079](#r-079) | n8n taken over: it reads every metric, writes false reports and has a way out to Cloudflare | 9 | 6 | Accept, with ADR-015 (signed 2026-12-28, review 2027-02-15) |
 | [R-080](#r-080) | authentik trial: a hole in it, or a wrong right given in it, opens Grafana (logs and metrics) | 12 | 6 | Accept, with ADR-033 (signature in the addendum, until the trial ends) |
 | [R-081](#r-081) | A mass delete in Seafile raises no alert | 6 | 3 | Accept (signed 2026-12-28, review 2027-02-15) |
+| [R-082](#r-082) | A break-in in Polka reaches the home network | 12 | 6 | Accept, with ADR-034 (signature pending) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220) and R-060 (10 when the longer session of ADR-027 A16 is deployed, accepted without a planned fix).
 
@@ -1025,6 +1026,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: one user, who would notice by looking; a signed-in device cannot shorten the history or empty the trash; B2 daily (7 daily, 4 weekly, 6 monthly copies) and the nightly VM backup; `seafile-sign-out` ([steps](runbooks/seafile-lost-device.md))
 - **Why accepted**: an alert on deletes would also fire at normal cleaning up
 - **Treatment**: accept. **Review 2027-02-15** with the register, or earlier when a second person uses Seafile
+
+### R-082
+**A break-in in Polka reaches the home network (CIS 4.4, 12.2, 13.4; CSF PR.IR-01; ADR-034)**
+- **Asset**: every device on the flat home LAN: pve, the guests, the router, the devices of the house
+- **Threat**: someone takes over a Polka container, through its public page or a message to the bot (both come in a later part), and goes on from there into the LAN
+- **Weakness**: the page is public and the code is the owner's own. The LAN is flat (R-027). Containers may open any internet address, so stolen data can leave
+- **Score**: inherent L3 × I4 = 12, residual L2 × I3 = 6 (likelihood: the attacker needs a hole in Polka and then a second one, out of the container; impact: after that only the other machines' own firewalls and logins are left, and they hold for the servers, less so for devices of the house)
+- **Controls**: own VM; an nftables rule drops and counts every packet from a container to a private address, and all its IPv6, before Docker's rules; Docker does not start without it; no published port; the VM itself may only open DNS, log shipping, apt, image pulls and time; alert `PolkaLanDrop` in Urgent names the target; CI compares the whole rule; `scripts/polka-isolation-proof.sh` tests the private IPv4 addresses from inside a container (the IPv6 part is compared in CI only)
+- **Gap**: root on the VM can remove the rule (B-143). The home is behind CGNAT, so its public address belongs to the provider, and the router's own outside address should be in 100.64.0.0/10, which the rule blocks; check this again if the home ever gets a public address of its own. No DNS log for this VM, and no image of it for an investigation. Traffic to the internet is neither limited nor logged
+- **Treatment**: accept, with ADR-034. The bot token, the tunnel and the off-site copy are not part of this entry: they come with Polka itself, and this entry is reviewed then. The residual score is a proposal until the proof on the real VM passes. Signature: pending. Review 2027-02-15
 
 ### Addendum 2026-11-15
 
