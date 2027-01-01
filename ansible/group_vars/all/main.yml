@@ -175,8 +175,8 @@ repo_docs: https://github.com/ixphat/homelab-iac/blob/main/docs
 # B-134: until vault.yml has the second webhook, Read later goes to Urgent
 discord_webhook_url_later: "{{ vault_discord_webhook_url_later | default(vault_discord_webhook_url, true) }}"
 
-# ADR-026: CT 121 holds a claude.ai login token and nothing that is not rebuilt from code
-backup_exclude: [121]
+# ADR-026: CT 121 holds a claude.ai login token and nothing that is not rebuilt from code; VM 124 will hold a bot token (ADR-034 #6)
+backup_exclude: [121, 124]
 backup_job_opts: >-
   --schedule 03:00 --all 1 {{ '--exclude ' ~ backup_exclude | join(',') if backup_exclude else '' }} --storage backup-hdd
   --compress zstd --mode snapshot
@@ -236,7 +236,7 @@ tofu_node_privs:
 tofu_vm_privs:
   - VM.Config.Cloudinit
   - VM.Config.HWType
-tofu_vm_ids: [120, 122, 123, 125]
+tofu_vm_ids: [120, 122, 123, 124, 125]
 # One API token per admin PC, named after it, revocable on its own (ADR-002). Ansible never deletes tokens: remove old ones by hand
 tofu_token_ids: [expertbook, fedora, terminal]
 
