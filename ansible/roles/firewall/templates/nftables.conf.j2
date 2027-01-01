@@ -52,4 +52,15 @@ table inet homelab {
 {% endfor %}
   }
 {% endif %}
+{% if firewall_forward_block %}
+
+  # ADR-034 #3: before Docker's own chains (priority 0); a drop is final, whatever Docker accepts later
+  chain forward {
+    type filter hook forward priority -10; policy accept;
+    oifname "eth0" ip daddr @internal4 limit rate 6/minute log prefix "nft-lan-drop "
+    oifname "eth0" ip daddr @internal4 counter drop
+    oifname "eth0" meta nfproto ipv6 limit rate 6/minute log prefix "nft-lan-drop "
+    oifname "eth0" meta nfproto ipv6 counter drop
+  }
+{% endif %}
 }

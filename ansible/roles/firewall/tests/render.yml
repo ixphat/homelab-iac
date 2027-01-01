@@ -46,6 +46,7 @@
         firewall_sets: "{{ host_vars.firewall_sets | default({}) }}"
         n8n_out: "{{ host_vars.n8n_out | default({}) }}"
         firewall_ssh_from_terminal: "{{ host_vars.firewall_ssh_from_terminal | default(true) }}"
+        firewall_forward_block: "{{ host_vars.firewall_forward_block | default(false) }}"
         loki_senders: "{{ host_vars.loki_senders | default([]) }}"
 
 - name: Render CT 121 with its egress open as well (ADR-027 A7)
@@ -82,7 +83,7 @@
       ansible.builtin.assert:
         that: "'chain output' not in conf and conf | regex_findall('\n  set (\\w+)') == (['trap_seen'] if item == 'docker.conf' else [])"
         quiet: true
-      loop: "{{ groups['render'] | difference(['terminal', 'hermes', 'authentik', 'n8n']) | map('regex_replace', '$', '.conf') }}"
+      loop: "{{ groups['render'] | difference(['terminal', 'hermes', 'authentik', 'n8n', 'polka']) | map('regex_replace', '$', '.conf') }}"
 
     # ADR-031: compared as a whole line, so an accept, a jump or a wider match in it fails here
     - name: The trap rule is the last input rule on both VMs, after the real SSH accepts, and the policy stays drop (ADR-031)
@@ -322,6 +323,72 @@
           - meta skuid "systemd-timesync" udp dport 123 accept
           - limit rate 6/minute log prefix "nft-out-drop " flags skuid
       loop: [n8n.conf]
+
+    # ADR-034 #3: the whole chain, so a missing rule, an accept or another order fails here
+    - name: Containers on VM 124 never reach the LAN, and no other guest has a forward chain
+      ansible.builtin.assert:
+        that: found | map('split', '\n') | flatten | map('trim') | list == (forward if item == 'polka.conf' else [])
+        quiet: true
+      vars:
+        found: "{{ conf | regex_findall('(?s)\n  chain forward [{]\n(.*?)\n  [}]') }}"
+        forward:
+          - type filter hook forward priority -10; policy accept;
+          - oifname "eth0" ip daddr @internal4 limit rate 6/minute log prefix "nft-lan-drop "
+          - oifname "eth0" ip daddr @internal4 counter drop
+          - oifname "eth0" meta nfproto ipv6 limit rate 6/minute log prefix "nft-lan-drop "
+          - oifname "eth0" meta nfproto ipv6 counter drop
+      loop: "{{ groups['render'] | map('regex_replace', '$', '.conf') }}"
+
+    - name: VM 124 opens nothing internal but log shipping, and nothing reaches it but SSH and Prometheus (ADR-034)
+      ansible.builtin.assert:
+        that:
+          - input | regex_findall('\n    ([^\n]*accept[^\n]*)') == inbound
+          - output | regex_findall('\n    ([^\n]*(?:accept|drop)[^\n]*)') == outbound
+          - conf | regex_findall('set internal4 [{][^}]*elements = [{] ([^}]*) [}]') == [ranges4 | join(', ')]
+          - conf | regex_findall('set internal6 [{][^}]*elements = [{] ([^}]*) [}]') == [ranges6 | join(', ')]
+        quiet: true
+      vars:
+        input: "{{ conf[conf.index('chain input'):conf.index('chain output')] }}"
+        output: "{{ conf[conf.index('chain output'):conf.index('chain forward')] }}"
+        ranges4: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
+        ranges6: ["fc00::/7", "fe80::/10", "ff00::/8"]
+        inbound:
+          - iifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { icmp, ipv6-icmp } accept
+          - tcp dport 22 ip saddr 192.168.1.13 accept
+          - tcp dport 22 ip saddr 192.168.1.21 accept
+          - tcp dport 9100 ip saddr 192.168.1.16 accept
+        outbound:
+          - type filter hook output priority 0; policy drop;
+          - oifname "lo" accept
+          - ct state established,related accept
+          - meta l4proto { tcp, udp } th dport 53 ip daddr { 1.1.1.1, 1.0.0.1 } accept
+          - meta skuid "alloy" tcp dport 3100 ip daddr 192.168.1.16 accept
+          - ip daddr @internal4 drop
+          - ip6 daddr @internal6 drop
+          - meta skuid 0 tcp dport { 80, 443 } accept
+          - meta skuid "_apt" tcp dport { 80, 443 } accept
+          - meta skuid "systemd-timesync" udp dport 123 accept
+          - limit rate 6/minute log prefix "nft-out-drop "
+      loop: [polka.conf]
+
+    # ADR-034 #3: nft needs user alloy, Docker needs the loaded rules; a play of its own runs the reload before Docker comes
+    - name: On VM 124 Alloy comes before the firewall, the firewall before Docker, and Docker needs nftables to start
+      ansible.builtin.assert:
+        that:
+          - plays | selectattr('hosts', 'defined') | selectattr('hosts', 'eq', 'polka') | map(attribute='roles') | list
+            == [['node_exporter', 'alloy', 'firewall'], ['docker']]
+          - dropin['ansible.builtin.copy'].dest == '/etc/systemd/system/docker.service.d/homelab.conf'
+          - dropin['ansible.builtin.copy'].content.split() == ['[Unit]', 'Requires=nftables.service', 'After=nftables.service']
+          - dropin.when == 'firewall_forward_block'
+          - names.index('Docker starts only behind the loaded firewall') < names.index('Enable nftables')
+        quiet: true
+      vars:
+        plays: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../../../services.yml') | from_yaml }}"
+        role_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../tasks/main.yml') | from_yaml }}"
+        names: "{{ role_tasks | map(attribute='name') | list }}"
+        dropin: "{{ role_tasks | selectattr('name', 'eq', 'Docker starts only behind the loaded firewall') | first }}"
 
     - name: Only VM 125 reaches Prometheus on CT 116, and no other guest opens that port (ADR-015)
       ansible.builtin.assert:

@@ -29,6 +29,24 @@
       ExecStop=-/usr/sbin/nft delete table inet homelab
     mode: "0644"
 
+# ADR-034 #3: as Prometheus on CT 116 (ADR-015); works before Docker is installed, its package reloads systemd
+- name: Drop-in folder for Docker
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    mode: "0755"
+  when: firewall_forward_block
+
+- name: Docker starts only behind the loaded firewall
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/docker.service.d/homelab.conf
+    content: |
+      [Unit]
+      Requires=nftables.service
+      After=nftables.service
+    mode: "0644"
+  when: firewall_forward_block
+
 - name: Firewall rules
   ansible.builtin.template:
     src: nftables.conf.j2

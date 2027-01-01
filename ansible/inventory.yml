@@ -118,6 +118,7 @@ all:
           alloy_limit: ['{job="hermes"}', '{identifier="hermes"}'] # ADR-028 A28
         authentik: # ADR-033 #12: the login alerts read its container logs
         n8n: # ADR-015 #7: its own play installs Alloy first, nft needs user alloy
+        polka: # ADR-034: as n8n
     # VMs: phat with passwordless sudo (cloud-init; keys kept in sync by roles/base)
     vms:
       vars:
@@ -189,6 +190,27 @@ all:
             internal6: { type: ipv6_addr, flags: interval, elements: ["fc00::/7", "fe80::/10", "ff00::/8"] }
           firewall_output_rules: # ADR-033 #3: the VM itself gets DNS, log shipping, updates and image pulls
             - meta l4proto { tcp, udp } th dport 53 ip daddr {{ hostvars['adguard']['ansible_host'] }} accept
+            - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept
+            - ip daddr @internal4 drop
+            - ip6 daddr @internal6 drop
+            - meta skuid 0 tcp dport { 80, 443 } accept
+            - meta skuid "_apt" tcp dport { 80, 443 } accept
+            - meta skuid "systemd-timesync" udp dport 123 accept
+            - limit rate 6/minute log prefix "nft-out-drop "
+        polka: # ADR-034; its containers reach the internet, never the LAN
+          ansible_host: 192.168.1.24
+          firewall_forward_block: true # ADR-034 #3
+          firewall_rules:
+            - tcp dport 9100 ip saddr {{ hostvars['monitoring']['ansible_host'] }} accept
+          firewall_output_policy: drop
+          firewall_sets:
+            internal4:
+              type: ipv4_addr
+              flags: interval
+              elements: [0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 240.0.0.0/4]
+            internal6: { type: ipv6_addr, flags: interval, elements: ["fc00::/7", "fe80::/10", "ff00::/8"] }
+          firewall_output_rules: # ADR-034 #4: the VM itself, as VM 123; DNS goes to Cloudflare (#2)
+            - meta l4proto { tcp, udp } th dport 53 ip daddr { {{ dns_servers | join(', ') }} } accept
             - meta skuid "alloy" tcp dport 3100 ip daddr {{ hostvars['monitoring']['ansible_host'] }} accept
             - ip daddr @internal4 drop
             - ip6 daddr @internal6 drop

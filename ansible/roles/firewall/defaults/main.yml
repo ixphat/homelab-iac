@@ -11,3 +11,5 @@ firewall_output_rules: []
 firewall_output_first: []
 # ADR-026: named sets for the rules above, name -> {type, flags and size (optional), elements}
 firewall_sets: {}
+# ADR-034: true = no container reaches a private range (needs the set internal4) or uses IPv6, and Docker needs nftables to start
+firewall_forward_block: false
