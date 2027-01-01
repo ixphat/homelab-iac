@@ -1,0 +1,85 @@
+# Managed by Ansible (roles/polka)
+# ADR-035: Polka's own deploy/compose.yaml; only the three image lines and this header differ. Values come from .env next to it
+# No port is published on purpose: the tunnel is the only way in, and Polka trusts the visitor address it passes on.
+name: polka
+
+services:
+  db:
+    image: {{ polka_db_image }}
+    container_name: polka-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: polka
+      POSTGRES_DB: polka
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+    volumes:
+      - db:/var/lib/postgresql
+    networks: [db]
+    mem_limit: 512m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "polka", "-d", "polka", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  polka:
+    image: "localhost/polka:{{ polka_commit }}"
+    container_name: polka
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    # Named one by one, so the bot never sees the tunnel token.
+    environment:
+      DISCORD_TOKEN: ${DISCORD_TOKEN:?missing in .env}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?missing in .env}
+      TEST_GUILD_ID: ${TEST_GUILD_ID:?missing in .env}
+      PUBLIC_URL: ${PUBLIC_URL:?missing in .env}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:?missing in .env}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:?missing in .env}
+      DATABASE_URL: postgres://polka:${POSTGRES_PASSWORD:?missing in .env}@db:5432/polka
+      EMERGENCY_STOP: ${EMERGENCY_STOP:-}
+      OWNERS: ${OWNERS:-}
+      WEBHOOK_ERROR_ID: ${WEBHOOK_ERROR_ID:-}
+      WEBHOOK_ERROR_TOKEN: ${WEBHOOK_ERROR_TOKEN:-}
+      TUNNEL_READY_URL: http://cloudflared:20241/ready
+    networks: [db, web]
+    # Public DNS, because containers may not reach the private network, not even its DNS server.
+    dns: [1.1.1.1, 1.0.0.1]
+    mem_limit: 512m
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8790/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  cloudflared:
+    image: {{ polka_tunnel_image }}
+    container_name: polka-tunnel
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?missing in .env}
+      TUNNEL_METRICS: 0.0.0.0:20241
+    networks: [web]
+    dns: [1.1.1.1, 1.0.0.1]
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  # The database cannot reach the internet, and the tunnel cannot reach the database.
+  db:
+    internal: true
+  web:
+
+volumes:
+  db:

@@ -183,6 +183,9 @@ backup_job_opts: >-
   --prune-backups keep-daily=7,keep-weekly=4,keep-monthly=3
   --script /usr/local/sbin/vzdump-hook
 
+# ADR-035 #1: only true lets a run start Polka and its timers; two bots with one token act twice, so first stop it everywhere else
+polka_start: false
+
 # Weekly off-site copy to the Fedora PC (ADR-006, B-29): true once its rest-server and vault keys exist
 offsite_copy_enabled: false
 # Fedora PC's tailnet IP (docs/tailscale-policy.hujson); pve has accept-dns off, so no MagicDNS name

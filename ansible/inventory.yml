@@ -215,9 +215,24 @@ all:
             - ip daddr @internal4 drop
             - ip6 daddr @internal6 drop
             - meta skuid 0 tcp dport { 80, 443 } accept
+            - meta skuid 10124 tcp dport 443 accept # ADR-035 #6: the off-site backup; a number, so the rules load before the user exists
             - meta skuid "_apt" tcp dport { 80, 443 } accept
             - meta skuid "systemd-timesync" udp dport 123 accept
             - limit rate 6/minute log prefix "nft-out-drop "
+          # ADR-035 #6: only the newest dump goes off-site, to a bucket of its own; about 28 days until the last copy of old data is gone
+          offsite_backup_repository: "{{ vault_polka_offsite_repository }}"
+          offsite_backup_key_id: "{{ vault_polka_offsite_key_id }}"
+          offsite_backup_key: "{{ vault_polka_offsite_key }}"
+          offsite_backup_password: "{{ vault_polka_offsite_password }}"
+          offsite_backup_vault_names: vault_polka_offsite_*
+          offsite_backup_uid: 10124
+          offsite_backup_timers: "{{ polka_start }}"
+          offsite_backup_paths: [/opt/backups/polka/latest]
+          offsite_backup_required_mounts: []
+          offsite_backup_excludes: []
+          offsite_backup_keep: --keep-daily 14
+          offsite_backup_pings_file: /etc/polka-pings.env # ADR-035 #7: one address per job, never the shared key
+          offsite_backup_pings: { backup: "${PING_OFFSITE_BACKUP}", check: "${PING_OFFSITE_CHECK}" }
         n8n: # ADR-015 #7: n8n runs as UID 10125 (roles/n8n)
           ansible_host: 192.168.1.25
           firewall_rules:

@@ -142,10 +142,17 @@
     - alloy
     - firewall
 
-- name: Polka VM, Docker (ADR-034)
+- name: Polka VM, Docker and the bot (ADR-034, ADR-035)
   hosts: polka
+  pre_tasks:
+    - name: Values from the vault, before anything of Polka changes
+      ansible.builtin.include_role:
+        name: polka
+        tasks_from: values
   roles:
     - docker
+    - polka
+    - offsite_backup
 
 # After the hosts' own plays; reads Loki's cert from CT 116 (B-23 stage 2)
 - name: Log shipping (Alloy)

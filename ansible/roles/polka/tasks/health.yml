@@ -1,0 +1,13 @@
+- name: Docker, guest agent and both firewalls are running
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+  register: polka_units
+  failed_when: polka_units.status.ActiveState != 'active'
+  loop: [docker, qemu-guest-agent, docker-user-firewall, nftables]
+  check_mode: false
+
+- name: Polka's containers run and are healthy
+  ansible.builtin.command: /usr/local/sbin/polka-check
+  changed_when: false
+  check_mode: false
+  when: polka_start | bool

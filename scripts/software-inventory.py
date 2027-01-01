@@ -190,7 +190,7 @@ def scan_images():
             m = re.match(r"^\s*image:\s*(.+?)\s*(?:#.*)?$", line)
             if not m:
                 continue
-            raw, src = m.group(1), f"{rel(f)}:{n}"
+            raw, src = m.group(1).strip('"'), f"{rel(f)}:{n}"
             if v := re.fullmatch(r"\{\{\s*(\w+)\s*\}\}", raw):
                 src = VARS[v.group(1)][1]  # the pin lives in defaults
             ref = resolve(raw)
@@ -198,7 +198,8 @@ def scan_images():
             pin = "digest" if digest else ("unpinned" if tag in ("", "latest") else "tag only")
             ver = f"{tag or 'latest'} @{digest[:19]}" if digest else (tag or "latest")
             add("image", name, ver, pin, src, where(rel(f)))
-            yield ref
+            if not ref.startswith("localhost/"):  # ADR-035 #2: no registry has it, so CI cannot scan it
+                yield ref
 
 
 def parse_ref(ref):

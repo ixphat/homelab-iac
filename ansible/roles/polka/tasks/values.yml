@@ -1,0 +1,17 @@
+# ADR-035 #3: first task of the play, so a missing value stops the run before anything of Polka changes; names only, never a value
+- name: Find what is missing or has the wrong form in vault.yml
+  ansible.builtin.set_fact:
+    polka_bad_values: "{{ polka_bad_values | default([]) + [item.name] }}"
+  loop: "{{ polka_values }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: lookup('ansible.builtin.vars', item.name, default='') is not regex(item.re, match_type='fullmatch')
+  no_log: true
+
+- name: Every value is there
+  ansible.builtin.assert:
+    that: polka_bad_values | default([]) | length == 0
+    fail_msg: >-
+      Nothing of Polka was changed. Missing or in the wrong form in vault.yml: {{ polka_bad_values | default([]) | join(', ') }}.
+      What each one is: docs/runbooks/polka.md
+    quiet: true

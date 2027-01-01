@@ -112,6 +112,9 @@
 7	ansible/roles/offsite_backup/tasks/main.yml
 5	ansible/roles/offsite_backup/templates/offsite-backup.sh.j2
 5	ansible/roles/offsite_backup/templates/offsite.service.j2
+3	ansible/roles/polka/files/backup.sh
+5	ansible/roles/polka/files/restore.sh
+4	ansible/roles/polka/templates/compose.yaml.j2
 15	ansible/roles/syncthing/defaults/main.yml
 2	ansible/roles/syncthing/tasks/health.yml
 11	ansible/roles/syncthing/tasks/main.yml

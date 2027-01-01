@@ -368,6 +368,7 @@
           - ip daddr @internal4 drop
           - ip6 daddr @internal6 drop
           - meta skuid 0 tcp dport { 80, 443 } accept
+          - meta skuid 10124 tcp dport 443 accept
           - meta skuid "_apt" tcp dport { 80, 443 } accept
           - meta skuid "systemd-timesync" udp dport 123 accept
           - limit rate 6/minute log prefix "nft-out-drop "
@@ -378,7 +379,7 @@
       ansible.builtin.assert:
         that:
           - plays | selectattr('hosts', 'defined') | selectattr('hosts', 'eq', 'polka') | map(attribute='roles') | list
-            == [['node_exporter', 'alloy', 'firewall'], ['docker']]
+            == [['node_exporter', 'alloy', 'firewall'], ['docker', 'polka', 'offsite_backup']]
           - dropin['ansible.builtin.copy'].dest == '/etc/systemd/system/docker.service.d/homelab.conf'
           - dropin['ansible.builtin.copy'].content.split() == ['[Unit]', 'Requires=nftables.service', 'After=nftables.service']
           - dropin.when == 'firewall_forward_block'

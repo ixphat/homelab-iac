@@ -1,0 +1,28 @@
+# ADR-035 #2: the owner builds the image and sends it over SSH; commit = its tag, ID = what Docker on VM 124 shows for it. Both change together
+polka_commit: ""
+polka_image_id: ""
+polka_db_image: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+polka_tunnel_image: docker.io/cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+polka_dir: /opt/polka
+polka_backup_dir: /opt/backups/polka
+# ADR-035 #9: true stops all actions of the bot; polka_start (group_vars) is the other switch
+polka_emergency_stop: false
+# ADR-035 #3: what vault.yml must hold; a value in .env may not hold a quote, a space or a $
+polka_values:
+  # ADR-035 #3: not under the homelab's own domain, whose login cookie covers every name there
+  - { name: vault_polka_domain, re: "^(?!(.*[.])?{{ proxy_domain | regex_escape }}$)([a-z0-9-]+[.])+[a-z]{2,}$" }
+  - { name: vault_polka_discord_token, re: '^[A-Za-z0-9_.-]{50,}$' }
+  - { name: vault_polka_discord_client_secret, re: '^[A-Za-z0-9_-]{32,}$' }
+  - { name: vault_polka_test_guild_id, re: '^[0-9]{17,20}$' }
+  - { name: vault_polka_owner_id, re: '^([0-9]{17,20})?$' } # ADR-035 #3: the only optional one
+  - { name: vault_polka_turnstile_site_key, re: '^0x[A-Za-z0-9_-]{20,}$' }
+  - { name: vault_polka_turnstile_secret_key, re: '^0x[A-Za-z0-9_-]{30,}$' }
+  - { name: vault_polka_tunnel_token, re: '^eyJ[A-Za-z0-9+/=_-]{100,}$' }
+  - { name: vault_polka_postgres_password, re: '^[A-Za-z0-9]{32,64}$' }
+  - { name: vault_polka_offsite_repository, re: '^s3:https://s3[.][a-z0-9-]+[.]backblazeb2[.]com/[A-Za-z0-9-]{6,63}$' }
+  - { name: vault_polka_offsite_key_id, re: '^[A-Za-z0-9]{12,}$' }
+  - { name: vault_polka_offsite_key, re: '^[A-Za-z0-9+/]{20,}$' }
+  - { name: vault_polka_offsite_password, re: '^[A-Za-z0-9-]{24,}$' }
+  - { name: vault_polka_ping_backup, re: '^https://hc-ping[.]com/[0-9a-f-]{36}$' }
+  - { name: vault_polka_ping_offsite_backup, re: '^https://hc-ping[.]com/[0-9a-f-]{36}$' }
+  - { name: vault_polka_ping_offsite_check, re: '^https://hc-ping[.]com/[0-9a-f-]{36}$' }

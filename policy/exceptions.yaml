@@ -2,6 +2,11 @@
 # rule: HL-nn; target: the exact name the rule prints; basis: R-nnn (risk register) or ADR-nnn;
 # expires: YYYY-MM-DD, the risk's review date or the next quarterly review. An expired row fails CI.
 exceptions:
+  # ADR-035 #2: the owner's own image, sent over SSH during the tests; the role compares its ID instead
+  - rule: HL-01
+    target: localhost/polka
+    basis: ADR-035
+    expires: "2027-02-15"
   - rule: HL-02
     target: tailscale (pkgs.tailscale.com)
     basis: R-053

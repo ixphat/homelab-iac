@@ -1,0 +1,88 @@
+# ADR-035 render test: /tmp/polka-render. From ansible/: ansible-playbook -i localhost, roles/polka/tests/render.yml
+- name: Render and check Polka's files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+  vars:
+    out_dir: /tmp/polka-render
+    role: "{{ playbook_dir }}/.."
+    compose: "{{ lookup('ansible.builtin.file', out_dir ~ '/compose.yaml') | from_yaml }}"
+    svc: "{{ compose.services }}"
+    tasks_main: "{{ lookup('ansible.builtin.file', role ~ '/tasks/main.yml') | from_yaml }}"
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+    vm: "{{ inv.vms.hosts.polka }}"
+  tasks:
+    - name: Output folder
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Compose file
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', role ~ '/templates/compose.yaml.j2', template_vars={'polka_commit': '0123abc'}) }}"
+        dest: "{{ out_dir }}/compose.yaml"
+        mode: "0600"
+
+    - name: "No open port, no Docker socket, no rights for the bot and the tunnel, the database only on its inner network (ADR-035)"
+      ansible.builtin.assert:
+        that:
+          - svc | list | sort == ['cloudflared', 'db', 'polka']
+          - svc.values() | selectattr('ports', 'defined') | list == []
+          - svc.values() | selectattr('network_mode', 'defined') | list == []
+          - svc.values() | selectattr('privileged', 'defined') | list == []
+          - "'docker.sock' not in compose | to_json"
+          - svc.polka.read_only and svc.polka.cap_drop == ['ALL'] and svc.cloudflared.read_only and svc.cloudflared.cap_drop == ['ALL']
+          - svc.values() | map(attribute='security_opt') | unique == [['no-new-privileges:true']]
+          - svc.db.networks == ['db'] and compose.networks.db.internal and svc.cloudflared.networks == ['web']
+          - "'TUNNEL_TOKEN' not in svc.polka.environment"
+        quiet: true
+
+    - name: "Database and tunnel are pinned by digest, Polka by its commit and the ID in the repo (ADR-035 #2)"
+      ansible.builtin.assert:
+        that:
+          - svc.db.image is match('docker[.]io/library/postgres:18[.][0-9]+-alpine@sha256:[0-9a-f]{64}$')
+          - svc.cloudflared.image is match('docker[.]io/cloudflare/cloudflared:[0-9.]+@sha256:[0-9a-f]{64}$')
+          - svc.polka.image == 'localhost/polka:0123abc'
+          - defaults.polka_commit is match('([0-9a-f]{7,40})?$') and defaults.polka_image_id is match('(sha256:[0-9a-f]{64})?$')
+          - (defaults.polka_commit == '') == (defaults.polka_image_id == '')
+        quiet: true
+      vars:
+        defaults: "{{ lookup('ansible.builtin.file', role ~ '/defaults/main.yml') | from_yaml }}"
+
+    - name: "Every secret in the compose file is only a reference that must be filled in (ADR-035 #3)"
+      ansible.builtin.assert:
+        that: svc.values() | map(attribute='environment') | map('dict2items') | flatten | selectattr('key', 'search', 'TOKEN$|SECRET|PASSWORD') |
+          rejectattr('key', 'eq', 'WEBHOOK_ERROR_TOKEN') | map(attribute='value') | reject('match', '[$][{][A-Z_]+:[?]missing in [.]env[}]$') | list == []
+        quiet: true
+
+    - name: "Only polka_start starts anything, and it is off by default (ADR-035 #1)"
+      ansible.builtin.assert:
+        that:
+          - (lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml') | from_yaml).polka_start is false
+          - starters | length == 1 and starters[0].when == 'polka_start | bool'
+          - vm.offsite_backup_timers == '{' ~ '{ polka_start }' ~ '}'
+        quiet: true
+      vars:
+        starters: "{{ tasks_main | select('search', 'docker_compose_v2|systemd_service') | list }}"
+
+    - name: "Off-site: a user of its own number, that number in the firewall, a bucket and pings of its own, only the newest dump (ADR-035 #6)"
+      ansible.builtin.assert:
+        that:
+          - vm.firewall_output_rules | select('search', 'skuid ' ~ vm.offsite_backup_uid ~ ' ') | list
+            == ['meta skuid ' ~ vm.offsite_backup_uid ~ ' tcp dport 443 accept']
+          - vm.offsite_backup_paths == ['/opt/backups/polka/latest']
+          - vm.offsite_backup_pings_file == '/etc/polka-pings.env'
+          - "'vault_healthchecks_ping_key' not in vm | to_json and 'vault_offsite_backup' not in vm | to_json"
+          - "'vault_healthchecks_ping_key' not in tasks_main | to_json"
+          - vm.docker_apps is not defined
+        quiet: true
+
+    - name: Scripts are valid and clean
+      ansible.builtin.command:
+        argv: [shellcheck, -S, warning, "{{ role }}/files/{{ item }}"]
+      loop: [backup.sh, restore.sh, polka-backup.sh, polka-check.sh]
+      changed_when: false
