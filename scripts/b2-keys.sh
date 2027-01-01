@@ -1,19 +1,24 @@
 #!/bin/bash
 # B2 application keys through the native API (the web console neither sets custom
 # capabilities nor lists keys made here). Owner only: asks for a master key, saves nothing.
-# Usage: b2-keys.sh list | create | delete <key name>
-#   create: VM 120's files-only key (ADR-012 amendment 2026-11-28, B-56)
+# Usage: b2-keys.sh list | create [vm120 | polka] | delete <key name>
+#   create: a files-only key for VM 120 (ADR-012 amendment 2026-11-28, B-56) or VM 124 (ADR-035 #6)
 # Prints key names and capabilities, never key IDs; create prints the new key once.
 set -euo pipefail
 api=https://api.backblazeb2.com/b2api/v4
-name=vm120-offsite-backup-files
 caps='["listFiles","readFiles","writeFiles","readBuckets"]'
 
 mode=${1:-}
 case $mode in
-  list | create) ;;
+  list) ;;
+  create)
+    case ${2:-vm120} in
+      vm120) name=vm120-offsite-backup-files ;;
+      polka) name=polka-offsite-backup-files ;;
+      *) echo "usage: $0 create [vm120 | polka]" >&2; exit 2 ;;
+    esac ;;
   delete) [[ -n ${2:-} ]] || { echo "usage: $0 delete <key name>" >&2; exit 2; } ;;
-  *) echo "usage: $0 list | create | delete <key name>" >&2; exit 2 ;;
+  *) echo "usage: $0 list | create [vm120 | polka] | delete <key name>" >&2; exit 2 ;;
 esac
 
 read -rsp 'Master keyID: ' id; echo
