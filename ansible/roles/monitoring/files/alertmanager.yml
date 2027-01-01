@@ -76,7 +76,7 @@ route:
 
 inhibit_rules: # B-134: one message for a dead guest, not one per site on it
   - source_matchers: [alertname="GuestDown", id=~"(lxc|qemu)/.+", host!~"|pve"] # B-134: a guest outside the inventory has pve as host
-    target_matchers: [alertname=~"SiteDown|DnsDown|LokiNotReady|TargetDown|LogsMissing|HermesRestarting|GithubSetRefreshFailed"]
+    target_matchers: [alertname=~"SiteDown|PolkaPageDown|DnsDown|LokiNotReady|TargetDown|LogsMissing|HermesRestarting|GithubSetRefreshFailed"]
     equal: [host]
   # B-134: every site goes through Caddy
   - source_matchers: [alertname="GuestDown", host="caddy"]

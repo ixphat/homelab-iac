@@ -334,7 +334,7 @@ def test_renovate(run, tmp):
 
 # B-134: the owner's list; no entry for a rule = the test fails
 CHANNELS = {
-    "urgent": "SiteDown MostSitesDown DnsDown LokiNotReady GuestDown RootDiskFull AuthBanned AutheliaLoginFailed AutheliaLoginFailures "
+    "urgent": "SiteDown PolkaPageDown MostSitesDown DnsDown LokiNotReady GuestDown RootDiskFull AuthBanned AutheliaLoginFailed AutheliaLoginFailures "
               "PveSshNotFromTailnet SudoUnexpected HermesLanDrop PolkaLanDrop DiskProblem TrapTouched AuthentikLoginFailed",
     "later": "CertExpiringSoon TargetDown MemoryLow MemoryKill JobFailed CheckResultsOld LogsMissing HermesUnauthorizedUser HermesRestarting "
              "GithubSetRefreshFailed SecurityUpdateFailed SecurityUpdateMissing AutheliaLogin AuthentikLogin AuthentikAccountChanged "

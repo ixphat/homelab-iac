@@ -92,6 +92,16 @@ scrape_configs:
       - target_label: __address__
         replacement: 127.0.0.1:9115
 
+{% if polka_start | bool and vault_polka_domain | default('') %}
+  # ADR-035 #7: Polka's page as the internet sees it, through Cloudflare; no address in a label, so none in an alert
+  - job_name: blackbox-polka
+    metrics_path: /probe
+    params: { module: [polka_page], target: ["https://{{ vault_polka_domain }}/health"] }
+    static_configs:
+      - targets: [127.0.0.1:9115]
+        labels: { instance: polka-page }
+
+{% endif %}
   # AdGuard Home (ADR-017) answers DNS with the local records (closes "DNS not probed")
   - job_name: blackbox-dns
     metrics_path: /probe

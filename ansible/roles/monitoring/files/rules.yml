@@ -18,6 +18,18 @@ groups:
             else }}[See what's wrong](https://status.ixphat.xyz){{ end }}
           fixed: "Site is back"
 
+      - alert: PolkaPageDown # ADR-035 #7: the page through Cloudflare; there is a target only while polka_start is on
+        expr: probe_success{job="blackbox-polka"} == 0
+        for: 5m
+        labels:
+          host: polka
+        annotations:
+          title: "Polka's page is down"
+          summary: "Your Discord bot may be off too."
+          action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/polka.md#polka-is-down)"
+          fixed: "Polka's page is back"
+          icon: discord
+
       - alert: MostSitesDown # B-134: one message when Caddy fails; no other host has over 80% of the sites
         expr: count(probe_success{job="blackbox"} == 0) / count(probe_success{job="blackbox"}) > 0.8
         for: 4m
@@ -95,6 +107,7 @@ groups:
             else if eq $labels.job "pve" }}Nothing says which machines are down or full. Those alerts won't come.{{
             else if eq $labels.job "authelia" }}Nothing about lockouts or restarts comes from Authelia. Those alerts won't come.{{
             else if eq $labels.job "blackbox" }}Some of your sites aren't checked, so you may not hear when one is down.{{
+            else if eq $labels.job "blackbox-polka" }}Nothing checks Polka's page, so you won't hear when it is down.{{
             else if eq $labels.job "blackbox-dns" }}Nothing checks your DNS, so you won't hear when it breaks.{{
             else if eq $labels.job "blackbox-loki" }}The log storage isn't fully checked, so you may not hear when it breaks.{{
             else if eq $labels.job "alertmanager" }}Nothing checks whether Discord takes your alerts, so a lost one may go unseen.{{
@@ -157,18 +170,22 @@ groups:
           severity: '{{ if match "-backup[.]service$" $labels.name }}critical{{ else }}warning{{ end }}'
         annotations:
           title: >-
-            The {{ $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
-            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^offsite-" "off-site-"
-            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }} failed
+            {{ if eq $labels.name "polka-check.service" }}Polka is not healthy{{ else }}The {{
+            $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
+            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^polka-" "Polka-" | reReplaceAll "^offsite-" "off-site-"
+            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }}{{
+            if eq $labels.instance "polka" }}{{ if match "^offsite-" $labels.name }} of Polka{{ end }}{{ end }} failed{{ end }}
           summary: '{{ if match "-backup[.]service$" $labels.name }}Don''t count on a new copy.{{ else }}It stopped with an error.{{ end }}'
           action: "[See why](logs)"
           fixed: >- # B-134: a reboot also clears the error, so no "works again"
-            The {{ $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
-            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^offsite-" "off-site-"
-            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }} shows no error now
+            {{ if eq $labels.name "polka-check.service" }}Polka{{ else }}The {{
+            $labels.name | reReplaceAll "^seafile-" "Seafile-" | reReplaceAll "^vaultwarden-" "Vaultwarden-"
+            | reReplaceAll "^ezbookkeeping-" "ezBookkeeping-" | reReplaceAll "^polka-" "Polka-" | reReplaceAll "^offsite-" "off-site-"
+            | reReplaceAll "-backup[.]service$" " backup" | reReplaceAll "^(.*)[.]service$" "job $1" }}{{
+            if eq $labels.instance "polka" }}{{ if match "^offsite-" $labels.name }} of Polka{{ end }}{{ end }}{{ end }} shows no error now
           icon: >-
             {{ if match "^(vaultwarden|seafile|ezbookkeeping|authentik)-backup" $labels.name }}{{ reReplaceAll "-backup.*" "" $labels.name }}{{
-            else if match "^offsite-backup" $labels.name }}backblaze{{ else }}linux{{ end }}
+            else if match "^offsite-backup" $labels.name }}backblaze{{ else if match "^polka-" $labels.name }}discord{{ else }}linux{{ end }}
           logs: '{host="{{ $labels.instance }}", unit="{{ $labels.name }}"}'
 
       - alert: CheckResultsOld # B-76: homelab-check stopped, crashed or could not write; each check brings its own limit (26 h, drift 170 h)

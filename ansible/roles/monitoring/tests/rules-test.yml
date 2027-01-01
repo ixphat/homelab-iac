@@ -140,6 +140,14 @@ tests:
         values: 1x5
       - series: node_systemd_unit_state{instance="docker",job="node",name="syncthing-check.service",state="failed"}
         values: 1x5
+      - series: node_systemd_unit_state{instance="polka",job="node",name="polka-backup.service",state="failed"}
+        values: 1x5
+      - series: node_systemd_unit_state{instance="polka",job="node",name="polka-check.service",state="failed"}
+        values: 1x5
+      - series: node_systemd_unit_state{instance="polka",job="node",name="offsite-backup.service",state="failed"}
+        values: 1x5
+      - series: node_systemd_unit_state{instance="polka",job="node",name="offsite-check.service",state="failed"}
+        values: 1x5
     alert_rule_test:
       - eval_time: 2m
         alertname: JobFailed
@@ -160,6 +168,56 @@ tests:
               fixed: "The job syncthing-check shows no error now"
               icon: linux
               logs: '{host="docker", unit="syncthing-check.service"}'
+          - exp_labels: { severity: critical, instance: polka, job: node, name: polka-backup.service, state: failed }
+            exp_annotations:
+              title: "The Polka backup failed"
+              summary: "Don't count on a new copy."
+              action: "[See why](logs)"
+              fixed: "The Polka backup shows no error now"
+              icon: discord
+              logs: '{host="polka", unit="polka-backup.service"}'
+          - exp_labels: { severity: warning, instance: polka, job: node, name: polka-check.service, state: failed }
+            exp_annotations:
+              title: "Polka is not healthy"
+              summary: "It stopped with an error."
+              action: "[See why](logs)"
+              fixed: "Polka shows no error now"
+              icon: discord
+              logs: '{host="polka", unit="polka-check.service"}'
+          - exp_labels: { severity: critical, instance: polka, job: node, name: offsite-backup.service, state: failed }
+            exp_annotations:
+              title: "The off-site backup of Polka failed"
+              summary: "Don't count on a new copy."
+              action: "[See why](logs)"
+              fixed: "The off-site backup of Polka shows no error now"
+              icon: backblaze
+              logs: '{host="polka", unit="offsite-backup.service"}'
+          - exp_labels: { severity: warning, instance: polka, job: node, name: offsite-check.service, state: failed }
+            exp_annotations:
+              title: "The job off-site-check of Polka failed"
+              summary: "It stopped with an error."
+              action: "[See why](logs)"
+              fixed: "The job off-site-check of Polka shows no error now"
+              icon: linux
+              logs: '{host="polka", unit="offsite-check.service"}'
+
+  - interval: 1m # ADR-035 #7
+    input_series:
+      - series: probe_success{job="blackbox-polka",instance="polka-page"}
+        values: 1 0x10
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: PolkaPageDown
+      - eval_time: 7m
+        alertname: PolkaPageDown
+        exp_alerts:
+          - exp_labels: { host: polka, instance: polka-page, job: blackbox-polka }
+            exp_annotations:
+              title: "Polka's page is down"
+              summary: "Your Discord bot may be off too."
+              action: "[How to fix it](https://github.com/ixphat/homelab-iac/blob/main/docs/runbooks/polka.md#polka-is-down)"
+              fixed: "Polka's page is back"
+              icon: discord
 
   - interval: 1m
     input_series:

@@ -58,6 +58,7 @@
     dest: /etc/prometheus/prometheus.yml
     mode: "0644"
     validate: promtool check config %s
+  diff: false # ADR-035 #3: holds Polka's domain from the vault
   notify: Reload prometheus
 
 - name: Enable Prometheus

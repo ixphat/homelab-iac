@@ -34,6 +34,21 @@
       vars:
         conf: "{{ lookup('ansible.builtin.file', out ~ '/prometheus.yml') }}"
 
+    - name: Polka's page is asked only when the bot may run and the domain is there (ADR-035)
+      ansible.builtin.assert:
+        that:
+          - "'blackbox-polka' not in lookup('ansible.builtin.template', src, template_vars=test_vars)"
+          - "'blackbox-polka' not in lookup('ansible.builtin.template', src, template_vars=test_vars | combine({'polka_start': true}))"
+          - job.params.module == ['polka_page'] and job.params.target == ['https://polka.example/health']
+          - job.static_configs | length == 1 and job.static_configs[0].targets == ['127.0.0.1:9115']
+          - job.static_configs[0].labels.instance == 'polka-page'
+        quiet: true
+      vars:
+        src: "{{ playbook_dir }}/../templates/prometheus.yml.j2"
+        on_vars: "{{ test_vars | combine({'polka_start': true, 'vault_polka_domain': 'polka.example'}) }}"
+        started: "{{ lookup('ansible.builtin.template', src, template_vars=on_vars) }}"
+        job: "{{ (started | from_yaml).scrape_configs | selectattr('job_name', 'eq', 'blackbox-polka') | first }}"
+
     # ADR-015 #7: Prometheus has no login; with one of these options VM 125 could delete data, stop it or write to it
     - name: Prometheus takes questions only, and starts only behind the loaded firewall
       ansible.builtin.assert:

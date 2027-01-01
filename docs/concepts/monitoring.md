@@ -61,6 +61,7 @@ Prometheus rules: [roles/monitoring/files/rules.yml](../../ansible/roles/monitor
 | Alert | Fires when |
 |---|---|
 | `SiteDown` | A `caddy_proxies` site fails its probe for 5 min |
+| `PolkaPageDown` | Polka's page, asked through Cloudflare, does not say `ok` for 5 min; only while `polka_start` is on ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md) #7) |
 | `MostSitesDown` | More than 80 % of the sites fail for 4 min, which means Caddy; one message instead of one per site |
 | `DnsDown` | AdGuard Home answers local records wrongly for 5 min |
 | `GuestDown` | A guest is not running for 3 min; holds back the alerts of its own sites |
