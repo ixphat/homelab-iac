@@ -1,4 +1,13 @@
 # Off-site backup to Backblaze B2 with restic (ADR-012). Repo URL, B2 key and restic password: vault.yml
+# ADR-035 #6: what differs per host; the values here are VM 120's, VM 124 sets its own in the inventory
+offsite_backup_repository: "{{ vault_offsite_backup_repository }}"
+offsite_backup_key_id: "{{ vault_offsite_backup_key_id }}"
+offsite_backup_key: "{{ vault_offsite_backup_key }}"
+offsite_backup_password: "{{ vault_offsite_backup_password }}"
+offsite_backup_vault_names: vault_offsite_backup_*
+offsite_backup_timers: true
+offsite_backup_pings_file: /etc/healthchecks.env
+offsite_backup_pings: { backup: "${HC_PING}/offsite-backup", check: "${HC_PING}/offsite-check" }
 # Pinned release binary; Renovate bumps the version, the SHA-256 (from the release's SHA256SUMS) is updated by hand
 offsite_backup_restic_version: 0.20.0
 # Unpacked binary: not used by the role; the ExpertBook's USB copy script checks its restic against it (ADR-013)

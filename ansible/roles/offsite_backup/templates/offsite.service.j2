@@ -32,7 +32,7 @@ StateDirectory=offsite-backup
 Environment=RESTIC_CACHE_DIR=/var/cache/offsite-backup
 # Read by systemd (root); the user can't read the files themselves
 EnvironmentFile=/etc/offsite-backup.env
-EnvironmentFile=/etc/healthchecks.env
+EnvironmentFile={{ offsite_backup_pings_file }}
 Nice=10
 {% if unit.mode == 'backup' %}
 # A-19: throttles above 4G, no kill; systemd logs "memory peak" at stop (Loki keeps it)
@@ -49,4 +49,4 @@ TimeoutStartSec={{ '20h' if unit.mode == 'backup' else '14h' }}
 ExecStartPost=/usr/bin/touch /var/lib/offsite-backup/last-ok
 {% endif %}
 # Dead man's switch: ping only after success; "-" so a healthchecks.io outage doesn't fail the job
-ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_PING}/{{ unit.name }}
+ExecStartPost=-/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null {{ offsite_backup_pings[unit.mode] }}

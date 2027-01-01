@@ -3,11 +3,11 @@
 - name: Off-site vault values are set and safe for an EnvironmentFile
   ansible.builtin.assert:
     that:
-      - vault_offsite_backup_repository is match('^s3:https://s3[.][a-z0-9-]+[.]backblazeb2[.]com/[A-Za-z0-9-]{6,63}$')
-      - vault_offsite_backup_key_id is match('^[A-Za-z0-9]{12,}$')
-      - vault_offsite_backup_key is match('^[A-Za-z0-9+/]{20,}$')
-      - vault_offsite_backup_password is match('^[A-Za-z0-9-]{24,}$') # Vaultwarden passphrase: 6 words, separator -
-    fail_msg: Set the four vault_offsite_backup_* keys in vault.yml (ADR-012); values are not shown
+      - offsite_backup_repository is match('^s3:https://s3[.][a-z0-9-]+[.]backblazeb2[.]com/[A-Za-z0-9-]{6,63}$')
+      - offsite_backup_key_id is match('^[A-Za-z0-9]{12,}$')
+      - offsite_backup_key is match('^[A-Za-z0-9+/]{20,}$')
+      - offsite_backup_password is match('^[A-Za-z0-9-]{24,}$') # Vaultwarden passphrase: 6 words, separator -
+    fail_msg: Set the four {{ offsite_backup_vault_names }} keys in vault.yml (ADR-012); values are not shown
     quiet: true
   no_log: true
 
@@ -51,6 +51,7 @@
 - name: Backup user (no login, no home)
   ansible.builtin.user:
     name: offsite-backup
+    uid: "{{ offsite_backup_uid | default(omit) }}" # ADR-035 #6: the firewall of VM 124 knows the number
     system: true
     shell: /usr/sbin/nologin
     create_home: false
@@ -64,10 +65,10 @@
     group: root
     mode: "0600"
     content: |
-      RESTIC_REPOSITORY={{ vault_offsite_backup_repository }}
-      RESTIC_PASSWORD={{ vault_offsite_backup_password }}
-      AWS_ACCESS_KEY_ID={{ vault_offsite_backup_key_id }}
-      AWS_SECRET_ACCESS_KEY={{ vault_offsite_backup_key }}
+      RESTIC_REPOSITORY={{ offsite_backup_repository }}
+      RESTIC_PASSWORD={{ offsite_backup_password }}
+      AWS_ACCESS_KEY_ID={{ offsite_backup_key_id }}
+      AWS_SECRET_ACCESS_KEY={{ offsite_backup_key }}
   no_log: true
   diff: false
 
@@ -109,4 +110,5 @@
     state: started
     daemon_reload: true
   loop: [offsite-backup.timer, offsite-check.timer]
+  when: offsite_backup_timers | bool
   ignore_errors: "{{ ansible_check_mode }}" # units aren't really written in --check

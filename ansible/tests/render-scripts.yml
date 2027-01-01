@@ -88,6 +88,18 @@
           {{ lookup('ansible.builtin.file', out ~ '/homelab-check') ~ lookup('ansible.builtin.file', out ~ '/app-backup')
           ~ lookup('ansible.builtin.file', out ~ '/offsite-backup') ~ lookup('ansible.builtin.file', out ~ '/seafile-backup') }}
 
+    - name: VM 120's off-site jobs keep their pings, and its timers stay on (ADR-035)
+      ansible.builtin.assert:
+        that:
+          - "'EnvironmentFile=/etc/healthchecks.env\n' in unit_file"
+          - "('/dev/null ${HC_PING}/offsite-' ~ item ~ '\n') in unit_file"
+          - offsite_backup_timers and offsite_backup_uid is not defined
+        quiet: true
+      vars:
+        unit: { mode: "{{ item }}", description: test }
+        unit_file: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/offsite_backup/templates/offsite.service.j2') }}\n"
+      loop: [backup, check]
+
     - name: Bash syntax and shellcheck
       ansible.builtin.command: "{{ item[0] }} {{ out }}/{{ item[1] }}"
       loop: "{{ ['bash -n', 'shellcheck -S warning'] | product(['homelab-check', 'app-backup', 'offsite-backup', 'seafile-backup']) }}"
