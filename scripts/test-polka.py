@@ -237,6 +237,9 @@ def backup():
     run("systemctl", "start", "polka-backup.service")
     latest = BACKUPS / "latest/polka.dump"
     check(latest.stat().st_size > 0 and latest.stat().st_mode & 0o777 == 0o600, "the dump is in latest/, only for root")
+    daily = next(BACKUPS.glob("20*/polka.dump"))
+    check(daily.stat().st_mode & 0o777 == 0o600, "so is the one of the day")
+    print(run("ls", "-ld", "/opt", "/opt/backups", str(BACKUPS), str(daily.parent), str(daily), str(latest.parent), str(latest)).stdout, flush=True)
     kept, stamp = latest.read_bytes(), latest.stat().st_mtime_ns
     run("docker", "stop", "polka-db", "polka-tunnel")
     check(run("systemctl", "start", "polka-backup.service", ok=False).returncode != 0, "without a database the backup fails")

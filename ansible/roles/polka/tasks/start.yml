@@ -1,0 +1,17 @@
+- name: Containers
+  community.docker.docker_compose_v2:
+    project_src: "{{ polka_dir }}"
+    pull: missing
+    recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}"
+    wait: true
+    wait_timeout: 300
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Timers
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: [polka-backup.timer, polka-check.timer]
+  ignore_errors: "{{ ansible_check_mode }}"

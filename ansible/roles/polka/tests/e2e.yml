@@ -1,25 +1,21 @@
 # ADR-035: the real roles on a throwaway CI machine with VM 124's real inventory entry, called by scripts/test-polka.py
-- name: Install as on VM 124
+- name: Install as on VM 124, or update as update.yml does
   hosts: polka
   gather_facts: true
   vars_files:
     - ../../../group_vars/all/main.yml
   tasks:
     - name: As in services.yml
+      ansible.builtin.include_role:
+        name: "{{ e2e_step.role }}"
+        tasks_from: "{{ e2e_step.tasks }}"
+      loop_control:
+        loop_var: e2e_step
+      loop:
+        - { role: polka, tasks: values }
+        - { role: polka, tasks: main }
+        - { role: offsite_backup, tasks: main }
       when: not e2e_update | default(false) | bool
-      block:
-        - name: Values from the vault, before anything of Polka changes
-          ansible.builtin.include_role:
-            name: polka
-            tasks_from: values
-
-        - name: Polka
-          ansible.builtin.include_role:
-            name: polka
-
-        - name: Off-site backup
-          ansible.builtin.include_role:
-            name: offsite_backup
 
     - name: As in update.yml
       ansible.builtin.include_role:

@@ -1,25 +1,21 @@
+# ADR-035 #9: main.yml would stop at a typed emergency stop only after the update has made its snapshot, and the snapshot would stay
+- name: Look for an emergency stop typed on the VM
+  ansible.builtin.command: grep -qs ^EMERGENCY_STOP=. {{ polka_dir }}/.env
+  register: polka_stop_typed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Polka stays as it is
+  ansible.builtin.debug:
+    msg: "EMERGENCY_STOP is on in {{ polka_dir }}/.env: the VM is updated, Polka's own versions are not (docs/runbooks/polka.md)"
+  when: polka_start | bool and polka_stop_typed.rc == 0 and not polka_emergency_stop | bool
+
 # ADR-035 #1: the same tasks as a deploy, but only for a bot that is meant to run
+- name: Values from the vault
+  ansible.builtin.include_tasks: values.yml
+  when: polka_start | bool and (polka_stop_typed.rc != 0 or polka_emergency_stop | bool)
+
 - name: Apply the pinned versions
-  when: polka_start | bool
-  block:
-    # ADR-035 #9: main.yml would stop only after the update has made its snapshot, and the snapshot would stay
-    - name: Look for an emergency stop typed on the VM
-      ansible.builtin.command: grep -qs ^EMERGENCY_STOP=. {{ polka_dir }}/.env
-      register: polka_stop_typed
-      changed_when: false
-      failed_when: false
-      check_mode: false
-
-    - name: Polka stays as it is
-      ansible.builtin.debug:
-        msg: "EMERGENCY_STOP is on in {{ polka_dir }}/.env: the VM is updated, Polka's own versions are not (docs/runbooks/polka.md)"
-      when: polka_stop_typed.rc == 0 and not polka_emergency_stop | bool
-
-    - name: Deploy
-      when: polka_stop_typed.rc != 0 or polka_emergency_stop | bool
-      block:
-        - name: Values from the vault
-          ansible.builtin.include_tasks: values.yml
-
-        - name: Containers and files
-          ansible.builtin.include_tasks: main.yml
+  ansible.builtin.include_tasks: main.yml
+  when: polka_start | bool and (polka_stop_typed.rc != 0 or polka_emergency_stop | bool)

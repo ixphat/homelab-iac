@@ -8,5 +8,5 @@ export BACKUP_DIR="${BACKUP_DIR:-/opt/backups/polka}"
 
 newest=$(find "$BACKUP_DIR" -path '*/20??-??-??/polka.dump' | sort | tail -n 1)
 mkdir -p "$BACKUP_DIR/latest"
-cp "$newest" "$BACKUP_DIR/latest/.polka.dump.tmp"
+install -m 600 "$newest" "$BACKUP_DIR/latest/.polka.dump.tmp"
 mv "$BACKUP_DIR/latest/.polka.dump.tmp" "$BACKUP_DIR/latest/polka.dump"

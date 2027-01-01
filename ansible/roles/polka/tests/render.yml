@@ -64,10 +64,12 @@
         that:
           - (lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml') | from_yaml).polka_start is false
           - starters | length == 1 and starters[0].when == 'polka_start | bool'
+          - "others is not search('docker_compose_v2|systemd_service|compose up|docker start')"
           - vm.offsite_backup_timers == '{' ~ '{ polka_start }' ~ '}'
         quiet: true
       vars:
-        starters: "{{ tasks_main | select('search', 'docker_compose_v2|systemd_service') | list }}"
+        starters: "{{ tasks_main | select('search', 'start[.]yml') | list }}"
+        others: "{{ lookup('ansible.builtin.file', role ~ '/tasks/main.yml') ~ lookup('ansible.builtin.file', role ~ '/tasks/image.yml') }}"
 
     - name: "Off-site: a user of its own number, that number in the firewall, a bucket and pings of its own, only the newest dump (ADR-035 #6)"
       ansible.builtin.assert:

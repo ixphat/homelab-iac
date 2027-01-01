@@ -56,32 +56,8 @@
 
 # ADR-035 #2: before compose.yaml names it; a name that is not on the VM would also break the command of the emergency stop
 - name: The image is the one that the repo names
+  ansible.builtin.include_tasks: image.yml
   when: polka_start | bool or polka_container.stdout | length > 0
-  block:
-    - name: The image has a commit and an ID
-      ansible.builtin.assert:
-        that:
-          - polka_commit is match('^[0-9a-f]{7,40}$')
-          - polka_image_id is match('^sha256:[0-9a-f]{64}$')
-        fail_msg: >-
-          Nothing of Polka was changed. Set polka_commit and polka_image_id in roles/polka/defaults/main.yml: docs/runbooks/polka.md, "New image"
-        quiet: true
-
-    - name: Read the image on the VM
-      ansible.builtin.command:
-        argv: [docker, image, inspect, -f, "{% raw %}{{.Id}}{% endraw %}", "localhost/polka:{{ polka_commit }}"]
-      register: polka_image
-      changed_when: false
-      failed_when: false
-      check_mode: false
-
-    - name: Stop when it is another one
-      ansible.builtin.assert:
-        that: polka_image.stdout == polka_image_id
-        fail_msg: >-
-          Nothing of Polka was changed. localhost/polka:{{ polka_commit }} on the VM is {{ polka_image.stdout | default('missing', true) }},
-          the repo says {{ polka_image_id }}
-        quiet: true
 
 - name: Look for a database from an earlier run
   ansible.builtin.command: docker volume ls -q -f name=^polka_db$
@@ -92,53 +68,10 @@
 
 # ADR-035 #4: PostgreSQL takes POSTGRES_PASSWORD only on an empty volume; later a new one here would only lock Polka out
 - name: A new database password has to fit the database first
+  ansible.builtin.include_tasks: password.yml
   when:
     - polka_volume.stdout | length > 0
     - ('POSTGRES_PASSWORD=' ~ vault_polka_postgres_password) not in (polka_env_now.content | default('') | b64decode).splitlines()
-  block:
-    - name: Is the database running
-      ansible.builtin.command: docker ps -q -f name=^polka-db$ -f status=running
-      register: polka_db_running
-      changed_when: false
-      check_mode: false
-
-    - name: Stop when the password cannot be tried
-      ansible.builtin.assert:
-        that: polka_db_running.stdout | length > 0
-        fail_msg: >-
-          Nothing of Polka was changed. The database password in the vault is new, but the database does not run, so it cannot be tried.
-          Start it (docker compose up -d db in {{ polka_dir }}) and run this again: docs/runbooks/polka.md, "Change the database password"
-        quiet: true
-
-    # ADR-035 #4: over the container's network address; the image trusts its socket and 127.0.0.1. A wrong password goes first: it must be refused
-    - name: Try the password
-      ansible.builtin.command:
-        argv:
-          - docker
-          - exec
-          - -e
-          - PGPASSWORD
-          - polka-db
-          - sh
-          - -c
-          - >-
-            try() { psql -h "$(hostname -i)" -U polka -d polka -w -qAtc "select 'fits'"; };
-            if PGPASSWORD=wrong try > /dev/null 2>&1; then echo 'any password works here'; else try; fi
-      environment:
-        PGPASSWORD: "{{ vault_polka_postgres_password }}"
-      register: polka_password
-      changed_when: false
-      failed_when: false
-      check_mode: false
-      no_log: true
-
-    - name: Stop when the database refuses it
-      ansible.builtin.assert:
-        that: polka_password.stdout | default('') == 'fits'
-        fail_msg: >-
-          Nothing of Polka was changed. The database does not accept the password in the vault. Change it in the database first:
-          docs/runbooks/polka.md, "Change the database password"
-        quiet: true
 
 - name: Compose file
   ansible.builtin.template:
@@ -247,22 +180,5 @@
 
 # ADR-035 #1: two bots with one token act twice, so only polka_start starts anything
 - name: Start Polka
+  ansible.builtin.include_tasks: start.yml
   when: polka_start | bool
-  block:
-    - name: Containers
-      community.docker.docker_compose_v2:
-        project_src: "{{ polka_dir }}"
-        pull: missing
-        recreate: "{{ 'always' if docker_daemon_json | default({}) is changed else 'auto' }}"
-        wait: true
-        wait_timeout: 300
-      ignore_errors: "{{ ansible_check_mode }}"
-
-    - name: Timers
-      ansible.builtin.systemd_service:
-        name: "{{ item }}"
-        enabled: true
-        state: started
-        daemon_reload: true
-      loop: [polka-backup.timer, polka-check.timer]
-      ignore_errors: "{{ ansible_check_mode }}"

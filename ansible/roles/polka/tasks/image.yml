@@ -1,0 +1,24 @@
+- name: The image has a commit and an ID
+  ansible.builtin.assert:
+    that:
+      - polka_commit is match('^[0-9a-f]{7,40}$')
+      - polka_image_id is match('^sha256:[0-9a-f]{64}$')
+    fail_msg: >-
+      Nothing of Polka was changed. Set polka_commit and polka_image_id in roles/polka/defaults/main.yml: docs/runbooks/polka.md, "New image"
+    quiet: true
+
+- name: Read the image on the VM
+  ansible.builtin.command:
+    argv: [docker, image, inspect, -f, "{% raw %}{{.Id}}{% endraw %}", "localhost/polka:{{ polka_commit }}"]
+  register: polka_image
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Stop when it is another one
+  ansible.builtin.assert:
+    that: polka_image.stdout == polka_image_id
+    fail_msg: >-
+      Nothing of Polka was changed. localhost/polka:{{ polka_commit }} on the VM is {{ polka_image.stdout | default('missing', true) }},
+      the repo says {{ polka_image_id }}
+    quiet: true
