@@ -19,9 +19,10 @@ homelab-iac defines a single-node Proxmox homelab as code: OpenTofu creates the 
 | CT 121 terminal | .21 | Web terminals: Claude Code, and the owner's shell for host runs |
 | VM 122 hermes | .22 | Hermes Agent, a personal assistant with no lab access |
 | VM 123 authentik | .23 | Second login server, on trial with Grafana only ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
+| VM 124 polka | .24 | Empty VM for the owner's Discord bot; its containers never reach the home network ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
 | VM 125 n8n | .25 | Weekly control report to Discord ([ADR-015](../decisions/ADR-015-n8n-control-report.md)) |
 
-All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service runs in its own unprivileged LXC container; VM 120, VM 122, VM 123 and VM 125 are full VMs because they run Docker.
+All addresses are in 192.168.1.0/24. Guest ID = 100 + last octet. Each service runs in its own unprivileged LXC container; VM 120 and VM 122 to VM 125 are full VMs because they run Docker.
 
 ## Access
 

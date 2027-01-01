@@ -26,6 +26,7 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 | Hermes Agent VM, base; Hermes Agent | hermes | `docker`, `node_exporter`, `hermes` (folders only), `alloy`; then `firewall`, `hermes` (Alloy before the firewall: nft needs user `alloy`; the container starts only after egress is filtered, [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | Login server authentik, base; Login server authentik | authentik | `docker`, `node_exporter`, `alloy`; then `firewall`, `authentik` (both firewalls are loaded before the first container starts, [ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | Control report n8n, base; Control report n8n | n8n | `docker`, `node_exporter`, `alloy`; then `firewall`, `n8n` (the container starts only after egress is filtered, [ADR-015](../decisions/ADR-015-n8n-control-report.md)) |
+| Polka VM, firewall first; Polka VM, Docker | polka | `node_exporter`, `alloy`, `firewall`; then `docker` (nft needs user `alloy`, and no container may run before the LAN block, [ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
 | Docker VM | docker | `docker`, `node_exporter`, `firewall`, `offsite_backup`, then each role in `docker_apps` |
 | Log shipping | `alloy:!pve` | `alloy` (tag `alloy`) |
 
@@ -46,7 +47,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | Role | Applied to | Purpose |
 |---|---|---|
 | `base` | Every guest; parts on pve | Security updates and their verdict line, time zone, journald retention, idle shell timeout, sudo user, SSH keys |
-| `firewall` | Every guest | nftables, default drop; SSH from CT 113 and CT 121, plus `firewall_rules`; trap ports on VM 120 and VM 122 ([ADR-031](../decisions/ADR-031-trap-ports.md)) |
+| `firewall` | Every guest | nftables, default drop; SSH from CT 113 and CT 121, plus `firewall_rules`; trap ports on VM 120 and VM 122 ([ADR-031](../decisions/ADR-031-trap-ports.md)); LAN block for the containers of VM 124 ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
 | `alloy` | Group `alloy` | Ships journald to Loki on CT 116, with redaction |
 | `node_exporter` | pve, VM 120 | Host metrics on port 9100 |
 | `tailscale` | CT 113, pve, CT 121 | Subnet router (CT 113, userspace); admin node with `tailscale serve` for the GUI (pve); way to pve for user `phat` (CT 121, joined by hand) |

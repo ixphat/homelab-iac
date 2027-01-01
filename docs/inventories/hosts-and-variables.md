@@ -8,7 +8,7 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | (top level) | pve | `phat` over the tailnet name `pve.tail35e118.ts.net`, sudo with a password |
 | `containers` | tailscale, caddy, monitoring, gatus, authelia, adguard, terminal | `root` with the admin PCs' SSH keys |
-| `vms` | docker, hermes, authentik, n8n | `phat`, passwordless sudo |
+| `vms` | docker, hermes, authentik, polka, n8n | `phat`, passwordless sudo |
 | `alloy` | Every guest and pve | Log shipping membership only |
 
 ## Host variables
@@ -17,8 +17,9 @@ The Ansible inventory ([ansible/inventory.yml](../../ansible/inventory.yml)) and
 |---|---|---|
 | `ansible_host` | All | Address; the VMID is derived from it (100 + last octet) |
 | `firewall_rules` | All guests | Extra nftables input rules for `roles/firewall`, each limited to a source |
-| `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes, authentik, n8n | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
-| `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121) |
+| `firewall_output_policy`, `firewall_output_first`, `firewall_output_rules`, `firewall_sets` | terminal, hermes, authentik, polka, n8n | Egress chain and named sets for `roles/firewall`; `firewall_output_first` rules come before the loopback accept; the default `accept` renders no output chain ([ADR-026](../decisions/ADR-026-web-terminal-claude-code.md), [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
+| `firewall_forward_block` | polka | `true`: containers reach no private address and have no IPv6, and Docker does not start without nftables ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
+| `backup_exclude` | group_vars | Guests left out of vzdump and homelab-check's backup age check (CT 121, VM 124) |
 | `homelab_checks` | group_vars | The checks in `homelab-check` that report to Prometheus, with their CIS numbers, maximum age and Discord words ([monitoring](../concepts/monitoring.md#results-per-check)) |
 | `discord_webhook_url_later` | group_vars | Webhook of the channel Read later; the Urgent one until the vault has `vault_discord_webhook_url_later` (B-134) |
 | `base_sudo_user` | gatus | Log in as `phat` with sudo instead of root ([ADR-007](../decisions/ADR-007-ct-sudo-user.md)) |

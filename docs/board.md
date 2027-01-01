@@ -4,6 +4,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 ## Doing
 
+- **A machine of its own for Polka** (part 112): an empty VM whose containers cannot reach my home network; built, the host steps are next.
 - **authentik as a second login** (part 99): Grafana logs in through it now; the staff exercise is next, then keep or delete by 2027-01-12.
 
 ## Waiting for me

@@ -189,3 +189,7 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 ### Update 2026-12-28 (longer Authelia sessions)
 
 - **A login now lasts longer**: 1 hour idle, normally 12 hours, and at most until the restart of Authelia at 05:00, unless that restart is missed (before: 5 minutes and 1 hour). In that time an open session needs no passkey, for `admin` too, so the "at most about 1 h 15 min after the last login" above no longer holds. Web terminals that are open, and the apps' own logins, survive the restart. No alert shows the use of a session that someone else holds (R-060, [ADR-027](../decisions/ADR-027-workplace-on-ct-121.md) A16).
+
+### Update 2027-01-01 (VM 124 for Polka)
+
+- **A machine that is expected to be attacked**: VM 124 will run the owner's Discord bot with a public page. Its containers reach the internet but no private address; the rule sits before Docker's own and Docker does not start without it ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)). Today the VM is empty. What is left: who gets root on the VM can remove the rule (R-082, B-143).

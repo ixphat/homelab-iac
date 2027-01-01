@@ -56,23 +56,23 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | bind9-dnsutils (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/adguard/tasks/main.yml:10` | adguard | yes: Debian 13 security updates (unattended-upgrades) |
-| alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, authentik, hermes, n8n, pve | unknown |
-| acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:53` | alloy:!pve, authentik, hermes, n8n, pve | yes: Debian 13 security updates (unattended-upgrades) |
+| alloy (apt.grafana.com) | 1.21.3-1 | version | `ansible/roles/alloy/tasks/main.yml:35` | alloy:!pve, authentik, hermes, n8n, polka, pve | unknown |
+| acl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/alloy/tasks/main.yml:53` | alloy:!pve, authentik, hermes, n8n, polka, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | authelia (apt.authelia.com) | 4.39.28-1 | version | `ansible/roles/authelia/tasks/main.yml:41` | authelia | unknown |
 | openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/authelia/tasks/main.yml:41` | authelia | yes: Debian 13 security updates (unattended-upgrades) |
 | sudo (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/base/tasks/sudo-user.yml:3` | containers:vms, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | unattended-upgrades (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/base/tasks/updates.yml:2` | containers:vms, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | caddy (Cloudsmith (Caddy)) | 2.11.9 | version | `ansible/roles/caddy/tasks/main.yml:28` | caddy | unknown |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/caddy/tasks/main.yml:28` | caddy | yes: Debian 13 security updates (unattended-upgrades) |
-| qemu-guest-agent (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:3` | authentik, docker, hermes, n8n | yes: Debian 13 security updates (unattended-upgrades) |
-| docker-ce (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n | unknown |
-| docker-ce-cli (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n | unknown |
-| docker-ce-rootless-extras (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n | unknown |
-| containerd.io (download.docker.com) | 2.4.2-4~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n | unknown |
-| docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n | unknown |
-| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes, n8n | yes: Debian 13 security updates (unattended-upgrades) |
-| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes, n8n | yes: Debian 13 security updates (unattended-upgrades) |
-| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, authentik, caddy, docker, gatus, hermes, monitoring, n8n, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
+| qemu-guest-agent (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:3` | authentik, docker, hermes, n8n, polka | yes: Debian 13 security updates (unattended-upgrades) |
+| docker-ce (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n, polka | unknown |
+| docker-ce-cli (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n, polka | unknown |
+| docker-ce-rootless-extras (download.docker.com) | 5:29.9.3-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n, polka | unknown |
+| containerd.io (download.docker.com) | 2.4.2-4~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n, polka | unknown |
+| docker-compose-plugin (download.docker.com) | 5.7.1-1~debian.13~trixie | version | `ansible/roles/docker/tasks/main.yml:62` | authentik, docker, hermes, n8n, polka | unknown |
+| sqlite3 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes, n8n, polka | yes: Debian 13 security updates (unattended-upgrades) |
+| curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/docker/tasks/main.yml:146` | authentik, docker, hermes, n8n, polka | yes: Debian 13 security updates (unattended-upgrades) |
+| nftables (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/firewall/tasks/main.yml:2` | adguard, authelia, authentik, caddy, docker, gatus, hermes, monitoring, n8n, polka, tailscale, terminal | yes: Debian 13 security updates (unattended-upgrades) |
 | prometheus (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:39` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | curl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:39` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
 | python3-venv (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:71` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
@@ -82,7 +82,7 @@ Supported: `unknown` unless the repo proves it.
 | grafana (apt.grafana.com) | 13.3.1 | version | `ansible/roles/monitoring/tasks/main.yml:281` | monitoring | unknown |
 | loki (apt.grafana.com) | 3.7.10 | version | `ansible/roles/monitoring/tasks/main.yml:297` | monitoring | unknown |
 | openssl (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/monitoring/tasks/main.yml:297` | monitoring | yes: Debian 13 security updates (unattended-upgrades) |
-| prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | authentik, docker, hermes, n8n, pve | yes: Debian 13 security updates (unattended-upgrades) |
+| prometheus-node-exporter (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/node_exporter/tasks/main.yml:3` | authentik, docker, hermes, n8n, polka, pve | yes: Debian 13 security updates (unattended-upgrades) |
 | bzip2 (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/offsite_backup/tasks/main.yml:15` | docker | yes: Debian 13 security updates (unattended-upgrades) |
 | tailscale (pkgs.tailscale.com) | newest in repo | unpinned | `ansible/roles/tailscale/tasks/main.yml:26` | pve, tailscale, terminal | unknown |
 | tmux (Debian 13 archive) | Debian 13 stable | distro | `ansible/roles/terminal/tasks/main.yml:67` | terminal | yes: Debian 13 security updates (unattended-upgrades) |
@@ -108,10 +108,10 @@ Supported: `unknown` unless the repo proves it.
 | Component | Version | Pin | Source | Host/guest | Supported? |
 |---|---|---|---|---|---|
 | https://github.com/AdguardTeam/AdGuardHome/releases/download/v0.107.80/AdGuardHome_linux_amd64.tar.gz | - | checksum | `ansible/roles/adguard/tasks/main.yml:30` | adguard | unknown |
-| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/alloy/tasks/main.yml:5` | alloy:!pve, authentik, hermes, n8n, pve | unknown |
+| https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/alloy/tasks/main.yml:5` | alloy:!pve, authentik, hermes, n8n, polka, pve | unknown |
 | https://www.authelia.com/keys/authelia-security.gpg | - | checksum | `ansible/roles/authelia/tasks/main.yml:13` | authelia | unknown |
 | https://dl.cloudsmith.io/public/caddy/stable/gpg.key | - | checksum | `ansible/roles/caddy/tasks/main.yml:4` | caddy | unknown |
-| https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | authentik, docker, hermes, n8n | unknown |
+| https://download.docker.com/linux/debian/gpg | - | checksum | `ansible/roles/docker/tasks/main.yml:23` | authentik, docker, hermes, n8n, polka | unknown |
 | https://apt.grafana.com/gpg-full.key | - | checksum | `ansible/roles/monitoring/tasks/main.yml:252` | monitoring | unknown |
 | https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_linux_amd64.bz2 | - | checksum | `ansible/roles/offsite_backup/tasks/main.yml:25` | docker, ExpertBook (USB offline copy) | unknown |
 | https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | - | checksum | `ansible/roles/tailscale/tasks/main.yml:2` | pve, tailscale, terminal | unknown |
@@ -170,15 +170,15 @@ Supported: `unknown` unless the repo proves it.
 | python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
 | uv-x86_64-unknown-linux-gnu.tar.gz | 0.13.7 | checksum | `.github/workflows/security.yml:64` | CI, terminal | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:79` | CI, terminal | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:146` | CI, terminal | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:228` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:235` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:238` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:280` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:294` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:295` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:297` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:315` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:151` | CI, terminal | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:233` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:240` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:243` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:285` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:299` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:300` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:302` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:320` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |

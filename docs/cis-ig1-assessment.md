@@ -231,6 +231,8 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | ~~B-140~~ | **Done 2026-12-28** (E-245). Original: Seafile audit, second round ([report](audit/security-seafile-2026-12-27.md)): the Low and Info findings that are still open. Now they are fixed and live, or accepted, and listed in the report's addendum | 4.1; ADR-023 | Hardening left over; no High or Medium is open |
 | B-141 | Three leftovers of part 110 (E-248). (1) `roles/n8n/files/report.js` says "New check" for a check that was removed. (2) The two Immich rows say "It passes now" while the check is off on purpose. (3) `scripts/test-alert-look.py` takes a port without checking that it is free | 8.2; ADR-015 | A report line can mislead, and CI can go red by chance |
 | B-142 | Only if authentik is kept (B-135): in `roles/authentik` root writes into `secrets/` and `postgres-secrets/`, which belong to the app's users, the pattern that HL-07 forbids. Let root own both folders, add `state/` and `postgres/` to the list in `policy/owners.rego`, and run the big test again | 4.1; ADR-033, B-62 | Low: both folders are mounted read-only, so only someone who already broke out onto VM 123 could plant a link there |
+| B-143 | Proxmox's firewall on the network card of VM 124, as a second LAN block outside the VM ([ADR-034](decisions/ADR-034-polka-own-vm-lan-block.md)). Look at it when Polka's page goes public | 4.4, 13.4; R-082 | Root on VM 124 can remove the block that is inside it |
+| B-144 | The two diagrams (`homelab.d2`, `lab-overview.d2`) do not show VM 123, VM 124 and VM 125 | 12.4 | The picture of the lab is not complete |
 
 ## Assessment
 
