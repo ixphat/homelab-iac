@@ -26,7 +26,7 @@ All playbooks are in `ansible/` and start with the CM-01 guard ([cm01-guard.yml]
 | Hermes Agent VM, base; Hermes Agent | hermes | `docker`, `node_exporter`, `hermes` (folders only), `alloy`; then `firewall`, `hermes` (Alloy before the firewall: nft needs user `alloy`; the container starts only after egress is filtered, [ADR-028](../decisions/ADR-028-hermes-agent-vm-122.md)) |
 | Login server authentik, base; Login server authentik | authentik | `docker`, `node_exporter`, `alloy`; then `firewall`, `authentik` (both firewalls are loaded before the first container starts, [ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | Control report n8n, base; Control report n8n | n8n | `docker`, `node_exporter`, `alloy`; then `firewall`, `n8n` (the container starts only after egress is filtered, [ADR-015](../decisions/ADR-015-n8n-control-report.md)) |
-| Polka VM, firewall first; Polka VM, Docker | polka | `node_exporter`, `alloy`, `firewall`; then `docker` (nft needs user `alloy`, and no container may run before the LAN block, [ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
+| Polka VM, firewall first; Polka VM, Docker and the bot | polka | `node_exporter`, `alloy`, `firewall`; then a check of the vault values, `docker`, `polka`, `offsite_backup` (nft needs user `alloy`, and no container may run before the LAN block, [ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)) |
 | Docker VM | docker | `docker`, `node_exporter`, `firewall`, `offsite_backup`, then each role in `docker_apps` |
 | Log shipping | `alloy:!pve` | `alloy` (tag `alloy`) |
 
@@ -61,7 +61,8 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `n8n` | VM 125 | n8n container pinned by digest with five kinds of node; the weekly control report as a workflow from this repo, brought in and compared by `n8n-workflow` ([ADR-015](../decisions/ADR-015-n8n-control-report.md)) |
 | `authentik` | VM 123 | authentik server and worker with PostgreSQL, pinned by digest; settings as a blueprint; `authentik-link`, `authentik-restore`, `authentik-settings` and the nightly job ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
 | `docker` | VM 120 | Docker at exact versions, `DOCKER-USER` rules, `app-backup` script and timer helper |
-| `offsite_backup` | VM 120 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
+| `offsite_backup` | VM 120, VM 124 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)); repository, key, paths and pings per host ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md) #6) |
+| `polka` | VM 124 | The owner's Discord bot: compose file, settings from the vault, nightly dump, container check; starts only with `polka_start` ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md)) |
 | `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage`, `seafile` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest; `seafile` also dumps its MariaDB nightly ([ADR-023](../decisions/ADR-023-seafile-file-sync.md)) |
 
 ## Tests

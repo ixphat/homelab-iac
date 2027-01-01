@@ -1,6 +1,6 @@
 # ADR-034: Polka gets its own VM, and its containers never reach the home network
 
-- Status: accepted (owner, 2027-01-01, before the build); live since 2027-01-01, the block proven on the real VM for the tested LAN addresses, IPv4 only (E-249); Polka itself comes in a later part
+- Status: accepted (owner, 2027-01-01, before the build); live since 2027-01-01, the block proven on the real VM for the tested LAN addresses, IPv4 only (E-249); how Polka is installed: [ADR-035](ADR-035-polka-install-backup-watch.md)
 - Date: 2027-01-01
 - Related: ADR-012, ADR-015, ADR-026, ADR-028, ADR-033, B-143, R-027, R-082; CIS 4.4, 12.2, 13.4; CSF PR.IR-01; ISO 27001 A.8.22
 

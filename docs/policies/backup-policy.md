@@ -12,7 +12,8 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](../runbo
 | **Seafile** (general files, parallel run, ADR-023) | /opt/seafile-data (libraries as Seafile objects) + MariaDB in /opt/seafile-mysql (VM disk) | Nightly 02:40 `mariadb-dump` of the three databases to /opt/backups/seafile, 14 days on the VM, same Syncthing folder; /opt/seafile-data off-site daily in B2 (04:30, after the dumps) | Vendor order: databases first, then data, no app stop. Files come back only through Seafile's `seaf-fsck` (same image tag); `seaf-fsck --export` needs no database ([restore](../runbooks/restore-a-backup.md#seafile)). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, all but `backup_exclude` (CT 121: login token, rebuilt from code, ADR-026; VM 124: see the next row); VM 122, VM 123 and VM 125 included, with their secrets (ADR-028, ADR-033, ADR-015), keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
-| VM 124 (Polka, the Discord bot) | local-lvm (system disk) | **None, on purpose** ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md) #6): no nightly image. It would keep a Discord token and user IDs unencrypted for up to 3 months | The VM is empty today. Before Polka stores anything, a small database dump with its own encrypted off-site copy comes first. A lost VM is rebuilt from code plus the last dump |
+| VM 124 (Polka, the Discord bot) | local-lvm (system disk) | **None, on purpose** ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md) #6): no nightly image. It would keep a Discord token and user IDs unencrypted for up to 3 months | No image, but a dump: see the next row. A lost VM is rebuilt from code plus the last dump |
+| Polka's database (from the first start) | VM 124 `/opt/backups/polka` | Nightly 02:20 `pg_dump`, read back at once, 14 days on the VM; 04:30 the newest one, encrypted, to a B2 bucket of its own, 14 daily copies ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md) #5, #6) | Old data is gone after about 28 days. [Restore](../runbooks/polka.md#restore) |
 | Authelia (2FA registrations, bans) | CT 118 /var/lib/authelia/db.sqlite3 | vzdump only (part of the guests row) | Users and config come from Ansible; the DB is encrypted with `storage_key` (secrets recovery test) |
 | authentik (accounts, passkeys, history; trial) | VM 123 /opt/authentik | Nightly 02:45 `pg_dump` to /opt/authentik/backup, the newest 14 dumps on the VM; also in vzdump | Same server only: its loss is accepted until the trial ends; kept after that = an off-site copy first (ADR-033). [Restore](../runbooks/authentik.md#restore) |
 | Infrastructure config | This git repo | GitHub; OpenTofu state encrypted, secrets in ansible-vault | Passphrases in Vaultwarden and on paper, proven quarterly ([secrets recovery test](#secrets-recovery-test)) |
@@ -23,8 +24,8 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 
 | Window | Jobs inside it |
 |---|---|
-| 02:00–03:30 | Immich DB dumps 02:00, app backups 02:30/02:35, authentik 02:45, vzdump 03:00 (the off-site jobs refuse to start here too) |
-| 04:15–04:50 | Off-site backup to B2 04:30 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
+| 02:00–03:30 | Immich DB dumps 02:00, Polka's dump 02:20, app backups 02:30/02:35, authentik 02:45, vzdump 03:00 (the off-site jobs refuse to start here too) |
+| 04:15–04:50 | Off-site backup to B2 04:30, VM 120 and VM 124 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
 
 Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the start time only.
 

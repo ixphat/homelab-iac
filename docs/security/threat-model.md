@@ -193,3 +193,4 @@ Anyone with a GitHub account can now open issues and pull requests here and comm
 ### Update 2027-01-01 (VM 124 for Polka)
 
 - **A machine that is expected to be attacked**: VM 124 will run the owner's Discord bot with a public page. Its containers reach the internet but no private address; the rule sits before Docker's own and Docker does not start without it ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md)). Today the VM is empty. What is left: who gets root on the VM can remove the rule (R-082, B-143).
+- **What the bot itself will hold** (code of the same day, not on the VM yet, [ADR-035](../decisions/ADR-035-polka-install-backup-watch.md), R-083): a token that acts on a Discord server, and its members' user IDs. Both are in the container that the public page talks to. A stolen token shows no alert. The database has no way to the internet, the off-site copy is encrypted with a key that cannot delete, and old data is gone after about 28 days.
