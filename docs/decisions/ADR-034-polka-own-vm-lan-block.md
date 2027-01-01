@@ -1,6 +1,6 @@
 # ADR-034: Polka gets its own VM, and its containers never reach the home network
 
-- Status: accepted (owner, 2027-01-01, before the build); not live, and the block is not proven yet: the proof runs on the real VM
+- Status: accepted (owner, 2027-01-01, before the build); live since 2027-01-01, the block proven on the real VM for the tested LAN addresses, IPv4 only (E-249); Polka itself comes in a later part
 - Date: 2027-01-01
 - Related: ADR-012, ADR-015, ADR-026, ADR-028, ADR-033, B-143, R-027, R-082; CIS 4.4, 12.2, 13.4; CSF PR.IR-01; ISO 27001 A.8.22
 
@@ -29,7 +29,7 @@ Today's `DOCKER-USER` rules load after Docker has started. After a restart a con
 - **Rules that do not load at boot**: `docker.service` has `Requires=` and `After=nftables.service`, so Docker does not start (man systemd.unit). Prometheus on CT 116 uses the same pattern.
 - **A restart of nftables**, also by a package update, stops Docker first and starts it again after.
 - **A plain stop of nftables** stops Docker and leaves it down until someone starts it. That is the safe direction ([way back](../runbooks/alert-help.md#docker-is-down-on-polkas-machine)).
-- **A reload** replaces the table in one step. nftables' own page on this could not be opened, only [Gentoo's](https://wiki.gentoo.org/wiki/Nftables/Configuration). So it gets a test by hand, apart from the script: 50 reloads while a container tries the LAN.
+- **A reload** replaces the table in one step. nftables' own page on this could not be opened, only [Gentoo's](https://wiki.gentoo.org/wiki/Nftables/Configuration). So it got a test by hand, apart from the script: no ping from a container reached the LAN during 50 reloads (E-249).
 
 `scripts/polka-isolation-proof.sh` shows the result from inside a container, before and after a restart of the VM. Each blocked LAN target needs the counter of our own rule to go up, so another firewall cannot pass for ours.
 

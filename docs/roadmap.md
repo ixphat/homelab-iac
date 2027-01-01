@@ -65,6 +65,7 @@ None.
 | review 2027-02-15 | R-076: Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through… | Accept, with ADR-028 A22 (signature in the addendum, review 2027-02-15) | [risk-register.md](risk-register.md#r-076) |
 | review 2027-02-15 | R-079: n8n taken over: it reads every metric, writes false reports and has a way out to… | Accept, with ADR-015 (signed 2026-12-28, review 2027-02-15) | [risk-register.md](risk-register.md#r-079) |
 | review 2027-02-15 | R-081: A mass delete in Seafile raises no alert | Accept (signed 2026-12-28, review 2027-02-15) | [risk-register.md](risk-register.md#r-081) |
+| review 2027-02-15 | R-082: A break-in in Polka reaches the home network | Accept, with ADR-034 (signed 2027-01-01, review 2027-02-15) | [risk-register.md](risk-register.md#r-082) |
 | review 2027-02-15 | Review: cis-ig1-assessment, iso27001-soa, nist-csf-2.0-profile, incident-response, asset-inventory, crypto-inventory, risk-register | Scheduled | [cis-ig1-assessment.md](cis-ig1-assessment.md#cis-controls-v81-ig1-self-assessment), [compliance/iso27001-soa.md](compliance/iso27001-soa.md#isoiec-270012022-statement-of-applicability-annex-a), [compliance/nist-csf-2.0-profile.md](compliance/nist-csf-2.0-profile.md#nist-csf-20-profile-from-the-cis-ig1-self-assessment), [incident-response.md](incident-response.md#incident-response-homelab), [inventories/asset-inventory.md](inventories/asset-inventory.md#asset-and-account-inventory), [inventories/crypto-inventory.md](inventories/crypto-inventory.md#cryptography-inventory), [risk-register.md](risk-register.md#risk-register) |
 | review 2027-11-21 | R-043: Server disks (pve system disk, /mnt/data1tb) not encrypted at rest | Accept (review 2027-11-21) | [risk-register.md](risk-register.md#r-043) |
 | review 2027-11-21 | R-045: No idle timeout for non-shell SSH sessions (tunnels, Ansible) | Accept (review 2027-11-21) | [risk-register.md](risk-register.md#r-045) |
@@ -131,7 +132,7 @@ None.
 | ADR-007: Ansible reaches the CTs as a sudo user, then no root SSH | accepted 2026-11-21 (NOPASSWD, key-only login, no password on the… | [decisions/ADR-007-ct-sudo-user.md](decisions/ADR-007-ct-sudo-user.md#adr-007-ansible-reaches-the-cts-as-a-sudo-user-then-no-root-ssh) |
 | ADR-032: CISO Assistant on the ExpertBook, a 14-day trial | proposed (round part 96, 2026-12-24); the trial ends 14 days after… | [decisions/ADR-032-ciso-assistant-trial.md](decisions/ADR-032-ciso-assistant-trial.md#adr-032-ciso-assistant-on-the-expertbook-a-14-day-trial) |
 
-35 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
+34 more open risks are accepted with no date of their own; they come up in the quarterly review ([risk register summary](risk-register.md#summary)).
 
 ## Checkups
 

@@ -4,7 +4,6 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 ## Doing
 
-- **A machine of its own for Polka** (part 112): an empty VM whose containers cannot reach my home network; built, the host steps are next.
 - **authentik as a second login** (part 99): Grafana logs in through it now; the staff exercise is next, then keep or delete by 2027-01-12.
 
 ## Waiting for me
@@ -20,6 +19,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 The last 10, newest first.
 
+- **A machine of its own for Polka** (part 112): an empty VM whose containers cannot reach my home network.
 - **A weekly report on my controls** (part 110): every Tuesday Discord says what passed, what failed and which dates are near.
 - **Authelia remembers me longer** (part 100): log in less often without giving up the passkey.
 - **Access check, every day** (part 109): hear about an account, key or right that is not in the code.
@@ -29,4 +29,3 @@ The last 10, newest first.
 - **Results per check** (part 95): see for each daily check when it last passed.
 - **Disk warnings** (part 92): hear about a dying disk before it fails.
 - **Hermes keeps a wiki** (part 91): the assistant writes its notes to its own private repo.
-- **Hermes in the browser**: open the assistant at its own address, behind my passkey.
