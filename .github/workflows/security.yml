@@ -127,6 +127,7 @@ jobs:
       - run: ansible-playbook -i localhost, roles/monitoring/tests/grafana-login.yml # ADR-033: both login providers, break-glass on and off
       - run: ansible-playbook -i localhost, roles/authentik/tests/render.yml # ADR-033: one port, no Docker socket, no password stage
       - run: ansible-playbook -i localhost, roles/n8n/tests/render.yml # ADR-015: one port, no code nodes, no secret in the compose file
+      - run: ansible-playbook -i localhost, roles/polka/tests/render.yml # ADR-035: no open port, pins, no secret in the compose file, off by default
       - run: node ../scripts/test-n8n-report.js # ADR-015 #6: no data never looks like passed, the message fits into Discord
       - run: python3 ../scripts/n8n-workflow-check.py # ADR-015 #4: only the allowed nodes and addresses, no credential
       - run: python3 ../scripts/test-n8n-workflow-check.py # ADR-015 #4: each forbidden change is refused
