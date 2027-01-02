@@ -1,6 +1,6 @@
 # ADR-036 #3: one commit of the app gives the image (its tag) and the files in files/; the ID is what Docker on VM 120 shows. All change together
-fihnancee_commit: ""
-fihnancee_image_id: ""
+fihnancee_commit: e632149
+fihnancee_image_id: sha256:30ead50a28ccc6ac135b5b78134f7df0f2fc5c4d7fa4ceca672866450d530646
 fihnancee_dir: /opt/fihnancee
 fihnancee_port: 8085 # ADR-036 #1: DOCKER-USER lets only Caddy in (roles/docker)
 fihnancee_backup_dir: "{{ backup_dir }}/fihnancee"

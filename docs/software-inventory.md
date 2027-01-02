@@ -21,13 +21,14 @@ Supported: `unknown` unless the repo proves it.
 | digest | 18 |
 | digest (commit SHA) | 14 |
 | distro | 30 |
-| unpinned | 5 |
+| tag only | 1 |
+| unpinned | 4 |
 | version | 17 |
 | version (label; image updated by GitHub) | 5 |
 
 ## Findings (unpinned or tag only)
 
-- **unpinned**: localhost/fihnancee (latest), `ansible/roles/fihnancee/defaults/main.yml:2`
+- **tag only**: localhost/fihnancee (e632149), `ansible/roles/fihnancee/defaults/main.yml:2`
 - **unpinned**: localhost/polka (latest), `ansible/roles/polka/templates/compose.yaml.j2:27`
 - **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:26`
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
@@ -41,7 +42,7 @@ Supported: `unknown` unless the repo proves it.
 | docker.io/library/postgres | 16.16-alpine @sha256:e7642ac3e515 | digest | `ansible/roles/authentik/defaults/main.yml:5` | authentik | unknown |
 | docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
 | docker.io/library/postgres | 18.7-alpine @sha256:8b91ad9fee48 | digest | `ansible/roles/fihnancee/files/compose.yaml:7` | docker | unknown |
-| localhost/fihnancee | latest | unpinned | `ansible/roles/fihnancee/defaults/main.yml:2` | docker | unknown |
+| localhost/fihnancee | e632149 | tag only | `ansible/roles/fihnancee/defaults/main.yml:2` | docker | unknown |
 | docker.io/nousresearch/hermes-agent | v1.0.7 @sha256:23c880e74ba7 | digest | `ansible/roles/hermes/defaults/main.yml:3` | hermes | unknown |
 | ghcr.io/gethomepage/homepage | v2.9.1 @sha256:62d91aa40aaa | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
 | ghcr.io/immich-app/immich-server | v3.4.3 @sha256:28d427a66d98 | digest | `ansible/roles/immich/templates/compose.yml.j2:9` | docker | unknown |
