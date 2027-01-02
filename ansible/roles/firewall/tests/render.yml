@@ -122,15 +122,22 @@
           - published | length > 0
           - published | length == compose | regex_findall(any_port_line) | length
           - compose is not search('network_mode|published|ports:\\s*\\[')
-          - names | difference(role_ports | map('first') | list + ['inst.port']) == []
+          - (names + ['fihnancee_port']) | difference(role_ports | map('first') | list + ['inst.port']) == []
           - (literals + role_ports | map('last') | list + vm.immich_instances | map(attribute='port') | list + vm.docker_lan_ports)
             | map('int') | intersect(trap_ports.keys() | map('int') | list) == []
           - docker_user | regex_findall('(?m)^(?::|-A )(\S+)') | unique | list == ['DOCKER-USER']
+          - fihnancee.values() | map(attribute='ports', default=[]) | flatten == ['${PUBLISH:-127.0.0.1:5173}:5173']
+          - fihnancee.values() | selectattr('network_mode', 'defined') | list == []
+          - fihnancee_env | regex_findall('(?m)^PUBLISH=(.*)$') | map('regex_replace', '[{} ]', '') | list == ['ansible_host:fihnancee_port']
       vars:
         roles_dir: "{{ playbook_dir }}/../.."
         vm: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children.vms.hosts.docker }}"
         trap_ports: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../group_vars/all/main.yml') | from_yaml).trap_ports }}"
-        compose: "{% for app in vm.docker_apps %}{{ lookup('ansible.builtin.file', roles_dir ~ '/' ~ app ~ '/templates/compose.yml.j2') }}\n{% endfor %}"
+        compose: "{% for app in vm.docker_apps | difference(['fihnancee']) %}{{ lookup('ansible.builtin.file',
+          roles_dir ~ '/' ~ app ~ '/templates/compose.yml.j2') }}\n{% endfor %}"
+        # ADR-036 #3: the app's own compose file, its port comes from env.j2
+        fihnancee: "{{ (lookup('ansible.builtin.file', roles_dir ~ '/fihnancee/files/compose.yaml') | from_yaml).services }}"
+        fihnancee_env: "{{ lookup('ansible.builtin.file', roles_dir ~ '/fihnancee/templates/env.j2') }}"
         defaults: "{% for app in vm.docker_apps %}{{ lookup('ansible.builtin.file', roles_dir ~ '/' ~ app ~ '/defaults/main.yml') }}\n{% endfor %}"
         any_port_line: '(?m)^ +- "?(?:[^"\n]*:)?[0-9]+(?:-[0-9]+)?(?:/(?:tcp|udp))?"?(?: +#.*)?$'
         published: "{{ compose | regex_findall('(?m)^ +- \"(?:[0-9.]+|[{][{] ansible_host [}][}]):([^\":]+):[0-9]+(?:/(?:tcp|udp))?\"') }}"

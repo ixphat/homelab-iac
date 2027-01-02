@@ -71,7 +71,7 @@
 
     - name: "It comes last, and no role before it knows it, except Homepage's card (ADR-036 #2)"
       ansible.builtin.command:
-        argv: "{{ ['grep', '-rlis', 'fihnancee'] + before | map('regex_replace', '^', role ~ '/../') }}"
+        argv: "{{ ['grep', '-rlis', '--exclude-dir=tests', 'fihnancee'] + before | map('regex_replace', '^', role ~ '/../') }}"
       vars:
         before: "{{ vm.docker_apps[:-1] + ['docker', 'node_exporter', 'firewall', 'offsite_backup', 'alloy', 'base'] }}"
       register: fihnancee_known
