@@ -41,7 +41,7 @@ The old image must still be on the VM. So delete an image only when the one afte
 
 ## Secrets
 
-Four, each 64 letters and digits without symbols, all different. In Vaultwarden and in `vault.yml`:
+Four, each 64 characters of only 0-9 and a-f, all different, as the app's guide asks. Vaultwarden's generator makes them with only numbers switched on. In Vaultwarden and in `vault.yml`:
 
 | Name | For | Lost or changed |
 |---|---|---|
@@ -51,6 +51,8 @@ Four, each 64 letters and digits without symbols, all different. In Vaultwarden 
 | `vault_fihnancee_auth_secret` | Logins, authenticator, backup codes | With another one the authenticator and the backup codes stop working. A run with another value stops |
 
 The paper copy of the vault password opens all four.
+
+**Start again with new secrets, only while nobody has signed up**: on VM 120 `cd /opt/fihnancee && docker compose down -v`, which deletes the database, then a normal run.
 
 ## New version
 

@@ -9,14 +9,14 @@
   loop: "{{ fihnancee_secrets }}"
   loop_control:
     loop_var: secret
-  when: lookup('ansible.builtin.vars', secret, default='') is not regex('[A-Za-z0-9]{64}', match_type='fullmatch')
+  when: lookup('ansible.builtin.vars', secret, default='') is not regex('[0-9a-f]{64}', match_type='fullmatch')
   no_log: true
 
 - name: Every secret is there
   ansible.builtin.assert:
     that: fihnancee_bad | length == 0
     fail_msg: >-
-      Nothing of fihnancee was changed, the other apps on this VM are done. Missing in vault.yml, or not 64 letters and digits:
+      Nothing of fihnancee was changed, the other apps on this VM are done. Missing in vault.yml, or not 64 of 0-9 and a-f:
       {{ fihnancee_bad | join(', ') }}. What each one is: docs/runbooks/fihnancee.md, "Secrets"
     quiet: true
 

@@ -4,7 +4,7 @@ fihnancee_image_id: sha256:30ead50a28ccc6ac135b5b78134f7df0f2fc5c4d7fa4ceca67286
 fihnancee_dir: /opt/fihnancee
 fihnancee_port: 8085 # ADR-036 #1: DOCKER-USER lets only Caddy in (roles/docker)
 fihnancee_backup_dir: "{{ backup_dir }}/fihnancee"
-# ADR-036 #4: what vault.yml must hold; letters and digits only, .env and compose.yaml would change a $ or a quote
+# ADR-036 #4: what vault.yml must hold; only 0-9 and a-f, as the app's guide asks (a database password with other letters stops its first start)
 fihnancee_secrets:
   - vault_fihnancee_db_admin_password
   - vault_fihnancee_db_app_password

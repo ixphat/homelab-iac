@@ -137,11 +137,18 @@
         - { name: first install, says: "", volume: "" }
         - { name: the database is stopped, says: "", running: "" }
         - name: two secrets are missing
-          says: "64 letters and digits: vault_fihnancee_db_app_password, vault_fihnancee_auth_secret[.]"
+          says: "64 of 0-9 and a-f: vault_fihnancee_db_app_password, vault_fihnancee_auth_secret[.]"
           set: { vault_fihnancee_db_app_password: "", vault_fihnancee_auth_secret: "" }
         - name: a secret with a symbol
-          says: "64 letters and digits: vault_fihnancee_db_auth_password[.]"
+          says: "64 of 0-9 and a-f: vault_fihnancee_db_auth_password[.]"
           set: { vault_fihnancee_db_auth_password: "{{ 'a' * 63 }}$" }
+        - name: a secret with a letter after f
+          says: "64 of 0-9 and a-f: vault_fihnancee_db_app_password[.]"
+          set: { vault_fihnancee_db_app_password: "{{ 'a' * 63 }}g" }
+        - name: a secret with a capital letter
+          says: "64 of 0-9 and a-f: vault_fihnancee_db_app_password[.]"
+          set: { vault_fihnancee_db_app_password: "{{ 'a' * 63 }}A" }
+        - { name: only digits, says: "", set: { vault_fihnancee_db_app_password: "{{ '7' * 64 }}" } }
         - name: a secret used twice
           says: are the same
           set: { vault_fihnancee_db_app_password: "{{ vault_fihnancee_auth_secret }}" }
@@ -151,15 +158,15 @@
         - { name: another admin password, says: does not accept its db_admin_password, password: other }
         - { name: a database that does not answer yet, says: could not be tried, password: down }
         - name: a secret with a line break at its end
-          says: "64 letters and digits: vault_fihnancee_auth_secret[.]"
+          says: "64 of 0-9 and a-f: vault_fihnancee_auth_secret[.]"
           set: { vault_fihnancee_auth_secret: "{{ 'd' * 64 }}\n" }
         - name: another admin password and a stopped database
           says: does not accept its db_admin_password
           running: ""
-          set: { vault_fihnancee_db_admin_password: "{{ 'n' * 64 }}" }
+          set: { vault_fihnancee_db_admin_password: "{{ 'e' * 64 }}" }
         - name: another login secret
           says: auth_secret in the vault is not the value
-          set: { vault_fihnancee_auth_secret: "{{ 'n' * 64 }}" }
+          set: { vault_fihnancee_auth_secret: "{{ 'e' * 64 }}" }
       loop_control:
         loop_var: case
         label: "{{ case.name }}"
