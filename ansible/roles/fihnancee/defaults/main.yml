@@ -1,10 +1,10 @@
 # ADR-036 #3: one commit of the app gives the image (its tag) and the files in files/; the ID is what Docker on VM 120 shows. All change together
-fihnancee_commit: e632149
-fihnancee_image_id: sha256:30ead50a28ccc6ac135b5b78134f7df0f2fc5c4d7fa4ceca672866450d530646
+fihnancee_commit: e7d6673
+fihnancee_image_id: sha256:8e636a495cddee27f41c972dc1398b2828ab567173eb0331c239ba67a57e0073
 fihnancee_dir: /opt/fihnancee
 fihnancee_port: 8085 # ADR-036 #1: DOCKER-USER lets only Caddy in (roles/docker)
 fihnancee_backup_dir: "{{ backup_dir }}/fihnancee"
-# ADR-036 #4: what vault.yml must hold; only 0-9 and a-f, as the app's guide asks (a database password with other letters stops its first start)
+# ADR-036 #4: what vault.yml must hold; only 0-9 and a-f, because e632149, the way back, takes no other letters in its two role passwords
 fihnancee_secrets:
   - vault_fihnancee_db_admin_password
   - vault_fihnancee_db_app_password

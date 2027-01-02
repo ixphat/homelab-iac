@@ -16,7 +16,8 @@
     that: fihnancee_update.rc == 0
     fail_msg: >-
       Only fihnancee has a problem, the other apps on this VM are done. update.sh says:
-      {{ fihnancee_update.stderr_lines | select('match', 'Failed:|Backup:|To go back') | join(' ') | default('nothing useful, run it by hand', true) }}
+      {{ fihnancee_update.stderr_lines | select('match', 'Failed:|Backup.*:|To go back|Nothing was changed')
+      | join(' ') | default('nothing useful, run it by hand', true) }}
       What now: docs/runbooks/fihnancee.md, "Go back to the version before"
     quiet: true
 

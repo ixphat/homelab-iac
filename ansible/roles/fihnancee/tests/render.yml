@@ -190,6 +190,14 @@
           error: "Key (shop)=(x) exists\nFailed: the update was taken back"
           changed: false
           says: "update.sh says: Failed: the update was taken back"
+        - line: ""
+          error: "Key (shop)=(x) exists\nFailed: the app does not answer.\nBackup from before: /x.dump"
+          changed: false
+          says: "Failed: the app does not answer[.] Backup from before: /x[.]dump"
+        - line: ""
+          error: "Key (shop)=(x) exists\nFailed: compose.yaml names another main version\nNothing was changed. Take the files from before."
+          changed: false
+          says: "another main version Nothing was changed[.]"
       loop_control:
         loop_var: case
         label: "{{ case.line | default('failed', true) }}"

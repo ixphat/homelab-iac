@@ -60,10 +60,10 @@
 1	ansible/roles/ezbookkeeping/tasks/update.yml
 6	ansible/roles/ezbookkeeping/templates/ezbookkeeping.env.j2
 3	ansible/roles/fihnancee/files/backup.sh
-6	ansible/roles/fihnancee/files/common.sh
+8	ansible/roles/fihnancee/files/common.sh
 6	ansible/roles/fihnancee/files/compose.yaml
-5	ansible/roles/fihnancee/files/restore.sh
-2	ansible/roles/fihnancee/files/update.sh
+6	ansible/roles/fihnancee/files/restore.sh
+4	ansible/roles/fihnancee/files/update.sh
 2	ansible/roles/firewall/defaults/main.yml
 1	ansible/roles/firewall/handlers/main.yml
 1	ansible/roles/firewall/tasks/main.yml

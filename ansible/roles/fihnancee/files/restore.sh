@@ -8,7 +8,9 @@ case "${1:-}" in /*) file=$1 ;; *) file=$PWD/${1:-} ;; esac
 case "${2:-}" in '' | --live) ;; *) fail "unknown option $2" ;; esac
 
 next=fihnancee_restore
-compose up -d --wait db || fail "the database does not start. See: $DOCKER compose logs db"
+same_postgres
+# A changed database container waits until the live data was saved.
+compose up -d --no-recreate --wait db || fail "the database does not start. See: $DOCKER compose logs db"
 [ "$(query postgres "select 1 from pg_database where datname = 'fihnancee'")" = 1 ] ||
 	fail "there is no installation yet. Run update.sh first."
 readable "$file" || fail "$file is not a complete fihnancee backup. Nothing was changed."

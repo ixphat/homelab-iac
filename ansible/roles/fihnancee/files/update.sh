@@ -12,12 +12,21 @@ running() {
 compose config -q || fail "compose.yaml and .env do not fit together, see above. Nothing was started."
 before=$(running)
 app=$(compose ps -aq app)
-compose up -d --wait db || fail "the database does not start. See: $DOCKER compose logs db"
+db=$(compose ps -aq db)
+same_postgres
+new_db=
+# The same comparison Compose makes before it replaces a container.
+if [ -n "$db" ]; then
+	hash=$("$DOCKER" inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$db")
+	[ "db $hash" = "$(compose config --hash db)" ] || new_db=yes
+fi
+# A changed database container has to wait for the backup, so the one from before is started as it is.
+compose up -d --no-recreate --wait db || fail "the database does not start. See: $DOCKER compose logs db"
 state=$(update_step fihnancee check) || fail "the update step does not work, see above. The app was not touched."
 
 image=$(setting FIHNANCEE_IMAGE '')
 backup=
-if [ "$state" != new ] && { [ "$state" != current ] || [ -z "$app" ] ||
+if [ "$state" != new ] && { [ "$state" != current ] || [ -z "$app" ] || [ -n "$new_db" ] ||
 	[ "$("$DOCKER" inspect --format '{{.Image}}' "$app")" != "$("$DOCKER" image inspect --format '{{.Id}}' "$image")" ]; }; then
 	was_on=
 	if [ -n "$app" ]; then
@@ -38,14 +47,16 @@ To go back, put the old image into .env and run update.sh again${was_on:+. It wa
 	esac
 fi
 
-compose up -d --wait --wait-timeout 180 app || fail "the app does not answer. See: $DOCKER compose logs update app"
+compose up -d --wait --wait-timeout 180 app ||
+	fail "the app does not answer. See: $DOCKER compose logs db update app${backup:+
+Backup from before: $backup}"
 
 if [ "$(running)" = "$before" ]; then
 	echo "No change."
 elif [ "$state" = new ]; then
 	echo "Changed: installed."
 elif [ -n "$backup" ]; then
-	echo "Changed: new version. Backup before it: $backup"
+	echo "Changed: new version${new_db:+ or settings of the database}. Backup before it: $backup"
 else
 	echo "Changed: started with the settings in .env."
 fi

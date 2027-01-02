@@ -21,6 +21,15 @@ setting() {
 	echo "${value:-$2}"
 }
 
+# Every main version of PostgreSQL has its own folder in the volume. Another one would start with an empty database,
+# and the first visitor could sign up again. This asks the new image and starts no server.
+same_postgres() {
+	compose run --rm -T --no-deps --entrypoint sh db -c 'for d in /var/lib/postgresql/[0-9]*; do
+		[ ! -d "$d" ] || [ "${d##*/}" = "$PG_MAJOR" ] || exit 1; done' ||
+		fail "compose.yaml names another main version of PostgreSQL than the data, or its image cannot be loaded.
+Nothing was changed. Take the deploy files from before. Such a move needs a backup and a new, empty installation."
+}
+
 query() { compose exec -T db psql -U postgres -d "$1" -v ON_ERROR_STOP=1 -qAtc "$2"; }
 
 # The update step for one database: update_step NAME [check | CODE]
