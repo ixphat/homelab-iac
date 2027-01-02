@@ -138,6 +138,8 @@ apt xz-utils
 apt zlib1g
 apt zstd
 container ezbookkeeping
+container fihnancee-app-1
+container fihnancee-db-1
 container homepage
 container immich-camellia-database-1
 container immich-camellia-immich-machine-learning-1
