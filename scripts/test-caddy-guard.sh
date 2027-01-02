@@ -4,7 +4,7 @@
 set -uo pipefail
 domain=ixphat.xyz
 guarded=(home adguard term admin hermes n8n)
-open=(vault immich camellia grafana ezb cloud status auth iam)
+open=(vault immich camellia grafana ezb fihnancee cloud status auth iam)
 fails=0 port='' net=() work=''
 
 nav=(-H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document')
@@ -22,6 +22,14 @@ check() {
   got=$(curl -sS -o /dev/null -m 10 -w '%{http_code}' "${net[@]}" "$@" "https://$site.$domain$port${path:-/}" 2>/dev/null)
   [[ $got =~ ^($want)$ ]] || { mark=BAD; fails=$((fails + 1)); }
   echo "$mark  $site  $got (want $want)  $what"
+}
+
+# ADR-036 #7: fihnancee counts login tries per address, so Caddy must replace the address that a visitor claims, and pass Host on unchanged
+visitor_address() {
+  local got want="127.0.0.1 fihnancee.$domain$port"
+  got=$(curl -sS -m 10 "${net[@]}" -H 'X-Forwarded-For: 203.0.113.9' "https://fihnancee.$domain$port/" 2>/dev/null)
+  if [ "$got" = "$want" ]; then echo "ok  fihnancee  a claimed address is replaced, Host is unchanged"; return; fi
+  echo "BAD  fihnancee  the app gets '$got' (want '$want')"; fails=$((fails + 1))
 }
 
 # R-080: authentik's SAML addresses are refused, however they are written
@@ -92,7 +100,7 @@ stub() {
   cat >> "$work/Caddyfile" <<STUB
 
 http://:9101 {
-	respond 299
+	respond "{http.request.header.X-Forwarded-For} {http.request.hostport}" 299
 }
 https://:9102 {
 	tls $work/auth.pem $work/auth.key
@@ -125,6 +133,7 @@ STUB
     check $up "$s" 'unguarded: form POST from another site' "${post[@]}" -H "$evil" "${cross[@]}" "${nav[@]}"
     check $up "$s" 'unguarded: WebSocket from another site' "${ws[@]}" -H "$evil"
   done
+  visitor_address
   saml_blocked
   path=/application/o/x/ check 299 iam 'OIDC address still reaches authentik'
 }

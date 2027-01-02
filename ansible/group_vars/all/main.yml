@@ -325,6 +325,9 @@ caddy_sites:
   - name: cloud # Seafile on the Docker VM (ADR-023); own OIDC login, desktop and phone apps use the API
     backend: 192.168.1.20:8084
     probe: /api2/ping/
+  - name: fihnancee # ADR-036: the owner's finance app on the Docker VM; own login with a second factor, the iPhone at home cannot reach Authelia
+    backend: 192.168.1.20:8085
+    probe: /api/status
   - name: status # Gatus status page (CT 117), LAN/tailnet only
     backend: 192.168.1.17:8080
     probe: /health

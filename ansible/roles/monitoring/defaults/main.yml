@@ -20,6 +20,7 @@ monitoring_sites:
   camellia: {name: Immich (camellia), icon: immich, text: "New photos won't upload until it's back."}
   grafana: {name: Grafana, icon: grafana, text: "You can't see graphs or logs, but alerts still come."}
   ezb: {name: ezBookkeeping, icon: ezbookkeeping, text: "You can't add expenses until it's back."}
+  fihnancee: {name: fihnancee, icon: docker, text: "You can't add expenses until it's back."}
   cloud: {name: Seafile, icon: seafile, text: "Your files won't sync until it's back."}
   status: {name: The status page, icon: gatus, text: "Alerts still come without it."}
   home: {name: Your home page, icon: homepage, text: "Open your sites by their address until it's back."}

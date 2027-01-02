@@ -10,6 +10,7 @@ homepage_cards:
   immich: { title: Immich (family), icon: immich.png, description: Family photos, immich_key: IMMICH_FAMILY_KEY }
   camellia: { title: Immich (camellia), icon: immich.png, description: Phone photos, immich_key: IMMICH_CAMELLIA_KEY }
   ezb: { title: ezBookkeeping, icon: mdi-cash-multiple, description: Finances }
+  fihnancee: { title: fihnancee, icon: mdi-wallet, description: My own finance app }
   grafana: { title: Grafana, icon: grafana.png, description: "Dashboards, 90-day uptime", group: Infrastructure, order: 1, metrics: homepage_grafana_metrics }
   status: { title: Status, icon: gatus.png, description: Gatus status page, group: Infrastructure, order: 2, gatus: true }
   auth: { title: Authelia, icon: authelia.png, description: "SSO login, 2FA devices", group: Infrastructure, order: 3 }
