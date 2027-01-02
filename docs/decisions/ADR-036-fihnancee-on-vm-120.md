@@ -1,6 +1,6 @@
 # ADR-036: fihnancee, the owner's finance app, on VM 120
 
-- Status: accepted (owner, 2027-01-02, before the code); not run on any host yet
+- Status: accepted (owner, 2027-01-02, before the code); live on VM 120 since 2027-01-02 (E-251)
 - Date: 2027-01-02
 - Related: ADR-003, ADR-009, ADR-012, [ADR-035](ADR-035-polka-install-backup-watch.md), R-011, R-027, R-043, R-075, R-084, B-62, B-146; CIS 3.3, 4.1, 11.1–11.5; CSF PR.DS-11, PR.AA-05; ISO 27001 A.5.15, A.8.13
 
@@ -25,7 +25,7 @@ fihnancee is a small web app the owner wrote for one person's money. Its source 
 - **Tailnet devices share one address** (CT 113's), so they share the limit on password tries. Accepted by the owner.
 - **The first visitor gets the only account.** The site is open to the home network and the tailnet only, so the owner signs up right after the first run. If someone was first, the empty database is wiped.
 - **Dumps are plain at home**: on VM 120, in the VM's image and on both PCs, like ezBookkeeping's. In B2 they are encrypted.
-- **A stop in fihnancee also skips the last play for VM 120**, log shipping (Alloy). The next good run catches up.
+- **A stop in fihnancee also skips the last play**, log shipping (Alloy), on every host of that run (E-251). The next good run catches up.
 - **`update.sh` starts a new PostgreSQL image before it makes its backup**, so a version that changes it needs a backup by hand first.
 - **A failed update leaves the app stopped**, with the data as before ([runbook](../runbooks/fihnancee.md)).
 - **Nobody scans the app's own image** in the time of the exception. Its PostgreSQL image is in the weekly scan.
@@ -43,3 +43,4 @@ fihnancee is a small web app the owner wrote for one person's money. Its source 
 
 - `roles/fihnancee/tests/render.yml`: one port, no admin password in the app, every secret only as a reference, each wrong value stops with its own message, a waiting restart of another app runs first, the rights after a good and a failed backup and update.
 - Not tested before the first run: `update.sh`, `backup.sh` and `restore.sh` on real Docker, and the password check on a real PostgreSQL. The app's own tests used Podman.
+- On VM 120 (E-251): first install, backup and restore work on real Docker; a backup from B2 came back in a separate install, login included. Not tried there yet: an update to a new version, the way back, and the password check on an existing database.

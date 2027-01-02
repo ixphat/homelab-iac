@@ -168,6 +168,7 @@ All in the [risk register](../risk-register.md): no offsite copy (R-009), B2 hol
 | 2026-12-14 | Off-site (B2): Seafile restored from snapshot `451b32e1` into a scratch stack on VM 120, checked with `seaf-fsck`, one file exported; 65 seconds from B2 to a running stack, without rebuilding VM 120 (E-202) | Pass: file SHA-256 equals the one recorded at upload; scratch stack removed |
 | 2026-12-23 | USB offline copy (ADR-013): `usb-offline-copy copy: 2026-12-23T20:16:24+07:00 snapshots=11 size=5.2G used=19% duration=56s check=ok restic=0.20.0` (E-225) | 10% read-back: no errors |
 | 2026-12-23 | USB offline copy: `--restore-test`, newest Vaultwarden `2026-12-23/db.sqlite3` from the USB vs from B2 (E-225) | Match |
+| 2027-01-02 | Off-site (B2): fihnancee's dump of 21:12 restored from snapshot `d9438aab` (copy started by hand) into a separate install on VM 120, 7 s from B2 and 25 s to a running app (E-251) | Pass: SHA-256 equals the dump on the VM, three made-up entries there, login with password and authenticator code; test install removed |
 
 ## Secrets recovery test log
 
