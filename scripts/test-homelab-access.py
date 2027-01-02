@@ -17,6 +17,7 @@ import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import redirect_stdout
+from multiprocessing import get_context
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -520,8 +521,8 @@ def broken_lists():
 os.environ["HC_PING"] = "secret"
 if not shutil.which("sh"):
     sys.exit("no sh")
-# B-52: processes, not threads: run() swaps stdout, and that is per process
-with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+# B-52: processes, not threads: run() swaps stdout, and that is per process; fork, because Python 3.14 would load this file again in each one
+with ProcessPoolExecutor(min(4, os.cpu_count() or 1), get_context("fork")) as pool:
     problems = [e for errors in pool.map(one, range(len(CASES))) for e in errors] + broken_lists()
 print("\n".join(problems) or f"access comparison: {len(CASES)} cases and 9 broken lists as expected")
 sys.exit(1 if problems else 0)
