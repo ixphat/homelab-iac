@@ -1,0 +1,70 @@
+- name: Nothing is wrong yet
+  ansible.builtin.set_fact:
+    fihnancee_bad: []
+    fihnancee_repeats: false
+
+- name: Find what is missing or has the wrong form in vault.yml
+  ansible.builtin.set_fact:
+    fihnancee_bad: "{{ fihnancee_bad + [secret] }}"
+  loop: "{{ fihnancee_secrets }}"
+  loop_control:
+    loop_var: secret
+  when: lookup('ansible.builtin.vars', secret, default='') is not regex('[A-Za-z0-9]{64}', match_type='fullmatch')
+  no_log: true
+
+- name: Every secret is there
+  ansible.builtin.assert:
+    that: fihnancee_bad | length == 0
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. Missing in vault.yml, or not 64 letters and digits:
+      {{ fihnancee_bad | join(', ') }}. What each one is: docs/runbooks/fihnancee.md, "Secrets"
+    quiet: true
+
+- name: Look for a value that is used twice
+  ansible.builtin.set_fact:
+    fihnancee_repeats: true
+  when: query('ansible.builtin.vars', *fihnancee_secrets) | unique | length < fihnancee_secrets | length
+  no_log: true
+
+- name: No secret is used twice
+  ansible.builtin.assert:
+    that: not fihnancee_repeats | bool
+    fail_msg: Nothing of fihnancee was changed, the other apps on this VM are done. Two of its secrets in vault.yml are the same, each needs its own
+    quiet: true
+
+- name: The repo names an image
+  ansible.builtin.assert:
+    that:
+      - fihnancee_commit is match('^[0-9a-f]{7,40}$')
+      - fihnancee_image_id is match('^sha256:[0-9a-f]{64}$')
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. Set fihnancee_commit and fihnancee_image_id in
+      roles/fihnancee/defaults/main.yml: docs/runbooks/fihnancee.md, "New version"
+    quiet: true
+
+- name: Read the image on the VM
+  ansible.builtin.command:
+    argv: [docker, image, inspect, -f, "{% raw %}{{.Id}}{% endraw %}", "localhost/fihnancee:{{ fihnancee_commit }}"]
+  register: fihnancee_image
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Stop when the image is missing or another one
+  ansible.builtin.assert:
+    that: fihnancee_image.stdout | default('') == fihnancee_image_id
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. localhost/fihnancee:{{ fihnancee_commit }} on the VM is
+      {{ fihnancee_image.stdout | default('', true) | default('missing', true) }}, the repo says {{ fihnancee_image_id }}.
+      Send the image first: docs/runbooks/fihnancee.md, "New version"
+    quiet: true
+
+- name: Look for a database from an earlier run
+  ansible.builtin.command: docker volume ls -q -f name=^fihnancee_db$
+  register: fihnancee_volume
+  changed_when: false
+  check_mode: false
+
+- name: The secrets fit the database
+  ansible.builtin.include_tasks: database.yml
+  when: fihnancee_volume.stdout | length > 0

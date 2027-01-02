@@ -7,6 +7,11 @@ exceptions:
     target: localhost/polka
     basis: ADR-035
     expires: "2027-02-15"
+  # ADR-036 #3: as Polka's image
+  - rule: HL-01
+    target: localhost/fihnancee
+    basis: ADR-036
+    expires: "2027-02-15"
   - rule: HL-02
     target: tailscale (pkgs.tailscale.com)
     basis: R-053

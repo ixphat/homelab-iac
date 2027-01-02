@@ -1,0 +1,86 @@
+- name: Is there a settings file
+  ansible.builtin.stat:
+    path: "{{ fihnancee_dir }}/.env"
+  register: fihnancee_env_file
+
+- name: Settings that are in use now
+  ansible.builtin.slurp:
+    src: "{{ fihnancee_dir }}/.env"
+  register: fihnancee_env_now
+  when: fihnancee_env_file.stat.exists
+  no_log: true
+
+- name: No secret is compared yet
+  ansible.builtin.set_fact:
+    fihnancee_same_admin: false
+    fihnancee_same_auth: false
+
+- name: Is the admin password the one in use
+  ansible.builtin.set_fact:
+    fihnancee_same_admin: true
+  when: ('DB_ADMIN_PASSWORD=' ~ vault_fihnancee_db_admin_password) in (fihnancee_env_now.content | default('') | b64decode).splitlines()
+  no_log: true
+
+- name: Is the login secret the one in use
+  ansible.builtin.set_fact:
+    fihnancee_same_auth: true
+  when: >-
+    not fihnancee_env_file.stat.exists
+    or ('AUTH_SECRET=' ~ vault_fihnancee_auth_secret) in (fihnancee_env_now.content | default('') | b64decode).splitlines()
+  no_log: true
+
+# ADR-036 #4: a new value here would end the authenticator app and the backup codes, and no run could bring them back
+- name: Stop when the login secret is another one
+  ansible.builtin.assert:
+    that: fihnancee_same_auth | bool
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. Its auth_secret in the vault is not the value in
+      {{ fihnancee_dir }}/.env. Put the old one back from Vaultwarden: with a new one the authenticator app and the backup codes stop working
+    quiet: true
+
+- name: Is the database running
+  ansible.builtin.command: docker ps -q -f name=^fihnancee-db-1$ -f status=running
+  register: fihnancee_db_running
+  changed_when: false
+  check_mode: false
+
+# ADR-036 #4: over the container's network address, the image trusts its socket and 127.0.0.1. A wrong password goes first: it must be refused
+- name: Try the admin password
+  ansible.builtin.command:
+    argv:
+      - docker
+      - exec
+      - -e
+      - PGPASSWORD
+      - fihnancee-db-1
+      - sh
+      - -c
+      - |
+        try() { psql -h "$(hostname -i)" -U postgres -d postgres -w -qAtc "select 'fits'" 2>&1; }
+        for i in 1 2 3 4 5 6 7 8 9 10; do pg_isready -q -h 127.0.0.1 && break; sleep 3; done
+        if [ "$(PGPASSWORD=wrong try)" = fits ]; then echo unclear; exit; fi
+        case "$(try)" in fits) echo fits ;; *"password authentication failed"*) echo refused ;; *) echo unclear ;; esac
+  environment:
+    PGPASSWORD: "{{ vault_fihnancee_db_admin_password }}"
+  register: fihnancee_password
+  when: fihnancee_db_running.stdout | length > 0
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  no_log: true
+
+- name: Stop when the password could not be tried
+  ansible.builtin.assert:
+    that: fihnancee_db_running.stdout | length == 0 or fihnancee_password.stdout | default('') in ['fits', 'refused']
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. Its database runs, but the admin password could not be tried.
+      The vault value may be right: look at `docker logs --tail 20 fihnancee-db-1`, then run this again
+    quiet: true
+
+- name: Stop when the admin password is another one
+  ansible.builtin.assert:
+    that: fihnancee_password.stdout | default('') == 'fits' if fihnancee_db_running.stdout | length > 0 else fihnancee_same_admin | bool
+    fail_msg: >-
+      Nothing of fihnancee was changed, the other apps on this VM are done. The database does not accept its db_admin_password from the vault
+      (or it is stopped, and {{ fihnancee_dir }}/.env has another value). It counts only on the very first start: put the old one back from Vaultwarden
+    quiet: true

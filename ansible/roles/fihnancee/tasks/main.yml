@@ -1,0 +1,66 @@
+# ADR-036 #2: fihnancee is last in docker_apps; a stop below would otherwise drop restarts that the roles before it have asked for
+- name: Finish what the other roles started
+  ansible.builtin.meta: flush_handlers
+
+- name: Everything fihnancee needs is there, before one file changes
+  ansible.builtin.include_tasks: checks.yml
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ folder.path }}"
+    state: directory
+    owner: root
+    group: "{{ folder.group }}"
+    mode: "{{ folder.mode }}"
+  loop:
+    - { path: "{{ fihnancee_dir }}", group: root, mode: "0700" }
+    - { path: "{{ fihnancee_backup_dir }}", group: "{{ backup_gid }}", mode: "0750" }
+  loop_control:
+    loop_var: folder
+    label: "{{ folder.path }}"
+
+- name: The app's own deploy files, unchanged
+  ansible.builtin.copy:
+    src: "{{ file }}"
+    dest: "{{ fihnancee_dir }}/{{ file }}"
+    owner: root
+    group: root
+    mode: "{{ '0700' if file in ['update.sh', 'backup.sh', 'restore.sh'] else '0600' }}"
+  loop: [compose.yaml, common.sh, update.sh, backup.sh, restore.sh]
+  loop_control:
+    loop_var: file
+  ignore_errors: "{{ ansible_check_mode }}" # ADR-036: the first check run has no folder yet
+
+- name: Settings and secrets, for root only
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ fihnancee_dir }}/.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  diff: false
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Backup command
+  ansible.builtin.template:
+    src: fihnancee-backup.sh.j2
+    dest: "{{ fihnancee_dir }}/fihnancee-backup"
+    owner: root
+    group: root
+    mode: "0700"
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Let the app's own script do the work
+  ansible.builtin.include_tasks: run.yml
+  when: not ansible_check_mode # ADR-036 #5: update.sh has no check mode
+
+- name: Nightly backup
+  ansible.builtin.include_role:
+    name: docker
+    tasks_from: timer
+  vars:
+    docker_timer_name: fihnancee-backup
+    docker_timer_description: fihnancee nightly backup
+    docker_timer_exec: "{{ fihnancee_dir }}/fihnancee-backup"
+    docker_timer_schedule: "*-*-* 02:37" # ADR-036 #6: after ezBookkeeping, before Seafile and vzdump

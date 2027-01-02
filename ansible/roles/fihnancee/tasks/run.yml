@@ -1,0 +1,25 @@
+- name: Install, update or apply changed settings
+  ansible.builtin.command:
+    cmd: ./update.sh
+    chdir: "{{ fihnancee_dir }}"
+  register: fihnancee_update
+  changed_when: fihnancee_update.stdout is search('(?m)^Changed:')
+  failed_when: false # ADR-036 #6: the rights come first, then the stop below
+
+- name: Syncthing may read the backup that an update makes first
+  ansible.builtin.command: "{{ fihnancee_dir }}/fihnancee-backup rights"
+  changed_when: false
+  failed_when: false
+
+- name: Stop when update.sh failed
+  ansible.builtin.assert:
+    that: fihnancee_update.rc == 0
+    fail_msg: >-
+      Only fihnancee has a problem, the other apps on this VM are done. update.sh says:
+      {{ fihnancee_update.stderr_lines | select('match', 'Failed:|Backup:|To go back') | join(' ') | default('nothing useful, run it by hand', true) }}
+      What now: docs/runbooks/fihnancee.md, "Go back to the version before"
+    quiet: true
+
+- name: What update.sh did
+  ansible.builtin.debug:
+    msg: "{{ fihnancee_update.stdout }}"

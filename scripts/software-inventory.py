@@ -185,7 +185,7 @@ def scan_tasks():
 
 
 def scan_images():
-    for f in sorted(ANS.glob("roles/*/templates/*compose*.j2")):
+    for f in sorted([*ANS.glob("roles/*/templates/*compose*.j2"), *ANS.glob("roles/*/files/*compose*.yaml")]):  # ADR-036 #3: fihnancee's own
         for n, line in enumerate(f.read_text().splitlines(), 1):
             m = re.match(r"^\s*image:\s*(.+?)\s*(?:#.*)?$", line)
             if not m:
@@ -193,12 +193,16 @@ def scan_images():
             raw, src = m.group(1).strip('"'), f"{rel(f)}:{n}"
             if v := re.fullmatch(r"\{\{\s*(\w+)\s*\}\}", raw):
                 src = VARS[v.group(1)][1]  # the pin lives in defaults
+            if raw.startswith("${FIHNANCEE_IMAGE:?"):  # ADR-036 #3: comes from .env
+                raw, src = "localhost/fihnancee:{{ fihnancee_commit }}", VARS["fihnancee_commit"][1]
+                if any(r["source"] == src for r in rows):
+                    continue
             ref = resolve(raw)
             name, tag, digest = parse_ref(ref)
             pin = "digest" if digest else ("unpinned" if tag in ("", "latest") else "tag only")
             ver = f"{tag or 'latest'} @{digest[:19]}" if digest else (tag or "latest")
             add("image", name, ver, pin, src, where(rel(f)))
-            if not ref.startswith("localhost/"):  # ADR-035 #2: no registry has it, so CI cannot scan it
+            if not ref.startswith("localhost/"):  # ADR-035 #2, ADR-036 #3: no registry has it, so CI cannot scan it
                 yield ref
 
 

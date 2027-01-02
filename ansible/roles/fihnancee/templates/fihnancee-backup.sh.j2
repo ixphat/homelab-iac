@@ -1,0 +1,9 @@
+#!/bin/bash
+# Managed by Ansible (roles/fihnancee, ADR-036 #6). Runs the app's own backup.sh, then lets Syncthing's group read the dumps
+# ADR-036 #6: with `rights` it only sets the rights. They are set after a failed backup too, and the backup's error stays the result
+set -uo pipefail
+code=0
+[ "${1:-}" = rights ] || {{ fihnancee_dir }}/backup.sh || code=$?
+find {{ fihnancee_backup_dir }} -maxdepth 1 -type f -name 'fihnancee-backup-*.dump' \
+  -exec chgrp {{ backup_gid }} {} + -exec chmod 0640 {} + || { echo "the rights of the backups could not be set" >&2; [ "$code" -ne 0 ] || code=1; }
+exit "$code"

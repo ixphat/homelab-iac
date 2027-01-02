@@ -18,15 +18,16 @@ Supported: `unknown` unless the repo proves it.
 | checksum | 36 |
 | checksum (27 hashes in lock file) | 1 |
 | checksum (go.sum) | 2 |
-| digest | 17 |
+| digest | 18 |
 | digest (commit SHA) | 14 |
 | distro | 30 |
-| unpinned | 4 |
+| unpinned | 5 |
 | version | 17 |
 | version (label; image updated by GitHub) | 5 |
 
 ## Findings (unpinned or tag only)
 
+- **unpinned**: localhost/fihnancee (latest), `ansible/roles/fihnancee/defaults/main.yml:2`
 - **unpinned**: localhost/polka (latest), `ansible/roles/polka/templates/compose.yaml.j2:27`
 - **unpinned**: tailscale (pkgs.tailscale.com) (newest in repo), `ansible/roles/tailscale/tasks/main.yml:26`
 - **unpinned**: Caddy custom build with github.com/caddy-dns/cloudflare (caddyserver.com build service; fallback, only with caddy_pinned_build false) (latest at run time), `ansible/roles/caddy/tasks/main.yml:71`
@@ -39,6 +40,8 @@ Supported: `unknown` unless the repo proves it.
 | docker.io/authentik/server | 2026.11.1 @sha256:14657b22a2a4 | digest | `ansible/roles/authentik/defaults/main.yml:3` | authentik | unknown |
 | docker.io/library/postgres | 16.16-alpine @sha256:e7642ac3e515 | digest | `ansible/roles/authentik/defaults/main.yml:5` | authentik | unknown |
 | docker.io/mayswind/ezbookkeeping | 2.2.0 @sha256:3ffc7b62ac20 | digest | `ansible/roles/ezbookkeeping/defaults/main.yml:2` | docker | unknown |
+| docker.io/library/postgres | 18.7-alpine @sha256:8b91ad9fee48 | digest | `ansible/roles/fihnancee/files/compose.yaml:7` | docker | unknown |
+| localhost/fihnancee | latest | unpinned | `ansible/roles/fihnancee/defaults/main.yml:2` | docker | unknown |
 | docker.io/nousresearch/hermes-agent | v1.0.7 @sha256:23c880e74ba7 | digest | `ansible/roles/hermes/defaults/main.yml:3` | hermes | unknown |
 | ghcr.io/gethomepage/homepage | v2.9.1 @sha256:62d91aa40aaa | digest | `ansible/roles/homepage/defaults/main.yml:2` | docker | unknown |
 | ghcr.io/immich-app/immich-server | v3.4.3 @sha256:28d427a66d98 | digest | `ansible/roles/immich/templates/compose.yml.j2:9` | docker | unknown |
@@ -177,15 +180,15 @@ Supported: `unknown` unless the repo proves it.
 | python | 3.12 | version | `.github/workflows/security.yml:61` | CI | unknown |
 | uv-x86_64-unknown-linux-gnu.tar.gz | 0.13.7 | checksum | `.github/workflows/security.yml:64` | CI, terminal | unknown |
 | conftest_0.71.1_Linux_x86_64.tar.gz | 0.71.1 | checksum | `.github/workflows/security.yml:79` | CI, terminal | unknown |
-| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:152` | CI, terminal | unknown |
-| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:234` | CI | unknown |
-| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:241` | CI | unknown |
-| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:244` | CI | unknown |
-| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:286` | CI | unknown |
-| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:300` | CI | unknown |
-| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:301` | CI | unknown |
-| node | 22.24.0 | version | `.github/workflows/security.yml:303` | CI | unknown |
-| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:321` | CI | unknown |
+| d2-v0.10.1-linux-amd64.tar.gz | 0.10.1 | checksum | `.github/workflows/security.yml:153` | CI, terminal | unknown |
+| lokitool-linux-amd64.zip | 3.7.10 | checksum | `.github/workflows/security.yml:235` | CI | unknown |
+| prometheus-2.53.3.linux-amd64.tar.gz | 2.53.3 | checksum | `.github/workflows/security.yml:242` | CI | unknown |
+| alertmanager-0.28.1.linux-amd64.tar.gz | 0.28.1 | checksum | `.github/workflows/security.yml:245` | CI | unknown |
+| grype_0.122.1_linux_amd64.tar.gz | 0.122.1 | checksum | `.github/workflows/security.yml:287` | CI | unknown |
+| action pnpm/action-setup | see source | digest (commit SHA) | `.github/workflows/security.yml:301` | CI | unknown |
+| action actions/setup-node | see source | digest (commit SHA) | `.github/workflows/security.yml:302` | CI | unknown |
+| node | 22.24.0 | version | `.github/workflows/security.yml:304` | CI | unknown |
+| action actions/upload-artifact | see source | digest (commit SHA) | `.github/workflows/security.yml:322` | CI | unknown |
 | ansible-core (PyPI, deps in ansible.txt) | 2.21.6 | checksum | `ansible/roles/terminal/files/ansible.txt:7` | CI, terminal | unknown |
 | ansible-lint (PyPI, deps in ansible.txt) | see source | checksum | `ansible/roles/terminal/files/ansible.txt:14` | CI, terminal | unknown |
 | checkov (PyPI, deps in checkov.txt) | see source | checksum | `ansible/roles/terminal/files/checkov.txt:528` | CI, terminal | unknown |

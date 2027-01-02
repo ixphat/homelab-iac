@@ -1,0 +1,222 @@
+# ADR-036 test, no host and no vault. From ansible/: ansible-playbook -i localhost, roles/fihnancee/tests/render.yml
+- name: Render and check fihnancee's files
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../../../group_vars/all/main.yml
+    - ../defaults/main.yml
+    - good.yml
+  vars:
+    out_dir: /tmp/fihnancee-render
+    role: "{{ playbook_dir }}/.."
+    inv: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../../../inventory.yml') | from_yaml).all.children }}"
+    vm: "{{ inv.vms.hosts.docker }}"
+    compose: "{{ lookup('ansible.builtin.file', role ~ '/files/compose.yaml') | from_yaml }}"
+    svc: "{{ compose.services }}"
+  tasks:
+    - name: Output folder, empty
+      ansible.builtin.file:
+        path: "{{ out_dir }}"
+        state: "{{ item }}"
+        mode: "0700"
+      loop: [absent, directory]
+
+    - name: Settings file
+      ansible.builtin.copy:
+        content: "{{ lookup('ansible.builtin.template', role ~ '/templates/env.j2', template_vars=facts) }}"
+        dest: "{{ out_dir }}/.env"
+        mode: "0600"
+      vars:
+        facts: { ansible_host: "{{ vm.ansible_host }}", backup_dir: "{{ vm.backup_dir }}", backup_keep: "{{ vm.backup_keep }}" }
+
+    - name: "Port, address, header and 14 days; every name in the compose file is filled in (ADR-036 #6, #7)"
+      ansible.builtin.assert:
+        that:
+          - "'PUBLISH=' ~ site.backend in env"
+          - "'ORIGIN=https://fihnancee.ixphat.xyz' in env and 'CLIENT_IP_HEADER=x-forwarded-for' in env"
+          - "'BACKUP_DIR=/opt/backups/fihnancee' in env and 'BACKUP_KEEP_DAYS=14' in env"
+          - env | reject('match', '#|[A-Z_]+=[A-Za-z0-9:/._-]+$') | list == []
+          - lookup('ansible.builtin.file', role ~ '/files/compose.yaml') | regex_findall('(?<![$])[$][{]([A-Z_]+)') | unique | difference(names) == []
+          - site.auth is not defined
+        quiet: true
+      vars:
+        env: "{{ lookup('ansible.builtin.file', out_dir ~ '/.env').splitlines() }}"
+        names: "{{ env | map('split', '=') | map('first') | list }}"
+        site: "{{ caddy_sites | selectattr('name', 'eq', 'fihnancee') | first }}"
+
+    - name: "One port, for the app; the database has no way in or out; the app never gets the admin password (ADR-036 #3)"
+      ansible.builtin.assert:
+        that:
+          - svc | list | sort == ['app', 'db', 'update']
+          - svc | dict2items | selectattr('value.ports', 'defined') | map(attribute='key') | list == ['app']
+          - svc.db.networks == ['db'] and compose.networks.db.internal
+          - svc.db.image is match('docker[.]io/library/postgres:18[.][0-9]+-alpine@sha256:[0-9a-f]{64}$')
+          - "'DB_ADMIN_PASSWORD' not in svc.app.environment"
+          - svc.app.read_only and svc.app.cap_drop == ['ALL'] and svc['update'].read_only and svc['update'].cap_drop == ['ALL']
+          - svc.values() | map(attribute='security_opt') | unique == [['no-new-privileges:true']]
+          - svc.values() | selectattr('privileged', 'defined') | list == [] and 'docker.sock' not in compose | to_json
+          - svc.values() | map(attribute='environment') | map('dict2items') | flatten | selectattr('key', 'search', 'PASSWORD$|SECRET$')
+            | map(attribute='value') | reject('match', '[$][{][A-Z_]+:[?]is missing in [.]env[}]$') | list == []
+        quiet: true
+
+    - name: "Commit and ID change together (ADR-036 #3)"
+      ansible.builtin.assert:
+        that:
+          - real.fihnancee_commit is match('([0-9a-f]{7,40})?$') and real.fihnancee_image_id is match('(sha256:[0-9a-f]{64})?$')
+          - (real.fihnancee_commit == '') == (real.fihnancee_image_id == '')
+        quiet: true
+      vars:
+        real: "{{ lookup('ansible.builtin.file', role ~ '/defaults/main.yml') | from_yaml }}"
+
+    - name: "It comes last, and no role before it knows it, except Homepage's card (ADR-036 #2)"
+      ansible.builtin.command:
+        argv: "{{ ['grep', '-rlis', 'fihnancee'] + before | map('regex_replace', '^', role ~ '/../') }}"
+      vars:
+        before: "{{ vm.docker_apps[:-1] + ['docker', 'node_exporter', 'firewall', 'offsite_backup', 'alloy', 'base'] }}"
+      register: fihnancee_known
+      changed_when: false
+      failed_when: >-
+        vm.docker_apps[-1] != 'fihnancee' or
+        fihnancee_known.stdout_lines | map('regex_replace', '^.*/[.][.]/', '') | list != ['homepage/defaults/main.yml']
+
+    - name: Backup command, with a stand-in for the app's own script
+      ansible.builtin.copy:
+        content: "{{ item.content }}"
+        dest: "{{ out_dir }}/{{ item.dest }}"
+        mode: "0700"
+      loop:
+        - dest: fihnancee-backup
+          content: "{{ lookup('ansible.builtin.template', role ~ '/templates/fihnancee-backup.sh.j2', template_vars=facts) }}"
+        - dest: backup.sh
+          content: |
+            #!/bin/sh
+            umask 077
+            echo x > "{{ out_dir }}/fihnancee-backup-20270102-023700.dump"
+            exit "$FAKE"
+      loop_control:
+        label: "{{ item.dest }}"
+      vars:
+        facts: { fihnancee_dir: "{{ out_dir }}", fihnancee_backup_dir: "{{ out_dir }}", backup_gid: "{{ lookup('ansible.builtin.pipe', 'id -g') }}" }
+
+    - name: Scripts are valid and clean
+      ansible.builtin.command:
+        argv: [shellcheck, -x, -S, warning, "{{ item }}"]
+        chdir: "{{ role }}/files"
+      loop: ["{{ out_dir }}/fihnancee-backup", update.sh, backup.sh, restore.sh]
+      changed_when: false
+
+    - name: "The group may read the dump, and a failed backup stays failed (ADR-036 #6)"
+      ansible.builtin.shell: |
+        rm -f ./*.dump; ./fihnancee-backup; echo "$? $(stat -c %a ./*.dump)"
+      args:
+        chdir: "{{ out_dir }}"
+      environment: { FAKE: "{{ item }}" }
+      register: fihnancee_wrapper
+      changed_when: false
+      failed_when: fihnancee_wrapper.stdout != item ~ ' 640'
+      loop: ["0", "7"]
+
+    - name: Stand-in for docker, it answers from the environment
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          case "$1 $2" in
+            "image inspect") echo "$FAKE_IMAGE" ;;
+            "volume ls") echo "$FAKE_VOLUME" ;;
+            "ps -q") echo "$FAKE_RUNNING" ;;
+            "exec -e") if [ "$FAKE_PASSWORD" = down ]; then echo unclear; elif [ "$PGPASSWORD" = "$FAKE_PASSWORD" ]; then echo fits; else echo refused; fi ;;
+          esac
+        dest: "{{ out_dir }}/docker"
+        mode: "0700"
+
+    - name: "Each wrong or missing value stops with its own message (ADR-036 #4)"
+      ansible.builtin.include_tasks: case.yml
+      loop:
+        - { name: all is right, says: "" }
+        - { name: first install, says: "", volume: "" }
+        - { name: the database is stopped, says: "", running: "" }
+        - name: two secrets are missing
+          says: "64 letters and digits: vault_fihnancee_db_app_password, vault_fihnancee_auth_secret[.]"
+          set: { vault_fihnancee_db_app_password: "", vault_fihnancee_auth_secret: "" }
+        - name: a secret with a symbol
+          says: "64 letters and digits: vault_fihnancee_db_auth_password[.]"
+          set: { vault_fihnancee_db_auth_password: "{{ 'a' * 63 }}$" }
+        - name: a secret used twice
+          says: are the same
+          set: { vault_fihnancee_db_app_password: "{{ vault_fihnancee_auth_secret }}" }
+        - { name: no image in the repo, says: Set fihnancee_commit, set: { fihnancee_image_id: "" } }
+        - { name: no image on the VM, says: "on the VM is missing,", image: "" }
+        - { name: another image on the VM, says: "on the VM is sha256:bad,", image: "sha256:bad" }
+        - { name: another admin password, says: does not accept its db_admin_password, password: other }
+        - { name: a database that does not answer yet, says: could not be tried, password: down }
+        - name: a secret with a line break at its end
+          says: "64 letters and digits: vault_fihnancee_auth_secret[.]"
+          set: { vault_fihnancee_auth_secret: "{{ 'd' * 64 }}\n" }
+        - name: another admin password and a stopped database
+          says: does not accept its db_admin_password
+          running: ""
+          set: { vault_fihnancee_db_admin_password: "{{ 'n' * 64 }}" }
+        - name: another login secret
+          says: auth_secret in the vault is not the value
+          set: { vault_fihnancee_auth_secret: "{{ 'n' * 64 }}" }
+      loop_control:
+        loop_var: case
+        label: "{{ case.name }}"
+
+    - name: Stand-in for update.sh, it makes a backup that only its owner can read
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          umask 077
+          rm -f ./*.dump; echo x > fihnancee-backup-20270102-120000.dump
+          echo "$FAKE_LINE"; [ -z "$FAKE_ERROR" ] || { echo "$FAKE_ERROR" >&2; exit 1; }
+        dest: "{{ out_dir }}/update.sh"
+        mode: "0700"
+
+    - name: "Changed, no change and failed are told apart, and the rights are set each time (ADR-036 #5, #6)"
+      ansible.builtin.include_tasks: update-case.yml
+      loop:
+        - { line: "Changed: installed.", error: "", changed: true, says: "" }
+        - { line: "No change.", error: "", changed: false, says: "" }
+        - line: ""
+          error: "Key (shop)=(x) exists\nFailed: the update was taken back"
+          changed: false
+          says: "update.sh says: Failed: the update was taken back"
+      loop_control:
+        loop_var: case
+        label: "{{ case.line | default('failed', true) }}"
+
+# ADR-036 #2: with a handler still waiting, as after the firewall role
+- name: A failure of fihnancee leaves nothing half done
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [../defaults/main.yml]
+  vars:
+    backup_dir: /tmp/fihnancee-render/backups
+  handlers:
+    - name: Restart another app
+      ansible.builtin.set_fact:
+        fihnancee_other_app: true
+  tasks:
+    - name: Another app changes
+      ansible.builtin.debug:
+      changed_when: true
+      notify: Restart another app
+
+    - name: The whole role, without one secret
+      block:
+        - name: Run it
+          ansible.builtin.include_tasks: ../tasks/main.yml
+      rescue:
+        - name: It stopped at the secrets
+          ansible.builtin.set_fact:
+            fihnancee_said: "{{ ansible_failed_result.msg }}"
+
+    - name: The other app was restarted first, and the message says what is wrong
+      ansible.builtin.assert:
+        that:
+          - fihnancee_other_app | default(false)
+          - fihnancee_said | default('') is match('Nothing of fihnancee was changed, the other apps on this VM are done[.] Missing in vault[.]yml')
+        quiet: true

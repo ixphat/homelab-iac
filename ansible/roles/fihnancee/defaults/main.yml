@@ -1,0 +1,12 @@
+# ADR-036 #3: one commit of the app gives the image (its tag) and the files in files/; the ID is what Docker on VM 120 shows. All change together
+fihnancee_commit: ""
+fihnancee_image_id: ""
+fihnancee_dir: /opt/fihnancee
+fihnancee_port: 8085 # ADR-036 #1: DOCKER-USER lets only Caddy in (roles/docker)
+fihnancee_backup_dir: "{{ backup_dir }}/fihnancee"
+# ADR-036 #4: what vault.yml must hold; letters and digits only, .env and compose.yaml would change a $ or a quote
+fihnancee_secrets:
+  - vault_fihnancee_db_admin_password
+  - vault_fihnancee_db_app_password
+  - vault_fihnancee_db_auth_password
+  - vault_fihnancee_auth_secret

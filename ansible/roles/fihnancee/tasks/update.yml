@@ -1,0 +1,3 @@
+- name: Only services.yml changes fihnancee
+  ansible.builtin.debug:
+    msg: "No new version here: an update goes through `play services docker` (docs/runbooks/fihnancee.md, ADR-036 #5)"

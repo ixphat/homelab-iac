@@ -1,0 +1,94 @@
+# fihnancee on a server. Every value comes from .env next to this file, see .env.example. Start it with ./update.sh
+name: fihnancee
+
+services:
+  db:
+    # The same version as in scripts/database.ts
+    image: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    restart: unless-stopped
+    # Small, for one household. The two log settings keep rows and queries out of the log.
+    command:
+      - postgres
+      - -clog_error_verbosity=terse
+      - -clog_min_error_statement=panic
+      - -cshared_buffers=32MB
+      - -cmax_connections=20
+      - -cmaintenance_work_mem=16MB
+      - -cautovacuum_max_workers=1
+      - -cmax_worker_processes=2
+      - -cmax_parallel_workers_per_gather=0
+      - -cmax_logical_replication_workers=0
+      - -cio_method=sync
+      - -cjit=off
+    environment:
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?is missing in .env}
+    volumes: [db:/var/lib/postgresql]
+    networks: [db]
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 1m
+    healthcheck:
+      test: [CMD, pg_isready, -q, -h, 127.0.0.1, -U, postgres]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Brings the database up to date and ends. The only part of the app that gets the admin password.
+  update:
+    image: ${FIHNANCEE_IMAGE:?is missing in .env}
+    command: [bun, db/update.js]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?is missing in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?is missing in .env}
+      DB_AUTH_PASSWORD: ${DB_AUTH_PASSWORD:?is missing in .env}
+    networks: [db]
+    mem_limit: 256m
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    image: ${FIHNANCEE_IMAGE:?is missing in .env}
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      update: { condition: service_completed_successfully }
+    environment:
+      ORIGIN: ${ORIGIN:?is missing in .env}
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?is missing in .env}
+      DB_AUTH_PASSWORD: ${DB_AUTH_PASSWORD:?is missing in .env}
+      AUTH_SECRET: ${AUTH_SECRET:?is missing in .env}
+    ports: ["${PUBLISH:-127.0.0.1:5173}:5173"]
+    networks: [db, web]
+    mem_limit: 256m
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # The app only answers to its own address, so the check has to name it.
+      test: [CMD-SHELL, 'h=$${ORIGIN#*://}; wget -qO /dev/null --header "Host: $${h%%/*}" http://127.0.0.1:5173/api/status']
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 6
+
+networks:
+  # The database cannot reach the internet, and nothing outside can reach it.
+  db:
+    internal: true
+  web:
+
+volumes:
+  db:

@@ -1,0 +1,19 @@
+# ADR-036 #5: a failure here would make update.yml offer a rollback of the whole VM, so it only warns; SiteDown reports a stopped app.
+# ADR-036 #7: the app answers only to its own name
+- name: Does the app answer (fihnancee)  # checkov:skip=CKV2_ANSIBLE_1: R-020, the VM's own IP, never leaves the VM
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host }}:{{ fihnancee_port }}/api/status"
+    headers:
+      Host: "fihnancee.{{ proxy_domain }}"
+    follow_redirects: none
+  register: fihnancee_up
+  until: fihnancee_up.status | default(0) == 200
+  retries: 6
+  delay: 5
+  failed_when: false
+  check_mode: false
+
+- name: Warn when it does not
+  ansible.builtin.debug:
+    msg: "WARNING: fihnancee does not answer. Do not roll back the VM for it: docs/runbooks/fihnancee.md"
+  when: fihnancee_up.status | default(0) != 200

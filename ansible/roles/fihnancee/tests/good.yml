@@ -1,0 +1,7 @@
+# ADR-036: made-up values for render.yml
+fihnancee_commit: 0123abc
+fihnancee_image_id: "sha256:{{ '0' * 64 }}"
+vault_fihnancee_db_admin_password: "{{ 'a' * 64 }}"
+vault_fihnancee_db_app_password: "{{ 'b' * 64 }}"
+vault_fihnancee_db_auth_password: "{{ 'c' * 64 }}"
+vault_fihnancee_auth_secret: "{{ 'd' * 64 }}"

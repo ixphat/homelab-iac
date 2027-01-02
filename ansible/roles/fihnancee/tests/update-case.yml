@@ -1,0 +1,29 @@
+- name: "Case: {{ case.line }}"
+  vars:
+    fihnancee_dir: "{{ out_dir }}"
+  environment: { FAKE_LINE: "{{ case.line }}", FAKE_ERROR: "{{ case.error }}" }
+  block:
+    - name: Nothing said yet
+      ansible.builtin.set_fact:
+        fihnancee_said: ""
+
+    - name: Run the script
+      ansible.builtin.include_tasks: ../tasks/run.yml
+  rescue:
+    - name: Keep what it said
+      ansible.builtin.set_fact:
+        fihnancee_said: "{{ ansible_failed_result.msg }}"
+  always:
+    - name: Rights of the dump
+      ansible.builtin.command: stat -c %a {{ out_dir }}/fihnancee-backup-20270102-120000.dump
+      register: fihnancee_mode
+      changed_when: false
+
+    - name: Result and rights are right
+      ansible.builtin.assert:
+        that:
+          - fihnancee_said is search(case.says) if case.says else fihnancee_said == ''
+          - fihnancee_update is changed == case.changed
+          - "'shop' not in fihnancee_said"
+          - fihnancee_mode.stdout == '640'
+        quiet: true

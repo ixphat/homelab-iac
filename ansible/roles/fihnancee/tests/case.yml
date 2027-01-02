@@ -1,0 +1,30 @@
+- name: "Case: {{ case.name }}"
+  vars:
+    fihnancee_dir: "{{ out_dir }}"
+    backup_dir: "{{ out_dir }}"
+  environment:
+    PATH: "{{ out_dir }}:/usr/bin:/bin"
+    FAKE_IMAGE: "{{ case.image | default('sha256:' ~ '0' * 64) }}"
+    FAKE_VOLUME: "{{ case.volume | default('fihnancee_db') }}"
+    FAKE_RUNNING: "{{ case.running | default('1') }}"
+    FAKE_PASSWORD: "{{ case.password | default('a' * 64) }}"
+  block:
+    - name: Nothing said yet
+      ansible.builtin.set_fact:
+        fihnancee_said: ""
+
+    - name: Run the checks
+      ansible.builtin.include_tasks:
+        file: ../tasks/checks.yml
+        apply:
+          vars: "{{ case.set | default({}) }}"
+  rescue:
+    - name: Keep what it said
+      ansible.builtin.set_fact:
+        fihnancee_said: "{{ ansible_failed_result.msg }}"
+  always:
+    - name: It said the right thing
+      ansible.builtin.assert:
+        that: fihnancee_said is search(case.says) if case.says else fihnancee_said == ''
+        fail_msg: "{{ case.name }}: {{ fihnancee_said }}"
+        quiet: true
