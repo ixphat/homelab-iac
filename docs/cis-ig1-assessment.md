@@ -234,6 +234,7 @@ The strength is in what the repo can prove: configuration as code, backups, reco
 | B-143 | Proxmox's firewall on the network card of VM 124, as a second LAN block outside the VM ([ADR-034](decisions/ADR-034-polka-own-vm-lan-block.md)). Look at it when Polka's page goes public | 4.4, 13.4; R-082 | Root on VM 124 can remove the block that is inside it |
 | B-144 | The two diagrams (`homelab.d2`, `lab-overview.d2`) do not show VM 123, VM 124 and VM 125 | 12.4 | The picture of the lab is not complete |
 | B-145 | Polka's image from a private registry with a digest, and in the weekly scan, in place of sending it over SSH ([ADR-035](decisions/ADR-035-polka-install-backup-watch.md) #2). Before the first customer; the exception to HL-01 ends on 2027-02-15 | 7.5, 2.2; R-083 | Nobody scans the bot's own image |
+| B-146 | fihnancee's image in the weekly scan, for example from a private registry with a digest as in B-145, in place of sending it over SSH ([ADR-036](decisions/ADR-036-fihnancee-on-vm-120.md) #3). The exception to HL-01 ends on 2027-02-15 | 7.5, 2.2; R-084 | Nobody scans the finance app's own image |
 
 ## Assessment
 

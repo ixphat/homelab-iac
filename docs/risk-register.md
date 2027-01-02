@@ -104,6 +104,7 @@ ISO/IEC 27005:2022-style, scaled to a single-operator homelab:
 | [R-081](#r-081) | A mass delete in Seafile raises no alert | 6 | 3 | Accept (signed 2026-12-28, review 2027-02-15) |
 | [R-082](#r-082) | A break-in in Polka reaches the home network | 12 | 6 | Accept, with ADR-034 (signed 2027-01-01, review 2027-02-15) |
 | [R-083](#r-083) | Polka's bot token or its members' data gets into the wrong hands | 12 | 8 | Accept, with ADR-035 (signed 2027-01-01, review 2027-02-15) |
+| [R-084](#r-084) | Someone reads or changes the finance data in fihnancee | 12 | 8 | Accept, with ADR-036 (signed 2027-01-02, review 2027-02-15) |
 
 No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 after ADR-008, E-141), except R-064 (10, accepted without a planned fix, E-220) and R-060 (10 when the longer session of ADR-027 A16 is deployed, accepted without a planned fix).
 
@@ -220,6 +221,7 @@ No residual score is 9 or higher since 2026-11-27 (R-004 lowered from 10 to 5 af
 - **Treatment**: mitigate, then accept. One VM per app isn't worth the RAM and upkeep; Vaultwarden is the first to split out if this is tightened
 - **Controls**: one uid and data folder per app (Homepage: uid 1104, config read-only, no docker.sock, read-only API keys); published ports reachable only from Caddy (DOCKER-USER, `ansible/roles/docker/templates/docker-user-firewall.service.j2`); backups mounted read-only; recovery copies outside the VM (vzdump, PCs)
 - **Update 2026-12-28** (B-140, E-245): Seafile ([ADR-023](decisions/ADR-023-seafile-file-sync.md)) shares VM 120 too, so one break-in or failure there can hit all its apps. "One uid per app" does not hold for it: Seafile runs as root inside its container (`NON_ROOT=false`), with one folder of its own mounted. Score unchanged
+- **Update 2027-01-02** ([ADR-036](decisions/ADR-036-fihnancee-on-vm-120.md)): fihnancee, the owner's finance app, shares VM 120 too, with its own PostgreSQL. It has no uid of its own on the VM: the app's container is read-only and without extra rights, and its data is in a Docker volume. Other containers on the VM can reach its port and meet its login. Score unchanged
 
 ### R-012
 **No separation of duties: one operator does every role**
@@ -598,6 +600,7 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: Vaultwarden items are encrypted client-side with each master password, so a stolen DB does not reveal passwords (`rsa_key.pem` rotation steps in R-017); the off-site copy is restic-encrypted and its key is not stored at the destination (ADR-006, B-29); physical access is home-only; a disk that leaves is wiped first ([data-disposal.md](policies/data-disposal.md)); host secrets can be rotated from ansible-vault
 - **Out of scope**: encrypting `/mnt/data1tb` would require reformatting it, which the "never format or wipe /mnt/data1tb" rule forbids. LUKS is possible only on a future new disk, as a planned migration with its own approval (data-disposal.md, hard rule)
 - **Treatment**: accept (owner, 2026-11-21). **Review 2027-11-21**, or earlier if pve moves or a disk is replaced
+- **Update 2027-01-02** ([ADR-036](decisions/ADR-036-fihnancee-on-vm-120.md)): the finance data of fihnancee is on these disks too: the database, its settings file with the login secret, 14 days of plain dumps, and the nightly images of VM 120. Score unchanged
 
 ### R-044
 **Immich's PostgreSQL 14 is past end of life (exception, B-35)**
@@ -964,6 +967,7 @@ Signed: Phat (owner), 2026-11-15
 - **Treatment**: accept, signed in the addendum at the end. If the page looks wrong, stop the container and revoke the three tokens ([incident response](incident-response.md#hermes-page-or-agent-compromised)). **Review 2027-02-15**
 - **Update 2026-12-24** (ADR-028 A22): four credentials to revoke now, with the wiki's deploy key (R-076). Score unchanged
 - **Update 2026-12-27** ([Hermes audit](audit/security-hermes-2026-12-26.md) HS-8, HS-9): a false page can also leave a service worker in the browser, which outlives the container; until B-138 the runbook deletes only cookies. "Port 9120 only from Caddy" goes by address, so a LAN device that spoofs it meets only the page's own sign-in (R-027). Score unchanged
+- **Update 2027-01-02** ([ADR-036](decisions/ADR-036-fihnancee-on-vm-120.md)): `fihnancee.ixphat.xyz` is one more site without that refusal. It relies on its own login and its own checks. Score unchanged
 
 ### R-076
 **Hermes's wiki: a poisoned page is trusted later, and what Hermes knows can leave through the repo (CIS 3.3, 5.4; CSF PR.DS-01, PR.AA-05; ADR-028 A22, A23)**
@@ -1050,6 +1054,16 @@ Signed: Phat (owner), 2026-11-15
 - **Controls**: the bot's container is read-only, without rights and without the tunnel's token; the database has no way to the internet; `.env` and the dumps are for root only, and no run shows a value; nothing starts unless `polka_start` is on; the image on the VM must have the ID that the repo names; off-site copy encrypted before it leaves, with a key for one bucket that cannot delete; old data is gone after about 28 days; no nightly image of the VM; `polka_emergency_stop`, and a new token in the Discord developer page makes the old one worthless at once ([runbook](runbooks/polka.md#token-leaked))
 - **Gap**: no alert shows a stolen token that is used elsewhere. Root on VM 124 can hide or overwrite the off-site copy; B2 then keeps the older files for only 7 days. Polka's own image is not scanned until it is in a registry (B-145). A database that a restore keeps, a dump copied by hand and a kept snapshot do not follow the 28 days
 - **Treatment**: accept, with ADR-035, for the owner's test server. Review before the first customer, at the latest 2027-02-15. Signed: Phat (owner), 2027-01-01, approved in chat
+
+### R-084
+**Someone reads or changes the finance data in fihnancee (CIS 3.3, 3.11, 6.5, 11.3; CSF PR.DS-01, PR.AA-05; ADR-036)**
+- **Asset**: the owner's accounts, entries and debts in fihnancee, its login, and the same data in the dumps
+- **Threat**: someone on the home network or the tailnet gets past the login through a hole in the app, or takes over a signed-in device. Or someone reads a dump on VM 120, in the VM's image or on a PC
+- **Weakness**: the app is the owner's own code without an outside review, and nobody scans its image (B-146). Authelia is not in front. Dumps are plain at home. All tailnet devices share one limit on password tries
+- **Score**: inherent L3 × I4 = 12, residual L2 × I4 = 8 (likelihood: the attacker must already be on the home network or the tailnet and find a hole in the app; impact: a full picture of one person's money, but the app can move none)
+- **Controls**: no way in from the internet; the firewall lets only Caddy in from the network; passkey, or password plus authenticator code; one account, and sign-up closes after it; the app's container is read-only, without rights and without the database's admin password; the database has no port and no way to the internet; secrets for root only and never shown by a run; the image must have the ID that the repo names; the copy in B2 is encrypted before it leaves; a backup every night, 14 days on the VM
+- **Gap**: no alert shows a strange login in the app. Another container on VM 120, or a device that fakes Caddy's address (R-027), reaches the port and can claim any visitor address, so the limit on tries does not hold for it; the second factor still does. Root on VM 120 reads everything
+- **Treatment**: accept, with ADR-036. **Review 2027-02-15**, with the exception for the image. Signed: Phat (owner), 2027-01-02, approved in chat
 
 ### Addendum 2026-11-15
 
