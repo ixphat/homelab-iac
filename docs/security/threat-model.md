@@ -15,7 +15,7 @@
 | CT 116 monitoring | Prometheus, Alertmanager, Grafana, blackbox, pve-exporter, Loki | Metrics, logs, Discord webhook, PVE auditor token |
 | CT 117 gatus | Status page, self-built binary (R-031); only Alloy log shipper so far | Probe results |
 | CT 118 authelia | SSO + 2FA portal, OIDC provider | Password hash, TOTP secrets, OIDC signing key |
-| VM 120 docker | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage | Password vault, photos (virtiofs), finances, app backups |
+| VM 120 docker | Vaultwarden, Immich ×2, Syncthing, ezBookkeeping, Homepage, Seafile, fihnancee | Password vault, photos (virtiofs), finances, app backups |
 | Admin PCs | ExpertBook (Windows + WSL), Fedora PC (off-site, LUKS2); each runs the AI agent as the owner (R-028) | SSH keys, rbw (`ops`), repo, Syncthing copies of backups |
 | Tailscale | Control plane (SaaS), tailnet of the owner's devices + pve | Device keys, ACL policy |
 | Router (ISP CPE) | CGNAT, no port forwards, UPnP off, TR-069 by the ISP (R-034) | DHCP, household Wi-Fi |
@@ -104,7 +104,7 @@ From repo config. "LAN" = 192.168.1.0/24 (`firewall_lan`), which includes househ
 | CT 118 | 9959/tcp | Authelia metrics | CT 116 only | inventory |
 | VM 120 | 22/tcp | OpenSSH (phat, key) | CT 113 only (default-drop input, B-58); IPv6 off (B-16) | roles/firewall, B-16 |
 | VM 120 | 9100/tcp | node_exporter | CT 116 only (nftables + systemd IPAddressAllow) | roles/node_exporter, inventory |
-| VM 120 | 2283, 2284, 8081, 8082, 8083 | Immich ×2, Vaultwarden, ezBookkeeping, Homepage | Caddy only (DOCKER-USER) | roles/docker, caddy_proxies |
+| VM 120 | 2283, 2284, 8081, 8082, 8083, 8084, 8085 | Immich ×2, Vaultwarden, ezBookkeeping, Homepage, Seafile, fihnancee | Caddy only (DOCKER-USER) | roles/docker, caddy_proxies |
 | VM 120 | 22000/tcp+udp | Syncthing sync | LAN (`docker_lan_ports`) | inventory |
 | VM 120 | 8384/tcp | Syncthing GUI | localhost (SSH tunnel) | CLAUDE.md, roles/syncthing |
 | Fedora PC | 8000/tcp | rest-server (after B-29) | tailnet sources only, bound to its tailnet IP; ACL: pve; no LAN grant since B-30 (E-102) | admin-pc/fedora/rest-server |

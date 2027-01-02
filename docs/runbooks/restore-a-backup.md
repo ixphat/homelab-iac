@@ -11,6 +11,7 @@ Which copy to restore from, by what was lost. The jobs behind each copy are desc
 | A guest suspected compromised | Rebuild from code; restore only app data | [Incident response](../incident-response.md), playbook "Compromised or corrupted guest" |
 | Vaultwarden or ezBookkeeping data | Newest dated folder in `/opt/backups/<app>/` on VM 120, or the admin PCs' synced copy | [App data](#app-data) |
 | Seafile files or databases | Dumps in `/opt/backups/seafile/<date>` (or the PCs' copy) plus `/opt/seafile-data` from B2 or vzdump | [Seafile](#seafile) |
+| fihnancee | Dumps in `/opt/backups/fihnancee` on VM 120, the admin PCs' copy, or B2 | [fihnancee](fihnancee.md#restore) |
 | Phone photo library (camellia) | Admin PC Syncthing copy, or the off-site repository | Copy originals back, then restore the newest Immich DB dump per Immich's backup docs |
 | Static photo archive (family) | Offline hard copy | Copy back to `/mnt/data1tb/immich-family` |
 | VM 120 or the whole site | Off-site restic repository (B2) | [Off-site](#off-site) |

@@ -6,7 +6,7 @@ Each kind of data has at least one copy off the pve host. Scope, retention and t
 
 | Layer | Source | Target | Protects against |
 |---|---|---|---|
-| App backup | Vaultwarden and ezBookkeeping SQLite databases on VM 120 | `/opt/backups/<app>/YYYY-MM-DD`, 14 days | Corruption, a bad update |
+| App backup | Vaultwarden and ezBookkeeping SQLite databases, fihnancee's PostgreSQL dump, on VM 120 | `/opt/backups/<app>`, 14 days | Corruption, a bad update |
 | Syncthing | `/opt/backups` and the camellia photo library | Both admin PCs, receive-only, versioned | Loss of VM 120 or the data disk |
 | vzdump | Every guest's disk | `backup-hdd` on the data disk | Loss or corruption of a guest |
 | Off-site (restic) | `/opt/backups` and camellia | Backblaze B2, encrypted on VM 120 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) | Loss of the site |
@@ -21,7 +21,7 @@ All times Asia/Bangkok. The [no-touch windows](../policies/backup-policy.md#no-t
 | Time | Job | Defined in |
 |---|---|---|
 | 02:00 | Immich database dumps, 14 kept, per instance | `roles/immich` (Immich's own backup job) |
-| 02:30, 02:35 | Vaultwarden, ezBookkeeping app backups | `roles/vaultwarden`, `roles/ezbookkeeping` (timers from `roles/docker`) |
+| 02:30, 02:35, 02:37 | Vaultwarden, ezBookkeeping, fihnancee app backups | `roles/vaultwarden`, `roles/ezbookkeeping`, `roles/fihnancee` (timers from `roles/docker`) |
 | 03:00 | vzdump of every guest | `backup_job_opts` in [group_vars/all/main.yml](../../ansible/group_vars/all/main.yml) |
 | 04:30 | Off-site restic backup | `roles/offsite_backup` |
 | 08:00 | Sync and disk check on VM 120 | `syncthing-check` (`roles/syncthing`) |

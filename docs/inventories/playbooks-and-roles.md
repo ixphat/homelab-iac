@@ -64,6 +64,7 @@ Authelia runs before Caddy because Caddy reads Authelia's certificate; Alloy run
 | `offsite_backup` | VM 120, VM 124 | Daily restic backup to B2 and weekly check ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)); repository, key, paths and pings per host ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md) #6) |
 | `polka` | VM 124 | The owner's Discord bot: compose file, settings from the vault, nightly dump, container check; starts only with `polka_start` ([ADR-035](../decisions/ADR-035-polka-install-backup-watch.md)) |
 | `vaultwarden`, `immich`, `syncthing`, `ezbookkeeping`, `homepage`, `seafile` | VM 120 (`docker_apps`) | One compose app each, image pinned by digest; `seafile` also dumps its MariaDB nightly ([ADR-023](../decisions/ADR-023-seafile-file-sync.md)) |
+| `fihnancee` | VM 120 (`docker_apps`, last) | The owner's finance app: checks secrets, image and database first, then the app's own `update.sh`; nightly dump ([ADR-036](../decisions/ADR-036-fihnancee-on-vm-120.md)) |
 
 ## Tests
 

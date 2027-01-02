@@ -4,6 +4,7 @@ What I am working on, by hand. One line per round: a title and its goal. Details
 
 ## Doing
 
+- **My finance app on my own server** (part 114): fihnancee with a nightly backup and a tested restore, before I enter real data.
 - **authentik as a second login** (part 99): Grafana logs in through it now; the staff exercise is next, then keep or delete by 2027-01-12.
 
 ## Waiting for me

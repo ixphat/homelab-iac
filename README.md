@@ -23,7 +23,7 @@ Solid lines are traffic and data, dashed lines are control and alert flows. Sour
 | Prometheus, Alertmanager, Grafana, Loki + Alloy | metrics, alerts, dashboards, central logs | alert rules and dashboards tested in CI | Full LGTM, Grafana Cloud ([ADR-004](docs/decisions/ADR-004-central-logs-loki-alloy.md)) |
 | Gatus | status page | config as code | Uptime Kuma (replaced, E-030) |
 | restic to off-site storage + offline USB copy | backups | ransomware-resistant copy plus an offline one | restic rest-server on an admin PC ([ADR-006](docs/decisions/ADR-006-offsite-backup.md), [ADR-012](docs/decisions/ADR-012-offsite-backup-b2.md), [ADR-013](docs/decisions/ADR-013-usb-offline-copy.md)) |
-| Vaultwarden, Immich, Syncthing, Homepage, ezBookkeeping, Seafile | apps on VM 120 | self-hosted, single owner | Beancount + Fava for finance ([ADR-003](docs/decisions/ADR-003-keep-ezbookkeeping.md)) |
+| Vaultwarden, Immich, Syncthing, Homepage, ezBookkeeping, Seafile, fihnancee | apps on VM 120 | self-hosted, single owner | Beancount + Fava for finance ([ADR-003](docs/decisions/ADR-003-keep-ezbookkeeping.md)) |
 
 ## Security and compliance
 

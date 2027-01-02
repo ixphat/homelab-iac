@@ -15,7 +15,7 @@ homelab-iac defines a single-node Proxmox homelab as code: OpenTofu creates the 
 | CT 117 gatus | .17 | Status page |
 | CT 118 authelia | .18 | Single sign-on with MFA (forward auth and OIDC) |
 | CT 119 adguard | .19 | DNS for owner devices, with blocklists |
-| VM 120 docker | .20 | Vaultwarden, Immich (two instances), Syncthing, Homepage, ezBookkeeping, Seafile, backup jobs |
+| VM 120 docker | .20 | Vaultwarden, Immich (two instances), Syncthing, Homepage, ezBookkeeping, Seafile, fihnancee, backup jobs |
 | CT 121 terminal | .21 | Web terminals: Claude Code, and the owner's shell for host runs |
 | VM 122 hermes | .22 | Hermes Agent, a personal assistant with no lab access |
 | VM 123 authentik | .23 | Second login server, on trial with Grafana only ([ADR-033](../decisions/ADR-033-authentik-trial.md)) |
@@ -48,7 +48,7 @@ Prometheus reads every guest's metrics from the Proxmox API (pve-exporter), scra
 
 | Copy | What | When |
 |---|---|---|
-| App backups on VM 120, synced one-way to the admin PCs | Vaultwarden, ezBookkeeping | Nightly |
+| App backups on VM 120, synced one-way to the admin PCs | Vaultwarden, ezBookkeeping, fihnancee | Nightly |
 | Syncthing, one-way and versioned, to the admin PCs | Phone photo library (Immich camellia) | Continuous |
 | Offline hard copy | Static photo archive (Immich family) | Once (no new photos) |
 | vzdump to the data disk | Every guest | Nightly |

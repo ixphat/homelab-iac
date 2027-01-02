@@ -10,6 +10,7 @@ Owner: Phat. Review: quarterly, together with a restore test ([runbook](../runbo
 | **Vaultwarden** (passwords) | /opt/vaultwarden/data (VM disk) | Nightly 02:30 to /opt/backups/vaultwarden, 14 days on the VM; Syncthing to both admin PCs, one-way | SQLite `.backup` (online, consistent) + `PRAGMA integrity_check`, `rsa_key*`, attachments/sends/config.json if present. Also in vzdump |
 | **ezBookkeeping** (finances) | /opt/ezbookkeeping/data + storage (VM disk) | Nightly 02:35 to /opt/backups/ezbookkeeping, 14 days on the VM; same Syncthing folder | SQLite `.backup` + integrity check (shared `app-backup`), plus `storage/` (transaction pictures, avatars). Also in vzdump |
 | **Seafile** (general files, parallel run, ADR-023) | /opt/seafile-data (libraries as Seafile objects) + MariaDB in /opt/seafile-mysql (VM disk) | Nightly 02:40 `mariadb-dump` of the three databases to /opt/backups/seafile, 14 days on the VM, same Syncthing folder; /opt/seafile-data off-site daily in B2 (04:30, after the dumps) | Vendor order: databases first, then data, no app stop. Files come back only through Seafile's `seaf-fsck` (same image tag); `seaf-fsck --export` needs no database ([restore](../runbooks/restore-a-backup.md#seafile)). Also in vzdump |
+| **fihnancee** (finances, [ADR-036](../decisions/ADR-036-fihnancee-on-vm-120.md)) | Docker volume `fihnancee_db` (VM disk) | Nightly 02:37 `pg_dump` to /opt/backups/fihnancee, read back to the end, 14 days on the VM; same Syncthing folder; off-site daily in B2 | One more before every update. The dump does not hold the login secret: it is in Vaultwarden and `vault.yml`. [Restore](../runbooks/fihnancee.md#restore). Also in vzdump |
 | Immich **family** (static archive) | /mnt/data1tb/immich-family (sdb) | Offline hard copy | No new photos, so the copy stays complete |
 | Guests (LXCs, Docker VM incl. Vaultwarden, Immich Postgres) | local-lvm (system disk) | Nightly vzdump 03:00 to sdb, all but `backup_exclude` (CT 121: login token, rebuilt from code, ADR-026; VM 124: see the next row); VM 122, VM 123 and VM 125 included, with their secrets (ADR-028, ADR-033, ADR-015), keep 7 daily / 4 weekly / 3 monthly | Photos are not in vzdump (virtiofs is excluded). Hook pings healthchecks.io `vzdump` only when every guest succeeded (missed night alerts at ~05:00) |
 | VM 124 (Polka, the Discord bot) | local-lvm (system disk) | **None, on purpose** ([ADR-034](../decisions/ADR-034-polka-own-vm-lan-block.md) #6): no nightly image. It would keep a Discord token and user IDs unencrypted for up to 3 months | No image, but a dump: see the next row. A lost VM is rebuilt from code plus the last dump |
@@ -24,7 +25,7 @@ Every host, Asia/Bangkok time (decision 2026-11-28, advisor part 24). No playboo
 
 | Window | Jobs inside it |
 |---|---|
-| 02:00–03:30 | Immich DB dumps 02:00, Polka's dump 02:20, app backups 02:30/02:35, authentik 02:45, vzdump 03:00 (the off-site jobs refuse to start here too) |
+| 02:00–03:30 | Immich DB dumps 02:00, Polka's dump 02:20, app backups 02:30/02:35/02:37, authentik 02:45, vzdump 03:00 (the off-site jobs refuse to start here too) |
 | 04:15–04:50 | Off-site backup to B2 04:30, VM 120 and VM 124 ([ADR-012](../decisions/ADR-012-offsite-backup-b2.md)) |
 
 Don't start a playbook after 01:45; the CM-01 guard (A-22, E-158) checks the start time only.
