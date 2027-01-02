@@ -26,7 +26,7 @@ fihnancee is a small web app the owner wrote for one person's money. Its source 
 - **The first visitor gets the only account.** The site is open to the home network and the tailnet only, so the owner signs up right after the first run. If someone was first, the empty database is wiped.
 - **Dumps are plain at home**: on VM 120, in the VM's image and on both PCs, like ezBookkeeping's. In B2 they are encrypted.
 - **A stop in fihnancee also skips the last play**, log shipping (Alloy), on every host of that run (E-251). The next good run catches up.
-- **`update.sh` starts a new PostgreSQL image before it makes its backup**, so a version that changes it needs a backup by hand first.
+- **A new PostgreSQL image starts only after the backup**, since e7d6673, as long as the old database container still exists. `update.sh` refuses another main version, such as 18 to 19.
 - **A failed update leaves the app stopped**, with the data as before ([runbook](../runbooks/fihnancee.md)).
 - **Nobody scans the app's own image** in the time of the exception. Its PostgreSQL image is in the weekly scan.
 - **Renovate does not see the PostgreSQL version**: it comes with the app's deploy files.
